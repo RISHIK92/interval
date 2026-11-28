@@ -65,249 +65,257 @@ export default async function PathPage(props: {
     .flatMap((s) => s.readings)
     .find((r) => !r.finished && !r.linkBroken);
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:mx-0 lg:max-w-[50.5rem] lg:pt-10 lg:pl-58">
+    <main className="mx-auto max-w-xl px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:max-w-none lg:pt-10 lg:pr-8 lg:pl-58">
       <TabBar current="paths" firstName={chosen.firstName} />
-      <header className="flex flex-col gap-2">
-        <h1 className="text-display">{path.name}</h1>
-        <p className="text-ink-muted">{path.why}</p>
-        {path.retired ? (
-          <p role="status" className="rounded-2xl bg-well px-4 py-3">
-            This path was retired. Your progress stays, but it gets no updates.
-          </p>
-        ) : null}
-        {path.mine !== "active" && !path.retired ? (
-          <form action={startPathAction}>
-            <input type="hidden" name="pathId" value={path.pathId} />
-            <button
-              type="submit"
-              className="cursor-pointer rounded-full bg-ink px-5 py-2.5 font-semibold text-page"
-            >
-              {path.mine === "paused" ? "Resume this path" : "Start this path"}
-            </button>
-          </form>
-        ) : null}
-        {editable ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={editing ? here : `${here}?edit=1`}
-              className="text-sm font-semibold text-select"
-            >
-              {editing ? "Done editing" : "Edit path"}
-            </a>
-            {editing && path.mine === "active" ? (
-              <form action={editPathAction}>
-                <input type="hidden" name="edit" value="pause" />
-                <input type="hidden" name="pathId" value={path.pathId} />
-                <button type="submit" className={SECONDARY}>
-                  Pause this path
-                </button>
-              </form>
-            ) : null}
-          </div>
-        ) : null}
-        {next === undefined ? null : (
-          <p className="font-semibold">
-            Next: <ReadingLink reading={next} pathId={path.pathId} />
-          </p>
-        )}
-      </header>
-      <ol className="flex flex-col gap-4">
-        {path.sections.map((section, i) => {
-          const after = path.sections[i + 1];
-          const blocker = path.sections
-            .slice(0, i)
-            .findLast((s) => s.holdsBack);
-          return (
-            <li key={section.sectionId} className="flex flex-col gap-3">
-              <Card className="flex flex-col gap-3 p-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="text-title">{section.concepts.join(", ")}</h2>
-                  {section.open ? null : (
-                    <span className="text-sm text-ink-muted">
-                      Locked · unlocks after the {blocker?.concepts.join(", ")}{" "}
-                      checkpoint
-                    </span>
+      {/* Centred in the space beside the sidebar (owner, 2026-11-29). */}
+      <div className="flex flex-col gap-6 lg:mx-auto lg:max-w-[36rem]">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-display">{path.name}</h1>
+          <p className="text-ink-muted">{path.why}</p>
+          {path.retired ? (
+            <p role="status" className="rounded-2xl bg-well px-4 py-3">
+              This path was retired. Your progress stays, but it gets no
+              updates.
+            </p>
+          ) : null}
+          {path.mine !== "active" && !path.retired ? (
+            <form action={startPathAction}>
+              <input type="hidden" name="pathId" value={path.pathId} />
+              <button
+                type="submit"
+                className="cursor-pointer rounded-full bg-ink px-5 py-2.5 font-semibold text-page"
+              >
+                {path.mine === "paused"
+                  ? "Resume this path"
+                  : "Start this path"}
+              </button>
+            </form>
+          ) : null}
+          {editable ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={editing ? here : `${here}?edit=1`}
+                className="text-sm font-semibold text-select"
+              >
+                {editing ? "Done editing" : "Edit path"}
+              </a>
+              {editing && path.mine === "active" ? (
+                <form action={editPathAction}>
+                  <input type="hidden" name="edit" value="pause" />
+                  <input type="hidden" name="pathId" value={path.pathId} />
+                  <button type="submit" className={SECONDARY}>
+                    Pause this path
+                  </button>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
+          {next === undefined ? null : (
+            <p className="font-semibold">
+              Next: <ReadingLink reading={next} pathId={path.pathId} />
+            </p>
+          )}
+        </header>
+        <ol className="flex flex-col gap-4">
+          {path.sections.map((section, i) => {
+            const after = path.sections[i + 1];
+            const blocker = path.sections
+              .slice(0, i)
+              .findLast((s) => s.holdsBack);
+            return (
+              <li key={section.sectionId} className="flex flex-col gap-3">
+                <Card className="flex flex-col gap-3 p-5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h2 className="text-title">
+                      {section.concepts.join(", ")}
+                    </h2>
+                    {section.open ? null : (
+                      <span className="text-sm text-ink-muted">
+                        Locked · unlocks after the{" "}
+                        {blocker?.concepts.join(", ")} checkpoint
+                      </span>
+                    )}
+                  </div>
+                  {section.warning === null ? null : (
+                    <p className="text-sm text-ink-muted">
+                      Moved ahead of {section.warning.join(", ")}, which this
+                      path teaches first.
+                    </p>
                   )}
-                </div>
-                {section.warning === null ? null : (
-                  <p className="text-sm text-ink-muted">
-                    Moved ahead of {section.warning.join(", ")}, which this path
-                    teaches first.
-                  </p>
-                )}
-                {/* Q-P2-30: a direct prerequisite outside the path, never explored;
+                  {/* Q-P2-30: a direct prerequisite outside the path, never explored;
                   gone once it's explored. */}
-                {section.foundations.length === 0 ? null : (
-                  <ul className="flex flex-col gap-1 text-sm">
-                    {section.foundations.map((f) => (
-                      <li key={f.conceptId}>
-                        <span className="text-ink-muted">
-                          Builds on {f.name}, which you haven&apos;t read yet
-                          {f.reading === null ? "." : ": "}
-                        </span>
-                        {f.reading === null ? null : (
-                          <ReadingLink
-                            reading={f.reading}
-                            pathId={path.pathId}
+                  {section.foundations.length === 0 ? null : (
+                    <ul className="flex flex-col gap-1 text-sm">
+                      {section.foundations.map((f) => (
+                        <li key={f.conceptId}>
+                          <span className="text-ink-muted">
+                            Builds on {f.name}, which you haven&apos;t read yet
+                            {f.reading === null ? "." : ": "}
+                          </span>
+                          {f.reading === null ? null : (
+                            <ReadingLink
+                              reading={f.reading}
+                              pathId={path.pathId}
+                            />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {/* Q-P2-29: a section the user has mastered suggests skipping it. */}
+                  {!editing &&
+                  editable &&
+                  section.mastered &&
+                  section.open &&
+                  section.checkpoint !== "passed" &&
+                  !section.skipped ? (
+                    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-go-soft px-4 py-3">
+                      <p
+                        id={`known-${section.sectionId}`}
+                        className="text-sm font-semibold"
+                      >
+                        You&apos;ve mastered this.
+                      </p>
+                      <SkipSection
+                        describedBy={`known-${section.sectionId}`}
+                        sectionId={section.sectionId}
+                        name={section.concepts.join(", ")}
+                        reason="mastered"
+                        back={here}
+                      />
+                    </div>
+                  ) : null}
+                  {editing ? (
+                    <SectionControls
+                      sectionId={section.sectionId}
+                      name={section.concepts.join(", ")}
+                      first={i === 0}
+                      last={after === undefined}
+                      skippable={
+                        section.checkpoint !== "passed" && !section.skipped
+                      }
+                      skipped={section.skipped}
+                      back={here}
+                    />
+                  ) : null}
+                  <ul className="flex flex-col gap-2">
+                    {section.readings.map((r) => (
+                      <li key={r.ordinal} className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="min-w-0">
+                            {section.open ? (
+                              <ReadingLink reading={r} pathId={path.pathId} />
+                            ) : (
+                              <span className="font-semibold">
+                                {r.articleTitle}
+                              </span>
+                            )}{" "}
+                            <span className="text-sm text-ink-muted">
+                              · {r.sourceName}
+                              {r.minutes === null
+                                ? ""
+                                : ` · ${String(r.minutes)} min`}
+                            </span>
+                          </span>
+                          {r.finished ? (
+                            <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
+                              <svg
+                                aria-hidden="true"
+                                viewBox="0 0 24 24"
+                                className="size-4"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M5 12l5 5 9-10" />
+                              </svg>
+                              {/* ADR-0058: an article's state is Completed. */}
+                              Completed
+                            </span>
+                          ) : editing ? (
+                            <a
+                              href={`${here}?edit=1&swap=${section.sectionId}.${String(r.ordinal)}`}
+                              aria-label={`Swap ${r.articleTitle}`}
+                              className={SECONDARY}
+                            >
+                              Swap
+                            </a>
+                          ) : null}
+                        </div>
+                        {swapping?.sectionId === section.sectionId &&
+                        swapping.ordinal === r.ordinal ? (
+                          <SwapList
+                            sectionId={section.sectionId}
+                            ordinal={r.ordinal}
+                            title={r.articleTitle}
+                            options={swapping.options}
                           />
-                        )}
+                        ) : null}
                       </li>
                     ))}
                   </ul>
-                )}
-                {/* Q-P2-29: a section the user has mastered suggests skipping it. */}
-                {!editing &&
-                editable &&
-                section.mastered &&
-                section.open &&
-                section.checkpoint !== "passed" &&
-                !section.skipped ? (
-                  <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-go-soft px-4 py-3">
-                    <p
-                      id={`known-${section.sectionId}`}
-                      className="text-sm font-semibold"
+                </Card>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2">
+                  <p className="flex items-center gap-2 text-sm text-ink-muted">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="size-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      You&apos;ve mastered this.
-                    </p>
-                    <SkipSection
-                      describedBy={`known-${section.sectionId}`}
-                      sectionId={section.sectionId}
-                      name={section.concepts.join(", ")}
-                      reason="mastered"
-                      back={here}
-                    />
-                  </div>
-                ) : null}
-                {editing ? (
-                  <SectionControls
-                    sectionId={section.sectionId}
-                    name={section.concepts.join(", ")}
-                    first={i === 0}
-                    last={after === undefined}
-                    skippable={
-                      section.checkpoint !== "passed" && !section.skipped
-                    }
-                    skipped={section.skipped}
-                    back={here}
-                  />
-                ) : null}
-                <ul className="flex flex-col gap-2">
-                  {section.readings.map((r) => (
-                    <li key={r.ordinal} className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="min-w-0">
-                          {section.open ? (
-                            <ReadingLink reading={r} pathId={path.pathId} />
-                          ) : (
-                            <span className="font-semibold">
-                              {r.articleTitle}
-                            </span>
-                          )}{" "}
-                          <span className="text-sm text-ink-muted">
-                            · {r.sourceName}
-                            {r.minutes === null
-                              ? ""
-                              : ` · ${String(r.minutes)} min`}
-                          </span>
-                        </span>
-                        {r.finished ? (
-                          <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
-                            <svg
-                              aria-hidden="true"
-                              viewBox="0 0 24 24"
-                              className="size-4"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M5 12l5 5 9-10" />
-                            </svg>
-                            {/* ADR-0058: an article's state is Completed. */}
-                            Completed
-                          </span>
-                        ) : editing ? (
-                          <a
-                            href={`${here}?edit=1&swap=${section.sectionId}.${String(r.ordinal)}`}
-                            aria-label={`Swap ${r.articleTitle}`}
-                            className={SECONDARY}
-                          >
-                            Swap
-                          </a>
-                        ) : null}
-                      </div>
-                      {swapping?.sectionId === section.sectionId &&
-                      swapping.ordinal === r.ordinal ? (
-                        <SwapList
-                          sectionId={section.sectionId}
-                          ordinal={r.ordinal}
-                          title={r.articleTitle}
-                          options={swapping.options}
-                        />
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2">
-                <p className="flex items-center gap-2 text-sm text-ink-muted">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="size-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 21V4h11l-2 4 2 4H5" />
-                  </svg>
-                  {section.checkpoint === "passed"
-                    ? "Checkpoint passed"
-                    : section.checkpoint === "skipped"
-                      ? "Skipped · no checkpoint"
-                      : section.size === 0
-                        ? "Checkpoint"
-                        : `Checkpoint · Pass ${String(section.passMark)} of ${String(section.size)} ${
-                            after === undefined
-                              ? "to finish the path"
-                              : `to unlock ${after.concepts.join(", ")}`
-                          }`}
-                </p>
-                {section.checkpoint === "ready" && path.mine === "active" ? (
-                  <form action={startCheckpointAction}>
-                    <input
-                      type="hidden"
-                      name="sectionId"
-                      value={section.sectionId}
-                    />
-                    <input
-                      type="hidden"
-                      name="back"
-                      value={`/paths/${path.pathId}`}
-                    />
-                    <button
-                      type="submit"
-                      className="cursor-pointer rounded-full bg-ink px-4 py-2 text-sm font-semibold text-page"
-                    >
-                      Take the checkpoint
-                    </button>
-                  </form>
-                ) : section.checkpoint === "no_questions" ? (
-                  <span className="text-sm text-ink-muted">
-                    Checkpoint not ready yet
-                  </span>
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <ReturnPrompt initialAsk={ask} back={`/paths/${path.pathId}`}>
-        {null}
-      </ReturnPrompt>
+                      <path d="M5 21V4h11l-2 4 2 4H5" />
+                    </svg>
+                    {section.checkpoint === "passed"
+                      ? "Checkpoint passed"
+                      : section.checkpoint === "skipped"
+                        ? "Skipped · no checkpoint"
+                        : section.size === 0
+                          ? "Checkpoint"
+                          : `Checkpoint · Pass ${String(section.passMark)} of ${String(section.size)} ${
+                              after === undefined
+                                ? "to finish the path"
+                                : `to unlock ${after.concepts.join(", ")}`
+                            }`}
+                  </p>
+                  {section.checkpoint === "ready" && path.mine === "active" ? (
+                    <form action={startCheckpointAction}>
+                      <input
+                        type="hidden"
+                        name="sectionId"
+                        value={section.sectionId}
+                      />
+                      <input
+                        type="hidden"
+                        name="back"
+                        value={`/paths/${path.pathId}`}
+                      />
+                      <button
+                        type="submit"
+                        className="cursor-pointer rounded-full bg-ink px-4 py-2 text-sm font-semibold text-page"
+                      >
+                        Take the checkpoint
+                      </button>
+                    </form>
+                  ) : section.checkpoint === "no_questions" ? (
+                    <span className="text-sm text-ink-muted">
+                      Checkpoint not ready yet
+                    </span>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <ReturnPrompt initialAsk={ask} back={`/paths/${path.pathId}`}>
+          {null}
+        </ReturnPrompt>
+      </div>
     </main>
   );
 }
