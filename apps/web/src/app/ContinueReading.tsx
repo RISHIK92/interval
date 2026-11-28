@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { outHref, readHref } from "../server/outbound";
 import type { ContinueCard } from "../server/ports";
 import { continueAction } from "./finish/actions";
@@ -10,13 +11,14 @@ const CONTINUE =
 // Continue cards (§3.2, §5C, Q-P1-40, P1-W5-S03): pinned above the feed. ADR-0058: an
 // article opened and not completed, opened again at its own link; the open counts as
 // continue_clicked, and the return prompt asks about it like any other card.
+// Owner (2026-11-29): only the most recent one; the rest are in the Library's History.
 export function ContinueReading({ cards }: { cards: ContinueCard[] }) {
   if (cards.length === 0) return null;
   return (
     <section aria-label="Continue reading" className="my-6">
       <h2 className="text-section">Continue reading</h2>
       <ul className="mt-3 flex flex-col gap-3">
-        {cards.map((card) => {
+        {cards.slice(0, 1).map((card) => {
           const label = `Continue reading: ${card.articleTitle}`;
           return (
             <li key={card.itemId}>
@@ -72,6 +74,14 @@ export function ContinueReading({ cards }: { cards: ContinueCard[] }) {
           );
         })}
       </ul>
+      {cards.length > 1 ? (
+        <Link
+          href="/library#history"
+          className="mt-2 inline-block text-sm font-semibold text-ink-muted underline-offset-4 hover:underline"
+        >
+          View more
+        </Link>
+      ) : null}
     </section>
   );
 }

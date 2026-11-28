@@ -17,7 +17,7 @@ import {
   sessionReader,
 } from "../server/container";
 import { loadFeed } from "../server/feed";
-import { parseReading, READING_COOKIE } from "../server/reading";
+import { parseReading } from "../server/reading";
 import { BIGINT_ID, type FeedCard } from "../server/ports";
 import { visitId } from "../server/visits";
 import { signOutAction } from "./actions";
@@ -30,7 +30,6 @@ import { ComingLater } from "./ComingLater";
 import { ContinueReading } from "./ContinueReading";
 import { FeedRow } from "./FeedRow";
 import { Greeting } from "./Greeting";
-import { NowReading } from "./NowReading";
 import { ReturnPrompt } from "./ReturnPrompt";
 import { UndoNotInterested } from "./UndoNotInterested";
 import { StartQuiz, ZAP } from "./quiz/StartQuiz";
@@ -119,15 +118,6 @@ export default async function HomePage({
     (await feedback().notInterested(actor.userId, undo))
       ? undo
       : null;
-  // The article opened last (C-22), checked against what exists: the cookie is an id.
-  const reading = parseReading(jar.get(READING_COOKIE)?.value);
-  const [readingTitles, readingNote] =
-    reading === null
-      ? [null, null]
-      : await Promise.all([
-          progress().describe(reading),
-          notes().get(actor.userId, reading),
-        ]);
   // After Yes or Mark done: the article is Completed, and its quiz is offered again
   // (ADR-0058). Only for an article that exists: a forged param says nothing.
   const finishedId = parseReading(
@@ -251,16 +241,9 @@ export default async function HomePage({
           />
         </div>
       </div>
-      {/* The panel steps aside while the prompt asks (owner, 2026-10-26). */}
-      <ReturnPrompt initialAsk={ask}>
-        {reading === null || readingTitles === null ? null : (
-          <NowReading
-            itemId={reading}
-            articleTitle={readingTitles.articleTitle}
-            note={readingNote}
-          />
-        )}
-      </ReturnPrompt>
+      {/* Owner (2026-11-29): no Now reading panel; Continue reading shows what's open,
+        and the reader's Done or the return prompt completes it. */}
+      <ReturnPrompt initialAsk={ask} />
       {finished === null ? null : (
         <div
           role="status"

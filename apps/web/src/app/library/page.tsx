@@ -462,7 +462,11 @@ export default async function LibraryPage({
 
       {/* "History", not "Finished" (owner, 2026-10-26): it lists what you've opened
         or completed (ADR-0058). */}
-      <section aria-label="History" className="lg:order-7 lg:col-span-2">
+      <section
+        id="history"
+        aria-label="History"
+        className="lg:order-7 lg:col-span-2 scroll-mt-6"
+      >
         <h2 className="mb-3 text-section lg:text-[17px]">History</h2>
         <Card className={LIST_CARD}>
           {read.length === 0 ? (

@@ -388,33 +388,15 @@ test("the heading greets by first name before the device picks a line", async ()
   expect(html).toMatch(/<h1[^>]*>Hey, Ada\.<\/h1>/);
 });
 
-// P1-W5-S02: the Now reading panel (C-22) and what comes after a finish. ADR-0058: the
-// article opened last; the cookie is its id (an old "item.moment" one still names it).
-test("Now reading offers Mark article done and Dismiss for the open article", async () => {
+// Owner (2026-11-29): no Now reading panel; Continue reading alone shows what's open.
+test("Home has no Now reading panel, whatever the reading cookie says", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card]));
-  for (const cookie of ["10", "10.1", "10."]) {
-    readingCookie = cookie;
-    describe_.mockResolvedValueOnce({ articleTitle: "Consensus in practice" });
-    const html = await render();
-    expect(describe_).toHaveBeenLastCalledWith("10");
-    expect(html).toMatch(/Now reading<\/p><p[^>]*>Consensus in practice<\/p>/);
-    expect(html).toContain("Mark article done");
-    expect(html).not.toContain("Mark section done");
-    expect(html).not.toContain('name="momentId"');
-    expect(html).toMatch(/<button[^>]*value="dismiss"/);
-  }
-});
-
-test("a reading cookie that names nothing real shows no panel", async () => {
-  current.mockResolvedValue(user);
-  getFeed.mockResolvedValue(feedOf([]));
   readingCookie = "10";
-  expect(await render()).not.toContain("Now reading");
-  readingCookie = "garbage";
-  describe_.mockClear();
-  expect(await render()).not.toContain("Now reading");
-  expect(describe_).not.toHaveBeenCalled();
+  describe_.mockResolvedValue({ articleTitle: "Consensus in practice" });
+  const html = await render();
+  expect(html).not.toContain("Now reading");
+  expect(html).not.toContain("Mark article done");
 });
 
 // ADR-0058: no next section; a completed article says so and offers its quiz again.
@@ -463,6 +445,27 @@ const continuing = {
   estimatedMinutes: 9,
   frameable: false,
 };
+// Owner (2026-11-29): only the most recent unfinished article; the rest are in History.
+test("Continue reading shows one article, then View more opens History", async () => {
+  current.mockResolvedValue(user);
+  getFeed.mockResolvedValue(feedOf([card]));
+  continueCards.mockResolvedValueOnce([
+    continuing,
+    { ...continuing, itemId: "31", articleTitle: "Older open article" },
+  ]);
+  const html = await render();
+  expect(html).toContain("Consensus in practice");
+  expect(html).not.toContain("Older open article");
+  expect(html).toMatch(/<a[^>]*href="\/library#history"[^>]*>View more<\/a>/);
+});
+
+test("with one unfinished article there is no View more", async () => {
+  current.mockResolvedValue(user);
+  getFeed.mockResolvedValue(feedOf([card]));
+  continueCards.mockResolvedValueOnce([continuing]);
+  expect(await render()).not.toContain("View more");
+});
+
 test("continue cards open the article and can be dismissed", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card]));
@@ -546,23 +549,6 @@ test("the feed leaves out articles already in Continue reading", async () => {
   const feed = (await render()).split('aria-label="Your feed"')[1] ?? "";
   expect(feed).toContain("Why consensus");
   expect(feed).not.toContain("Raft again");
-});
-
-// Q-P2-01, P2-W7-S03: a note on what's being read, written from the panel.
-test("Now reading offers a note on the article, filled in when there is one", async () => {
-  current.mockResolvedValue(user);
-  getFeed.mockResolvedValue(feedOf([]));
-  readingCookie = "10";
-  describe_.mockResolvedValueOnce({ articleTitle: "Consensus in practice" });
-  getNote.mockResolvedValueOnce("Terms are epochs");
-  const html = await render();
-  expect(getNote).toHaveBeenCalledWith("u1", "10");
-  expect(html).toContain("Your note");
-  expect(html).toMatch(
-    /<textarea[^>]*name="body"[^>]*>Terms are epochs<\/textarea>/,
-  );
-  expect(html).not.toMatch(/<input[^>]*name="momentId"/);
-  expect(html).toMatch(/<button[^>]*value="delete"/);
 });
 
 // P2-W7-S04: a card shows the user's note on its article.

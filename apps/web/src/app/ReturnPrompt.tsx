@@ -42,7 +42,7 @@ function takeReaderOpen(): Opened | null {
 
 // The return prompt (§5D, Q-P1-32): back on this tab after opening a card, ask once.
 // Card links mark themselves with data-item (ADR-0058: always an article).
-// `children` (the Now reading panel) shows whenever the prompt doesn't. `initialAsk`:
+// `children`, a page's own panel, shows whenever the prompt doesn't. `initialAsk`:
 // the in-app reader just closed (ADR-0018), so the prompt opens at once for it.
 export function ReturnPrompt({
   initialAsk,
@@ -52,7 +52,7 @@ export function ReturnPrompt({
   initialAsk: Opened | null;
   // Where answering leads, when not the feed (the Library, owner 2026-10-26).
   back?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const [state, dispatch] = useReducer(promptState, initialAsk, askingAbout);
   useEffect(() => {
@@ -115,7 +115,7 @@ export function ReturnPrompt({
     };
   }, []);
   const asked = state.prompt;
-  if (asked === null) return children;
+  if (asked === null) return children ?? null;
   return (
     <form
       action={finishAction}
