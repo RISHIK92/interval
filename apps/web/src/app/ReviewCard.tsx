@@ -26,88 +26,59 @@ export function ReviewCard({
   const one = due.length === 1;
   const more = due.length - NAMED;
   return (
-    <article className="h-full">
-      {/* Wide screens (review card redesign, 2026-11): the Review family's ground, a pill
-        naming the card, the count on a raised inner card, the concepts as compact rows,
-        and no picture band. */}
-      <Card className="flex h-full flex-col lg:border-(--review-top) lg:bg-(--review-tint)">
-        <ReviewArt />
-        <div className="flex flex-1 flex-col p-5 lg:gap-3.5 lg:p-[18px]">
-          <p className="text-sm text-ink-muted lg:flex lg:h-7 lg:items-center lg:gap-[7px] lg:self-start lg:rounded-full lg:bg-card lg:pr-[11px] lg:pl-[9px] lg:text-[13px] lg:font-semibold lg:text-(--review-line)">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="hidden size-3.5 lg:block"
-            >
-              <rect
-                x="3"
-                y="7"
-                width="13"
-                height="14"
-                rx="3.5"
-                fill="currentColor"
-                opacity="0.35"
-              />
-              <rect
-                x="8"
-                y="3"
-                width="13"
-                height="14"
-                rx="3.5"
-                fill="currentColor"
-              />
-            </svg>
-            Spaced review
-          </p>
-          <div className="lg:flex lg:flex-col lg:gap-3 lg:rounded-[18px] lg:bg-card lg:p-4">
-            <h2 className="mt-1 text-title lg:mt-0 lg:text-[21px] lg:leading-tight lg:font-semibold lg:tracking-[-0.02em]">
+    // Owner (2026-11-28): a compact card, centred in its slot instead of stretched to
+    // the row, styled as a quiz round about to start.
+    <article className="group flex h-full items-center justify-center">
+      <Card className="w-full max-w-[380px] overflow-hidden border-(--review-top)">
+        <Stage count={due.length} />
+        <div className="flex flex-col gap-3 p-4">
+          <div>
+            <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.02em]">
               Review {one ? "1 concept" : `${String(due.length)} concepts`} ·
               about {reviewMinutes(due.length)} min
             </h2>
-            <p className="mt-3 text-ink lg:mt-0 lg:text-[13px] lg:font-medium lg:text-ink-muted">
+            <p className="mt-1 text-[13px] font-medium text-ink-muted">
               Due for review: can you still recall {one ? "this" : "these"}?
             </p>
           </div>
-          <ol className="mt-3 flex flex-col gap-2 lg:mt-0">
+          {/* Each due concept as a quiz's answer tile. */}
+          <ol className="flex flex-col gap-1.5">
             {due.slice(0, NAMED).map((concept, i) => (
               <li
                 key={concept.name}
-                className="flex items-center gap-3 rounded-2xl border border-hairline px-4 py-3 lg:gap-2.5 lg:rounded-none lg:border-0 lg:p-0"
+                className="flex items-center gap-2.5 rounded-xl border border-hairline bg-(--review-tint) px-2.5 py-2"
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--review-tint) text-sm font-bold text-(--review-line) lg:size-6 lg:bg-card lg:text-xs"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-card text-xs font-bold text-(--review-line)"
                 >
                   {i + 1}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-2.5">
-                  <span className="font-semibold lg:text-sm">
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                  <span className="truncate text-sm font-semibold">
                     {concept.name}
                   </span>
-                  <span className="text-sm text-ink-muted lg:text-[13px] lg:font-semibold lg:text-ink-soft">
+                  <span className="shrink-0 text-xs font-medium text-ink-muted">
                     {recalled(concept.daysSince)}
                   </span>
                 </span>
               </li>
             ))}
           </ol>
-          {more > 0 ? (
-            <p className="mt-2 text-sm text-ink-muted lg:mt-0">
-              and {more} more
-            </p>
-          ) : null}
-          <form
-            action={startReviewAction}
-            className="mt-auto flex pt-4 lg:pt-0"
-          >
+          <form action={startReviewAction} className="flex items-center gap-3">
+            {more > 0 ? (
+              <p className="shrink-0 text-[13px] text-ink-muted">
+                and {more} more
+              </p>
+            ) : null}
             <button
               type="submit"
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 font-semibold text-page lg:h-[50px] lg:text-base"
+              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-page transition-transform motion-safe:active:scale-[0.98]"
             >
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                className="hidden size-[13px] lg:block"
+                className="size-[13px]"
               >
                 <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
               </svg>
@@ -120,34 +91,79 @@ export function ReviewCard({
   );
 }
 
-// Three cards fanned out, the middle one with lines of a question (owner's design,
-// 2026-10-30), in the design system's Review family (cards, memory strength), the
-// feed cards' picture band. Decorative.
-function ReviewArt() {
-  const c = (role: string) => `var(--review-${role})`;
-  const card = (x: number, y: number, turn: number, fill: string) => (
-    <rect
-      x={x - 25}
-      y={y - 28}
-      width="50"
-      height="56"
-      rx="8"
-      fill={fill}
-      transform={`rotate(${String(turn)} ${String(x)} ${String(y)})`}
-    />
-  );
+const DOTS = 10;
+
+// The quiz's stage, in the design system's Review family: the deck of question cards,
+// fanning out on hover, the front one showing how many are due, and a dot per
+// question. Decorative: the heading says the count.
+function Stage({ count }: { count: number }) {
+  const back =
+    "absolute top-1/2 left-1/2 h-[92px] w-[124px] rounded-2xl transition-transform duration-300";
   return (
-    <svg
+    <div
       aria-hidden="true"
-      viewBox="0 0 320 120"
-      className="block h-36 w-full rounded-t-3xl sm:h-44 lg:hidden"
-      style={{ background: c("tint") }}
+      className="relative h-[176px] px-4 pt-3.5"
+      style={{
+        background:
+          "linear-gradient(135deg, var(--review-left), var(--review-right))",
+      }}
     >
-      {card(140, 64, -12, c("top"))}
-      {card(160, 56, 0, c("left"))}
-      <rect x="143" y="40" width="26" height="5" rx="2.5" fill="white" />
-      <rect x="143" y="50" width="18" height="5" rx="2.5" fill="white" />
-      {card(182, 62, 10, c("right"))}
-    </svg>
+      <div className="relative z-10 flex items-center justify-between">
+        <span className="flex h-6 items-center gap-1.5 rounded-full bg-white/18 px-2.5 text-xs font-semibold text-white">
+          <svg viewBox="0 0 24 24" className="size-3">
+            <rect
+              x="3"
+              y="7"
+              width="13"
+              height="14"
+              rx="3.5"
+              fill="currentColor"
+              opacity="0.5"
+            />
+            <rect
+              x="8"
+              y="3"
+              width="13"
+              height="14"
+              rx="3.5"
+              fill="currentColor"
+            />
+          </svg>
+          Spaced review
+        </span>
+        <span className="flex items-center gap-1">
+          {Array.from({ length: Math.min(count, DOTS) }, (_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 rounded-full ${i === 0 ? "w-4 bg-white" : "w-1.5 bg-white/40"}`}
+            />
+          ))}
+          {count > DOTS ? (
+            <span className="ml-0.5 text-[11px] font-bold text-white">
+              +{count - DOTS}
+            </span>
+          ) : null}
+        </span>
+      </div>
+      <span
+        className={`${back} -translate-x-[78%] -translate-y-[38%] -rotate-12 bg-white/25 motion-safe:group-hover:-translate-x-[92%] motion-safe:group-hover:-rotate-[18deg]`}
+      />
+      <span
+        className={`${back} -translate-x-[22%] -translate-y-[38%] rotate-12 bg-white/35 motion-safe:group-hover:-translate-x-[8%] motion-safe:group-hover:rotate-[18deg]`}
+      />
+      <div
+        className={`${back} flex -translate-x-1/2 -translate-y-[38%] flex-col items-center justify-center bg-card shadow-card motion-safe:group-hover:-translate-y-[46%]`}
+      >
+        <span className="text-[10px] font-bold tracking-[0.14em] text-(--review-line)">
+          QUIZ
+        </span>
+        <span className="text-[34px] leading-none font-bold tracking-[-0.03em] text-ink">
+          {count}
+        </span>
+        <span className="text-[11px] font-semibold text-ink-muted">
+          {count === 1 ? "concept due" : "concepts due"}
+        </span>
+      </div>
+    </div>
   );
 }

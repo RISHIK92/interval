@@ -30,10 +30,10 @@ test("two are named, then the rest are counted", () => {
   expect(words(due(1, 1))).not.toContain("more");
 });
 
-// Owner (2026-10-30): the card has the feed cards' shape, with a picture in the design
-// system's Review family, decorative only.
-test("the card leads with a Review-coloured picture, hidden from screen readers", () => {
+// Owner (2026-10-30, 2026-11-28): the card leads with a Review-coloured quiz stage (the
+// deck of question cards), decorative only.
+test("the card leads with a Review-coloured stage, hidden from screen readers", () => {
   const html = renderToStaticMarkup(<ReviewCard due={due(1)} />);
-  expect(html).toMatch(/<svg aria-hidden="true"[^>]*var\(--review-tint\)/);
-  expect(html.indexOf("<svg")).toBeLessThan(html.indexOf("Spaced review"));
+  expect(html).toMatch(/<div aria-hidden="true"[^>]*var\(--review-left\)/);
+  expect(html.indexOf('aria-hidden="true"')).toBeLessThan(html.indexOf("<h2"));
 });
