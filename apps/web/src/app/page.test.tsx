@@ -338,16 +338,13 @@ test("the wide layout's column: streak, path and review live, the battle coming 
   const html = await render();
   const start = html.indexOf('aria-label="At a glance"');
   const column = html.slice(start, html.indexOf("</aside>", start));
-  for (const name of [
-    "No streak yet",
-    "Your path",
-    "Review queue",
-    "Tonight’s battle",
-  ]) {
+  for (const name of ["No streak yet", "Review queue", "Tonight’s battle"]) {
     expect(column).toContain(name);
   }
   // No active path's next step: a link to the paths, claiming nothing.
+  // No path: no "Your path" label (owner, 2026-11-29), only the link to the paths.
   expect(column).toMatch(/href="\/paths"[^]*?See the paths/);
+  expect(column).not.toContain("Your path");
   expect(column.match(/Coming later/g)).toHaveLength(1);
 });
 

@@ -69,7 +69,10 @@ export function ComingLater(props: {
           {PATH}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={LABEL}>Your path</span>
+          {/* With no path to show, no "Your path" label (owner, 2026-11-29). */}
+          {props.path === null ? null : (
+            <span className={LABEL}>Your path</span>
+          )}
           {/* Null also for an active path with nothing next: no claim either way. */}
           <span className={NAME}>
             {props.path === null ? "See the paths" : props.path.pathName}
