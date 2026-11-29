@@ -5,7 +5,7 @@ import { Card } from "./ui/Card";
 // Owner (2026-11-29): the path card takes the review card's size, so the two match
 // in the deck; the height fits the review card with two concepts named.
 export const SAME_AS_REVIEW =
-  "flex w-full max-w-[460px] min-h-[416px] flex-col";
+  "flex w-full max-w-[380px] min-h-[416px] flex-col";
 
 const NAMED = 2; // then "and N more" (owner, 2026-10-30)
 
