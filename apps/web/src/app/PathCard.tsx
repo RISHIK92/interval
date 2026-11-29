@@ -17,7 +17,7 @@ export function PathCard({ next }: { next: PathNext }) {
     <article className="group flex h-full items-center justify-center">
       <Card className="w-full max-w-[380px] overflow-hidden border-(--distributed-systems-top)">
         <Route next={next} />
-        <div className="flex flex-col gap-3 p-4">
+        <div className="flex flex-col gap-4 p-5">
           {next.kind === "reading" ? (
             <>
               <div>
@@ -97,7 +97,7 @@ function Route({ next }: { next: PathNext }) {
   const done = next.kind === "checkpoint";
   return (
     <div
-      className="flex flex-col gap-5 px-4 pt-4 pb-5 text-white"
+      className="flex min-h-[176px] flex-col justify-between gap-5 px-5 pt-5 pb-6 text-white"
       style={{
         background:
           "linear-gradient(135deg, var(--distributed-systems-left), var(--distributed-systems-right))",
