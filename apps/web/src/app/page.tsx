@@ -26,9 +26,7 @@ import { requireUsername } from "./username/gate";
 import { ArticleCard } from "./ArticleCard";
 import { CardControls } from "./CardControls";
 import { ContinueReading } from "./ContinueReading";
-import { cardLabel } from "./articleState";
 import { FeedDeck, type DeckCard } from "./FeedDeck";
-import { coverOf } from "./FeedCardLayout";
 import { Greeting } from "./Greeting";
 import { HomeTiles, ReviewTile } from "./HomeTiles";
 import { ReturnPrompt } from "./ReturnPrompt";
@@ -228,14 +226,10 @@ export default async function HomePage({
       : [
           {
             key: "path",
-            kind: "path" as const,
-            label: "Next in your path",
             title:
               pathNext.kind === "reading"
                 ? pathNext.reading.articleTitle
                 : `Checkpoint · ${pathNext.concepts.join(", ")}`,
-            // The path card's stage.
-            tone: "#0e1530",
             node: <PathCard next={pathNext} />,
           },
         ]),
@@ -244,33 +238,24 @@ export default async function HomePage({
       : [
           {
             key: "book",
-            kind: "book" as const,
-            label: "Next in your book",
             title: bookNext.title,
-            tone: coverOf(null),
             node: <BookCard next={bookNext} />,
           },
         ]),
     ...cards.flatMap((card, index) => [
       {
         key: card.itemId,
-        kind: "article" as const,
-        label: cardLabel(card.state),
         title: card.articleTitle,
-        tone: coverOf(card.topic),
         node: renderCard(card, index),
       },
       ...(index === 0 && due.length > 0
         ? [
             {
               key: "review",
-              kind: "review" as const,
-              label: "Spaced review",
               title:
                 due.length === 1
                   ? "Review 1 concept"
                   : `Review ${String(due.length)} concepts`,
-              tone: "linear-gradient(135deg, var(--review-left), var(--review-right))",
               node: <ReviewCard due={due} />,
             },
           ]

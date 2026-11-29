@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { flipAfterDrag, pose, tabWindow, wheelFlip } from "./FeedDeck";
+import { flipAfterDrag, pose, wheelFlip } from "./FeedDeck";
 
 // Owner's deck design (2026-11-29): the current card upright in front, its neighbours
 // fanned behind it, smaller, tilted and veiled; the rest out of sight.
@@ -40,13 +40,6 @@ test("a drag past a fifth of a step flips one card; a shorter one springs back",
   // Never past either end.
   expect(flipAfterDrag(0, 90, 280, 10)).toBe(0);
   expect(flipAfterDrag(9, -90, 280, 10)).toBe(9);
-});
-
-test("the tab strip shows three tabs around the current card", () => {
-  expect(tabWindow(0, 12)).toEqual([0, 1, 2]);
-  expect(tabWindow(5, 12)).toEqual([4, 5, 6]);
-  expect(tabWindow(11, 12)).toEqual([9, 10, 11]);
-  expect(tabWindow(0, 2)).toEqual([0, 1]);
 });
 
 // Owner (2026-11-29): one trackpad swipe flipped two cards. A swipe goes on sending

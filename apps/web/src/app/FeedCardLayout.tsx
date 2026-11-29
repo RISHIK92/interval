@@ -23,7 +23,7 @@ const PLAY = (
 
 // The cover's ground: the topic's colours, or a neutral one when the source names none.
 // The deck's tab for the card shows the same (owner's deck design, 2026-11-29).
-export const coverOf = (topic: Topic | null): string =>
+const coverOf = (topic: Topic | null): string =>
   topic === null
     ? "linear-gradient(135deg, #3f3f46, #18181b)"
     : `linear-gradient(135deg, var(--${topic}-left), var(--${topic}-right))`;

@@ -11,10 +11,7 @@ import {
 
 export type DeckCard = {
   key: string;
-  kind: "path" | "book" | "article" | "review";
-  label: string; // the tab's line above the title: what kind of card it is
-  title: string;
-  tone: string; // the tab icon's background: the card's own colours
+  title: string; // names the "Show <title>" button on a card behind
   node: ReactNode;
 };
 
@@ -49,10 +46,6 @@ export function flipAfterDrag(
   return Math.max(0, Math.min(count - 1, next));
 }
 
-// Owner (2026-11-29): the deck holds every feed card, so its strip shows this many
-// tabs at a time, a window around the current card.
-const TABS = 3;
-
 // A sideways wheel or trackpad swipe flips one card: past 50 px of travel, then nothing
 // more until the wheel has been quiet for QUIET ms. A trackpad's momentum keeps sending
 // events for a second or more after a swipe; each one extends the wait, so a swipe and
@@ -78,11 +71,6 @@ export function wheelFlip(
   state.sum = 0;
   state.lockedUntil = time + QUIET;
   return flip;
-}
-
-export function tabWindow(at: number, count: number): number[] {
-  const first = Math.max(0, Math.min(at - 1, count - TABS));
-  return Array.from({ length: Math.min(TABS, count) }, (_, i) => first + i);
 }
 
 // The design's geometry, from the table's inner width (inside its 16 px padding on wide
@@ -116,29 +104,10 @@ const icon = (children: ReactNode, size = "size-[18px]") => (
   </svg>
 );
 
-const KIND_ICONS: Record<DeckCard["kind"], ReactNode> = {
-  article: icon(<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" />, "size-[17px]"),
-  review: icon(
-    <>
-      <rect x="3" y="7" width="13" height="13" rx="2" />
-      <path d="M8 4h11a2 2 0 0 1 2 2v11" />
-    </>,
-    "size-[17px]",
-  ),
-  path: icon(
-    <path d="M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16" />,
-    "size-[17px]",
-  ),
-  book: icon(
-    <path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19V5" />,
-    "size-[17px]",
-  ),
-};
-
 // ADR-0019's one card at a time, as the owner's deck (2026-11-29): the current card
 // upright in front, its neighbours fanned behind it. Flip with the arrows, a drag or
-// swipe, a sideways wheel, ← → (Home, End) on the focused deck, a click on a neighbour
-// or a tab. Cards behind are inert: only the front one's links and buttons can be
+// swipe, a sideways wheel, ← → (Home, End) on the focused deck, or a click on a
+// neighbour. Cards behind are inert: only the front one's links and buttons can be
 // reached. With reduced motion the cards swap at once.
 export function FeedDeck({
   cards,
@@ -339,7 +308,7 @@ export function FeedDeck({
                       className={`pointer-events-none absolute inset-0 rounded-3xl bg-well ${drag === null ? "motion-safe:transition-opacity motion-safe:duration-400" : ""}`}
                       style={{ opacity: place.veil }}
                     />
-                    {/* A click brings it forward; the tabs do the same by keyboard. */}
+                    {/* A click brings it forward; the arrows and ← → do the same by keyboard. */}
                     <button
                       type="button"
                       tabIndex={-1}
@@ -356,54 +325,12 @@ export function FeedDeck({
           })}
         </ul>
       </div>
+      {/* Owner (2026-11-29): no tab strip under the deck; the hint stays, for screen
+        readers only. */}
       {count > 1 ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:col-span-2">
-          <div
-            role="group"
-            aria-label="Jump to a card"
-            className="flex min-w-0 flex-[999_1_480px] flex-wrap gap-2"
-          >
-            {tabWindow(at, count).map((index) => {
-              const card = cards[index];
-              if (card === undefined) return null;
-              const current = index === at;
-              return (
-                <button
-                  key={card.key}
-                  type="button"
-                  aria-current={current ? "true" : undefined}
-                  onClick={() => {
-                    go(index);
-                  }}
-                  className={`flex min-h-14 min-w-0 flex-[1_1_160px] cursor-pointer items-center gap-2.5 rounded-2xl border-[1.5px] py-2 pr-3 pl-2 text-left motion-safe:transition-colors ${current ? "border-ink bg-card" : "border-hairline"}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] text-white"
-                    style={{ background: card.tone }}
-                  >
-                    {KIND_ICONS[card.kind]}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold text-ink-muted">
-                      {card.label}
-                    </span>
-                    <span className="block truncate text-sm font-semibold">
-                      {card.title}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p
-            id="deck-hint"
-            className="flex flex-[1_1_240px] items-center gap-2 text-[13px] text-ink-muted"
-          >
-            {icon(<path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18" />, "size-4")}
-            Drag, swipe or use ← → to flip
-          </p>
-        </div>
+        <p id="deck-hint" className="sr-only">
+          Drag, swipe or use ← → to flip
+        </p>
       ) : null}
       <div className="lg:col-start-2 lg:row-start-2">{beside}</div>
     </section>

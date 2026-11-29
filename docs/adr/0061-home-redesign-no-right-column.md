@@ -19,8 +19,8 @@ On 2026-11-29 the owner supplied a redesigned web Home (design "Web · Home, red
 
 ### A. The deck (the owner's design)
 
-- "Up next for you" with "N of M" and arrows over a deck: the current card upright in front, its neighbours fanned and tilted behind it (inert; clicking one brings it forward). Flip by the arrows, a drag or swipe, ← → (Home, End), a sideways wheel, or a tab.
-- A tab strip under the deck (a window of 3 tabs following the current card) with the hint "Drag, swipe or use ← → to flip"; no dots.
+- "Up next for you" with "N of M" and arrows over a deck: the current card upright in front, its neighbours fanned and tilted behind it (inert; clicking one brings it forward). Flip by the arrows, a drag or swipe, ← → (Home, End), or a sideways wheel.
+- No tab strip or dots under the deck (the design's strip was removed by the owner the same day); the hint "Drag, swipe or use ← → to flip" stays for screen readers.
 - Article cards are the vertical ticket (cover on top). The path and review cards keep their designs.
 - The path, daily challenge and "Coming later · Tonight's battle" tiles in a column beside the deck; Continue reading (View all, Continue, ×) and the review tile under it. No right-hand column.
 - Pros: what the owner designed; the column's content is all still on Home.

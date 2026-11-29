@@ -229,13 +229,8 @@ test("a card shows its reading time, and Continue reading once opened", async ()
     ]),
   );
   const html = await render();
-  // The cards only: the deck's tabs name each card's state too (owner's deck design,
-  // 2026-11-29).
   const words = html
-    .slice(
-      html.indexOf('aria-label="Your feed"'),
-      html.indexOf('aria-label="Jump to a card"'),
-    )
+    .slice(html.indexOf('aria-label="Your feed"'))
     .replace(/<[^>]+>/g, "|");
   expect(words).toContain("|2 min read||Continue reading|");
   expect(words).toContain("|Length unknown|");
@@ -414,10 +409,9 @@ test("the path tile names the path and its next reading", async () => {
   );
 });
 
-// Owner's deck design (2026-11-29): the deck has a heading, a counter and arrows, and
-// a tab per card under it, saying what kind of card it is and its title, with a hint
-// on how to flip. The server renders the first card as current.
-test("the deck is headed Up next for you, with a counter, arrows and a tab per card", async () => {
+// Owner's deck design (2026-11-29): the deck has a heading, a counter and arrows. The
+// owner removed the tab strip under it the same day; the hint stays for screen readers.
+test("the deck is headed Up next for you, with a counter and arrows, and no tabs", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(
     feedOf([
@@ -435,45 +429,11 @@ test("the deck is headed Up next for you, with a counter, arrows and a tab per c
   expect(html).toMatch(
     /<button type="button" aria-label="Next card"(?! disabled)/,
   );
-  const strip = html.slice(html.indexOf('aria-label="Jump to a card"'));
-  const tabs = (strip.match(/<button[^]*?<\/button>/g) ?? []).map((tab) =>
-    tab
-      .replace(/<[^>]+>/g, "|")
-      .split("|")
-      .filter(Boolean)
-      .join(" / "),
+  expect(html).not.toContain('aria-label="Jump to a card"');
+  expect(html).toMatch(
+    /<p id="deck-hint" class="sr-only">Drag, swipe or use ← → to flip<\/p>/,
   );
-  expect(tabs.slice(0, 3)).toEqual([
-    "Picked for you / Why consensus",
-    "Continue reading / Raft",
-    "Picked for you / Paxos",
-  ]);
-  expect(strip).toMatch(
-    /^aria-label="Jump to a card"[^>]*><button type="button" aria-current="true"/,
-  );
-  expect(html.replace(/<[^>]+>/g, "")).toContain(
-    "Drag, swipe or use ← → to flip",
-  );
-  // The tabs replace the dots.
   expect(html).not.toContain('aria-label="Choose a card"');
-});
-
-// Owner (2026-11-29): the deck holds every feed card; the strip shows three tabs at a
-// time, a window that follows the current card. The counter still names every card.
-test("a long deck shows three tabs, from the current card", async () => {
-  current.mockResolvedValue(user);
-  getFeed.mockResolvedValue(
-    feedOf(Array.from({ length: 12 }, (_, i) => other(String(40 + i)))),
-  );
-  const html = await render();
-  expect(html).toMatch(/<span aria-live="polite"[^>]*>1 of 12<\/span>/);
-  expect(html.match(/<li /g)).toHaveLength(12);
-  const strip = html.slice(html.indexOf('aria-label="Jump to a card"'));
-  const group = strip.slice(0, strip.indexOf("</div>"));
-  expect(group.match(/<button /g)).toHaveLength(3);
-  expect(group).toContain("Article 40");
-  expect(group).toContain("Article 42");
-  expect(group).not.toContain("Article 43");
 });
 
 // ADR-0019: the server says a plain hello by first name; the device picks the line.
@@ -848,10 +808,10 @@ test("the path's next reading is the first card, saying why, as a path open", as
   expect(html).toContain("item=11&amp;pos=2");
   // The tiles under the row (owner's design, 2026-11-29) link the review queue, then
   // the path, both live.
-  // Owner's deck design (2026-11-29): the tiles beside the deck, after its tabs.
+  // Owner's deck design (2026-11-29): the tiles beside the deck, after it.
   const review = html.slice(html.indexOf('href="/library#review-queue"'));
   expect(review).toMatch(/^href="\/library#review-queue"[^]*?Nothing due/);
-  const tiles = html.slice(html.indexOf('aria-label="Jump to a card"'));
+  const tiles = html.slice(html.indexOf('id="deck-hint"'));
   expect(tiles).toMatch(/href="\/paths\/6"[^]*?Your path[^]*?Replication/);
   expect(tiles).not.toMatch(/Your path<\/span><span[^>]*>Coming later/);
 });
@@ -994,7 +954,7 @@ test("there is no Also fits grid; the review is in the feed and the challenge a 
   expect(review).not.toMatch(/^[^>]*lg:hidden/);
   const row = html.slice(
     html.indexOf('aria-label="Your feed"'),
-    html.indexOf('aria-label="Jump to a card"'),
+    html.indexOf('id="deck-hint"'),
   );
   expect(row).toContain("Review 1 concept");
   expect(row).not.toContain("Start today&#x27;s challenge");
