@@ -4,7 +4,6 @@ import { LEVEL_NAMES, TOPIC_NAMES } from "./ChoicesFields";
 import type { FeedCard } from "../server/ports";
 import { AiBox } from "./ui/AiBox";
 import { Card } from "./ui/Card";
-import { TopicArt } from "./ui/TopicArt";
 
 // A feed card (design screen 2, ADR-0019): every card has the hero's shape, one at a
 // time in Home's sideways row, with its topic's picture when the source names one.
@@ -80,32 +79,52 @@ export function FeedCardLayout({
   ].filter((label) => label !== null);
   return (
     // Owner (2026-11-29): a compact reading ticket, centred in its slot like the review
-    // and path cards. The topic's picture is the ticket, a perforated line tears it
-    // from the stub, and the stub's facts are chips. No text is added: what a screen
-    // reader hears, and in what order, is unchanged.
+    // and path cards. The cover is the ticket, a perforated line tears it from the
+    // stub, and the stub's facts are chips. No text is added: what a screen reader
+    // hears, and in what order, is unchanged.
     <article className="flex h-full items-center justify-center">
-      <Card className="flex w-full max-w-[440px] flex-col">
-        {topic === null ? null : (
-          <>
-            <TopicArt
-              topic={topic}
-              className="block h-40 w-full rounded-t-3xl px-[10%] py-6"
+      <Card className="relative flex w-full max-w-[440px] flex-col">
+        {/* The cover: the source and the title, large, on the topic's colours (a
+          neutral ground when the source names none), over a dot grid. */}
+        <div
+          className="relative flex min-h-44 flex-col justify-end gap-2 overflow-hidden rounded-t-3xl px-5 pt-5 pb-6 text-white"
+          style={{
+            background:
+              topic === null
+                ? "linear-gradient(135deg, #3f3f46, #18181b)"
+                : `linear-gradient(135deg, var(--${topic}-left), var(--${topic}-right))`,
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 opacity-25 [background-image:radial-gradient(white_1px,transparent_1.5px)] [background-size:14px_14px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]"
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="absolute -top-4 right-2 size-28 text-white/15"
+          >
+            <path
+              d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"
+              fill="currentColor"
             />
-            <div aria-hidden="true" className="relative h-0">
-              <span className="absolute top-0 -left-px size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-page [clip-path:inset(0_0_0_50%)]" />
-              <span className="absolute top-0 -right-px size-7 translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-page [clip-path:inset(0_50%_0_0)]" />
-              <span className="absolute inset-x-6 top-0 border-t-2 border-dashed border-hairline" />
-            </div>
-          </>
-        )}
-        <div className="flex flex-col p-5">
-          <p className="text-xs font-semibold tracking-[0.08em] text-ink-muted uppercase">
+          </svg>
+          <p className="relative text-xs font-semibold tracking-[0.08em] text-white/80 uppercase">
             {attribution}
           </p>
-          <h2 className="mt-1.5 text-[21px] leading-tight font-semibold tracking-[-0.02em]">
+          <h2 className="relative line-clamp-3 text-[23px] leading-[1.15] font-bold tracking-[-0.02em] text-balance">
             {title}
           </h2>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        </div>
+        {/* The tear line, dotted (a dashed border marks AI text, AI-1), with its notches
+          cut into the card's edges. */}
+        <div aria-hidden="true" className="relative h-0">
+          <span className="absolute top-0 -left-px size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-page [clip-path:inset(0_0_0_50%)]" />
+          <span className="absolute top-0 -right-px size-7 translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-page [clip-path:inset(0_50%_0_0)]" />
+          <span className="absolute inset-x-6 -top-2.5 border-t-[3px] border-dotted border-white/60" />
+        </div>
+        <div className="flex flex-col p-5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <p className="inline-flex h-7 items-center gap-1.5 rounded-full bg-well px-3 text-[13px] font-semibold text-ink-soft">
               <svg
                 aria-hidden="true"
@@ -122,7 +141,9 @@ export function FeedCardLayout({
               {length}
             </p>
             {state === null ? null : (
-              <p className="inline-flex h-7 items-center gap-1.5 rounded-full bg-go-text/12 px-3 text-[13px] font-semibold text-go-text before:size-1.5 before:rounded-full before:bg-current">
+              // Shown at the cover's top left (owner, 2026-11-29); read after the
+              // length, as before.
+              <p className="absolute top-4 left-5 z-10 inline-flex h-7 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-go-text shadow-sm before:size-1.5 before:rounded-full before:bg-current">
                 {state}
               </p>
             )}
