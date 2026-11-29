@@ -6,22 +6,22 @@ import { Card } from "./ui/Card";
 
 const BUTTON =
   "inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-page transition-transform motion-safe:active:scale-[0.98]";
-const META = "text-[13px] font-medium text-ink-muted";
+const META = "text-sm font-medium text-ink-muted";
 
 // P2-W10-S06 (REC-1, Q-P2-27): the active path's next step, the feed's first card.
-// Like every card, it says why it's here (§5B). Owner (2026-11-29): compact and
-// centred in its slot, like the review card, on a stage showing the route: the
-// section's readings as stops, this one lit, and the checkpoint's flag at the end.
+// Like every card, it says why it's here (§5B). Owner (2026-11-29): centred in its
+// slot, on a stage showing the route: the section's readings as stops, this one lit,
+// and the checkpoint's flag at the end; taller and wider in the deck (owner, same day).
 export function PathCard({ next }: { next: PathNext }) {
   return (
     <article className="group flex h-full items-center justify-center">
-      <Card className="w-full max-w-[380px] overflow-hidden border-(--distributed-systems-top)">
+      <Card className="w-full max-w-[460px] overflow-hidden border-(--distributed-systems-top)">
         <Route next={next} />
-        <div className="flex flex-col gap-4 p-5">
+        <div className="flex flex-col gap-5 p-6">
           {next.kind === "reading" ? (
             <>
               <div>
-                <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.02em]">
+                <h2 className="text-[23px] leading-tight font-semibold tracking-[-0.02em]">
                   {next.reading.articleTitle}
                 </h2>
                 <p className={`mt-1 ${META}`}>
@@ -62,7 +62,7 @@ export function PathCard({ next }: { next: PathNext }) {
           ) : (
             <>
               <div>
-                <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.02em]">
+                <h2 className="text-[23px] leading-tight font-semibold tracking-[-0.02em]">
                   Checkpoint · {next.concepts.join(", ")}
                 </h2>
                 <p className={`mt-1 ${META}`}>
@@ -88,11 +88,11 @@ export function PathCard({ next }: { next: PathNext }) {
 }
 
 const STOPS = 8;
-// The line's course across the stage (viewBox 340 × 120): a gentle S.
+// The line's course across the stage (viewBox 340 × 170): a gentle S.
 const X0 = 24;
 const X1 = 312;
 const lineY = (x: number) =>
-  70 + 20 * Math.sin(((x - X0) / (X1 - X0)) * 2 * Math.PI);
+  100 + 30 * Math.sin(((x - X0) / (X1 - X0)) * 2 * Math.PI);
 const course = (from: number, to: number) => {
   const points: string[] = [];
   for (let x = from; x <= to; x += 4)
@@ -114,7 +114,7 @@ function Route({ next }: { next: PathNext }) {
   const stations = Array.from({ length: total }, (_, i) => X0 + i * step);
   const here = done ? X1 : (stations[at] ?? X0);
   return (
-    <div className="relative overflow-hidden bg-[#0e1530] px-4 pt-4 text-white">
+    <div className="relative overflow-hidden bg-[#0e1530] px-6 pt-6 pb-2 text-white">
       <span
         aria-hidden="true"
         className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:22px_22px]"
@@ -135,7 +135,7 @@ function Route({ next }: { next: PathNext }) {
       </p>
       <svg
         aria-hidden="true"
-        viewBox="0 0 340 120"
+        viewBox="0 0 340 170"
         className="relative -mx-1 mt-1 block w-[calc(100%+0.5rem)]"
       >
         {/* Ahead: the line dimmed; behind: lit. */}

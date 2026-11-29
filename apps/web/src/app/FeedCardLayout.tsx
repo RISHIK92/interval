@@ -93,7 +93,7 @@ export function FeedCardLayout({
     // a card in the deck; phones keep the shorter cover (owner, 2026-11-29), wide
     // screens the design's taller one.
     <article className="flex h-full items-center justify-center">
-      <Card className="relative flex w-full max-w-[460px] flex-col">
+      <Card className="relative flex w-full max-w-[520px] flex-col">
         {/* The cover: the source and the title, large, on the topic's colours (a
           neutral ground when the source names none), over a dot grid. Its top padding
           clears the state chip, so a wrapped title never runs under it. */}

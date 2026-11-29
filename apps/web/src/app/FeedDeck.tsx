@@ -59,12 +59,12 @@ export function tabWindow(at: number, count: number): number[] {
 }
 
 // The design's geometry, from the table's inner width (inside its 16 px padding on wide
-// screens): cards up to 460 px wide (owner, 2026-11-29; the design had 380) and 72 px
+// screens): cards up to 520 px wide (owner, 2026-11-29; the design had 380) and 72 px
 // narrower than the table, and the step between neighbours from the room either side.
 // Phones take the 120 px floor, and their cards nearly fill the table, so the
 // neighbours only peek out.
 const PADDING = 16;
-const CARD_MAX = 460;
+const CARD_MAX = 520;
 const geometry = (inner: number) => {
   const table = inner + 2 * PADDING;
   const card = Math.min(CARD_MAX, table - 72);
@@ -295,7 +295,7 @@ export function FeedDeck({
             return (
               <li
                 key={card.key}
-                className={`relative col-start-1 row-start-1 w-[min(460px,calc(100%-16px))] lg:w-[min(460px,calc(100%-40px))] origin-bottom self-center justify-self-center ${motion} ${Math.abs(offset) > 2.5 ? "invisible" : ""}`}
+                className={`relative col-start-1 row-start-1 w-[min(520px,calc(100%-16px))] lg:w-[min(520px,calc(100%-40px))] origin-bottom self-center justify-self-center ${motion} ${Math.abs(offset) > 2.5 ? "invisible" : ""}`}
                 style={{
                   transform: `translate(${String(place.x)}px, ${String(place.y)}px) rotate(${String(place.rotate)}deg) scale(${String(place.scale)})`,
                   opacity: place.opacity,
