@@ -29,7 +29,7 @@ export function ReviewCard({
     // Owner (2026-11-28): a compact card, centred in its slot instead of stretched to
     // the row, styled as a quiz round about to start.
     <article className="group flex h-full items-center justify-center">
-      <Card className="w-full max-w-[380px] overflow-hidden border-(--review-top)">
+      <Card className="w-full max-w-[460px] overflow-hidden border-(--review-top)">
         <Stage count={due.length} />
         <div className="flex flex-col gap-3 p-4">
           <div>
