@@ -27,7 +27,9 @@ export function ArticleCard({
       length={
         minutes === null ? "Length unknown" : `${String(minutes)} min read`
       }
-      state={stateLabel(card.state)}
+      // Owner's design (2026-11-29): an unread article says it was picked for you, in
+      // the place an opened one shows its state.
+      state={stateLabel(card.state) ?? "Picked for you"}
       reasons={card.reasons}
       projectNote={card.projectNote}
       read={{

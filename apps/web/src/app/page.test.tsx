@@ -330,25 +330,28 @@ test("every card is full size in one sideways feed", async () => {
   expect(feed).not.toContain("size-9");
 });
 
-// ADR-0019: the design's right column; the battle stays greyed until it exists. The
-// daily challenge's streak (Q-P3-07) is live since Phase 3.
-test("the wide layout's column: streak, path and review live, the battle coming later", async () => {
+// Owner's design (2026-11-29): no right rail on Home; what ADR-0019's column held is
+// under the row, as tiles. The battle stays greyed until it exists, with no reminder.
+test("no right rail: the path, review, challenge and battle are tiles under the row", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card]));
   const html = await render();
-  const start = html.indexOf('aria-label="At a glance"');
-  const column = html.slice(start, html.indexOf("</aside>", start));
+  expect(html).not.toContain('aria-label="At a glance"');
+  expect(html).not.toContain("<aside");
+  const below = html.slice(html.indexOf('aria-label="Your feed"'));
   for (const name of ["No streak yet", "Review queue", "Tonight’s battle"]) {
-    expect(column).toContain(name);
+    expect(below).toContain(name);
   }
   // No active path's next step: a link to the paths, claiming nothing.
   // No path: no "Your path" label (owner, 2026-11-29), only the link to the paths.
-  expect(column).toMatch(/href="\/paths"[^]*?See the paths/);
-  expect(column).not.toContain("Your path");
-  expect(column.match(/Coming later/g)).toHaveLength(1);
+  expect(below).toMatch(/href="\/paths"[^]*?See the paths/);
+  expect(html).not.toContain("Your path");
+  expect(below).toMatch(/href="\/library#review-queue"[^]*?Nothing due/);
+  expect(html.match(/Coming later/g)).toHaveLength(1);
+  expect(html).not.toContain("Remind me");
 });
 
-test("the column names the streak and how many concepts are fading", async () => {
+test("the tiles name the streak, its days this week, and how many concepts are fading", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card]));
   dailyStatus.mockResolvedValueOnce({
@@ -361,13 +364,73 @@ test("the column names the streak and how many concepts are fading", async () =>
     { conceptId: "c3", name: "Raft", daysSince: 1 },
   ]);
   const html = await render();
-  const start = html.indexOf('aria-label="At a glance"');
-  const column = html
-    .slice(start, html.indexOf("</aside>", start))
+  const below = html
+    .slice(html.indexOf('aria-label="Your feed"'))
     .replace(/<[^>]+>/g, "|");
-  expect(column).toContain("5-day streak");
-  expect(column).toContain("3 concepts are fading");
-  expect(column).toContain("Review now · about 1 min");
+  expect(below).toContain("5-day streak");
+  expect(below).toContain("3 concepts are fading");
+  expect(below).toContain("Review now · about 1 min");
+  // A dot a day for the week, the streak's days filled.
+  const week =
+    /<span aria-hidden="true" data-week[^>]*>(.*?)<\/span><\/div>/.exec(html);
+  expect(week?.[1]?.match(/<span/g)).toHaveLength(7);
+  expect(week?.[1]?.match(/data-kept/g)).toHaveLength(5);
+});
+
+// The path tile names the active path and its next step.
+test("the path tile names the path and its next reading", async () => {
+  current.mockResolvedValue(user);
+  getFeed.mockResolvedValue(feedOf([card]));
+  pathNext.mockResolvedValueOnce({
+    kind: "reading",
+    pathId: "6",
+    pathName: "Scaling and Partitioning",
+    sectionId: "3",
+    concepts: ["Leader election"],
+    n: 1,
+    of: 3,
+    mastered: false,
+    reading: { ...reading, articleTitle: "A secure web gateway" },
+  });
+  const html = await render();
+  const below = html.slice(html.indexOf('aria-label="Your feed"'));
+  expect(below).toMatch(
+    /<a[^>]*href="\/paths\/6"[^>]*>(?:(?!<\/a>)[^])*Your path(?:(?!<\/a>)[^])*Scaling and Partitioning(?:(?!<\/a>)[^])*Next: A secure web gateway/,
+  );
+});
+
+// Owner's design (2026-11-29): the row has a heading, a counter and arrows, and a dot
+// per card under it. The server renders the first card as current.
+test("the row is headed Up next for you, with a counter, arrows and a dot per card", async () => {
+  current.mockResolvedValue(user);
+  getFeed.mockResolvedValue(feedOf([card, other("11"), other("12")]));
+  const html = await render();
+  expect(html).toMatch(/<h2[^>]*>Up next for you<\/h2>/);
+  expect(html).toMatch(/<span aria-live="polite"[^>]*>1 of 3<\/span>/);
+  expect(html).toMatch(
+    /<button type="button" aria-label="Previous card" disabled=""/,
+  );
+  expect(html).toMatch(
+    /<button type="button" aria-label="Next card"(?! disabled)/,
+  );
+  const dots = html.match(/aria-label="Card \d of 3"/g);
+  expect(dots).toHaveLength(3);
+  expect(html).toMatch(/aria-label="Card 1 of 3" aria-current="true"/);
+});
+
+// Owner (2026-11-29): a long feed shows at most seven dots, a window that follows the
+// current card; the counter still names every card.
+test("a long row shows seven dots, from the current card", async () => {
+  current.mockResolvedValue(user);
+  getFeed.mockResolvedValue(
+    feedOf(Array.from({ length: 12 }, (_, i) => other(String(40 + i)))),
+  );
+  const html = await render();
+  expect(html).toMatch(/<span aria-live="polite"[^>]*>1 of 12<\/span>/);
+  const dots = html.match(/aria-label="Card \d+ of 12"/g);
+  expect(dots).toEqual(
+    [1, 2, 3, 4, 5, 6, 7].map((n) => `aria-label="Card ${String(n)} of 12"`),
+  );
 });
 
 // ADR-0019: the server says a plain hello by first name; the device picks the line.
@@ -383,6 +446,8 @@ test("the heading greets by first name before the device picks a line", async ()
   });
   const html = await render();
   expect(html).toMatch(/<h1[^>]*>Hey, Ada\.<\/h1>/);
+  // Owner's design (2026-11-29): the line under it.
+  expect(html).toContain("Here’s what’s next for you, Ada.");
 });
 
 // Owner (2026-11-29): no Now reading panel; Continue reading alone shows what's open.
@@ -443,7 +508,8 @@ const continuing = {
   frameable: false,
 };
 // Owner (2026-11-29): only the most recent unfinished article; the rest are in History.
-test("Continue reading shows one article, then View more opens History", async () => {
+// Owner's design (2026-11-29): under the row, and View all opens History.
+test("Continue reading shows one article under the row, then View all opens History", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card]));
   continueCards.mockResolvedValueOnce([
@@ -453,14 +519,17 @@ test("Continue reading shows one article, then View more opens History", async (
   const html = await render();
   expect(html).toContain("Consensus in practice");
   expect(html).not.toContain("Older open article");
-  expect(html).toMatch(/<a[^>]*href="\/library#history"[^>]*>View more<\/a>/);
+  expect(html).toMatch(/<a[^>]*href="\/library#history"[^>]*>View all<\/a>/);
+  expect(html.indexOf('aria-label="Your feed"')).toBeLessThan(
+    html.indexOf("Continue reading: Consensus in practice"),
+  );
 });
 
-test("with one unfinished article there is no View more", async () => {
+test("with one unfinished article there is no View all", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card]));
   continueCards.mockResolvedValueOnce([continuing]);
-  expect(await render()).not.toContain("View more");
+  expect(await render()).not.toContain("View all");
 });
 
 test("continue cards open the article and can be dismissed", async () => {
@@ -631,8 +700,9 @@ test("with nothing due, the feed has no review card", async () => {
   expect(await render()).not.toContain("Due for review");
 });
 
-// P3-W13-S05 (§6.1): today's challenge is a card while it's still to play.
-test("today's challenge is a card, saying why, until it's played", async () => {
+// P3-W13-S05 (§6.1): today's challenge can be started from Home while it's still to
+// play. Owner's design (2026-11-29): from its tile under the row, not a card in it.
+test("today's challenge starts from its tile until it's played", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card, other("11")]));
   dailyStatus.mockResolvedValueOnce({
@@ -642,10 +712,17 @@ test("today's challenge is a card, saying why, until it's played", async () => {
   const html = await render();
   expect(dailyStatus).toHaveBeenCalledWith("u1");
   expect(can).toHaveBeenCalledWith("u1", "play.daily");
-  expect(html).toContain("Today&#x27;s 5 questions · 2 minutes");
-  expect(html).toContain("The same set for everyone today, one attempt.");
-  expect(html).toContain("Keep your 3-day streak.");
-  expect(html).toContain("Start today&#x27;s challenge");
+  const tile = (page: string) => {
+    const start = page.indexOf('aria-labelledby="daily-challenge"');
+    return start === -1
+      ? ""
+      : page.slice(start, page.indexOf("</section>", start));
+  };
+  expect(tile(html)).toContain("Daily challenge");
+  expect(tile(html)).toContain("3-day streak");
+  expect(tile(html)).toMatch(
+    /<form[^>]*>(?:(?!<\/form>)[^])*<button type="submit" aria-label="Start today&#x27;s challenge"[^>]*>Start<\/button>/,
+  );
   // The ranked cards keep their positions.
   expect(html).toContain("item=11&amp;pos=2");
   for (const today of [
@@ -656,11 +733,17 @@ test("today's challenge is a card, saying why, until it's played", async () => {
       today,
       streak: { days: 0, freezes: 0 },
     });
-    expect(await render()).not.toContain("Today&#x27;s 5 questions");
+    const later = await render();
+    expect(later).toContain("Daily challenge");
+    expect(later).not.toContain("Start today&#x27;s challenge");
+    // Still a way to Play, as the column's tile was.
+    expect(later).toMatch(
+      /<a[^>]*href="\/play"[^>]*>(?:(?!<\/a>)[^])*Daily challenge/,
+    );
   }
 });
 
-test("a plan without the daily challenge shows no card for it", async () => {
+test("a plan without the daily challenge shows no tile for it", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([]));
   dailyStatus.mockResolvedValueOnce({
@@ -670,7 +753,9 @@ test("a plan without the daily challenge shows no card for it", async () => {
   can.mockImplementation((_user, capability) =>
     Promise.resolve(capability !== "play.daily"),
   );
-  expect(await render()).not.toContain("Today&#x27;s 5 questions");
+  const html = await render();
+  expect(html).not.toContain("Daily challenge");
+  expect(html).not.toContain("Start today&#x27;s challenge");
 });
 
 // P2-W10-S06 (REC-1, Q-P2-27): the active path's next step is the first card.
@@ -715,11 +800,12 @@ test("the path's next reading is the first card, saying why, as a path open", as
   expect(html).toContain('href="/read/50?from=path&amp;path=6"');
   // The ranked cards keep their positions.
   expect(html).toContain("item=11&amp;pos=2");
-  // The right rail links the path, and the review queue, now both live.
-  const rail = html.slice(html.indexOf('aria-label="At a glance"'));
-  expect(rail).toMatch(/href="\/paths\/6"[^]*?Your path[^]*?Replication/);
-  expect(rail).toMatch(/href="\/library#review-queue"[^]*?Nothing due/);
-  expect(rail).not.toMatch(/Your path<\/span><span[^>]*>Coming later/);
+  // The tiles under the row (owner's design, 2026-11-29) link the review queue, then
+  // the path, both live.
+  const tiles = html.slice(html.indexOf('href="/library#review-queue"'));
+  expect(tiles).toMatch(/^href="\/library#review-queue"[^]*?Nothing due/);
+  expect(tiles).toMatch(/href="\/paths\/6"[^]*?Your path[^]*?Replication/);
+  expect(tiles).not.toMatch(/Your path<\/span><span[^>]*>Coming later/);
 });
 
 test("a checkpoint ready to take is the first card; none without a next step", async () => {
@@ -837,8 +923,9 @@ test("a guest is sent to sign up before anything is read", async () => {
 });
 
 // ADR-0058: Also fits sized its cards to the break; with no break length it is gone,
-// and the challenge and the review stay in the sideways feed on every screen.
-test("there is no Also fits grid; the challenge and the review are in the feed everywhere", async () => {
+// and the review stays in the sideways feed on every screen. Owner's design
+// (2026-11-29): the challenge is a tile under the row, on every screen too.
+test("there is no Also fits grid; the review is in the feed and the challenge a tile, everywhere", async () => {
   current.mockResolvedValue(user);
   // An earlier test leaves a plan without the challenge in place.
   can.mockImplementation(() => Promise.resolve(true));
@@ -857,7 +944,13 @@ test("there is no Also fits grid; the challenge and the review are in the feed e
   const review = items.find((li) => li.includes("Review 1 concept"));
   expect(review).toBeDefined();
   expect(review).not.toMatch(/^[^>]*lg:hidden/);
-  const daily = items.find((li) => li.includes("Start today&#x27;s challenge"));
-  expect(daily).toBeDefined();
-  expect(daily).not.toMatch(/^[^>]*lg:hidden/);
+  const row = html.slice(
+    html.indexOf('aria-label="Your feed"'),
+    html.indexOf('href="/library#review-queue"'),
+  );
+  expect(row).toContain("Review 1 concept");
+  expect(row).not.toContain("Start today&#x27;s challenge");
+  const daily = html.slice(html.indexOf('aria-labelledby="daily-challenge"'));
+  expect(daily).toContain("Start today&#x27;s challenge");
+  expect(daily).not.toMatch(/^[^>]*(?:lg:)?hidden/);
 });

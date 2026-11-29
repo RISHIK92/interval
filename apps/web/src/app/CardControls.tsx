@@ -5,6 +5,10 @@ import { StartQuiz, ZAP } from "./quiz/StartQuiz";
 // Round icon buttons beside the card's pill (design screen 2).
 const ROUND =
   "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline bg-page text-ink lg:size-[50px] lg:border-[1.5px] lg:border-hairline-strong lg:bg-transparent";
+// Owner (2026-11-29): an icon button names itself on hover or focus. The visible label
+// is for sighted users; screen readers already hear the button's own name.
+const TIP =
+  "pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 rounded-lg bg-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-page opacity-0 transition-opacity";
 const MENU_ITEM =
   "w-full rounded-xl px-3 py-2 text-left hover:bg-well focus-visible:bg-well";
 
@@ -44,24 +48,32 @@ export function CardControls({
   return (
     <div className="flex shrink-0 items-center gap-2">
       {!testable ? null : (
-        <StartQuiz
-          itemId={itemId}
-          back="/"
-          label={`Quiz me: ${title}`}
-          className={ROUND}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
+        <span className="group/tip relative inline-flex">
+          <StartQuiz
+            itemId={itemId}
+            back="/"
+            label={`Quiz me: ${title}`}
+            className={ROUND}
           >
-            <path d={ZAP} />
-          </svg>
-        </StartQuiz>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            >
+              <path d={ZAP} />
+            </svg>
+          </StartQuiz>
+          <span
+            aria-hidden="true"
+            className={`${TIP} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100`}
+          >
+            Quiz me
+          </span>
+        </span>
       )}
       <form
         action={feedbackAction}
@@ -69,32 +81,47 @@ export function CardControls({
         className="flex shrink-0 items-center gap-2"
       >
         <input type="hidden" name="itemId" value={itemId} />
-        <button
-          type="submit"
-          name="control"
-          value={saved ? "unsave" : "save"}
-          aria-label={saved ? `Saved: unsave ${title}` : `Save ${title}`}
-          className={ROUND}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill={saved ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
+        <span className="group/tip relative inline-flex">
+          <button
+            type="submit"
+            name="control"
+            value={saved ? "unsave" : "save"}
+            aria-label={saved ? `Saved: unsave ${title}` : `Save ${title}`}
+            className={ROUND}
           >
-            <path d="M6 3h12v18l-6-4-6 4z" />
-          </svg>
-        </button>
-        <details className="relative">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill={saved ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            >
+              <path d="M6 3h12v18l-6-4-6 4z" />
+            </svg>
+          </button>
+          <span
+            aria-hidden="true"
+            className={`${TIP} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100`}
+          >
+            {saved ? "Saved" : "Save"}
+          </span>
+        </span>
+        <details className="group/tip relative">
           <summary
             className={`${ROUND} list-none [&::-webkit-details-marker]:hidden`}
           >
             <span aria-hidden="true">…</span>
             <span className="sr-only">More options</span>
           </summary>
+          {/* Not while the menu is open: the menu says the rest. */}
+          <span
+            aria-hidden="true"
+            className={`${TIP} group-open/tip:hidden group-has-[summary:focus-visible]/tip:opacity-100 group-has-[summary:hover]/tip:opacity-100`}
+          >
+            More
+          </span>
           {/* To the left of the button, rising from its foot: inside the card, where the
           sideways feed row can't clip it (ADR-0019). */}
           <div className="absolute right-full bottom-0 z-20 mr-2 flex w-52 flex-col rounded-2xl border border-hairline bg-page p-1 shadow-card">

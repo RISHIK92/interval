@@ -26,15 +26,14 @@ import { applyMatchEvidence } from "./play/live/evidence";
 import { requireUsername } from "./username/gate";
 import { ArticleCard } from "./ArticleCard";
 import { CardControls } from "./CardControls";
-import { ComingLater } from "./ComingLater";
 import { ContinueReading } from "./ContinueReading";
 import { FeedRow } from "./FeedRow";
 import { Greeting } from "./Greeting";
+import { HomeTiles, ReviewTile } from "./HomeTiles";
 import { ReturnPrompt } from "./ReturnPrompt";
 import { UndoNotInterested } from "./UndoNotInterested";
 import { StartQuiz, ZAP } from "./quiz/StartQuiz";
 import { BookCard } from "./BookCard";
-import { DailyCard } from "./DailyCard";
 import { PathCard } from "./PathCard";
 import { ReviewCard } from "./ReviewCard";
 import { Card } from "./ui/Card";
@@ -43,6 +42,10 @@ import { Page } from "./ui/Page";
 export const dynamic = "force-dynamic";
 
 const FEED_LIMIT = 50;
+// ADR-0019: one card at a time with a sliver of the next; on wide screens the design's
+// wider sliver and gap (owner, 2026-11-29).
+const SLOT =
+  "w-[calc(100%-18px)] shrink-0 snap-start snap-always last:w-full lg:w-[calc(100%-76px)] lg:last:w-full";
 
 export default async function HomePage({
   searchParams,
@@ -70,10 +73,15 @@ export default async function HomePage({
   // ADR-0019: a greeting line picked on the device; the profile moves to the sidebar on
   // wide screens.
   // ADR-0058: no break-length question above it any more.
+  // Owner's design (2026-11-29): a line under the greeting.
   const header = (continuing: string | null) => (
     <header className="flex items-start justify-between gap-4">
       <div>
         <Greeting firstName={chosen.firstName} continuing={continuing} />
+        <p className="mt-2 text-base text-ink-soft">
+          Here’s what’s next for you
+          {chosen.firstName === null ? "" : `, ${chosen.firstName}`}.
+        </p>
         {account}
       </div>
       <Link
@@ -196,12 +204,15 @@ export default async function HomePage({
     agentHook().running(actor.userId, now),
     agentHook().place(actor.userId, now),
   ]);
-  const dailyCard =
-    playsDaily && daily.today === "open" ? (
-      <DailyCard streak={daily.streak} />
-    ) : null;
   // ADR-0058: Also fits sized its cards to the break; with no break length it is gone,
-  // and the challenge and the review stay in the row on every screen.
+  // and the review stays in the row on every screen. Owner's design (2026-11-29): the
+  // row holds the path, book, articles and review; the challenge is a tile below it.
+  const reviewInRow = cards.length > 0 && due.length > 0;
+  const rowCount =
+    (pathNext === null ? 0 : 1) +
+    (bookNext === null ? 0 : 1) +
+    cards.length +
+    (reviewInRow ? 1 : 0);
   const renderCard = (card: FeedCard, index: number) => (
     <ArticleCard
       card={card}
@@ -219,17 +230,9 @@ export default async function HomePage({
     />
   );
   return (
-    <Page
-      tab="home"
-      firstName={chosen.firstName}
-      rail={
-        <ComingLater
-          streak={playsDaily ? daily.streak : null}
-          path={pathNext}
-          due={due.length}
-        />
-      }
-    >
+    // Owner's design (2026-11-29): no right rail; what ADR-0019's column held is in the
+    // tiles under the row, on every screen.
+    <Page tab="home" firstName={chosen.firstName} wide>
       <div className="lg:mb-5 lg:flex lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-6">
         {header(continuing[0]?.articleTitle ?? null)}
         {/* On the web, under the greeting rather than beside it. */}
@@ -275,75 +278,78 @@ export default async function HomePage({
           ) : null}
         </div>
       )}
-      <ContinueReading cards={continuing} />
       {undoable === null ? null : <UndoNotInterested itemId={undoable} />}
-      {cards.length === 0 ? (
-        <>
-          <Card className="mt-6 p-8 text-center text-ink-muted">
-            <p>Nothing to read yet.</p>
-          </Card>
-          {pathNext === null ? null : (
-            <div className="mt-4">
-              <PathCard next={pathNext} />
-            </div>
-          )}
-          {bookNext === null ? null : (
-            <div className="mt-4">
-              <BookCard next={bookNext} />
-            </div>
-          )}
-          {dailyCard === null ? null : <div className="mt-4">{dailyCard}</div>}
-          {/* With no cards to sit behind, the review shows alone (owner,
-            2026-10-28, Q-P2-21). */}
-          {due.length > 0 ? (
-            <div className="mt-4">
-              <ReviewCard due={due} />
-            </div>
-          ) : null}
-        </>
-      ) : (
-        // ADR-0019: one full-size card at a time, sideways; only a sliver of the next
-        // card's edge says there is more. Arrow keys scroll it once it has focus. The
-        // vertical padding, taken back by the negative margin, keeps card shadows from
-        // being clipped by the scroller.
-        <FeedRow>
-          <ul className="flex gap-2">
-            {/* P2-W10-S06 (Q-P2-27): the path's next step comes first; the
-              ranked cards keep their positions. */}
+      {/* Owner's design (2026-11-29): on wide screens the tiles stand in a column of
+        squares beside the row, and what's open and the review queue run under both;
+        phones keep one column, the tiles last. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_130px] lg:gap-x-5">
+        {cards.length === 0 ? (
+          <div>
+            <Card className="mt-6 p-8 text-center text-ink-muted">
+              <p>Nothing to read yet.</p>
+            </Card>
             {pathNext === null ? null : (
-              <li className="w-[calc(100%-18px)] shrink-0 snap-start snap-always last:w-full">
+              <div className="mt-4">
                 <PathCard next={pathNext} />
-              </li>
+              </div>
             )}
             {bookNext === null ? null : (
-              <li className="w-[calc(100%-18px)] shrink-0 snap-start snap-always last:w-full">
+              <div className="mt-4">
                 <BookCard next={bookNext} />
-              </li>
+              </div>
             )}
-            {/* P3-W13-S05: after the path and book; the ranked cards keep their
-              positions. */}
-            {dailyCard === null ? null : (
-              <li className="w-[calc(100%-18px)] shrink-0 snap-start snap-always last:w-full">
-                {dailyCard}
-              </li>
-            )}
-            {cards.map((card, index) => (
-              <Fragment key={card.itemId}>
-                <li className="w-[calc(100%-18px)] shrink-0 snap-start snap-always last:w-full">
-                  {renderCard(card, index)}
+            {/* With no cards to sit behind, the review shows alone (owner,
+            2026-10-28, Q-P2-21). */}
+            {due.length > 0 ? (
+              <div className="mt-4">
+                <ReviewCard due={due} />
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          // ADR-0019: one full-size card at a time, sideways; only a sliver of the next
+          // card's edge says there is more. Arrow keys scroll it once it has focus. The
+          // vertical padding, taken back by the negative margin, keeps card shadows from
+          // being clipped by the scroller.
+          <FeedRow count={rowCount}>
+            <ul className="flex gap-2 lg:gap-4">
+              {/* P2-W10-S06 (Q-P2-27): the path's next step comes first; the
+              ranked cards keep their positions. */}
+              {pathNext === null ? null : (
+                <li className={SLOT}>
+                  <PathCard next={pathNext} />
                 </li>
-                {/* P2-W9-S06 (Q-P2-17): the review takes the second slot; the
+              )}
+              {bookNext === null ? null : (
+                <li className={SLOT}>
+                  <BookCard next={bookNext} />
+                </li>
+              )}
+              {cards.map((card, index) => (
+                <Fragment key={card.itemId}>
+                  <li className={SLOT}>{renderCard(card, index)}</li>
+                  {/* P2-W9-S06 (Q-P2-17): the review takes the second slot; the
                   cards keep their ranked positions. */}
-                {index === 0 && due.length > 0 ? (
-                  <li className="w-[calc(100%-18px)] shrink-0 snap-start snap-always last:w-full">
-                    <ReviewCard due={due} />
-                  </li>
-                ) : null}
-              </Fragment>
-            ))}
-          </ul>
-        </FeedRow>
-      )}
+                  {index === 0 && reviewInRow ? (
+                    <li className={SLOT}>
+                      <ReviewCard due={due} />
+                    </li>
+                  ) : null}
+                </Fragment>
+              ))}
+            </ul>
+          </FeedRow>
+        )}
+        <div className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5 lg:col-span-2">
+          <ContinueReading cards={continuing} />
+          <ReviewTile due={due.length} />
+        </div>
+        <HomeTiles
+          path={pathNext}
+          streak={playsDaily ? daily.streak : null}
+          dailyOpen={daily.today === "open"}
+        />
+      </div>
     </Page>
   );
 }

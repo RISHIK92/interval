@@ -27,13 +27,14 @@ function textOf(html: string): string {
     .join(" / ");
 }
 
+// Owner's design (2026-11-29): an unread article is Picked for you, in the state's place.
 test("an article shows its length and links to the publisher's page", () => {
   const html = renderToStaticMarkup(
     <ArticleCard card={card} position={1} controls={null} />,
   );
   expect(textOf(html)).toBe(
     "Example Engineering · Rae Writer / Consensus in practice / " +
-      "12 min read / Read article",
+      "12 min read / Picked for you / Read article",
   );
   expect(html).toContain('href="/out?item=5&amp;pos=1&amp;target=article"');
   expect(html).toContain('rel="noopener noreferrer"');
@@ -63,7 +64,7 @@ test("an article with no countable text says its length is unknown", () => {
   );
   expect(textOf(html)).toBe(
     "Example Engineering / Consensus in practice / " +
-      "Length unknown / Read article",
+      "Length unknown / Picked for you / Read article",
   );
 });
 
@@ -125,4 +126,16 @@ test("an article opened and not completed shows Continue reading", () => {
     "Example Engineering · Rae Writer / Consensus in practice / " +
       "12 min read / Continue reading / Read article",
   );
+});
+
+test("a completed article shows Completed, not Picked for you", () => {
+  const html = renderToStaticMarkup(
+    <ArticleCard
+      card={{ ...card, state: "completed" }}
+      position={1}
+      controls={null}
+    />,
+  );
+  expect(textOf(html)).toContain("12 min read / Completed / Read article");
+  expect(html).not.toContain("Picked for you");
 });

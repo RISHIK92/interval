@@ -32,7 +32,8 @@ export function Greeting({
     () => (firstName === null ? "Hey there." : `Hey, ${firstName}.`),
   );
   return (
-    <h1 className="text-display lg:mt-1 lg:text-[34px] lg:leading-[1.1] lg:tracking-[-0.03em]">
+    // Owner's design (2026-11-29): Home's heading is larger than other pages'.
+    <h1 className="text-display lg:mt-1 lg:text-[44px] lg:leading-[1.05] lg:tracking-[-0.035em]">
       {line}
     </h1>
   );

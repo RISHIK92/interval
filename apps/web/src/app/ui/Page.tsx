@@ -43,6 +43,7 @@ export function Page({
   railLabel = "At a glance",
   className = "",
   phoneTabBar = true,
+  wide = false,
   children,
 }: {
   tab: ComponentProps<typeof TabBar>["current"];
@@ -51,13 +52,17 @@ export function Page({
   railLabel?: string;
   className?: string; // the main column's own layout (flex, gaps)
   phoneTabBar?: boolean; // false: a page that never had the phone tab bar
+  // Home's design (owner, 2026-11-29) has no rail and spreads to 1240 px instead.
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <div
       className={`mx-auto max-w-xl px-4 pt-6 ${phoneTabBar ? "pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-12"} lg:max-w-none lg:p-0 lg:pl-50`}
     >
-      <div className="lg:mx-auto lg:flex lg:max-w-250 lg:items-start">
+      <div
+        className={`lg:mx-auto lg:flex ${wide ? "lg:max-w-310" : "lg:max-w-250"} lg:items-start`}
+      >
         <main className={`min-w-0 lg:flex-1 lg:px-8 lg:py-7 ${className}`}>
           {children}
         </main>
