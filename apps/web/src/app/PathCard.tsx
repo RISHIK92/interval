@@ -88,78 +88,119 @@ export function PathCard({ next }: { next: PathNext }) {
 }
 
 const STOPS = 8;
+// The line's course across the stage (viewBox 340 × 120): a gentle S.
+const X0 = 24;
+const X1 = 312;
+const lineY = (x: number) =>
+  70 + 20 * Math.sin(((x - X0) / (X1 - X0)) * 2 * Math.PI);
+const course = (from: number, to: number) => {
+  const points: string[] = [];
+  for (let x = from; x <= to; x += 4)
+    points.push(`${x.toFixed(1)},${lineY(x).toFixed(1)}`);
+  points.push(`${to.toFixed(1)},${lineY(to).toFixed(1)}`);
+  return points.join(" ");
+};
+const LINE = "var(--distributed-systems-left)";
 
-// The stage: which path, then the route through this section. Only the path's name is
-// a link; the drawing is decorative, the text below says the same.
+// The stage, a metro map (owner, 2026-11-29): the path is a line, the section's
+// readings its stations (passed, here, ahead) and the checkpoint its terminus. The
+// path's name sits on the line's sign; the map is decorative, the text below says
+// the same.
 function Route({ next }: { next: PathNext }) {
-  const total = next.kind === "reading" ? Math.min(next.of, STOPS) : 0;
-  const at = next.kind === "reading" ? Math.min(next.n, total) - 1 : -1;
   const done = next.kind === "checkpoint";
+  const total = next.kind === "reading" ? Math.min(next.of, STOPS) : 3;
+  const at = next.kind === "reading" ? Math.min(next.n, total) - 1 : total;
+  const step = (X1 - X0) / total;
+  const stations = Array.from({ length: total }, (_, i) => X0 + i * step);
+  const here = done ? X1 : (stations[at] ?? X0);
   return (
-    <div
-      className="flex min-h-[176px] flex-col justify-between gap-5 px-5 pt-5 pb-6 text-white"
-      style={{
-        background:
-          "linear-gradient(135deg, var(--distributed-systems-left), var(--distributed-systems-right))",
-      }}
-    >
-      <p className="flex flex-col gap-0.5 text-xs font-semibold tracking-wide text-white/75">
+    <div className="relative overflow-hidden bg-[#0e1530] px-4 pt-4 text-white">
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:22px_22px]"
+      />
+      <p className="relative flex flex-col items-start gap-1.5 text-xs font-semibold tracking-wide text-white/70">
         Next in your path:{" "}
         <a
           href={`/paths/${next.pathId}`}
-          className="text-[17px] leading-tight font-bold tracking-[-0.01em] text-white underline-offset-2 hover:underline"
+          className="flex items-center gap-2 rounded-lg bg-white py-1 pr-3 pl-1 text-[15px] leading-tight font-bold tracking-[-0.01em] text-[#0e1530] hover:underline"
         >
+          <span
+            aria-hidden="true"
+            className="size-5 rounded-md"
+            style={{ background: LINE }}
+          />
           {next.pathName}
         </a>
       </p>
-      <div aria-hidden="true" className="flex items-center">
-        {done ? (
-          // The section's readings are behind: a finished track up to the flag.
-          <span className="mr-1.5 h-1 flex-1 rounded-full bg-white" />
-        ) : (
-          Array.from({ length: total }, (_, i) => (
-            <span key={i} className="flex flex-1 items-center">
-              <span
-                className={`relative flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  i <= at
-                    ? "bg-white text-(--distributed-systems-right)"
-                    : "border-2 border-white/45 text-white/75"
-                } ${i === at ? "ring-4 ring-white/35" : ""}`}
-              >
-                {i === at ? (
-                  <span className="absolute inset-0 rounded-full bg-white/50 motion-safe:animate-ping" />
-                ) : null}
-                <span className="relative">{i < at ? "✓" : i + 1}</span>
-              </span>
-              <span
-                className={`mx-1.5 h-1 flex-1 rounded-full ${i < at ? "bg-white" : "bg-white/30"}`}
-              />
-            </span>
-          ))
-        )}
-        <span
-          className={`relative flex size-9 shrink-0 items-center justify-center rounded-xl ${
-            done
-              ? "bg-white text-(--distributed-systems-right) ring-4 ring-white/35"
-              : "bg-white/20 text-white"
-          }`}
-        >
-          {done ? (
-            <span className="absolute inset-0 rounded-xl bg-white/50 motion-safe:animate-ping" />
-          ) : null}
-          <svg
-            viewBox="0 0 24 24"
-            className="relative size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M5 21V4h11l-2 4 2 4H5" />
-          </svg>
-        </span>
-      </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 340 120"
+        className="relative -mx-1 mt-1 block w-[calc(100%+0.5rem)]"
+      >
+        {/* Ahead: the line dimmed; behind: lit. */}
+        <polyline
+          points={course(X0, X1)}
+          fill="none"
+          stroke={LINE}
+          strokeOpacity="0.3"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <polyline
+          points={course(X0, here)}
+          fill="none"
+          stroke={LINE}
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {stations.map((x, i) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={lineY(x)}
+            r={i === at ? 9 : 6}
+            fill={i === at ? "white" : i < at || done ? LINE : "#0e1530"}
+            stroke={LINE}
+            strokeWidth={i === at ? 4 : 3}
+          />
+        ))}
+        {/* The terminus: the checkpoint. */}
+        <rect
+          x={X1 - 11}
+          y={lineY(X1) - 11}
+          width="22"
+          height="22"
+          rx="6"
+          fill={done ? "white" : "#0e1530"}
+          stroke={done ? "white" : LINE}
+          strokeWidth="3"
+        />
+        <path
+          d={`M${String(X1 - 4)} ${String(lineY(X1) + 6)}V${String(lineY(X1) - 6)}h7l-1.5 3 1.5 3h-7`}
+          fill="none"
+          stroke={done ? "#0e1530" : "white"}
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* You are here: a pin over the current stop, pulsing. */}
+        <circle
+          cx={here}
+          cy={lineY(here)}
+          r="14"
+          fill="white"
+          opacity="0.25"
+          className="origin-center motion-safe:animate-ping [transform-box:fill-box]"
+        />
+        <polygon
+          points={`${String(here - 7)},${String(lineY(here) - 28)} ${String(here + 7)},${String(lineY(here) - 28)} ${String(here)},${String(lineY(here) - 14)}`}
+          fill="white"
+        />
+        <circle cx={here} cy={lineY(here) - 34} r="11" fill="white" />
+        <circle cx={here} cy={lineY(here) - 34} r="4.5" fill={LINE} />
+      </svg>
     </div>
   );
 }
