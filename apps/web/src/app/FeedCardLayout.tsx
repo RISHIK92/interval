@@ -74,36 +74,64 @@ export function FeedCardLayout({
       {read.label}
     </a>
   );
+  const labels = [
+    difficulty === null ? null : LEVEL_NAMES[difficulty],
+    topic === null ? null : TOPIC_NAMES[topic],
+  ].filter((label) => label !== null);
   return (
-    <article className="h-full">
-      <Card className="flex h-full flex-col">
+    // Owner (2026-11-29): a compact reading ticket, centred in its slot like the review
+    // and path cards. The topic's picture is the ticket, a perforated line tears it
+    // from the stub, and the stub's facts are chips. No text is added: what a screen
+    // reader hears, and in what order, is unchanged.
+    <article className="flex h-full items-center justify-center">
+      <Card className="flex w-full max-w-[440px] flex-col">
         {topic === null ? null : (
-          <TopicArt
-            topic={topic}
-            className="block h-36 w-full rounded-t-3xl sm:h-44 lg:h-[220px] lg:py-[42px]"
-          />
+          <>
+            <TopicArt
+              topic={topic}
+              className="block h-40 w-full rounded-t-3xl px-[10%] py-6"
+            />
+            <div aria-hidden="true" className="relative h-0">
+              <span className="absolute top-0 -left-px size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-page [clip-path:inset(0_0_0_50%)]" />
+              <span className="absolute top-0 -right-px size-7 translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-page [clip-path:inset(0_50%_0_0)]" />
+              <span className="absolute inset-x-6 top-0 border-t-2 border-dashed border-hairline" />
+            </div>
+          </>
         )}
-        <div className="flex flex-1 flex-col p-5 lg:px-6 lg:py-[22px]">
-          <p className="text-sm text-ink-muted lg:text-[13px] lg:font-medium">
+        <div className="flex flex-col p-5">
+          <p className="text-xs font-semibold tracking-[0.08em] text-ink-muted uppercase">
             {attribution}
           </p>
-          <h2 className="mt-1 text-title lg:mt-2.5 lg:text-[26px] lg:leading-[1.15] lg:tracking-[-0.02em]">
+          <h2 className="mt-1.5 text-[21px] leading-tight font-semibold tracking-[-0.02em]">
             {title}
           </h2>
-          <p className="mt-3 text-ink-muted">{length}</p>
-          {state === null ? null : (
-            <p className="text-sm font-semibold text-go-text">{state}</p>
-          )}
-          {difficulty === null && topic === null ? null : (
-            <p className="text-sm text-ink-muted">
-              {[
-                difficulty === null ? null : LEVEL_NAMES[difficulty],
-                topic === null ? null : TOPIC_NAMES[topic],
-              ]
-                .filter((label) => label !== null)
-                .join(" · ")}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <p className="inline-flex h-7 items-center gap-1.5 rounded-full bg-well px-3 text-[13px] font-semibold text-ink-soft">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              {length}
             </p>
-          )}
+            {state === null ? null : (
+              <p className="inline-flex h-7 items-center gap-1.5 rounded-full bg-go-text/12 px-3 text-[13px] font-semibold text-go-text before:size-1.5 before:rounded-full before:bg-current">
+                {state}
+              </p>
+            )}
+            {labels.length === 0 ? null : (
+              <p className="inline-flex h-7 items-center rounded-full border border-hairline px-3 text-[13px] font-medium text-ink-muted">
+                {labels.join(" · ")}
+              </p>
+            )}
+          </div>
           {projectNote !== null ? (
             // P2-W12-S05 (AI-1, AI-3): the user's own project note, labelled AI and
             // naming the repositories. It replaces the why-this-matters note (owner,
@@ -132,8 +160,7 @@ export function FeedCardLayout({
               {yourNote}
             </p>
           )}
-          {/* The actions sit at the bottom, level across the row's cards. */}
-          <div className="mt-auto flex items-center gap-2 pt-4">
+          <div className="flex items-center gap-2 pt-4">
             {readLink}
             {controls}
           </div>
