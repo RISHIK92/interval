@@ -41,17 +41,14 @@ const REVIEW = icon(
 );
 const CHEVRON = icon(<path d="m9 6 6 6-6 6" />, "size-[18px] shrink-0");
 
-// Phones: wide tiles in a column under the row. Wide screens (owner, 2026-11-29):
-// squares stacked beside the row, as tall together as its cards, each down to its icon,
-// its label and its one key line.
+// Owner's deck design (2026-11-29): a column beside the deck on wide screens, the tiles
+// sharing its height; on phones they follow the deck's tabs. Each has its icon over its
+// label and its key line.
 const TILE =
-  "flex flex-col gap-3.5 rounded-[22px] p-[18px] lg:aspect-square lg:justify-between lg:gap-1 lg:rounded-[18px] lg:p-3";
-const HEAD = "flex items-center gap-3 lg:flex-col lg:items-start lg:gap-1";
-const LABEL = "text-sm font-semibold text-ink-muted lg:text-xs";
-const NAME =
-  "text-lg leading-tight font-semibold lg:text-[15px] lg:leading-[1.15]";
-const BADGE =
-  "flex size-10 shrink-0 items-center justify-center rounded-xl lg:size-7 lg:rounded-lg [&>svg]:lg:size-4";
+  "flex min-w-0 flex-col justify-between gap-3.5 rounded-[22px] p-[18px] lg:flex-1";
+const LABEL = "text-sm font-semibold text-ink-muted";
+const NAME = "text-lg leading-tight font-semibold";
+const BADGE = "flex size-10 shrink-0 items-center justify-center rounded-xl";
 const WEEK = 7;
 
 // The review queue's tile beside Continue reading (owner's design, 2026-11-29): what
@@ -92,7 +89,7 @@ export function ReviewTile({ due }: { due: number }) {
   );
 }
 
-// The row of tiles at the foot of Home (owner's design, 2026-11-29), holding what
+// The tiles beside the deck (owner's designs, 2026-11-29), holding what
 // ADR-0019's right-hand column did: your path (Week 10), the daily challenge's streak
 // (Q-P3-07), and booked battles, which arrive with a later phase, so that one shows
 // greyed, with nothing made up and nothing to press.
@@ -108,32 +105,28 @@ export function HomeTiles(props: {
         ? props.path.reading.articleTitle
         : `Checkpoint · ${props.path.concepts.join(", ")}`;
   return (
-    // Beside the row's cards on wide screens: below its heading (44 px, then the row's
-    // 6 px margin and 12 px padding, under the section's 8 px margin).
-    <div className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5 lg:col-start-2 lg:row-start-1 lg:mt-[70px] lg:grid-cols-1 lg:gap-3 lg:self-start">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3 lg:flex lg:h-full lg:flex-col">
       <Link
         href={props.path === null ? "/paths" : `/paths/${props.path.pathId}`}
         className={`${TILE} border border-hairline`}
       >
-        <span className={HEAD}>
-          <span
-            aria-hidden="true"
-            className={`${BADGE} bg-(--distributed-systems-tint) text-(--distributed-systems-right)`}
-          >
-            {PATH}
-          </span>
+        <span
+          aria-hidden="true"
+          className={`${BADGE} bg-(--distributed-systems-tint) text-(--distributed-systems-right)`}
+        >
+          {PATH}
+        </span>
+        <span className="flex min-w-0 flex-col gap-1">
           {/* With no path to show, no "Your path" label (owner, 2026-11-29). */}
           {props.path === null ? null : (
             <span className={LABEL}>Your path</span>
           )}
-        </span>
-        <span className="flex min-w-0 flex-col gap-1 lg:gap-0.5">
           {/* Null also for an active path with nothing next: no claim either way. */}
-          <span className={`${NAME} lg:line-clamp-2`}>
+          <span className={`${NAME} line-clamp-2`}>
             {props.path === null ? "See the paths" : props.path.pathName}
           </span>
           {next === null ? null : (
-            <span className="truncate text-sm text-ink-muted lg:text-xs">
+            <span className="truncate text-sm text-ink-muted">
               Next: {next}
             </span>
           )}
@@ -145,16 +138,16 @@ export function HomeTiles(props: {
       <div
         className={`${TILE} border border-dashed border-hairline-strong opacity-60`}
       >
-        <span className={HEAD}>
-          <span
-            aria-hidden="true"
-            className={`${BADGE} bg-(--system-design-tint) text-(--system-design-line)`}
-          >
-            {SWORD}
-          </span>
-          <span className={LABEL}>Coming later</span>
+        <span
+          aria-hidden="true"
+          className={`${BADGE} bg-(--system-design-tint) text-(--system-design-line)`}
+        >
+          {SWORD}
         </span>
-        <span className={NAME}>Tonight’s battle</span>
+        <span className="flex flex-col gap-1">
+          <span className={LABEL}>Coming later</span>
+          <span className={NAME}>Tonight’s battle</span>
+        </span>
       </div>
     </div>
   );
@@ -169,58 +162,48 @@ function DailyTile({ streak, open }: { streak: Streak; open: boolean }) {
   const tile = (
     <section
       aria-labelledby="daily-challenge"
-      className={`${TILE} relative h-full border border-hairline`}
+      className={`${TILE} h-full border border-hairline`}
     >
-      <div className={HEAD}>
-        <span aria-hidden="true" className={`${BADGE} bg-live/10 text-wrong`}>
-          {CALENDAR}
-        </span>
+      <span aria-hidden="true" className={`${BADGE} bg-live/10 text-wrong`}>
+        {CALENDAR}
+      </span>
+      <div>
         <h2 id="daily-challenge" className={LABEL}>
           Daily challenge
         </h2>
-      </div>
-      <div className="flex items-center justify-between gap-2.5">
-        <div>
-          <p className={`${NAME} lg:truncate`}>
-            {streakText(streak) ?? "No streak yet"}
-          </p>
-          <span
-            aria-hidden="true"
-            data-week
-            className="mt-2 flex gap-1 lg:mt-1 lg:gap-0.5"
-          >
-            {Array.from({ length: WEEK }, (_, day) => (
-              <span
-                key={day}
-                data-kept={day < kept ? "" : undefined}
-                className={`size-2.5 rounded-full border-[1.5px] lg:size-2 ${day < kept ? "border-go bg-go" : "border-hairline-strong"}`}
-              />
-            ))}
-          </span>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <p className={NAME}>{streakText(streak) ?? "No streak yet"}</p>
+            <span aria-hidden="true" data-week className="mt-2 flex gap-1">
+              {Array.from({ length: WEEK }, (_, day) => (
+                <span
+                  key={day}
+                  data-kept={day < kept ? "" : undefined}
+                  className={`size-2.5 rounded-full border-[1.5px] ${day < kept ? "border-go bg-go" : "border-hairline-strong"}`}
+                />
+              ))}
+            </span>
+          </div>
+          {open ? (
+            <form action={startDailyAction}>
+              {/* The visible word leads the name (WCAG 2.5.3). */}
+              <button
+                type="submit"
+                aria-label="Start today's challenge"
+                className="flex h-10 cursor-pointer items-center rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold"
+              >
+                Start
+              </button>
+            </form>
+          ) : null}
         </div>
-        {open ? (
-          // Wide screens: in the square's top right corner, beside the icon.
-          <form
-            action={startDailyAction}
-            className="lg:absolute lg:top-3 lg:right-3"
-          >
-            {/* The visible word leads the name (WCAG 2.5.3). */}
-            <button
-              type="submit"
-              aria-label="Start today's challenge"
-              className="flex h-10 cursor-pointer items-center rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold lg:h-8 lg:px-3 lg:text-xs"
-            >
-              Start
-            </button>
-          </form>
-        ) : null}
       </div>
     </section>
   );
   return open ? (
     tile
   ) : (
-    <Link href="/play" className="block">
+    <Link href="/play" className="block lg:flex lg:flex-1 lg:flex-col">
       {tile}
     </Link>
   );

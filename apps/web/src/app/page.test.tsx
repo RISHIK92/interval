@@ -228,7 +228,15 @@ test("a card shows its reading time, and Continue reading once opened", async ()
       { ...other("20", "A whole read"), estimatedMinutes: null },
     ]),
   );
-  const words = (await render()).replace(/<[^>]+>/g, "|");
+  const html = await render();
+  // The cards only: the deck's tabs name each card's state too (owner's deck design,
+  // 2026-11-29).
+  const words = html
+    .slice(
+      html.indexOf('aria-label="Your feed"'),
+      html.indexOf('aria-label="Jump to a card"'),
+    )
+    .replace(/<[^>]+>/g, "|");
   expect(words).toContain("|2 min read||Continue reading|");
   expect(words).toContain("|Length unknown|");
   expect(words.match(/\|Continue reading\|/g)).toHaveLength(1);
@@ -310,19 +318,26 @@ test("the header links to the Profile page", async () => {
   );
 });
 
-// ADR-0019: one full-size card at a time in a sideways row, so each title gets read;
-// no "More for your …" list.
-test("every card is full size in one sideways feed", async () => {
+// ADR-0019: one full-size card at a time, so each title gets read; no "More for
+// your …" list. Owner's deck design (2026-11-29): the cards are a deck, the current one
+// in front and the rest behind it, inert, each a target that brings it forward.
+test("every card is full size in one deck, the first in front", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(feedOf([card, other("11", "Raft")]));
   const html = await render();
   expect(html).not.toContain("More for your");
   const feed = html.slice(html.indexOf('aria-label="Your feed"'));
   expect(feed).toMatch(/^aria-label="Your feed"[^>]*tabindex="0"/i);
-  expect(feed).toMatch(/snap-x/);
-  expect(feed.match(/<li /g)).toHaveLength(2);
-  // One swipe moves one card: the row stops at every card (owner, 2026-10-26).
-  expect(feed.match(/<li [^>]*class="[^"]*snap-always/g)).toHaveLength(2);
+  expect(feed).toMatch(
+    /^aria-label="Your feed"[^>]*aria-roledescription="carousel"/,
+  );
+  const items = feed.match(/<li [^>]*>/g) ?? [];
+  expect(items).toHaveLength(2);
+  // Behind the front card: out of the tab order and hidden from screen readers.
+  expect(items[0]).not.toMatch(/inert|aria-hidden/);
+  expect(feed).toMatch(/<li [^>]*><div inert="" aria-hidden="true"/);
+  expect(feed).toContain('aria-label="Show Raft"');
+  expect(feed).not.toContain('aria-label="Show Why consensus"');
   expect(feed).toContain("Why consensus");
   expect(feed).toContain(">Raft<");
   // Both cards have the full-size controls.
@@ -399,11 +414,18 @@ test("the path tile names the path and its next reading", async () => {
   );
 });
 
-// Owner's design (2026-11-29): the row has a heading, a counter and arrows, and a dot
-// per card under it. The server renders the first card as current.
-test("the row is headed Up next for you, with a counter, arrows and a dot per card", async () => {
+// Owner's deck design (2026-11-29): the deck has a heading, a counter and arrows, and
+// a tab per card under it, saying what kind of card it is and its title, with a hint
+// on how to flip. The server renders the first card as current.
+test("the deck is headed Up next for you, with a counter, arrows and a tab per card", async () => {
   current.mockResolvedValue(user);
-  getFeed.mockResolvedValue(feedOf([card, other("11"), other("12")]));
+  getFeed.mockResolvedValue(
+    feedOf([
+      card,
+      { ...other("11", "Raft"), state: "continue_reading" },
+      other("12", "Paxos"),
+    ]),
+  );
   const html = await render();
   expect(html).toMatch(/<h2[^>]*>Up next for you<\/h2>/);
   expect(html).toMatch(/<span aria-live="polite"[^>]*>1 of 3<\/span>/);
@@ -413,24 +435,45 @@ test("the row is headed Up next for you, with a counter, arrows and a dot per ca
   expect(html).toMatch(
     /<button type="button" aria-label="Next card"(?! disabled)/,
   );
-  const dots = html.match(/aria-label="Card \d of 3"/g);
-  expect(dots).toHaveLength(3);
-  expect(html).toMatch(/aria-label="Card 1 of 3" aria-current="true"/);
+  const strip = html.slice(html.indexOf('aria-label="Jump to a card"'));
+  const tabs = (strip.match(/<button[^]*?<\/button>/g) ?? []).map((tab) =>
+    tab
+      .replace(/<[^>]+>/g, "|")
+      .split("|")
+      .filter(Boolean)
+      .join(" / "),
+  );
+  expect(tabs.slice(0, 3)).toEqual([
+    "Picked for you / Why consensus",
+    "Continue reading / Raft",
+    "Picked for you / Paxos",
+  ]);
+  expect(strip).toMatch(
+    /^aria-label="Jump to a card"[^>]*><button type="button" aria-current="true"/,
+  );
+  expect(html.replace(/<[^>]+>/g, "")).toContain(
+    "Drag, swipe or use ← → to flip",
+  );
+  // The tabs replace the dots.
+  expect(html).not.toContain('aria-label="Choose a card"');
 });
 
-// Owner (2026-11-29): a long feed shows at most seven dots, a window that follows the
-// current card; the counter still names every card.
-test("a long row shows seven dots, from the current card", async () => {
+// Owner (2026-11-29): the deck holds every feed card; the strip shows three tabs at a
+// time, a window that follows the current card. The counter still names every card.
+test("a long deck shows three tabs, from the current card", async () => {
   current.mockResolvedValue(user);
   getFeed.mockResolvedValue(
     feedOf(Array.from({ length: 12 }, (_, i) => other(String(40 + i)))),
   );
   const html = await render();
   expect(html).toMatch(/<span aria-live="polite"[^>]*>1 of 12<\/span>/);
-  const dots = html.match(/aria-label="Card \d+ of 12"/g);
-  expect(dots).toEqual(
-    [1, 2, 3, 4, 5, 6, 7].map((n) => `aria-label="Card ${String(n)} of 12"`),
-  );
+  expect(html.match(/<li /g)).toHaveLength(12);
+  const strip = html.slice(html.indexOf('aria-label="Jump to a card"'));
+  const group = strip.slice(0, strip.indexOf("</div>"));
+  expect(group.match(/<button /g)).toHaveLength(3);
+  expect(group).toContain("Article 40");
+  expect(group).toContain("Article 42");
+  expect(group).not.toContain("Article 43");
 });
 
 // ADR-0019: the server says a plain hello by first name; the device picks the line.
@@ -548,7 +591,10 @@ test("continue cards open the article and can be dismissed", async () => {
     'href="/out?item=30&amp;from=continue&amp;target=article"',
   );
   expect(html).toMatch(/<a[^>]*data-item="30"/);
-  expect(html).toContain("Dismiss");
+  // Owner's deck design (2026-11-29): an × whose name says what it dismisses.
+  expect(html).toMatch(
+    /<button type="submit" aria-label="Dismiss Consensus in practice"[^>]*>(?:<svg[^]*?<\/svg>)<\/button>/,
+  );
 });
 
 test("a saved card's button says Saved and unsaves", async () => {
@@ -802,8 +848,10 @@ test("the path's next reading is the first card, saying why, as a path open", as
   expect(html).toContain("item=11&amp;pos=2");
   // The tiles under the row (owner's design, 2026-11-29) link the review queue, then
   // the path, both live.
-  const tiles = html.slice(html.indexOf('href="/library#review-queue"'));
-  expect(tiles).toMatch(/^href="\/library#review-queue"[^]*?Nothing due/);
+  // Owner's deck design (2026-11-29): the tiles beside the deck, after its tabs.
+  const review = html.slice(html.indexOf('href="/library#review-queue"'));
+  expect(review).toMatch(/^href="\/library#review-queue"[^]*?Nothing due/);
+  const tiles = html.slice(html.indexOf('aria-label="Jump to a card"'));
   expect(tiles).toMatch(/href="\/paths\/6"[^]*?Your path[^]*?Replication/);
   expect(tiles).not.toMatch(/Your path<\/span><span[^>]*>Coming later/);
 });
@@ -946,7 +994,7 @@ test("there is no Also fits grid; the review is in the feed and the challenge a 
   expect(review).not.toMatch(/^[^>]*lg:hidden/);
   const row = html.slice(
     html.indexOf('aria-label="Your feed"'),
-    html.indexOf('href="/library#review-queue"'),
+    html.indexOf('aria-label="Jump to a card"'),
   );
   expect(row).toContain("Review 1 concept");
   expect(row).not.toContain("Start today&#x27;s challenge");

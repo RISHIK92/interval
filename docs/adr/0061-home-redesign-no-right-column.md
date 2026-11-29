@@ -1,4 +1,4 @@
-# 0061. Web Home redesign: no right-hand column; its tiles beside the row and under it
+# 0061. Web Home as a deck: no right-hand column; the tiles beside the deck
 
 - Status: PROPOSED
 - Date: 2026-11-29
@@ -13,15 +13,18 @@ ADR-0019 (ACCEPTED) set the web Home layout, with:
 >
 > - a `ComingLater` column appears at `lg`;
 
-On 2026-11-29 the owner supplied a redesigned web Home (design "Web · Home, redesigned", W09b) and asked for Home to match it, keeping the path and review cards' designs. The owner then asked for the path, daily challenge and coming-later tiles as square cards to the right of the row, for the wide article card to match the review card's height, and answered two questions: no "Remind me" on the battle tile, and "Picked for you" on unread articles.
+On 2026-11-29 the owner supplied a redesigned web Home (design "Web · Home, redesigned", W09b), then replaced it the same day with "Web · Home, the deck" (W09c), keeping the path and review cards' designs. The owner answered: the deck holds every feed card; no "Remind me" on the battle tile (no battle reminder exists); "Picked for you" on unread articles.
 
 ## Options
 
-### A. The redesign (the owner's instruction)
+### A. The deck (the owner's design)
 
-- At `lg` and up, "Up next for you" with a counter, arrows and dots over ADR-0019's sideways row; wide horizontal article cards; the path, daily challenge and "Coming later · Tonight's battle" tiles as squares beside the row; Continue reading and the review tile under both. No right-hand column.
+- "Up next for you" with "N of M" and arrows over a deck: the current card upright in front, its neighbours fanned and tilted behind it (inert; clicking one brings it forward). Flip by the arrows, a drag or swipe, ← → (Home, End), a sideways wheel, or a tab.
+- A tab strip under the deck (a window of 3 tabs following the current card) with the hint "Drag, swipe or use ← → to flip"; no dots.
+- Article cards are the vertical ticket (cover on top). The path and review cards keep their designs.
+- The path, daily challenge and "Coming later · Tonight's battle" tiles in a column beside the deck; Continue reading (View all, Continue, ×) and the review tile under it. No right-hand column.
 - Pros: what the owner designed; the column's content is all still on Home.
-- Cons: none found.
+- Cons: a vertical mouse wheel over the deck scrolls the page instead of flipping one card (it did on the old row, owner 2026-10-26); a sideways wheel or trackpad swipe flips.
 - Cost to reverse: low (layout only).
 
 ### B. Keep ADR-0019's column
@@ -34,9 +37,9 @@ On 2026-11-29 the owner supplied a redesigned web Home (design "Web · Home, red
 
 ## Consequences
 
-- `ComingLater.tsx` becomes `HomeTiles.tsx` (the tiles and the review tile); `page.tsx` has no `aside`.
-- The daily challenge leaves the row and starts from its tile (the same `startDailyAction`).
-- ADR-0019's other rules stand: one card at a time sideways, the sidebar, the greeting.
+- `FeedRow` becomes `FeedDeck`; `ComingLater.tsx` becomes `HomeTiles.tsx`; `page.tsx` has no `aside`.
+- The daily challenge leaves the feed and starts from its tile (the same `startDailyAction`).
+- ADR-0019's other rules stand: one card at a time (now as a deck, not a scroll-snapped row), the sidebar, the greeting.
 - The battle tile stays a greyed placeholder with no action until battles there exist.
 
 ## Open questions
