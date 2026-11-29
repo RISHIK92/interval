@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { flipAfterDrag, pose, tabWindow } from "./FeedDeck";
+import { flipAfterDrag, pose, tabWindow, wheelFlip } from "./FeedDeck";
 
 // Owner's deck design (2026-11-29): the current card upright in front, its neighbours
 // fanned behind it, smaller, tilted and veiled; the rest out of sight.
@@ -47,4 +47,31 @@ test("the tab strip shows three tabs around the current card", () => {
   expect(tabWindow(5, 12)).toEqual([4, 5, 6]);
   expect(tabWindow(11, 12)).toEqual([9, 10, 11]);
   expect(tabWindow(0, 2)).toEqual([0, 1]);
+});
+
+// Owner (2026-11-29): one trackpad swipe flipped two cards. A swipe goes on sending
+// sideways wheel events (momentum) well after the first flip; they belong to it.
+test("one trackpad swipe, momentum included, flips exactly one card", () => {
+  const state = { sum: 0, lockedUntil: 0 };
+  const flips: number[] = [];
+  // 1.4 s of events 16 ms apart, slowing down but never pausing.
+  for (let t = 0; t < 1400; t += 16) {
+    const dx = Math.max(2, 40 - t / 40);
+    const flip = wheelFlip(state, dx, 0, t);
+    if (flip !== 0) flips.push(flip);
+  }
+  expect(flips).toEqual([1]);
+});
+
+test("a second swipe after a pause flips again; an up-and-down wheel never does", () => {
+  const state = { sum: 0, lockedUntil: 0 };
+  const swipe = (from: number) => {
+    let flipped = 0;
+    for (let t = from; t < from + 300; t += 16)
+      flipped += Math.abs(wheelFlip(state, -30, 0, t));
+    return flipped;
+  };
+  expect(swipe(0)).toBe(1);
+  expect(swipe(800)).toBe(1);
+  expect(wheelFlip(state, 5, 80, 2000)).toBe(0);
 });

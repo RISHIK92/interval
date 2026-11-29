@@ -53,6 +53,33 @@ export function flipAfterDrag(
 // tabs at a time, a window around the current card.
 const TABS = 3;
 
+// A sideways wheel or trackpad swipe flips one card: past 50 px of travel, then nothing
+// more until the wheel has been quiet for QUIET ms. A trackpad's momentum keeps sending
+// events for a second or more after a swipe; each one extends the wait, so a swipe and
+// its momentum flip once (owner, 2026-11-29: one swipe flipped two). An up-and-down
+// wheel scrolls the page and never flips.
+const WHEEL_TRAVEL = 50;
+const QUIET = 200;
+export function wheelFlip(
+  state: { sum: number; lockedUntil: number },
+  deltaX: number,
+  deltaY: number,
+  time: number,
+): -1 | 0 | 1 {
+  if (Math.abs(deltaX) <= Math.abs(deltaY)) return 0;
+  if (time < state.lockedUntil) {
+    state.lockedUntil = time + QUIET;
+    state.sum = 0;
+    return 0;
+  }
+  state.sum += deltaX;
+  if (Math.abs(state.sum) <= WHEEL_TRAVEL) return 0;
+  const flip = state.sum > 0 ? 1 : -1;
+  state.sum = 0;
+  state.lockedUntil = time + QUIET;
+  return flip;
+}
+
 export function tabWindow(at: number, count: number): number[] {
   const first = Math.max(0, Math.min(at - 1, count - TABS));
   return Array.from({ length: Math.min(TABS, count) }, (_, i) => first + i);
@@ -187,21 +214,18 @@ export function FeedDeck({
     event.preventDefault();
     go(to);
   };
-  // A sideways trackpad swipe flips one card, then waits for the gesture to end; an
-  // up-and-down wheel scrolls the page as usual.
   const onWheel = (event: {
     deltaX: number;
     deltaY: number;
     timeStamp: number;
   }) => {
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    const state = wheel.current;
-    state.sum += event.deltaX;
-    if (event.timeStamp < state.lockedUntil || Math.abs(state.sum) <= 50)
-      return;
-    go(at + (state.sum > 0 ? 1 : -1));
-    state.sum = 0;
-    state.lockedUntil = event.timeStamp + 520;
+    const flip = wheelFlip(
+      wheel.current,
+      event.deltaX,
+      event.deltaY,
+      event.timeStamp,
+    );
+    if (flip !== 0) go(at + flip);
   };
   // At either end a drag gives way only partly, so the deck feels its edge.
   let dx = drag?.dx ?? 0;
