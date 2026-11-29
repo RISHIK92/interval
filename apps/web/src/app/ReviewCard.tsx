@@ -2,6 +2,11 @@ import { startReviewAction } from "./quiz/actions";
 import { reviewMinutes } from "./reviewTime";
 import { Card } from "./ui/Card";
 
+// Owner (2026-11-29): the path card takes the review card's size, so the two match
+// in the deck; the height fits the review card with two concepts named.
+export const SAME_AS_REVIEW =
+  "flex w-full max-w-[460px] min-h-[416px] flex-col";
+
 const NAMED = 2; // then "and N more" (owner, 2026-10-30)
 
 const recalled = (days: number | null) =>
@@ -29,9 +34,11 @@ export function ReviewCard({
     // Owner (2026-11-28): a compact card, centred in its slot instead of stretched to
     // the row, styled as a quiz round about to start.
     <article className="group flex h-full items-center justify-center">
-      <Card className="w-full max-w-[460px] overflow-hidden border-(--review-top)">
+      <Card
+        className={`${SAME_AS_REVIEW} overflow-hidden border-(--review-top)`}
+      >
         <Stage count={due.length} />
-        <div className="flex flex-col gap-3 p-4">
+        <div className="flex flex-1 flex-col gap-3 p-4">
           <div>
             <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.02em]">
               Review {one ? "1 concept" : `${String(due.length)} concepts`} ·
@@ -65,7 +72,10 @@ export function ReviewCard({
               </li>
             ))}
           </ol>
-          <form action={startReviewAction} className="flex items-center gap-3">
+          <form
+            action={startReviewAction}
+            className="mt-auto flex items-center gap-3"
+          >
             {more > 0 ? (
               <p className="shrink-0 text-[13px] text-ink-muted">
                 and {more} more

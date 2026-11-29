@@ -2,6 +2,7 @@ import { type PathNext, QUIZ_SECONDS } from "../server/ports";
 import { ReadingLink } from "./paths/ReadingLink";
 import { SkipSection } from "./paths/SkipSection";
 import { startCheckpointAction } from "./quiz/actions";
+import { SAME_AS_REVIEW } from "./ReviewCard";
 import { Card } from "./ui/Card";
 
 const BUTTON =
@@ -15,9 +16,11 @@ const META = "text-sm font-medium text-ink-muted";
 export function PathCard({ next }: { next: PathNext }) {
   return (
     <article className="group flex h-full items-center justify-center">
-      <Card className="w-full max-w-[460px] overflow-hidden border-(--distributed-systems-top)">
+      <Card
+        className={`${SAME_AS_REVIEW} overflow-hidden border-(--distributed-systems-top)`}
+      >
         <Route next={next} />
-        <div className="flex flex-col gap-4 p-5">
+        <div className="flex flex-1 flex-col gap-4 p-5">
           {next.kind === "reading" ? (
             <>
               <div>
@@ -50,7 +53,7 @@ export function PathCard({ next }: { next: PathNext }) {
                   />
                 </div>
               ) : null}
-              <div className="flex">
+              <div className="mt-auto flex">
                 <ReadingLink
                   reading={next.reading}
                   label="Start reading"
@@ -72,7 +75,7 @@ export function PathCard({ next }: { next: PathNext }) {
                     : `to unlock ${next.next.join(", ")}.`}
                 </p>
               </div>
-              <form action={startCheckpointAction} className="flex">
+              <form action={startCheckpointAction} className="mt-auto flex">
                 <input type="hidden" name="sectionId" value={next.sectionId} />
                 <input type="hidden" name="back" value="/" />
                 <button type="submit" className={BUTTON}>
