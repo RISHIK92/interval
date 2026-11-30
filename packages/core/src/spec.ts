@@ -1,0 +1,163 @@
+import { z } from "zod";
+import { Diagram } from "@interval/diagrams";
+
+// Explainer spec v2 (ADR-0062 draft). Extends TTS-5's timeline: a diagram beat holds the
+// shared library's grid Diagram, and its steps are anchored to words of the beat's own
+// narration (Q-P4.5-02). Everything a learner sees varies only through data here:
+// slots, scenario variables, levels and priorities, resolved by personalize() with no
+// model call. Numbers are never written by the model: text says {=expr|fmt}.
+
+// Text: plain words with {slot}, {w:word} (scenario word) and {=expr|fmt} placeholders.
+// fmt: int (50,000) · k (50k) · 1dp (8.3) · pct (74%) · raw.
+export const Text = z.string().min(1).max(240);
+// Expr: + - * / ( ) numbers, variable names, ceil() floor() round() min() max().
+export const Expr = z.string().min(1).max(120);
+
+export const Role = z.enum(["ink", "muted", "data", "go", "live", "control", "family"]);
+export type Role = z.infer<typeof Role>;
+const Word = z.number().int().min(0).max(999); // index into the beat's narration words
+const Id = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,31}$/);
+
+export const Slot = z.strictObject({
+  id: Id,
+  kind: z.enum(["tech", "project", "name"]),
+  default: z.string().min(1).max(32),
+  // Tech slots: the dependency names (GitHub metadata) that may fill it, e.g. nginx.
+  options: z.array(z.string().min(1).max(32)).max(24).optional(),
+});
+
+export const Scenario = z.strictObject({
+  id: Id,
+  domain: z.enum(["general", "ecommerce", "gaming", "fintech", "social", "media"]),
+  label: z.string().min(1).max(60),
+  vars: z.record(z.string(), z.number()),
+  words: z.record(z.string(), z.string().min(1).max(40)),
+});
+
+const Header = z.strictObject({ tag: z.string().max(40), title: Text });
+
+// ---- visuals ----
+const Line = z.strictObject({
+  text: Text,
+  at: Word,
+  size: z.enum(["xl", "l", "m", "s"]).default("l"),
+  color: Role.default("ink"),
+  font: z.enum(["sans", "mono", "hand"]).default("sans"),
+});
+
+const Hook = z.strictObject({ kind: z.literal("hook"), lines: z.array(Line).min(1).max(5), circle: z.number().int().min(0).optional() });
+
+const Flow = z.strictObject({
+  id: Id,
+  // Shape ids the dots travel through, in order. With pick, the last hop goes to one
+  // of `targets` per dot (round-robin skips targets whose state is dead).
+  path: z.array(Id).min(2).max(4),
+  pick: z.enum(["round-robin", "random-seeded"]).optional(),
+  targets: z.array(Id).max(12).optional(),
+  from: z.array(Id).max(12).optional(), // fan-in: dots start at these shapes in turn
+  rate: Expr, // dots per second on screen (illustrative, not the real rate)
+  color: Role.default("data"),
+  until: Word.optional(),
+});
+
+const Step = z.strictObject({
+  at: Word,
+  show: z.array(z.string().min(1).max(70)).max(32).optional(),
+  hide: z.array(z.string().min(1).max(70)).max(32).optional(),
+  highlight: z.array(z.string().min(1).max(70)).max(8).optional(),
+  state: z.array(z.strictObject({ id: Id, state: z.enum(["ok", "hot", "dead"]) })).max(12).optional(),
+  label: z.array(z.strictObject({ id: Id, text: Text, color: Role.default("muted") })).max(12).optional(),
+  meter: z.array(z.strictObject({ id: Id, value: Expr })).max(8).optional(), // 0..1 bar under the shape
+  flows: z.array(Flow).max(4).optional(), // start at this step; stop at `until` or beat end
+  stop: z.array(Id).max(4).optional(), // flow ids to stop
+  cross: z.array(Id).max(4).optional(), // hand-drawn X over a shape
+  pulse: z.array(z.strictObject({ from: Id, to: z.array(Id).min(1), color: Role.default("control"), every: z.number().min(0.5).max(10) })).max(2).optional(), // health-check pings
+  describe: z.string().min(1).max(200),
+});
+
+const DiagramVisual = z.strictObject({ kind: z.literal("diagram"), diagram: Diagram, steps: z.array(Step).min(1).max(20) });
+
+const MathVisual = z.strictObject({
+  kind: z.literal("math"),
+  lines: z.array(Line).min(1).max(6),
+  callout: z.strictObject({ text: Text, at: Word, color: Role.default("family") }).optional(),
+});
+
+const Cards = z.strictObject({
+  kind: z.literal("cards"),
+  cards: z.array(z.strictObject({ title: Text, body: Text, color: Role, at: Word })).min(1).max(4),
+  footer: z.array(Line).max(3).optional(),
+});
+
+const Checklist = z.strictObject({ kind: z.literal("checklist"), items: z.array(z.strictObject({ text: Text, at: Word })).min(1).max(5) });
+
+// Manim beats: the exporter (thin fork) turns scene + resolved params into keyframes.
+const Geometry = z.strictObject({
+  kind: z.literal("geometry"),
+  scene: z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,63}$/),
+  params: z.record(z.string(), z.union([z.string(), z.number()])),
+});
+
+const Predict = z.strictObject({
+  kind: z.literal("predict"),
+  question: Text,
+  options: z.array(Text).min(2).max(4),
+  answer: z.number().int().min(0).max(3),
+  explain: Text,
+  concept: z.string().min(1).max(80),
+});
+
+export const Visual = z.discriminatedUnion("kind", [Hook, DiagramVisual, MathVisual, Cards, Checklist, Geometry, Predict]);
+export type Visual = z.infer<typeof Visual>;
+
+export const Level = z.enum(["intro", "core", "deep"]);
+export type Level = z.infer<typeof Level>;
+
+export const Beat = z.strictObject({
+  id: Id,
+  priority: z.union([z.literal(1), z.literal(2), z.literal(3)]), // 1 always kept
+  levels: z.array(Level).min(1).default(["intro", "core", "deep"]),
+  // Prerequisite concept this beat teaches: mastered → shown as a recap card instead.
+  teaches: z.string().min(1).max(80).optional(),
+  recap: Text.optional(),
+  // Question tags: a learner who missed one gets this beat slowed and `extra` added.
+  emphasisFor: z.array(z.string()).max(8).optional(),
+  extra: Text.optional(),
+  header: Header.optional(),
+  narration: Text,
+  visual: Visual,
+  describe: z.string().min(1).max(200),
+});
+export type Beat = z.infer<typeof Beat>;
+
+export const Explainer = z.strictObject({
+  version: z.literal(2),
+  concept: z.string().min(1).max(80),
+  title: z.string().min(1).max(80),
+  family: z.enum(["distributed-systems", "databases", "system-design", "software-design", "backend"]),
+  slots: z.array(Slot).max(8),
+  vars: z.record(z.string(), z.number()),
+  derived: z.record(z.string(), Expr),
+  scenarios: z.array(Scenario).min(1).max(8),
+  beats: z.array(Beat).min(1).max(16),
+  sources: z.array(z.strictObject({ title: z.string(), url: z.url() })).max(8), // AI-3
+});
+export type Explainer = z.infer<typeof Explainer>;
+
+// What personalize() takes. Built on the device; project names never leave it.
+export const Learner = z.strictObject({
+  level: Level,
+  mastered: z.array(z.string()).default([]),
+  due: z.array(z.string()).default([]),
+  missed: z.array(z.string()).default([]), // question tags
+  tech: z.array(z.string()).default([]), // dependency names from GitHub metadata
+  project: z.string().max(40).optional(),
+  domain: Scenario.shape.domain.default("general"),
+  language: z.string().default("en"),
+  budgetSeconds: z.number().min(15).max(600).optional(),
+  theme: z.enum(["light", "dark"]).default("light"),
+  reducedMotion: z.boolean().default(false),
+  previous: z.string().optional(), // last concept in the series
+  next: z.string().optional(),
+});
+export type Learner = z.infer<typeof Learner>;
