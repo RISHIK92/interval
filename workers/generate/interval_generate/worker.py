@@ -1,5 +1,5 @@
 """Daily explainer worker: one video per concept (ADR-0058). Grounding comes from interval_generate/sources.py
-(reference docs, Jev-gated web search); tagged Interval articles are only "go deeper" links (further_reading).
+(reference docs, web search only when a decision model says they are not enough); tagged Interval articles are only "go deeper" links (further_reading).
 
 Reads Interval's Postgres in a READ ONLY transaction and never writes to it. INTERVAL_DATABASE_URL (env or
 ./.env) or else DATABASE_URL from ../interval/.env (only that variable) and is never printed or logged.
@@ -165,6 +165,10 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
             break
         res = sources.resolve(c)
         srcs, report = res["sources"], res["report"]
+        # The passages a run was grounded in, kept so factcheck/review can be re-run on
+        # them. Under state/ (git-ignored): search snippets have unknown licences.
+        (STATE_DIR / "runs" / slug).mkdir(parents=True, exist_ok=True)
+        (STATE_DIR / "runs" / slug / "sources.json").write_text(json.dumps(srcs, indent=1))
         further = further_reading(slug)
         row = st.execute("select * from explainer where concept=?", (slug,)).fetchone()
         h = src_hash(srcs, further)

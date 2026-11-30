@@ -4,28 +4,23 @@
   "spec": "examples/generated/latency-and-throughput/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "factcheck (decisions) mean 0.598 (threshold 0.8), 8 weak claim(s)",
-    "ING-2 rights: beat definitions reproduces source wording closely (p=0.728)"
+    "factcheck (decisions) mean 0.317 (threshold 0.8), 4 weak claim(s)"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
       {
         "options": [
-          "Python async",
-          "Go concurrency packages",
-          "Prometheus",
-          "Data processing"
+          "OpenTelemetry",
+          "Prometheus"
         ],
         "probabilities": {
-          "Python async": 0.978,
-          "Go concurrency packages": 0.95,
-          "Prometheus": 0.946,
-          "Data processing": 0.705
+          "OpenTelemetry": 0.963,
+          "Prometheus": 0.855
         }
       }
     ],
-    "tech_candidates": 12,
+    "tech_candidates": 3,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -34,21 +29,21 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.993,
+      "ecommerce": 0.986,
       "gaming": 1.0,
       "fintech": 0.999,
-      "social": 0.999,
+      "social": 0.998,
       "media": 0.999
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "HashRing": 0.018,
-      "none": 0.982
+      "HashRing": 0.015,
+      "none": 0.985
     },
-    "questions": 18,
-    "cost_usd": 3.742e-05
+    "questions": 9,
+    "cost_usd": 2.66e-05
   },
   "sources": {
     "layers_tried": [
@@ -69,7 +64,7 @@
         "candidates": 4,
         "kept": 4,
         "dropped": 0,
-        "cost_usd": 9.72e-06
+        "cost_usd": 1.046e-05
       }
     ],
     "search_ran": true,
@@ -91,43 +86,43 @@
       }
     ],
     "sufficiency": {
-      "requested_model": "decisions:typesafe/jev-1.14",
-      "model": "typesafe/jev-1.14",
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
       "fallback": null,
-      "enough": 0.46,
-      "missing": "tradeoff",
-      "cost_usd": 3.1542e-05
+      "enough": 0.576,
+      "missing": "numbers",
+      "cost_usd": 9.54e-06
     },
     "search": {
       "model": "perplexity/sonar",
-      "missing": "tradeoff",
+      "missing": "numbers",
       "cost_usd": 0.0055,
       "citations": [
-        "https://www.designgurus.io/blog/throughput-vs-latency",
-        "https://redisson.pro/glossary/latency-vs-throughput.html",
-        "https://www.designgurus.io/course-play/grokking-the-system-design-interview/doc/latency-vs-throughput",
-        "https://aws.amazon.com/compare/the-difference-between-throughput-and-latency/",
-        "https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/",
-        "https://www.optimum.com/articles/internet/latency-vs-throughput",
-        "https://zilliz.com/ai-faq/how-should-one-interpret-latency-vs-throughput-tradeoffs-in-benchmarks-eg-a-system-might-achieve-low-latency-at-low-qps-but-latency-rises-under-higher-qps",
-        "https://revisealgo.com/system-design/module-2/latency-throughput",
-        "https://acg.cis.upenn.edu/milom/cis501-Fall08/lectures/02_performance.pdf",
+        "https://www.datainterview.com/courses/system-design/playbook-numbers",
+        "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
+        "https://en.wikipedia.org/wiki/Latency_(engineering)",
+        "https://www.cs.uic.edu/~jakob/cs463_book.pdf",
+        "https://www.calibreos.com/learn/hld-numbers-cheat-sheet",
+        "https://ngpestelos.com/reference/latency/",
+        "https://github.com/Sunchit/SystemDesignCrashCourse/blob/main/01-fundamentals/03-latency-numbers.md",
+        "https://docs.anyscale.com/llm/serving/benchmarking/metrics",
+        "https://docs.amd.com/r/2024.2-English/ug1076-ai-engine-environment/Latency-and-Throughput-Estimates",
+        "https://github.com/handbook-academy/engineering-handbook/blob/main/content/hld/part-1-core-fundamentals/01-latency-and-throughput.md",
         "https://estuary.dev/blog/latency-vs-throughput/",
-        "https://tdwi.org/blogs/ai-101/2026/05/latency-vs-throughput-in-ai.aspx",
-        "http://www.catb.org/~esr//writings/taoup/html/ch12s04.html",
-        "https://aws.amazon.com/what-is/latency/",
-        "https://engineersuniverse.com/studios/software-engineering/concept-explainers/latency-vs-throughput",
-        "https://www.ibm.com/think/topics/latency/jcr:content"
+        "https://ngpestelos.com/reference/throughput/",
+        "https://github.com/bhaskarjha-dev/genai-notes/blob/main/production/latency-and-throughput-engineering.md",
+        "https://github.com/Sumukhmg/System-Design-hld-lld-/blob/main/fundamentals/03-latency-throughput.md",
+        "https://dev.to/gowthampotureddi/latency-vs-throughput-for-system-design-interviews-explained-2mea"
       ],
       "urls_cited_not_returned": [
-        "https://www.designgurus.io/blog/throughput-vs-latency",
-        "https://redisson.pro/glossary/latency-vs-throughput.html",
-        "https://www.designgurus.io/course-play/grokking-the-system-design-interview/doc/latency-vs-throughput",
-        "https://www.optimum.com/articles/internet/latency-vs-throughput",
-        "https://zilliz.com/ai-faq/how-should-one-interpret-latency-vs-throughput-tradeoffs-in-benchmarks-eg-a-system-might-achieve-low-latency-at-low-qps-but-latency-rises-under-higher-qps",
-        "https://revisealgo.com/system-design/module-2/latency-throughput",
-        "https://acg.cis.upenn.edu/milom/cis501-Fall08/lectures/02_performance.pdf",
-        "https://estuary.dev/blog/latency-vs-throughput/"
+        "https://www.datainterview.com/courses/system-design/playbook-numbers",
+        "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
+        "https://www.calibreos.com/learn/hld-numbers-cheat-sheet",
+        "https://ngpestelos.com/reference/latency/",
+        "https://github.com/Sunchit/SystemDesignCrashCourse/blob/main/01-fundamentals/03-latency-numbers.md",
+        "https://github.com/handbook-academy/engineering-handbook/blob/main/content/hld/part-1-core-fundamentals/01-latency-and-throughput.md",
+        "https://estuary.dev/blog/latency-vs-throughput/",
+        "https://ngpestelos.com/reference/throughput/"
       ]
     },
     "kept_sources": [
@@ -139,32 +134,32 @@
       },
       {
         "layer": "search",
-        "url": "https://www.aup.edu/sites/default/files/documents/2024-07/Peter%20Braun,%20Week%202,%20Performance%20Latency%20vs.%20Throughput.pdf",
+        "url": "https://www.cs.uic.edu/~jakob/cs463_book.pdf",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "http://www.catb.org/~esr//writings/taoup/html/ch12s04.html",
+        "url": "https://docs.anyscale.com/llm/serving/benchmarking/metrics",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://aws.amazon.com/compare/the-difference-between-throughput-and-latency/",
+        "url": "https://docs.amd.com/r/2024.2-English/ug1076-ai-engine-environment/Latency-and-Throughput-Estimates",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/",
+        "url": "https://en.wikipedia.org/wiki/Latency_(engineering)",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       }
     ],
     "kept_passages": 7,
     "dropped_passages": 21,
-    "cost_usd": 0.005615,
+    "cost_usd": 0.005594,
     "skip_reason": null
   },
   "further_reading": [
@@ -196,88 +191,31 @@
   ],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 7.416e-05,
+    "cost_usd": 6.954e-05,
     "predict": {
-      "beat": "predict-batch",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.987,
+      "beat": "predict",
+      "picked": "C",
+      "expected": "C",
+      "top_probability": 0.974,
       "probabilities": {
-        "A": 0.011,
-        "B": 0.987,
-        "C": 0.002
+        "A": 0.013,
+        "B": 0.013,
+        "C": 0.974
       }
     },
     "rights": {
-      "hook": 0.063,
-      "definitions": 0.728,
-      "one-worker-math": 0.019,
-      "parallel-diagram": 0.007,
-      "predict-batch": 0.015,
-      "tradeoff": 0.048,
-      "consequence": 0.049,
-      "measure": 0.232,
-      "recap": 0.111
+      "hook": 0.021,
+      "definitions": 0.117,
+      "the-math": 0.009,
+      "mechanism": 0.008,
+      "predict": 0.014,
+      "the-fix": 0.007,
+      "for-big-pools": 0.018,
+      "recap": 0.082
     },
-    "spec_changes": [
-      {
-        "beat": "predict-batch",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.729
-      },
-      {
-        "beat": "tradeoff",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.728
-      },
-      {
-        "beat": "consequence",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.794
-      },
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.717
-      }
-    ],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat definitions reproduces source wording closely (p=0.728)"
-    ]
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
   },
   "models": {
     "plan": "perplexity/pplx-decider-v1.2",
@@ -286,157 +224,140 @@
     "factcheck": "perplexity/pplx-decider-v1.2",
     "review": "perplexity/pplx-decider-v1.2",
     "sources-gate": "perplexity/pplx-decider-v1.2",
-    "sources-sufficiency": "typesafe/jev-1.14",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
     "sources-search": "perplexity/sonar",
-    "sources-gate-search": "perplexity/pplx-decider-v1.2"
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
     },
-    "typesafe/jev-1.14": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
     "by_stage": {
       "plan": {
-        "calls": 3,
-        "tokens_in": 5323,
-        "tokens_out": 46,
-        "cost_usd": 0.000106
+        "calls": 6,
+        "tokens_in": 10645,
+        "tokens_out": 94,
+        "cost_usd": 0.000213
       },
       "draft": {
-        "calls": 3,
-        "tokens_in": 27394,
-        "tokens_out": 7905,
+        "calls": 6,
+        "tokens_in": 54836,
+        "tokens_out": 16058,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 8,
-        "tokens_in": 96633,
-        "tokens_out": 21438,
+        "calls": 14,
+        "tokens_in": 169861,
+        "tokens_out": 38287,
         "cost_usd": 0.0
       },
       "factcheck": {
-        "calls": 2,
-        "tokens_in": 5137,
-        "tokens_out": 38,
-        "cost_usd": 0.000103
+        "calls": 5,
+        "tokens_in": 10758,
+        "tokens_out": 71,
+        "cost_usd": 0.000216
       },
       "review": {
-        "calls": 4,
-        "tokens_in": 7274,
-        "tokens_out": 53,
-        "cost_usd": 0.000146
+        "calls": 10,
+        "tokens_in": 17667,
+        "tokens_out": 128,
+        "cost_usd": 0.000355
       },
       "sources-gate": {
-        "calls": 3,
-        "tokens_in": 11103,
-        "tokens_out": 72,
-        "cost_usd": 0.000222
+        "calls": 6,
+        "tokens_in": 22206,
+        "tokens_out": 144,
+        "cost_usd": 0.000444
       },
       "sources-sufficiency": {
-        "calls": 3,
-        "tokens_in": 2253,
-        "tokens_out": 219,
-        "cost_usd": 9.6e-05
+        "calls": 6,
+        "tokens_in": 3684,
+        "tokens_out": 225,
+        "cost_usd": 0.000126
       },
       "sources-search": {
-        "calls": 3,
-        "tokens_in": 318,
-        "tokens_out": 1159,
-        "cost_usd": 0.01648
+        "calls": 6,
+        "tokens_in": 633,
+        "tokens_out": 2432,
+        "cost_usd": 0.03307
       },
       "sources-gate-search": {
-        "calls": 3,
-        "tokens_in": 1533,
-        "tokens_out": 12,
-        "cost_usd": 3.1e-05
+        "calls": 6,
+        "tokens_in": 3218,
+        "tokens_out": 24,
+        "cost_usd": 6.4e-05
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 11966,
+        "tokens_out": 2750,
+        "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.017184
+    "total": 0.034488
   },
-  "repair_rounds": 2,
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 264,
+    "frames": 300,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 17,
-    "mean_score": 0.598,
-    "min_score": 0.117,
-    "overall_accuracy": 0.607,
+    "claims": 5,
+    "mean_score": 0.317,
+    "min_score": 0.047,
+    "overall_accuracy": 0.426,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
     "weak_claims": [
       {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "During a steady morning, your app gets 600 requests.",
-        "score": 0.156
+        "id": "mechanism#2",
+        "beat": "mechanism",
+        "claim": "The wait is not slowness, it is a backlog.",
+        "worked_example": false,
+        "score": 0.261
       },
       {
-        "id": "one-worker-math#0",
-        "beat": "one-worker-math",
-        "claim": "If one worker finishes a request in 200 ms, it manages 5.0 per second.",
-        "score": 0.373
+        "id": "for-big-pools#0",
+        "beat": "for-big-pools",
+        "claim": "Bigger batches raise throughput but add wait per request, so latency climbs.",
+        "worked_example": false,
+        "score": 0.136
       },
       {
-        "id": "one-worker-math#1",
-        "beat": "one-worker-math",
-        "claim": "One at a time, 600 requests would take 120k ms.",
-        "score": 0.117
+        "id": "for-big-pools#1",
+        "beat": "for-big-pools",
+        "claim": "Cap the batch, and keep a separate time budget for the queue.",
+        "worked_example": false,
+        "score": 0.047
       },
       {
-        "id": "parallel-diagram#0",
-        "beat": "parallel-diagram",
-        "claim": "Add workers and the waiting overlaps.",
-        "score": 0.427
-      },
-      {
-        "id": "parallel-diagram#1",
-        "beat": "parallel-diagram",
-        "claim": "With 8 workers, throughput rises to 40.0 per second, while each request still takes 200 ms.",
-        "score": 0.118
-      },
-      {
-        "id": "predict-batch#0",
-        "beat": "predict-batch",
-        "claim": "Now the team batches 20 requests into one call that takes 600 ms.",
-        "score": 0.13
-      },
-      {
-        "id": "tradeoff#0",
-        "beat": "tradeoff",
-        "claim": "Batching 20 per call gives 33.3 per second, but each request now waits 600 ms.",
-        "score": 0.171
-      },
-      {
-        "id": "measure#0",
-        "beat": "measure",
-        "claim": "Track latency percentiles and completed requests per second.",
-        "score": 0.18
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Compare the rate to the arrival rate, then plan the pool.",
+        "worked_example": false,
+        "score": 0.142
       }
     ]
   },
@@ -448,7 +369,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1216,
+    "characters": 1080,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -456,11 +377,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/latency-and-throughput/latency-and-throughput.mp4",
-    "video_seconds": 84.1,
-    "wall_seconds": 96.1,
-    "cpu_seconds": 94.5,
-    "cpu_per_video_minute": 67.4,
-    "bytes": 2652225
+    "video_seconds": 76.1,
+    "wall_seconds": 87.0,
+    "cpu_seconds": 85.2,
+    "cpu_per_video_minute": 67.2,
+    "bytes": 2273809
   },
-  "video_seconds": 84.1
+  "video_seconds": 76.1
 }

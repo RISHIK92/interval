@@ -41,8 +41,9 @@ DEFAULTS = {
     "FALLBACK_MODEL": "deepseek/deepseek-v4.1-flash",
     # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
     "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
-    # Sufficiency decision (is the reference material enough, or is web search needed?): Jev.
-    "SUFFICIENCY_MODEL": "decisions:typesafe/jev-1.14",
+    # Sufficiency decision (is the reference material enough, or is web search needed?).
+    # Owner, 2026-11-30: pplx-decider everywhere, not Jev.
+    "SUFFICIENCY_MODEL": "decisions:perplexity/pplx-decider-v1.2",
     # Web-search fallback (OpenRouter chat, Perplexity Sonar; listed at openrouter.ai/api/v1/models).
     "SEARCH_MODEL": "perplexity/sonar",
 }
@@ -55,8 +56,22 @@ class ModelError(RuntimeError):
     pass
 
 
+# Owner, 2026-11-30: use the models already configured in ../interval/.env, don't add new
+# settings. Each role reads Interval's variable; the DEFAULTS above apply only when it is
+# unset. Decisions = TAGGING_MODEL (pplx-decider); the OpenRouter LLM = PATHS_MODEL
+# (synchronous; QUESTIONS/NOTES_MODEL are batch tiers, results hours later).
+INTERVAL_VARS = {
+    "DECISION_MODEL": "TAGGING_MODEL",
+    "SUFFICIENCY_MODEL": "TAGGING_MODEL",
+    "FALLBACK_MODEL": "PATHS_MODEL",
+}
+
+
 def model_for(role: str) -> str:
-    return os.environ.get(role) or DEFAULTS[role]
+    if os.environ.get(role):  # an explicit override for this run
+        return os.environ[role]
+    alias = INTERVAL_VARS.get(role)
+    return (load_env_var(alias) if alias else None) or DEFAULTS[role]
 
 
 def load_env_var(name: str) -> str | None:

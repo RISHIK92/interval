@@ -257,11 +257,25 @@ def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict
 
 # ---- c'. factcheck by decisions ------------------------------------------------------------
 def _claims(w: Work) -> list[dict]:
-    res = _node("resolve.ts", str(w.spec_path))
+    """Narration sentences to fact-check, from the spec (not the resolved text), so a figure
+    that comes from {=expr} is known to be the explainer's own worked example: it becomes
+    "N" and only the statement around it is judged (owner, 2026-11-30: "600 requests" was
+    scored as an unsupported claim). Such sentences are illustrations, not claims about the world, so they are not fact-checked."""
+    spec = w.spec()
+    general = next((sc for sc in spec.get("scenarios", []) if sc.get("domain") == "general"), {})
+    words = general.get("words", {}) or {}
     out = []
-    for b in res["beats"]:
-        for i, sent in enumerate(x for x in re.split(r"(?<=[.!?])\s+", b["narration"].strip()) if len(x.split()) >= 5 and not x.rstrip().endswith("?") and not x.lower().startswith("pause")):
-            out.append({"id": f"{b['id']}#{i}", "beat": b["id"], "claim": sent})
+    for b in spec["beats"]:
+        for i, raw in enumerate(x for x in re.split(r"(?<=[.!?])\s+", b.get("narration", "").strip()) if x):
+            worked = "{=" in raw
+            t = re.sub(r"\{=[^}]*\}", "N", raw)
+            t = re.sub(r"\{w:(\w+)\}", lambda m: str(words.get(m.group(1), m.group(1))), t)
+            t = _resolve_text(spec, t)
+            if len(t.split()) < 5 or t.rstrip().endswith("?") or t.lower().startswith("pause"):
+                continue
+            if worked:
+                continue  # the explainer's own worked example: its maths is checked by the expressions
+            out.append({"id": f"{b['id']}#{i}", "beat": b["id"], "claim": t, "worked_example": worked})
     return out
 
 
@@ -272,7 +286,7 @@ def factcheck(w: Work, sources: list[dict], mode: str = "decisions") -> dict:
     if mode == "llm":
         return factcheck_llm(w, sources)
     claims = _claims(w)
-    q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\" (figures in it are illustrative, judge only the statement)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
+    q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\" (N stands for an illustrative figure from the explainer's own worked example: judge only the general statement, never the figure)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
     q["overall"] = {"type": "score", "instructions": "Overall, how accurate is this explainer narration against the source passages?\nNarration:\n" + "\n".join(c["claim"] for c in claims), "criteria": _ACCURACY}
     d = decide(ledger=w.ledger, stage="factcheck", state=_state(w, sources), questions=q)
     for c in claims: c["score"] = round(d.noul(c["id"]), 3)
@@ -534,7 +548,31 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         reasons.append(f"QA still has {len(qa_res['issues'])} overlap/offcanvas issue(s) after repair budget")
     if max_factcheck_calls > 0:
         factcheck(w, sources, factcheck_mode)  # a failed check sets needs_review in manifest()
-        review(w, sources)
+        rv = review(w, sources)
+        # ING-2: a beat too close to the source wording is rewritten, not just flagged
+        # (owner, 2026-11-30). One paraphrase round (its own call, outside the draft
+        # budget), re-validated, then factcheck and review run again on the new text.
+        flagged = [b for b, p in (rv.get("rights") or {}).items() if p > RIGHTS_MAX]
+        if flagged:
+            print(f"[rights] paraphrasing {', '.join(flagged)}", flush=True)
+            backup = w.spec_path.read_text()
+            para = [{"path": f"beats/{b}/narration", "message": "too close to the source passages' wording (ING-2). Rewrite this beat's narration in your own words: new sentence structure and phrasing, same meaning, same {=expr}/{slot} placeholders, about the same word count. Keep every `at` anchor in its visual inside the new narration's word count."} for b in flagged]
+            plft = [2]
+            try:
+                repair(w, base, para, "repair-rights", plft)
+                iss = validate(w, sources)
+                if iss and plft[0] > 0:
+                    repair(w, base, iss, "repair-rights", plft)
+                    iss = validate(w, sources)
+            except (ModelError, ValueError) as e:
+                iss = [{"path": "(rights)", "message": str(e)}]
+            if iss or not qa(w)["ok"]:
+                w.spec_path.write_text(backup)
+                reasons.append("rights paraphrase reverted: the rewritten spec failed validation/QA")
+            else:
+                w.save(rights_paraphrased=flagged, video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+                factcheck(w, sources, factcheck_mode)
+                review(w, sources)
     else:
         status = "needs_review"
         reasons.append("factcheck skipped")

@@ -2,7 +2,7 @@
 
 Layers: (1) reference (Wikipedia, CC BY-SA 4.0) and (2) a per-topic allowlist of official docs, both free
 and disk-cached; relevance gate (Decisions call, one noul question per passage); (3) a sufficiency
-decision by Jev (SUFFICIENCY_MODEL); (4) only when Jev says "not enough", a Perplexity Sonar web search
+decision (SUFFICIENCY_MODEL, pplx-decider); (4) only when it says "not enough", a Perplexity Sonar web search
 (SEARCH_MODEL), whose passages pass the same gate. Interval's own tagged articles are NOT grounding any
 more; they become `further_reading` links (title + url) elsewhere (worker.py).
 
@@ -186,7 +186,7 @@ def gate(ledger: Ledger, concept: dict, cands: list[dict], stage: str) -> tuple[
     return out, info
 
 
-# ---- Jev: is it enough? ---------------------------------------------------------------------
+# ---- sufficiency: is it enough? ---------------------------------------------------------------------
 def sufficiency(ledger: Ledger, concept: dict, kept: list[dict]) -> dict:
     body = "\n\n".join(f"[{i}] {s['title']}\n" + "\n".join(f"- {p[:700]}" for p in s["passages"]) for i, s in enumerate(kept, 1))[:7000]
     state = {"concept": concept["name"], "description": concept.get("description") or "", "passages": body or "(no passages)"}
@@ -277,7 +277,7 @@ def summary(res: dict) -> str:
     r = res["report"]
     L = [f"layers tried: {', '.join(r['layers_tried'])}  | search ran: {r['search_ran']}  | cost: ${r['cost_usd']:.4f}",
          f"candidates: {len(r['candidates'])} sources; kept {r['kept_passages']} passages, dropped {r['dropped_passages']}",
-         f"Jev ({r['sufficiency']['model']}): enough={r['sufficiency']['enough']} missing={r['sufficiency']['missing']}"
+         f"sufficiency ({r['sufficiency']['model']}): enough={r['sufficiency']['enough']} missing={r['sufficiency']['missing']}"
          + (f"  FALLBACK: {r['sufficiency']['fallback']}" if r["sufficiency"]["fallback"] else "")]
     L += [f"  [{s['layer']:9}] {s['passages']} passages  {s['url']}  ({s['license'][:40]})" for s in r["kept_sources"]]
     if r.get("search", {}).get("error"):
