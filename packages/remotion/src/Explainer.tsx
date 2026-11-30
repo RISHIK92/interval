@@ -25,12 +25,12 @@ function useFonts() {
   }, [handle]);
 }
 
-export const Explainer: React.FC<ExplainerProps> = ({ spec, learner }) => {
+export const Explainer: React.FC<ExplainerProps> = ({ spec, learner, clips }) => {
   useFonts();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   // personalize -> estimateTiming are per-video; memoised so frames only pay for frame().
-  const engine = useMemo(() => buildEngine(spec, learner), [spec, learner]);
+  const engine = useMemo(() => buildEngine(spec, learner, clips), [spec, learner, clips]);
   const list = engine.frameAt(frame / fps);
   return (
     <AbsoluteFill style={{ background: list.background }}>

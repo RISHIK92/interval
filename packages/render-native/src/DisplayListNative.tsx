@@ -72,13 +72,7 @@ function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["on
     }
     case "choice":
       return (
-        <G key={key} onPress={() => onChoose?.(n.id, n.correct)}>
-          <Rect x={n.x} y={n.y} width={n.w} height={n.h} rx={12} fill="transparent" stroke="currentColor" />
-          <SvgText x={n.x + n.w / 2} y={n.y + n.h / 2} fontFamily={FONTS.sans} fontSize={Math.min(24, n.h * 0.4)}
-            textAnchor="middle" alignmentBaseline="middle">
-            <TSpan>{n.label}</TSpan>
-          </SvgText>
-        </G>
+        <Rect key={key} x={n.x} y={n.y} width={n.w} height={n.h} fill="transparent" accessibilityLabel={n.label} onPress={() => onChoose?.(n.id, n.correct)} />
       );
   }
 }

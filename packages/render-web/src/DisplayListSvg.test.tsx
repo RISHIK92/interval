@@ -58,11 +58,10 @@ describe("DisplayListSvg", () => {
     expect(s).toContain("<circle");
     expect(s).toContain(">Hi<");
   });
-  it("choice: rounded rect with label, onChoose makes it a button", () => {
+  it("choice: an invisible tap target (frame() draws the option); onChoose makes it a button", () => {
     const n: Node = { t: "choice", id: "a", x: 1, y: 2, w: 40, h: 20, label: "Option A", correct: true };
     const s = svg([n]);
-    expect(s).toContain("<rect x=\"1\" y=\"2\" width=\"40\" height=\"20\" rx=\"10\"");
-    expect(s).toContain("Option A");
+    expect(s).toContain('<rect data-choice="a" x="1" y="2" width="40" height="20" fill="transparent" aria-label="Option A"');
     expect(s).toContain('data-choice="a"');
     expect(s).not.toContain('role="button"');
     expect(svg([n], {}, { onChoose: () => {} })).toContain('role="button"');

@@ -31,7 +31,8 @@ export type Node =
       letterSpacing?: number; // em
     }
   | { t: "group"; children: Node[]; opacity?: number; translate?: [number, number] }
-  // A tap target for predict beats: live players render buttons; MP4 shows the answer.
+  // A predict option's tap target. frame() draws the option itself; renderers add only an
+  // invisible hit area (label for screen readers). MP4 ignores it.
   | { t: "choice"; id: string; x: number; y: number; w: number; h: number; label: string; correct: boolean };
 
 export type DisplayList = {

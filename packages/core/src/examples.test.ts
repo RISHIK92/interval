@@ -12,6 +12,16 @@ describe.each(files)("example %s", (name) => {
     expect(r.success, r.success ? "" : JSON.stringify(r.error.issues, null, 1)).toBe(true);
   });
 
+  // Nothing shows before a step shows it (TTS-5), so an arrow no step shows never
+  // appears and its flow dots float (seen in the first end-to-end render).
+  it("shows every arrow at some step", () => {
+    for (const b of Explainer.parse(raw).beats) {
+      if (b.visual.kind !== "diagram") continue;
+      const shown = new Set(b.visual.steps.flatMap((s) => s.show ?? []));
+      for (const a of b.visual.diagram.arrows) expect(shown, `${b.id}: ${a.from}->${a.to}`).toContain(`${a.from}->${a.to}`);
+    }
+  });
+
   it("anchors every step inside its beat narration", () => {
     const ex = Explainer.parse(raw);
     for (const b of ex.beats) {

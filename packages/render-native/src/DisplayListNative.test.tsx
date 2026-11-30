@@ -55,11 +55,10 @@ function norm(list: J[]): TNode[] {
         fill: p.fill === "none" ? undefined : p.fill, opacity: p.opacity });
     } else if (e.type === "text") {
       out.push(textNode(e, undefined));
+    } else if (e.type === "rect" && p.onPress) {
+      out.push({ kind: "choice", id: "a", x: p.x, y: p.y, w: p.width, h: p.height, label: p.accessibilityLabel });
     } else if (e.type === "g") {
-      if (p.onPress) {
-        const r = find(e, "rect").props;
-        out.push({ kind: "choice", id: "a", x: r.x, y: r.y, w: r.width, h: r.height, label: txt(find(e, "tspan")) });
-      } else if (kids.some((k) => k.type === "defs")) {
+      if (kids.some((k) => k.type === "defs")) {
         const clip = find(kids.find((k) => k.type === "defs")!, "rect").props;
         out.push(textNode(kids.find((k) => k.type === "text")!, clip.width));
       } else {
@@ -112,7 +111,7 @@ describe("DisplayListNative", () => {
     const onChoose = vi.fn();
     let r!: TestRenderer.ReactTestRenderer;
     act(() => { r = TestRenderer.create(<DisplayListNative list={list} onChoose={onChoose} />); });
-    r.root.findAll((x) => x.type === "g" && !!x.props.onPress)[0]!.props.onPress();
+    r.root.findAll((x) => x.type === "rect" && !!x.props.onPress)[0]!.props.onPress();
     expect(onChoose).toHaveBeenCalledWith("a", true);
   });
 });

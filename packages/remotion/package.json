@@ -7,7 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "render:lb": "npm run prep && remotion render src/index.ts Explainer out/load-balancer.mp4 --props=./props/lb.json",
     "render:lb:gaming": "npm run prep && remotion render src/index.ts Explainer out/load-balancer-gaming.mp4 --props=./props/lb-gaming.json",
-    "prep": "mkdir -p public/specs && cp ../../examples/*.json public/specs/"
+    "prep": "mkdir -p public/specs/assets && cp ../../examples/*.json public/specs/ && cp ../../examples/assets/*.json public/specs/assets/",
+    "render:ch": "npm run prep && remotion render src/index.ts Explainer out/consistent-hashing.mp4 --props=./props/ch.json"
   },
   "dependencies": {
     "@interval/video-core": "*",

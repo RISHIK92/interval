@@ -107,39 +107,23 @@ function Item({ n, id, bg, onChoose }: { n: Node; id: string; bg: string; onChoo
         </g>
       );
     case "choice": {
+      // frame() already draws the option; this is only its tap target (display.ts).
       const live = !!onChoose;
       return (
-        <g
+        <rect
           data-choice={n.id}
+          x={n.x}
+          y={n.y}
+          width={n.w}
+          height={n.h}
+          fill="transparent"
+          aria-label={n.label}
           style={live ? { cursor: "pointer" } : undefined}
           role={live ? "button" : undefined}
           tabIndex={live ? 0 : undefined}
           onClick={live ? () => onChoose(n.id, n.correct) : undefined}
           onKeyDown={live ? (e) => (e.key === "Enter" || e.key === " ") && onChoose(n.id, n.correct) : undefined}
-        >
-          <rect
-            x={n.x}
-            y={n.y}
-            width={n.w}
-            height={n.h}
-            rx={Math.min(16, n.h / 2)}
-            fill={n.correct && !live ? "#16a34a22" : "#ffffff10"}
-            stroke={n.correct && !live ? "#16a34a" : "#94a3b8"}
-            strokeWidth={2}
-          />
-          <text
-            x={n.x + n.w / 2}
-            y={n.y + n.h / 2}
-            dominantBaseline="central"
-            textAnchor="middle"
-            fontFamily={family("sans")}
-            fontSize={Math.min(28, n.h * 0.4)}
-            fontWeight={400}
-            fill={inkFor(bg)}
-          >
-            {n.label}
-          </text>
-        </g>
+        />
       );
     }
   }
