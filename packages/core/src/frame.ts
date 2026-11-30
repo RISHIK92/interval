@@ -572,15 +572,23 @@ function predict(c: Ctx, v: Extract<Visual, { kind: "predict" }>): { nodes: Node
   out.push(...q.nodes);
   const answered = c.t >= c.bt.start + c.bt.duration / 2;
   let y = q.bottom + 60;
-  const h = 130;
+  // Every option at one size (the smallest any option needs, up to two lines), so the
+  // answer never looks different before it is revealed (owner review, 2026-11-30).
+  const fits = v.options.map((opt) => fit(opt, w - 80, 52, "sans", 700, 2, 30));
+  const size = Math.min(...fits.map((f) => f.size));
+  const laid = v.options.map((opt) => fit(opt, w - 80, size, "sans", 700, 2, size));
+  const lines = Math.max(...laid.map((f) => f.lines.length));
+  const lh = size * LINE_HEIGHT;
+  const h = Math.max(130, Math.round(lines * lh + 56));
   v.options.forEach((opt, i) => {
     const correct = i === v.answer;
     const t0 = c.bt.start + 0.4 + i * 0.25;
     const col = answered && correct ? c.pal.go : c.pal.ink;
     out.push(...toNodes(rRect(`opt:${i}:${opt}`, x, y, w, h, { stroke: col, strokeWidth: answered && correct ? 5 : 3 }), prog(c, t0, DRAW), answered && !correct ? 0.4 : 1));
-    const f = fit(opt, w - 80, 52, "sans", 700, 1, 28);
+    const f = laid[i]!;
     const rv = prog(c, t0 + 0.15, WIPE);
-    if (rv > 0) out.push(text(c, f.lines[0] ?? "", x + 40, y + h / 2 + f.size * 0.35, { size: f.size, weight: 700, color: answered && correct ? c.pal.go : c.pal.ink, reveal: rv, opacity: answered && !correct ? 0.4 : 1 }));
+    const top = y + h / 2 - ((f.lines.length - 1) * lh) / 2 + size * 0.35;
+    if (rv > 0) f.lines.forEach((line, j) => out.push(text(c, line, x + 40, top + j * lh, { size, weight: 700, color: answered && correct ? c.pal.go : c.pal.ink, reveal: rv, opacity: answered && !correct ? 0.4 : 1 })));
     out.push({ t: "choice", id: `${c.beat.id}:${i}`, x: r1(x), y: r1(y), w: r1(w), h, label: opt, correct });
     y += h + 30;
   });

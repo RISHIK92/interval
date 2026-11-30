@@ -23,6 +23,7 @@ MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
 CLAIM_MIN = 0.7  # a narration claim below this needs review
 SLOT_MIN, PREREQ_MIN, RIGHTS_MAX, PREDICT_MIN = 0.6, 0.5, 0.5, 0.6
+TECH_MIN = 0.8  # a tech slot option must BE the thing (api-gateway got 'OpenAPI and Swagger')
 MAX_SECONDS = 120  # longer videos go to human review
 APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
 INTERVAL_SEEDS = REPO.parent / "interval/workers/jobs/seeds"
@@ -220,8 +221,10 @@ def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict
     techs = _seed("technologies.yaml").get("technologies", [])
     def overlap(t):
         return len(want & (_tokens(t["name"]) | _tokens(" ".join(c.replace("-", " ") for c in t.get("concepts", [])))))
-    ranked = sorted(techs, key=lambda t: -overlap(t))
-    short = [t for t in ranked if overlap(t) > 0][:25] or ranked[:25]
+    # Technologies Interval's seed links to this concept come first; keyword overlap after.
+    linked = lambda t: w.concept in (t.get("concepts") or [])
+    ranked = sorted(techs, key=lambda t: (not linked(t), -overlap(t)))
+    short = [t for t in ranked if linked(t) or overlap(t) > 0][:25] or ranked[:25]
     # prerequisite candidates: --prereqs, else the concept seed's prerequisites (and their parents)
     concepts = {c["slug"]: c for c in _seed("concepts.yaml").get("concepts", [])}
     cand: dict[str, str] = {}
@@ -239,7 +242,7 @@ def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict
 
     q: dict[str, dict] = {}
     for t in short:
-        q[f"tech:{t['slug']}"] = _noul_q(f"Would a developer learning {w.title or w.concept} realistically use {t['name']} to implement or apply it?", f"{t['name']} is commonly used to implement or apply {w.title or w.concept}", f"{t['name']} has little to do with {w.title or w.concept}")
+        q[f"tech:{t['slug']}"] = _noul_q(f"Is {t['name']} itself an implementation of {w.title or w.concept}, i.e. a tool you would deploy or call to do it (not a related spec, format or neighbouring tool)?", f"{t['name']} is a tool that does {w.title or w.concept} (e.g. it could be the box labelled {w.title or w.concept} in a diagram)", f"{t['name']} is only related to {w.title or w.concept}, or not at all")
     for dom, desc in SCENARIO_DOMAINS.items():
         q[f"scenario:{dom}"] = _noul_q(f"Is {w.title or w.concept} a natural, realistic problem in this domain: {desc}?", f"{w.title or w.concept} clearly arises in {dom} systems", f"{w.title or w.concept} rarely comes up in {dom} systems")
     for slug, name in cand.items():
@@ -247,7 +250,7 @@ def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict
     q["manim"] = {"type": "choice", "instructions": f"Which animated geometry scene, if any, would clearly help explain {w.title or w.concept}?", "criteria": {**{n: d for n, d in scene_doc.items()}, "none": "No listed scene fits this concept; use an ordinary diagram."}}
     d = decide(ledger=w.ledger, stage="plan", state=_state(w, sources), questions=q)
     tech = {t["slug"]: (t["name"], d.noul(f"tech:{t['slug']}")) for t in short}
-    opts = [(n, round(p, 3)) for n, p in sorted(tech.values(), key=lambda x: -x[1]) if p > SLOT_MIN]
+    opts = [(n, round(p, 3)) for n, p in sorted(tech.values(), key=lambda x: -x[1]) if p > TECH_MIN]
     pre = [{"slug": s_, "name": n, "p": round(d.noul(f"prereq:{s_}"), 3)} for s_, n in cand.items()]
     choice, probs = d.choice("manim")
     out = {
