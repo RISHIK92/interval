@@ -1,0 +1,25 @@
+# Golden set for `python -m interval_generate.eval run --set golden`: 20 concepts from Interval's concepts.yaml, spread over
+# topics. Order matters for `--limit N` (smoke runs): the first four cover Manim, web/HTTP, security and observability, and
+# none of them has a committed example under examples/generated, so a smoke run overwrites nothing tracked.
+name: golden
+concepts:
+  - {slug: quorums, why: "Manim QuorumOverlap geometry beat; distributed systems with numbers (R+W>N) that must be right"}
+  - {slug: http-request-lifecycle, why: "web/HTTP basics; a long left-to-right sequence diagram, many labels"}
+  - {slug: jwt, why: "security; precise claims about token structure and signing that fact-check must hold to"}
+  - {slug: distributed-tracing, why: "observability; spans and propagation drawn as a tree across services"}
+  - {slug: b-tree-index, why: "databases; Manim BTreeSplit geometry beat"}
+  - {slug: tail-latency, why: "performance/observability; Manim LatencyDistribution, percentiles and fan-out maths"}
+  - {slug: consistent-hashing, why: "system design; Manim HashRing, nodes joining and leaving"}
+  - {slug: rate-limiting, why: "system design/APIs; algorithm comparison with numbers, a very common topic"}
+  - {slug: circuit-breakers, why: "system design; state machine plus a failure that must be drawn consistently (the dead-component contradiction class)"}
+  - {slug: slos-and-error-budgets, why: "observability; arithmetic heavy (nines to minutes of downtime)"}
+  - {slug: dns-resolution, why: "networking; multi-hop resolver chain, caching at each hop"}
+  - {slug: tls-handshake, why: "networking/security; ordered message exchange, easy to get a step wrong"}
+  - {slug: cors, why: "web/HTTP and security; browser-versus-server roles are commonly confused"}
+  - {slug: http-caching-headers, why: "web/HTTP; many header names and directives that must be exact"}
+  - {slug: sql-injection, why: "security; attack and fix shown side by side, code-like labels"}
+  - {slug: race-conditions, why: "concurrency; interleaved timelines, two actors on shared state"}
+  - {slug: deadlocks, why: "concurrency; a cycle drawn between locks and threads"}
+  - {slug: idempotency-keys, why: "APIs; retry flow with a duplicate request that must be deduplicated"}
+  - {slug: websockets, why: "APIs/web; upgrade handshake then bidirectional flow, vs polling"}
+  - {slug: isolation-levels, why: "databases; anomaly names (dirty read, phantom) with exact definitions"}

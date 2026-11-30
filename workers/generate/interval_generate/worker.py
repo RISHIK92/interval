@@ -68,7 +68,7 @@ def pg_read(sql: str, params: tuple = ()) -> list[dict]:
 
 def state() -> sqlite3.Connection:
     STATE_DIR.mkdir(exist_ok=True)
-    c = sqlite3.connect(DB_PATH)
+    c = sqlite3.connect(DB_PATH, timeout=60)  # parallel --concept runs share this file
     c.row_factory = sqlite3.Row
     c.executescript("""
     create table if not exists explainer (concept text primary key, version int not null default 0,
@@ -149,9 +149,15 @@ def log(**kv) -> None:
 
 def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False) -> int:
     STATE_DIR.mkdir(exist_ok=True)
+    # A whole-queue run holds daily.lock exclusively. A --concept run holds it shared plus a
+    # per-concept lock, so different concepts (the eval harness) run side by side but never
+    # alongside a whole-queue run, and never the same concept twice.
     lock = open(LOCK_PATH, "w")
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(lock, (fcntl.LOCK_SH if concept else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+        if concept:
+            clock = open(STATE_DIR / f"daily-{re.sub('[^a-z0-9-]', '_', concept)}.lock", "w")
+            fcntl.flock(clock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         log(event="locked", detail="another daily run is active")
         return 2

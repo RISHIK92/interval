@@ -597,6 +597,8 @@ def manifest(w: Work) -> dict:
         "geometry": {k: v for k, v in w.results.get("geometry", {}).items() if k != "clips"} or None,
         "voice": {k: v for k, v in w.results.get("voice", {}).items() if k != "beats"} or None,
         "render": w.results.get("render"),
+        "critic": w.results.get("critic"),
+        "rights_paraphrased": w.results.get("rights_paraphrased"),
         "video_seconds": w.results.get("video_seconds"),
     }
     (w.root / "manifest.json").write_text(json.dumps(m, indent=2) + "\n")
@@ -734,6 +736,17 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
     if skip_render:
         w.save(render={"status": "skipped", "reason": "--skip-render"})
     else:
-        render(w, render_timeout)
+        rr = render(w, render_timeout)
+        if rr.get("status") == "ok":  # frame critic: a vision model looks at keyframes of the real MP4
+            try:
+                from . import critic
+                print(f"[critic] {critic.vision_model()}", flush=True)
+                cr = critic.critique(w.spec_path, Path(rr["mp4"]), w.ledger, w.root / "critic")
+                w.save(critic=cr)
+                if cr["blockers"] or cr["errors"] and len(cr["errors"]) == len(cr["frames"]):
+                    status = "needs_review"  # TODO: a repair round (redraw the beat from the finding) instead of only flagging
+                    reasons += critic.reasons(cr)
+            except Exception as e:  # the critic never fails a render; the scorecard counts unchecked videos
+                w.save(critic={"error": f"{type(e).__name__}: {str(e)[:200]}", "findings": [], "blockers": 0, "minors": 0, "frames": [], "errors": [str(e)[:200]], "cost_usd": 0.0})
     w.save(status=status, status_reasons=reasons)
     return manifest(w)
