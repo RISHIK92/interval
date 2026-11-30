@@ -47,7 +47,7 @@ def sources_block(sources: list[dict]) -> str:
     return "\n\n".join(out)
 
 
-def draft_messages(concept: str, title: str, family: str, sources: list[dict], plan: dict | None = None) -> list[dict]:
+def draft_messages(concept: str, title: str, family: str, sources: list[dict], plan: dict | None = None, further_reading: list[dict] | None = None) -> list[dict]:
     system = (
         RULES
         + f"\nManim geometry scenes available: {scenes_available()} (HashRing is only for hash-ring / consistent-hashing concepts).\n"
@@ -61,9 +61,17 @@ def draft_messages(concept: str, title: str, family: str, sources: list[dict], p
         f"Write the spec for concept id `{concept}`, title \"{title}\", family `{family}`.\n\n"
         f"Source passages (cite them in `sources`, draw the narration from them):\n\n{sources_block(sources)}\n\n"
         + constraints_block(plan)
+        + further_block(further_reading)
         + "Return the JSON object only."
     )
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def further_block(items: list[dict] | None) -> str:
+    if not items:
+        return ""
+    links = "\n".join(f"- {i['title']} <{i['url']}>" for i in items)
+    return ("Go-deeper links (Interval articles shown beside the video; titles only: do NOT cite them in `sources` and draw no facts from them):\n" + links + "\n\n")
 
 
 def constraints_block(plan: dict | None) -> str:

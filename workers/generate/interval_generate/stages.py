@@ -73,7 +73,7 @@ def _node(script: str, *args: str, timeout: int = 240) -> dict:
 
 # ---- a. draft -------------------------------------------------------------------------
 def draft(w: Work, sources: list[dict], max_calls_left: list[int]) -> dict:
-    msgs = prompts.draft_messages(w.concept, w.title, w.family, sources, w.results.get("plan"))
+    msgs = prompts.draft_messages(w.concept, w.title, w.family, sources, w.results.get("plan"), w.results.get("further_reading"))
     (w.root / "draft.prompt.json").write_text(json.dumps(msgs[1:], indent=1))
     schema = None
     if os.environ.get("EXPLAINER_STRUCTURED") == "1":
@@ -471,6 +471,8 @@ def manifest(w: Work) -> dict:
         "status": status,
         "status_reasons": reasons,
         "plan": w.results.get("plan"),
+        "sources": w.results.get("sources_report"),
+        "further_reading": w.results.get("further_reading"),
         "review": w.results.get("review"),
         "models": models,
         "model_prices": prices,
@@ -489,14 +491,15 @@ def manifest(w: Work) -> dict:
 
 
 # ---- the whole thing -----------------------------------------------------------------------
-def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900) -> dict:
+def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None) -> dict:
     w = Work(concept, title, family)
     w.results = {}
+    w.save(further_reading=further_reading or [], sources_report=sources_report)
     left = [max_draft_calls]
     reasons: list[str] = []
     print(f"[plan] {model_for('DECISION_MODEL')}", flush=True)
     pl = plan(w, sources, prereqs)
-    base = prompts.draft_messages(concept, title, family, sources, pl)
+    base = prompts.draft_messages(concept, title, family, sources, pl, further_reading)
     print(f"[draft] {model_for('EXPLAINER_MODEL')}", flush=True)
     draft(w, sources, left)
     rounds, issues, qa_res = 0, [], {}

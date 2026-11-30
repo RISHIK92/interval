@@ -1,15 +1,11 @@
-"""Daily explainer worker: one video per concept (ADR-0058), sources refreshed by new articles.
+"""Daily explainer worker: one video per concept (ADR-0058). Grounding comes from interval_generate/sources.py
+(reference docs, Jev-gated web search); tagged Interval articles are only "go deeper" links (further_reading).
 
 Reads Interval's Postgres in a READ ONLY transaction and never writes to it. INTERVAL_DATABASE_URL (env or
 ./.env) or else DATABASE_URL from ../interval/.env (only that variable) and is never printed or logged.
 Local state lives in state/explainers.db (SQLite).
 
-Rights mapping (ING-2; interval_jobs/rights.py matrix + migration 20261025010000):
-  full_text_internal / full_text_display -> body text (content_item_private_text), paragraphs
-  excerpt                                -> excerpt (<=300 chars) + feed_summary
-  metadata_only                          -> feed_summary only (title/url are metadata)
-  anything else / unknown                -> skipped
-An item with no usable passage text is skipped; a concept needs >= MIN_SOURCES items.
+Rights: further_reading carries title + url only (no passage text) and only for known rights profiles.
 """
 from __future__ import annotations
 
@@ -31,9 +27,8 @@ STATE_DIR = Path(__file__).resolve().parents[1] / "state"
 DB_PATH = STATE_DIR / "explainers.db"
 LOCK_PATH = STATE_DIR / "daily.lock"
 TAG_MIN = 0.6
-MAX_ITEMS, MAX_CHARS, MIN_SOURCES = 6, 1200, 2
+MIN_SOURCES = 2
 RETRY_HOURS = 6
-FULL = ("full_text_internal", "full_text_display")
 
 
 def _db_url() -> str:
@@ -87,21 +82,25 @@ def now() -> datetime:
 
 
 def tagged_concepts() -> list[dict]:
+    """Every live concept (with a description; the demo-* rows have none). Tagged-article count is a
+    priority signal only: order by it, then never-generated concepts first."""
     return pg_read("""
       select c.slug, c.name, c.topic, c.description, count(distinct p.content_item_id) n_items,
              max(ci.fetched_at) newest
       from concept c
-      join (select content_item_id, concept_id, max(probability) pr from item_concept_probability
+      left join (select content_item_id, concept_id, max(probability) pr from item_concept_probability
             group by 1, 2) p on p.concept_id = c.id and p.pr >= %s
-      join content_item ci on ci.id = p.content_item_id
-      where c.retired_at is null
+      left join content_item ci on ci.id = p.content_item_id
+      where c.retired_at is null and c.description is not null
       group by c.slug, c.name, c.topic, c.description
       order by n_items desc, c.slug""", (TAG_MIN,))
 
 
-def due(limit: int | None = None) -> list[dict]:
+def due(limit: int | None = None, only: str | None = None) -> list[dict]:
     st, out = state(), []
     for c in tagged_concepts():
+        if only and c["slug"] != only:
+            continue
         row = st.execute("select * from explainer where concept=?", (c["slug"],)).fetchone()
         reason = None
         if row is None or row["last_run"] is None:
@@ -111,58 +110,30 @@ def due(limit: int | None = None) -> list[dict]:
                 reason = "retry due"
         elif c["newest"] and c["newest"].astimezone(timezone.utc).isoformat() > row["last_run"]:
             reason = "new tagged items"
+        if only:
+            reason = reason or "forced"
         if reason:
             out.append({**c, "reason": reason, "newest": c["newest"].isoformat() if c["newest"] else None})
+    out.sort(key=lambda c: (-c["n_items"], c["reason"] != "none yet"))  # stable: slug order kept within ties
     return out[:limit] if limit else out
 
 
-def _paragraphs(text: str) -> list[str]:
-    ps = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
-    return [p for p in ps if len(p) >= 60]
-
-
-def _clip(ps: list[str]) -> list[str]:
-    out, used = [], 0
-    for p in ps:
-        room = MAX_CHARS - used
-        if room < 80:
-            break
-        p = p[:room]
-        out.append(p)
-        used += len(p)
-    return out
-
-
-def gather_sources(slug: str) -> list[dict]:
+def further_reading(slug: str) -> list[dict]:
+    """Interval's tagged articles as "go deeper" links: id, title, url. No passages."""
     rows = pg_read("""
-      select ci.id, ci.title, ci.canonical_url, ci.feed_summary, ci.excerpt, s.rights_profile::text rp,
-             pt.text, max(p.probability) pr
+      select ci.id, ci.title, ci.canonical_url, max(p.probability) pr
       from item_concept_probability p
       join concept c on c.id = p.concept_id and c.slug = %s
       join content_item ci on ci.id = p.content_item_id
       join source s on s.id = ci.source_id
-      left join content_item_private_text pt on pt.content_item_id = ci.id
-      where p.probability >= %s
-      group by ci.id, s.rights_profile, pt.text
-      order by pr desc, ci.id desc limit 40""", (slug, TAG_MIN))
-    out = []
-    for r in rows:
-        rp, ps = r["rp"], []
-        if rp in FULL and r["text"]:
-            ps = _paragraphs(r["text"])
-        elif rp == "excerpt":
-            ps = [t for t in (r["excerpt"], r["feed_summary"]) if t]
-        elif rp == "metadata_only":
-            ps = [r["feed_summary"]] if r["feed_summary"] else []
-        ps = _clip(ps) if rp in FULL else _clip([re.sub(r"\s+", " ", p).strip() for p in ps])
-        if ps:
-            out.append({"id": r["id"], "title": r["title"], "url": r["canonical_url"], "passages": ps, "_full": rp in FULL})
-    out.sort(key=lambda x: not x["_full"])  # full-text items first, stable on probability
-    return out[:MAX_ITEMS]
+      where p.probability >= %s and s.rights_profile::text in ('full_text_internal','full_text_display','excerpt','metadata_only')
+      group by ci.id order by pr desc, ci.id desc limit 5""", (slug, TAG_MIN))
+    return [{"id": r["id"], "title": r["title"], "url": r["canonical_url"]} for r in rows]
 
 
-def src_hash(srcs: list[dict]) -> str:
-    return hashlib.sha256(json.dumps([[s["id"], s["passages"]] for s in srcs], sort_keys=True).encode()).hexdigest()[:16]
+def src_hash(srcs: list[dict], further: list[dict]) -> str:
+    """Resolved passages' URLs plus the further_reading item ids."""
+    return hashlib.sha256(json.dumps([sorted(s["url"] for s in srcs), sorted(f["id"] for f in further)]).encode()).hexdigest()[:16]
 
 
 def spent_today(st) -> float:
@@ -174,7 +145,7 @@ def log(**kv) -> None:
     print(json.dumps(kv), flush=True)
 
 
-def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False) -> int:
+def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False) -> int:
     STATE_DIR.mkdir(exist_ok=True)
     lock = open(LOCK_PATH, "w")
     try:
@@ -182,34 +153,36 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False) -> i
     except BlockingIOError:
         log(event="locked", detail="another daily run is active")
         return 2
-    from . import stages
+    from . import sources, stages
     st = state()
     done = 0
-    for c in due():
+    for c in due(only=concept):
         if done >= limit:
             break
         slug, t0 = c["slug"], time.time()
         if spent_today(st) >= max_usd:
             log(event="budget_stop", spent_usd=round(spent_today(st), 4), max_usd=max_usd)
             break
-        srcs = gather_sources(slug)
+        res = sources.resolve(c)
+        srcs, report = res["sources"], res["report"]
+        further = further_reading(slug)
         row = st.execute("select * from explainer where concept=?", (slug,)).fetchone()
-        h = src_hash(srcs)
+        h = src_hash(srcs, further)
         if len(srcs) < MIN_SOURCES:
-            log(concept=slug, status="skipped", reason=f"{len(srcs)} rights-allowed source(s) < {MIN_SOURCES}", cost_usd=0, seconds=0)
+            log(concept=slug, status="skipped", reason=report["skip_reason"], cost_usd=report["cost_usd"], seconds=round(time.time() - t0, 1))
             continue
-        if row and row["source_hash"] == h and row["status"] in ("ready", "needs_review"):
+        if not force and row and row["source_hash"] == h and row["status"] in ("ready", "needs_review"):
             log(concept=slug, status="unchanged", cost_usd=0, seconds=0)
             continue
-        ids = [s["id"] for s in srcs]
-        pub = [{k: v for k, v in s.items() if k in ("title", "url", "passages")} for s in srcs]
+        ids = [f["id"] for f in further]
+        pub = srcs
         if dry:
             log(concept=slug, status="dry-run", items=ids, source_hash=h, chars=sum(len(p) for s in pub for p in s["passages"]), cost_usd=0, seconds=0)
             done += 1
             continue
         status, cost, manifest, err = "failed", 0.0, None, None
         try:
-            out = stages.run(slug, c["name"], c["topic"], pub, skip_render=skip_render)
+            out = stages.run(slug, c["name"], c["topic"], pub, skip_render=skip_render, further_reading=[{k: f[k] for k in ('title', 'url')} | {'id': f['id']} for f in further], sources_report=report)
             status, cost = out["status"], float(out["cost_usd"]["total"])
             manifest = f"examples/generated/{slug}/manifest.json"
             if status == "failed":
@@ -240,11 +213,13 @@ def main(argv=None) -> int:
     y = sub.add_parser("daily")
     y.add_argument("--limit", type=int, default=10); y.add_argument("--dry-run", action="store_true")
     y.add_argument("--max-usd", type=float, default=0.50); y.add_argument("--skip-render", action="store_true")
+    y.add_argument("--concept", default=None, help="only this concept slug"); y.add_argument("--force", action="store_true", help="regenerate even if sources are unchanged")
+    r = sub.add_parser("sources", help="resolve and print a concept's sources; no generation"); r.add_argument("slug")
     sub.add_parser("status")
     a = ap.parse_args(argv)
     if a.cmd == "due":
         for c in due(a.limit):
-            print(f"{c['slug']:32} items={c['n_items']:<4} {c['reason']:17} newest={c['newest']}")
+            print(f"{c['slug']:32} tagged={c['n_items']:<4} {c['reason']:17} newest={c['newest']}")
         return 0
     if a.cmd == "status":
         st = state()
@@ -253,7 +228,15 @@ def main(argv=None) -> int:
             print(f"{r['concept']:30} {r['version']:>2} {r['status']:12} {str(r['last_run'])[:25]:26} {r['cost_usd']:>8.4f}  {len(json.loads(r['item_ids'] or '[]')):<5}  {r['manifest'] or r['error'] or ''} [{r['source_hash']}]")
         print(f"spent today: ${spent_today(st):.4f}")
         return 0
-    return daily(a.limit, a.dry_run, a.max_usd, a.skip_render)
+    if a.cmd == "sources":
+        from . import sources
+        c = next((c for c in tagged_concepts() if c["slug"] == a.slug), None)
+        if not c:
+            raise SystemExit(f"unknown concept {a.slug!r}")
+        print(sources.summary(sources.resolve(c)))
+        print(f"further reading (links only): {[f['url'] for f in further_reading(a.slug)]}")
+        return 0
+    return daily(a.limit, a.dry_run, a.max_usd, a.skip_render, a.concept, a.force)
 
 
 if __name__ == "__main__":

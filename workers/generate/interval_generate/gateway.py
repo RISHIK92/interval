@@ -41,6 +41,10 @@ DEFAULTS = {
     "FALLBACK_MODEL": "deepseek/deepseek-v4.1-flash",
     # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
     "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
+    # Sufficiency decision (is the reference material enough, or is web search needed?): Jev.
+    "SUFFICIENCY_MODEL": "decisions:typesafe/jev-1.14",
+    # Web-search fallback (OpenRouter chat, Perplexity Sonar; listed at openrouter.ai/api/v1/models).
+    "SEARCH_MODEL": "perplexity/sonar",
 }
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
 TIMEOUT_S = 300.0
@@ -122,6 +126,7 @@ class Completion:
     cost_usd: float
     model: str
     seconds: float
+    citations: tuple = ()  # URLs the provider cited (search models: `citations` / url_citation annotations)
 
 
 class Ledger:
@@ -229,7 +234,9 @@ def _complete_once(
                 text = re.sub(r"<think>.*?</think>", "", data["choices"][0]["message"].get("content") or "", flags=re.S).strip()
                 tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
                 cost = float(u.get("cost") or 0.0) if rt.provider == "openrouter" else azure_cost(tin, tout)
-                c = Completion(text, tin, tout, cost, model, round(time.time() - t0, 2))
+                msg = data["choices"][0]["message"]
+                cites = list(data.get("citations") or []) + [a.get("url_citation", {}).get("url") or a.get("url") for a in (msg.get("annotations") or []) if isinstance(a, dict)]
+                c = Completion(text, tin, tout, cost, model, round(time.time() - t0, 2), tuple(dict.fromkeys(u for u in cites if u)))
                 ledger.record(stage=stage, provider=rt.provider, model=rt.model, tokens_in=tin, tokens_out=tout, cost_usd=cost,
                               cost_source="provider" if rt.provider == "openrouter" else ("rate card" if cost else "free (Foundry, owner 2026-11-30)"),
                               seconds=c.seconds, finish=data["choices"][0].get("finish_reason"), ok=True)

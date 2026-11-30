@@ -1,0 +1,549 @@
+{
+  "further_reading": [
+    {
+      "title": "Top System Design Performance Metrics",
+      "url": "https://newsletter.systemdesigncodex.com/p/top-system-design-performance-metrics",
+      "id": 31597
+    },
+    {
+      "title": "Distributed, high-performance blob storage on SQLite",
+      "url": "https://zerodha.tech/blog/high-performance-distributed-blob-storage/",
+      "id": 31657
+    },
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    },
+    {
+      "title": "Traffic mix matters",
+      "url": "https://brooker.co.za/blog/2026/11/18/workload-mix.html",
+      "id": 31585
+    },
+    {
+      "title": "DoorDash Cuts LLM Search Costs by 98% by Decoupling Retrieval from Reasoning",
+      "url": "https://www.infoq.com/news/2026/11/doordash-decoupled-search/",
+      "id": 31610
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "reference",
+      "allowlist",
+      "search"
+    ],
+    "gate": [
+      {
+        "layer": "reference+allowlist",
+        "candidates": 24,
+        "kept": 3,
+        "dropped": 21,
+        "cost_usd": 7.402e-05
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 9.72e-06
+      }
+    ],
+    "search_ran": true,
+    "candidates": [
+      {
+        "layer": "reference",
+        "url": "https://en.wikipedia.org/wiki/Network_performance",
+        "passages": 8
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://prometheus.io/docs/practices/histograms/",
+        "passages": 12
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:typesafe/jev-1.14",
+      "model": "typesafe/jev-1.14",
+      "fallback": null,
+      "enough": 0.46,
+      "missing": "tradeoff",
+      "cost_usd": 3.1542e-05
+    },
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.0055,
+      "citations": [
+        "https://www.designgurus.io/blog/throughput-vs-latency",
+        "https://redisson.pro/glossary/latency-vs-throughput.html",
+        "https://www.designgurus.io/course-play/grokking-the-system-design-interview/doc/latency-vs-throughput",
+        "https://aws.amazon.com/compare/the-difference-between-throughput-and-latency/",
+        "https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/",
+        "https://www.optimum.com/articles/internet/latency-vs-throughput",
+        "https://zilliz.com/ai-faq/how-should-one-interpret-latency-vs-throughput-tradeoffs-in-benchmarks-eg-a-system-might-achieve-low-latency-at-low-qps-but-latency-rises-under-higher-qps",
+        "https://revisealgo.com/system-design/module-2/latency-throughput",
+        "https://acg.cis.upenn.edu/milom/cis501-Fall08/lectures/02_performance.pdf",
+        "https://estuary.dev/blog/latency-vs-throughput/",
+        "https://tdwi.org/blogs/ai-101/2026/05/latency-vs-throughput-in-ai.aspx",
+        "http://www.catb.org/~esr//writings/taoup/html/ch12s04.html",
+        "https://aws.amazon.com/what-is/latency/",
+        "https://engineersuniverse.com/studios/software-engineering/concept-explainers/latency-vs-throughput",
+        "https://www.ibm.com/think/topics/latency/jcr:content"
+      ],
+      "urls_cited_not_returned": [
+        "https://www.designgurus.io/blog/throughput-vs-latency",
+        "https://redisson.pro/glossary/latency-vs-throughput.html",
+        "https://www.designgurus.io/course-play/grokking-the-system-design-interview/doc/latency-vs-throughput",
+        "https://www.optimum.com/articles/internet/latency-vs-throughput",
+        "https://zilliz.com/ai-faq/how-should-one-interpret-latency-vs-throughput-tradeoffs-in-benchmarks-eg-a-system-might-achieve-low-latency-at-low-qps-but-latency-rises-under-higher-qps",
+        "https://revisealgo.com/system-design/module-2/latency-throughput",
+        "https://acg.cis.upenn.edu/milom/cis501-Fall08/lectures/02_performance.pdf",
+        "https://estuary.dev/blog/latency-vs-throughput/"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "reference",
+        "url": "https://en.wikipedia.org/wiki/Network_performance",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "search",
+        "url": "https://www.aup.edu/sites/default/files/documents/2024-07/Peter%20Braun,%20Week%202,%20Performance%20Latency%20vs.%20Throughput.pdf",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "http://www.catb.org/~esr//writings/taoup/html/ch12s04.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://aws.amazon.com/compare/the-difference-between-throughput-and-latency/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 7,
+    "dropped_passages": 21,
+    "cost_usd": 0.005615,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Python async",
+          "Go concurrency packages",
+          "Prometheus",
+          "Data processing"
+        ],
+        "probabilities": {
+          "Python async": 0.978,
+          "Go concurrency packages": 0.95,
+          "Prometheus": 0.946,
+          "Data processing": 0.705
+        }
+      }
+    ],
+    "tech_candidates": 12,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.993,
+      "gaming": 1.0,
+      "fintech": 0.999,
+      "social": 0.999,
+      "media": 0.999
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.018,
+      "none": 0.982
+    },
+    "questions": 18,
+    "cost_usd": 3.742e-05
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 264,
+    "issues": []
+  },
+  "video_seconds": 84.1,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 17,
+    "mean_score": 0.598,
+    "min_score": 0.117,
+    "overall_accuracy": 0.607,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "During a steady morning, your app gets 600 requests.",
+        "score": 0.156
+      },
+      {
+        "id": "one-worker-math#0",
+        "beat": "one-worker-math",
+        "claim": "If one worker finishes a request in 200 ms, it manages 5.0 per second.",
+        "score": 0.373
+      },
+      {
+        "id": "one-worker-math#1",
+        "beat": "one-worker-math",
+        "claim": "One at a time, 600 requests would take 120k ms.",
+        "score": 0.117
+      },
+      {
+        "id": "parallel-diagram#0",
+        "beat": "parallel-diagram",
+        "claim": "Add workers and the waiting overlaps.",
+        "score": 0.427
+      },
+      {
+        "id": "parallel-diagram#1",
+        "beat": "parallel-diagram",
+        "claim": "With 8 workers, throughput rises to 40.0 per second, while each request still takes 200 ms.",
+        "score": 0.118
+      },
+      {
+        "id": "predict-batch#0",
+        "beat": "predict-batch",
+        "claim": "Now the team batches 20 requests into one call that takes 600 ms.",
+        "score": 0.13
+      },
+      {
+        "id": "tradeoff#0",
+        "beat": "tradeoff",
+        "claim": "Batching 20 per call gives 33.3 per second, but each request now waits 600 ms.",
+        "score": 0.171
+      },
+      {
+        "id": "measure#0",
+        "beat": "measure",
+        "claim": "Track latency percentiles and completed requests per second.",
+        "score": 0.18
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "During a steady morning, your app gets 600 requests.",
+        "score": 0.156
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Two numbers describe how it does: how long one takes, and how many finish per second.",
+        "score": 0.965
+      },
+      {
+        "id": "definitions#0",
+        "beat": "definitions",
+        "claim": "Latency is the time to finish one fixed task.",
+        "score": 0.995
+      },
+      {
+        "id": "definitions#1",
+        "beat": "definitions",
+        "claim": "Throughput is the number of tasks completed in a fixed time.",
+        "score": 0.999
+      },
+      {
+        "id": "definitions#2",
+        "beat": "definitions",
+        "claim": "A system can improve one without improving the other.",
+        "score": 0.999
+      },
+      {
+        "id": "one-worker-math#0",
+        "beat": "one-worker-math",
+        "claim": "If one worker finishes a request in 200 ms, it manages 5.0 per second.",
+        "score": 0.373
+      },
+      {
+        "id": "one-worker-math#1",
+        "beat": "one-worker-math",
+        "claim": "One at a time, 600 requests would take 120k ms.",
+        "score": 0.117
+      },
+      {
+        "id": "parallel-diagram#0",
+        "beat": "parallel-diagram",
+        "claim": "Add workers and the waiting overlaps.",
+        "score": 0.427
+      },
+      {
+        "id": "parallel-diagram#1",
+        "beat": "parallel-diagram",
+        "claim": "With 8 workers, throughput rises to 40.0 per second, while each request still takes 200 ms.",
+        "score": 0.118
+      },
+      {
+        "id": "predict-batch#0",
+        "beat": "predict-batch",
+        "claim": "Now the team batches 20 requests into one call that takes 600 ms.",
+        "score": 0.13
+      },
+      {
+        "id": "tradeoff#0",
+        "beat": "tradeoff",
+        "claim": "Batching 20 per call gives 33.3 per second, but each request now waits 600 ms.",
+        "score": 0.171
+      },
+      {
+        "id": "tradeoff#1",
+        "beat": "tradeoff",
+        "claim": "A real tension, not a bug.",
+        "score": 0.993
+      },
+      {
+        "id": "consequence#0",
+        "beat": "consequence",
+        "claim": "Pushing 600 requests through 8 workers would take 15k ms of queued work, and long queues slow acknowledgements.",
+        "score": 0.755
+      },
+      {
+        "id": "measure#0",
+        "beat": "measure",
+        "claim": "Track latency percentiles and completed requests per second.",
+        "score": 0.18
+      },
+      {
+        "id": "measure#1",
+        "beat": "measure",
+        "claim": "Pick a time window, because the window can dominate the throughput you report.",
+        "score": 1.0
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: latency is time per task, throughput is tasks per second.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Parallel workers raise throughput, batching trades latency for it, and queues cap both.",
+        "score": 0.79
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 7.416e-05,
+    "predict": {
+      "beat": "predict-batch",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.987,
+      "probabilities": {
+        "A": 0.011,
+        "B": 0.987,
+        "C": 0.002
+      }
+    },
+    "rights": {
+      "hook": 0.063,
+      "definitions": 0.728,
+      "one-worker-math": 0.019,
+      "parallel-diagram": 0.007,
+      "predict-batch": 0.015,
+      "tradeoff": 0.048,
+      "consequence": 0.049,
+      "measure": 0.232,
+      "recap": 0.111
+    },
+    "spec_changes": [
+      {
+        "beat": "predict-batch",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.729
+      },
+      {
+        "beat": "tradeoff",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.728
+      },
+      {
+        "beat": "consequence",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.794
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.717
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat definitions reproduces source wording closely (p=0.728)"
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1216,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "ded6c2045ce76ca852292fcda3de9924546712d95c1f8ede6755687db05e53f0",
+        "chars": 138,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "definitions",
+        "key": "f0b87dd2fbb6510aacd78a94bdd5d7a1fd559cc8486fc8783c538671c21d9aa5",
+        "chars": 160,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "one-worker-math",
+        "key": "5ebd079c513881a5c888690d7ee44628e2d7cf1a92debcf447f2f872e881a72f",
+        "chars": 118,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "parallel-diagram",
+        "key": "bf6aa7ce7e0f4a456b88b62adc7cbfc4982b4edbc8c9c1aa6d6499a199d49e1f",
+        "chars": 129,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-batch",
+        "key": "7765c182b84bc785c702a1d39bd8d80a80897b2d826aaed63629603d55b1ebfd",
+        "chars": 105,
+        "seconds_est": 7.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "tradeoff",
+        "key": "c8c8eb92798267492526b095e87f1030bfd23c08244c0b1e9df570b4051bcd5a",
+        "chars": 105,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "93ff7e46fc26b1a810db38f9d72d843aaf988633b740e9025a2d4c8ddf81f8bb",
+        "chars": 139,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "measure",
+        "key": "d9167c3d171ff8773132de17c8633bd07647445d6c8d93aafe19f224720cd577",
+        "chars": 170,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "e24f452c588be6b41d1a4fa27fa375a2d011b201ba605c1e6ca1d541f4f12994",
+        "chars": 152,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/latency-and-throughput/latency-and-throughput.mp4",
+    "video_seconds": 84.1,
+    "wall_seconds": 96.1,
+    "cpu_seconds": 94.5,
+    "cpu_per_video_minute": 67.4,
+    "bytes": 2652225
+  },
+  "status": "ready",
+  "status_reasons": []
+}
