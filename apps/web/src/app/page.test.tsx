@@ -433,6 +433,8 @@ test("the deck is headed Up next for you, with a counter and arrows, and no tabs
     /<button type="button" aria-label="Next card"(?! disabled)/,
   );
   expect(html).not.toContain('aria-label="Jump to a card"');
+  // The deck's cards stack inside it, never over the page's prompts and bars.
+  expect(html).toMatch(/aria-label="Your feed"[^>]*class="relative isolate /);
   expect(html).toMatch(
     /<p id="deck-hint" class="sr-only">Drag, swipe or use ← → to flip<\/p>/,
   );

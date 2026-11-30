@@ -307,7 +307,9 @@ export function FeedDeck({
         ) : null}
       </div>
       {/* The table the deck lies on: a dotted surface, the cards stacked in one grid
-        cell so the tallest sets its height. */}
+        cell so the tallest sets its height. Isolated, so the cards' own stacking
+        (z up to 50) stays inside it and never covers the return prompt, tab bar or
+        player (owner, 2026-12-01: the card covered "Finished this article?"). */}
       <div
         ref={stage}
         role="region"
@@ -329,7 +331,7 @@ export function FeedDeck({
           event.preventDefault();
           event.stopPropagation();
         }}
-        className={`relative min-w-0 touch-pan-y overflow-hidden overscroll-x-contain rounded-[28px] bg-well [background-image:radial-gradient(var(--track)_1.2px,transparent_1.2px)] [background-size:20px_20px] px-2 pt-7 pb-13 select-none lg:px-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-select ${drag === null ? "cursor-grab" : "cursor-grabbing"}`}
+        className={`relative isolate min-w-0 touch-pan-y overflow-hidden overscroll-x-contain rounded-[28px] bg-well [background-image:radial-gradient(var(--track)_1.2px,transparent_1.2px)] [background-size:20px_20px] px-2 pt-7 pb-13 select-none lg:px-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-select ${drag === null ? "cursor-grab" : "cursor-grabbing"}`}
       >
         <ul className="grid">
           {cards.map((card, index) => {
