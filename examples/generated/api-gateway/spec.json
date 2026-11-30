@@ -5,98 +5,102 @@
   "family": "system-design",
   "slots": [
     {
+      "id": "gw",
+      "kind": "tech",
+      "default": "API gateway",
+      "options": [
+        "nginx",
+        "envoy",
+        "kong",
+        "traefik",
+        "haproxy",
+        "aws-api-gateway"
+      ]
+    },
+    {
       "id": "project",
       "kind": "project",
       "default": "your app"
-    },
-    {
-      "id": "tech",
-      "kind": "tech",
-      "default": "OpenAPI and Swagger",
-      "options": [
-        "Auth frameworks",
-        "OpenAPI and Swagger",
-        "AWS CDK",
-        "Express",
-        "AWS SDKs",
-        "GraphQL",
-        "Fastify",
-        "FastAPI"
-      ]
     }
   ],
   "vars": {
-    "clients": 20000,
     "services": 6,
-    "gateways": 1,
-    "hopMs": 8,
-    "checks": 12,
-    "checkMs": 2
+    "clients": 50000,
+    "limit": 10000,
+    "fleet": 3,
+    "drop": 1
   },
   "derived": {
-    "afterFail": "clients/gateways",
-    "extraMs": "checks*checkMs",
-    "totalMs": "hopMs+extraMs",
-    "gatewaysOk": "gateways*services"
+    "need": "ceil(clients/limit)",
+    "headroom": "need+drop",
+    "perNode": "clients/limit/fleet",
+    "saved": "clients*(services-1)",
+    "afterDrop": "clients/(fleet-1)",
+    "concerns": "5"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Multi-service app",
+      "label": "Public API launch",
       "vars": {},
       "words": {
-        "thing": "requests"
+        "team": "your team",
+        "entry": "one address"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Storefront checkout",
+      "label": "Checkout API",
       "vars": {
-        "clients": 60000,
-        "services": 8
+        "services": 9,
+        "clients": 80000
       },
       "words": {
-        "thing": "checkouts"
+        "team": "the checkout team",
+        "entry": "one address"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Game backend",
+      "label": "Game backend APIs",
       "vars": {
+        "services": 7,
         "clients": 150000,
-        "services": 5
+        "limit": 20000
       },
       "words": {
-        "thing": "player events"
+        "team": "the game backend team",
+        "entry": "one address"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payments API",
+      "label": "Payments platform",
       "vars": {
+        "services": 8,
         "clients": 40000,
-        "services": 7,
-        "checks": 18
+        "limit": 15000
       },
       "words": {
-        "thing": "payments"
+        "team": "the payments team",
+        "entry": "one address"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Social feed",
+      "label": "Social feed APIs",
       "vars": {
-        "clients": 90000,
-        "services": 9,
-        "gateways": 2
+        "services": 6,
+        "clients": 120000
       },
       "words": {
-        "thing": "feed reads"
+        "team": "the feed team",
+        "entry": "one address"
       }
     },
     {
@@ -104,12 +108,12 @@
       "domain": "media",
       "label": "Streaming catalog",
       "vars": {
-        "clients": 120000,
-        "services": 6,
-        "checks": 10
+        "services": 5,
+        "clients": 60000
       },
       "words": {
-        "thing": "catalog lookups"
+        "team": "the streaming team",
+        "entry": "one address"
       }
     }
   ],
@@ -121,107 +125,151 @@
         "tag": "01 \u00b7 hook",
         "title": "One front door"
       },
-      "narration": "Every client asks for {=clients|k} {w:thing} per second. With {=services|int} services, each client left alone must find the right door.",
+      "narration": "Client apps need a way in. {project} now runs {=services|int} backend services, and each one should not have to secure and route itself.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Many services.",
+            "text": "One front door for {=services|int} services",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "One entry point?",
-            "at": 3,
-            "size": "xl",
-            "color": "data"
-          },
-          {
-            "text": "{=clients|k} {w:thing}/s",
+            "text": "Clients get {w:entry}.",
             "at": 8,
-            "size": "m",
-            "color": "muted"
+            "size": "l",
+            "color": "data"
           }
         ],
         "circle": 1
       },
-      "describe": "Hook: many backend services and many clients looking for one entry point."
+      "describe": "Hook: a single entry point in front of several backend services."
     },
     {
-      "id": "what-it-is",
+      "id": "problem",
       "priority": 1,
       "teaches": "http-request-lifecycle",
-      "recap": "HTTP request lifecycle: a request travels from client to server and back, and each extra hop adds time.",
+      "recap": "A request travels from the client to a server and back, and that trip is where TLS, auth and routing happen.",
       "header": {
-        "tag": "02 \u00b7 the idea",
-        "title": "What a gateway is"
+        "tag": "02 \u00b7 the problem",
+        "title": "Everyone does everything"
       },
-      "narration": "Think of a gateway as a layer of software that gives clients just one front door. Behind it sit many services, and the gateway handles how the two sides talk.",
+      "narration": "TLS, auth checks, rate limits, routing, protocol translation and telemetry are cross-cutting. Let each service implement them and the same work repeats {=services|int} times.",
       "visual": {
-        "kind": "cards",
-        "cards": [
+        "kind": "math",
+        "lines": [
           {
-            "title": "Single entry point",
-            "body": "Clients talk to one address.",
-            "color": "data",
-            "at": 4
+            "text": "{=services|int} services",
+            "at": 2,
+            "size": "l"
           },
           {
-            "title": "Many backends",
-            "body": "The gateway reaches several services.",
-            "color": "go",
-            "at": 12
+            "text": "\u00d7 {=concerns|int} cross-cutting jobs",
+            "at": 5,
+            "size": "l",
+            "color": "data"
           },
           {
-            "title": "Manages interactions",
-            "body": "It sits between client and server.",
-            "color": "control",
-            "at": 20
+            "text": "= the same work repeated",
+            "at": 9,
+            "size": "m",
+            "color": "muted"
           }
-        ]
+        ],
+        "callout": {
+          "text": "repeated {=services|int} times",
+          "at": 15,
+          "color": "data"
+        }
       },
-      "describe": "Three cards: single entry point, many backends, managed interactions."
+      "describe": "Each service redoing TLS, auth, rate limiting, routing and telemetry."
     },
     {
-      "id": "cross-cutting",
+      "id": "saving",
+      "priority": 2,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Points of contact"
+      },
+      "narration": "Without a gateway, {=services|int} services means {=services|int} places to secure and monitor per client. Put {w:entry} in front and every client talks to one component.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=services|int} services",
+            "at": 2,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 each client = {=services|int} checks",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "with a gateway: 1",
+            "at": 10,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "centralize the cross-cutting jobs",
+          "at": 16,
+          "color": "family"
+        }
+      },
+      "describe": "A gateway collapses many per-client touch points into one."
+    },
+    {
+      "id": "gateway",
       "priority": 1,
       "teaches": "reverse-proxy",
-      "recap": "Reverse proxy: a server that forwards incoming requests to the servers behind it.",
+      "recap": "A reverse proxy sits in front of servers and forwards requests to them on their behalf.",
       "header": {
-        "tag": "03 \u00b7 the job",
-        "title": "Who does the checks?"
+        "tag": "04 \u00b7 the mechanism",
+        "title": "The {gw}"
       },
-      "narration": "Login checks and rate limits are shared concerns. Rather than rebuild them in every service, the gateway applies them once for all traffic, which puts policy in a single spot.",
+      "narration": "Clients call a single address. The {gw} then decides which service gets each call, and it absorbs the shared chores like TLS termination, sign-in checks and request throttling.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Checks done once at the gateway",
+          "title": "Clients enter through one gateway",
           "shapes": [
             {
               "id": "c1",
               "kind": "client",
-              "label": "client",
+              "label": "app",
               "at": {
-                "col": 2,
+                "col": 4,
                 "row": 0
               }
             },
             {
               "id": "c2",
               "kind": "client",
-              "label": "client",
+              "label": "app",
               "at": {
-                "col": 16,
+                "col": 11,
+                "row": 0
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "app",
+              "at": {
+                "col": 18,
                 "row": 0
               }
             },
             {
               "id": "gw",
               "kind": "service",
-              "label": "{tech}",
+              "label": "{gw}",
               "at": {
                 "col": 8,
-                "row": 7
+                "row": 6
               },
               "size": {
                 "cols": 8,
@@ -229,39 +277,21 @@
               }
             },
             {
-              "id": "s1",
+              "id": "s",
               "kind": "service",
-              "label": "service 1",
+              "label": "svc {i}",
               "at": {
                 "col": 0,
-                "row": 13
-              }
-            },
-            {
-              "id": "s2",
-              "kind": "service",
-              "label": "service 2",
-              "at": {
-                "col": 5,
-                "row": 13
-              }
-            },
-            {
-              "id": "s3",
-              "kind": "service",
-              "label": "service 3",
-              "at": {
-                "col": 10,
-                "row": 13
-              }
-            },
-            {
-              "id": "s4",
-              "kind": "service",
-              "label": "service 4",
-              "at": {
-                "col": 15,
-                "row": 13
+                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "services",
+                "max": 12,
+                "dir": "row"
               }
             }
           ],
@@ -275,20 +305,12 @@
               "to": "gw"
             },
             {
-              "from": "gw",
-              "to": "s1"
+              "from": "c3",
+              "to": "gw"
             },
             {
               "from": "gw",
-              "to": "s2"
-            },
-            {
-              "from": "gw",
-              "to": "s3"
-            },
-            {
-              "from": "gw",
-              "to": "s4"
+              "to": "s"
             }
           ]
         },
@@ -298,24 +320,44 @@
             "show": [
               "c1",
               "c2",
+              "c3",
               "gw",
-              "s1",
-              "s2",
-              "s3",
-              "s4",
               "c1->gw",
               "c2->gw",
-              "gw->s1",
-              "gw->s2",
-              "gw->s3",
-              "gw->s4"
+              "c3->gw"
             ],
-            "describe": "Clients reach the gateway, which fans out to four services."
+            "describe": "Client apps point at a single gateway."
           },
           {
             "at": 6,
+            "show": [
+              "s",
+              "gw->s"
+            ],
             "highlight": [
               "gw"
+            ],
+            "describe": "Behind the gateway sit the backend services."
+          },
+          {
+            "at": 12,
+            "label": [
+              {
+                "id": "gw",
+                "text": "TLS, auth",
+                "color": "control"
+              }
+            ],
+            "describe": "The gateway terminates TLS and checks authentication."
+          },
+          {
+            "at": 20,
+            "label": [
+              {
+                "id": "gw",
+                "text": "rate limits",
+                "color": "control"
+              }
             ],
             "flows": [
               {
@@ -327,255 +369,256 @@
                 ],
                 "from": [
                   "c1",
-                  "c2"
+                  "c2",
+                  "c3"
                 ],
                 "pick": "round-robin",
                 "targets": [
-                  "s1",
-                  "s2",
-                  "s3",
-                  "s4"
+                  "s"
                 ],
                 "rate": "10"
               }
             ],
-            "label": [
-              {
-                "id": "gw",
-                "text": "auth, rate limits",
-                "color": "control"
-              }
-            ],
-            "describe": "Requests pass through the gateway for authentication and rate limiting."
-          },
-          {
-            "at": 18,
-            "label": [
-              {
-                "id": "s3",
-                "text": "no own checks",
-                "color": "go"
-              }
-            ],
-            "describe": "Services no longer implement those checks themselves."
+            "describe": "It enforces rate limits and routes each request to a service."
           }
         ]
       },
-      "describe": "A gateway in front of services handles authentication and rate limiting centrally.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      "describe": "Clients enter through one gateway that terminates TLS, authenticates, rate limits and routes to the services."
     },
     {
-      "id": "the-hop",
-      "priority": 2,
-      "header": {
-        "tag": "04 \u00b7 the math",
-        "title": "The extra hop"
-      },
-      "narration": "Every request through the gateway adds an extra network hop, about {=hopMs|int} ms here. Extra policy checks run on the critical path and add roughly {=extraMs|int} ms.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "hop = {=hopMs|int} ms",
-            "at": 6,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "{=checks|int} checks \u00d7 {=checkMs|int} ms = {=extraMs|int} ms",
-            "at": 12,
-            "size": "l",
-            "font": "mono",
-            "color": "data"
-          },
-          {
-            "text": "total \u2248 {=totalMs|int} ms per request",
-            "at": 18,
-            "size": "l",
-            "color": "control"
-          }
-        ],
-        "callout": {
-          "text": "latency amplification",
-          "at": 22,
-          "color": "family"
-        }
-      },
-      "describe": "Illustrative math: gateway hop plus policy checks add milliseconds per request. Numbers are illustrative.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "predict-outage",
+      "id": "predict",
       "priority": 1,
       "header": {
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "One front door means everything depends on it. If that front door breaks and no second copy exists, what becomes of the healthy services waiting behind it?",
+      "narration": "Before the next step, think: the gateway fleet has no redundancy. What happens to the backend services behind it?",
       "visual": {
         "kind": "predict",
-        "question": "The only gateway instance fails. What happens to the backends?",
+        "question": "A single unredundant gateway fleet goes down. What happens to the services behind it?",
         "options": [
-          "Clients reach the backends directly",
-          "API traffic stops, even though backends are healthy",
-          "Each backend starts its own gateway"
+          "Nothing, traffic finds another path",
+          "Every backend behind it is unreachable",
+          "Only the rate limits stop being enforced"
         ],
         "answer": 1,
-        "explain": "All traffic funnels through one entry point, so an outage there cuts off API traffic unless redundant gateway instances exist.",
+        "explain": "A single gateway fleet is a chokepoint: its outage takes down every backend behind it.",
         "concept": "single-point-of-failure"
       },
-      "describe": "Predict what a gateway outage does to backend services.",
+      "describe": "Predict the blast radius of a gateway outage."
+    },
+    {
+      "id": "outage",
+      "priority": 1,
+      "emphasisFor": [
+        "single-point-of-failure"
+      ],
+      "extra": "Watch out for configuration pushes too: wrong routing rules or expired certificates can break the whole fleet at once.",
+      "header": {
+        "tag": "06 \u00b7 the risk",
+        "title": "A chokepoint"
+      },
+      "narration": "Every public request funnels through this one layer. Without spare gateway capacity, it becomes a chokepoint: the moment it drops, all of the services it fronts become unreachable.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "The gateway fails and takes the backends with it",
+          "shapes": [
+            {
+              "id": "gw",
+              "kind": "service",
+              "label": "{gw}",
+              "at": {
+                "col": 8,
+                "row": 4
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "svc {i}",
+              "at": {
+                "col": 0,
+                "row": 11
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "services",
+                "max": 12,
+                "dir": "row"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "gw",
+              "to": "s"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "gw",
+              "s",
+              "gw->s"
+            ],
+            "state": [
+              {
+                "id": "s",
+                "state": "ok"
+              }
+            ],
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "gw",
+                  "s1"
+                ],
+                "from": [
+                  "gw"
+                ],
+                "rate": "8"
+              }
+            ],
+            "describe": "The gateway is live and forwarding to services."
+          },
+          {
+            "at": 8,
+            "state": [
+              {
+                "id": "gw",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "gw"
+            ],
+            "stop": [
+              "req"
+            ],
+            "describe": "The single gateway fleet fails."
+          },
+          {
+            "at": 14,
+            "state": [
+              {
+                "id": "s",
+                "state": "dead"
+              }
+            ],
+            "describe": "With no path in, every backend behind it is unreachable."
+          }
+        ]
+      },
+      "describe": "One unredundant gateway is a chokepoint whose failure cuts off all backends.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "redundancy",
-      "priority": 2,
-      "emphasisFor": [
-        "single-point-of-failure"
-      ],
-      "extra": "Redundancy here means more than one gateway instance, so a single failure does not end the traffic path.",
+      "id": "fix",
+      "priority": 1,
       "header": {
-        "tag": "06 \u00b7 failure",
-        "title": "A single point of failure"
+        "tag": "07 \u00b7 the fix",
+        "title": "Scale it out"
       },
-      "narration": "Since every call passes the same gate, one broken gate can stall the whole fleet. Keeping spare gateway copies is what prevents that. So run {=gateways+1|int}, and one carries {=afterFail|k} per second.",
+      "narration": "The answer is redundancy by design: run several {gw} nodes in active-active mode and scale them out horizontally. Then {=clients|k} requests/s divide over {=fleet|int} nodes, roughly {=perNode|k} apiece.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "One gateway fails, a redundant one takes over",
+          "title": "Every client and every service use an active-active gateway fleet",
           "shapes": [
             {
               "id": "c1",
               "kind": "client",
-              "label": "client",
+              "label": "app",
               "at": {
-                "col": 1,
+                "col": 4,
                 "row": 0
               }
             },
             {
               "id": "c2",
               "kind": "client",
-              "label": "client",
+              "label": "app",
               "at": {
-                "col": 5,
+                "col": 11,
                 "row": 0
               }
             },
             {
               "id": "c3",
               "kind": "client",
-              "label": "client",
+              "label": "app",
               "at": {
-                "col": 9,
+                "col": 18,
                 "row": 0
               }
             },
             {
-              "id": "c4",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 13,
-                "row": 0
-              }
-            },
-            {
-              "id": "g1",
+              "id": "g",
               "kind": "service",
-              "label": "gateway 1",
+              "label": "{gw} {i}",
               "at": {
-                "col": 3,
+                "col": 0,
                 "row": 6
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "fleet",
+                "max": 8,
+                "dir": "row"
               }
             },
             {
-              "id": "g2",
+              "id": "s",
               "kind": "service",
-              "label": "gateway 2",
-              "at": {
-                "col": 11,
-                "row": 6
-              }
-            },
-            {
-              "id": "s1",
-              "kind": "service",
-              "label": "service 1",
+              "label": "svc {i}",
               "at": {
                 "col": 0,
                 "row": 12
-              }
-            },
-            {
-              "id": "s2",
-              "kind": "service",
-              "label": "service 2",
-              "at": {
-                "col": 5,
-                "row": 12
-              }
-            },
-            {
-              "id": "s3",
-              "kind": "service",
-              "label": "service 3",
-              "at": {
-                "col": 10,
-                "row": 12
-              }
-            },
-            {
-              "id": "s4",
-              "kind": "service",
-              "label": "service 4",
-              "at": {
-                "col": 15,
-                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "services",
+                "max": 12,
+                "dir": "row"
               }
             }
           ],
           "arrows": [
             {
               "from": "c1",
-              "to": "g1"
+              "to": "g"
             },
             {
               "from": "c2",
-              "to": "g1"
+              "to": "g"
             },
             {
               "from": "c3",
-              "to": "g2"
+              "to": "g"
             },
             {
-              "from": "c4",
-              "to": "g2"
-            },
-            {
-              "from": "g1",
-              "to": "s1"
-            },
-            {
-              "from": "g1",
-              "to": "s2"
-            },
-            {
-              "from": "g2",
-              "to": "s3"
-            },
-            {
-              "from": "g2",
-              "to": "s4"
+              "from": "g",
+              "to": "s"
             }
           ]
         },
@@ -586,40 +629,90 @@
               "c1",
               "c2",
               "c3",
-              "c4",
-              "g1",
-              "g2",
-              "s1",
-              "s2",
-              "s3",
-              "s4",
-              "c1->g1",
-              "c2->g1",
-              "c3->g2",
-              "c4->g2",
-              "g1->s1",
-              "g1->s2",
-              "g2->s3",
-              "g2->s4"
+              "g",
+              "c1->g",
+              "c2->g",
+              "c3->g",
+              "s",
+              "g->s"
             ],
-            "describe": "Two gateway instances sit in front of four services."
-          },
-          {
-            "at": 4,
             "state": [
               {
-                "id": "g1",
-                "state": "ok"
-              },
-              {
-                "id": "g2",
+                "id": "g",
                 "state": "ok"
               }
             ],
-            "describe": "Both gateways are healthy and clients use both."
+            "describe": "Every client reaches every gateway node, and every node can reach every service."
           },
           {
-            "at": 10,
+            "at": 18,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c1",
+                  "g1",
+                  "s1"
+                ],
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "g"
+                ],
+                "rate": "9"
+              },
+              {
+                "id": "back",
+                "path": [
+                  "g1",
+                  "s1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s"
+                ],
+                "from": [
+                  "g1",
+                  "g2",
+                  "g3"
+                ],
+                "rate": "9"
+              }
+            ],
+            "highlight": [
+              "g"
+            ],
+            "describe": "Requests spread across the active nodes, each node routing on to the services."
+          },
+          {
+            "at": 25,
+            "state": [
+              {
+                "id": "g1",
+                "state": "hot"
+              }
+            ],
+            "meter": [
+              {
+                "id": "g",
+                "value": "perNode"
+              }
+            ],
+            "label": [
+              {
+                "id": "g1",
+                "text": "{=perNode|k} req/s",
+                "color": "go"
+              }
+            ],
+            "describe": "Each node carries roughly an equal share of the load."
+          },
+          {
+            "at": 26,
             "state": [
               {
                 "id": "g1",
@@ -629,153 +722,82 @@
             "cross": [
               "g1"
             ],
-            "describe": "Gateway 1 fails."
-          },
-          {
-            "at": 16,
             "flows": [
               {
-                "id": "req",
+                "id": "req2",
                 "path": [
-                  "c3",
+                  "c2",
                   "g2",
-                  "s3"
+                  "s1"
                 ],
                 "from": [
-                  "c3",
-                  "c4",
                   "c1",
-                  "c2"
+                  "c2",
+                  "c3"
                 ],
                 "pick": "round-robin",
                 "targets": [
-                  "s3",
-                  "s4"
+                  "g"
                 ],
-                "rate": "10"
-              }
-            ],
-            "label": [
+                "rate": "9"
+              },
               {
-                "id": "g2",
-                "text": "{=afterFail|k}/s",
-                "color": "go"
+                "id": "back2",
+                "path": [
+                  "g2",
+                  "s1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s"
+                ],
+                "from": [
+                  "g2",
+                  "g3"
+                ],
+                "rate": "9"
               }
             ],
-            "describe": "The redundant gateway carries the traffic and backends stay reachable."
+            "describe": "Node 1 dies; the surviving nodes carry all clients and still reach every service."
           }
         ]
       },
-      "describe": "Redundant gateway instances keep traffic flowing when one fails.",
+      "describe": "An active-active fleet: every client reaches every gateway node and every node reaches every service; a dead node is crossed out and traffic reroutes through the survivors.",
       "levels": [
         "core",
         "deep"
       ]
-    },
-    {
-      "id": "trade-offs",
-      "priority": 2,
-      "header": {
-        "tag": "07 \u00b7 trade-offs",
-        "title": "The cost of centralizing"
-      },
-      "narration": "Putting everything in one place costs something. You gain a component you must build, ship and operate. And when routing cleverness grows inside it, the gateway turns into a spot everything couples to.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "More complexity",
-            "body": "One more component to develop, deploy and manage.",
-            "color": "data",
-            "at": 4
-          },
-          {
-            "title": "Business logic creep",
-            "body": "Orchestration and enrichment pile up in the gateway.",
-            "color": "control",
-            "at": 12
-          },
-          {
-            "title": "Coupling bottleneck",
-            "body": "The gateway becomes the place everything depends on.",
-            "color": "muted",
-            "at": 22
-          }
-        ]
-      },
-      "describe": "Three trade-offs of centralizing policy and routing in a gateway.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "metrics",
-      "priority": 3,
-      "levels": [
-        "core",
-        "deep"
-      ],
-      "header": {
-        "tag": "08 \u00b7 depth",
-        "title": "What it records"
-      },
-      "narration": "Because it sees every call, the gateway can tally how much is used and which calls worked or did not, and those counts are kept for later analysis.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Usage",
-            "body": "How much the APIs are called.",
-            "color": "data",
-            "at": 4
-          },
-          {
-            "title": "Successes",
-            "body": "Calls that worked.",
-            "color": "go",
-            "at": 11
-          },
-          {
-            "title": "Failures",
-            "body": "Calls that did not.",
-            "color": "control",
-            "at": 17
-          }
-        ]
-      },
-      "describe": "Gateway metrics: usage, successes and failures."
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
+      "levels": [
+        "intro",
+        "core"
+      ],
       "header": {
         "tag": "recap",
         "title": "API gateways"
       },
-      "narration": "Recap: one entry point in front of many services. Checks live there. But add redundant instances, and watch the extra hop and logic creep.",
+      "narration": "Recap: a gateway is one entry point that handles TLS, auth, rate limits and routing. That centralization is convenient, but it concentrates risk, so run a scaled, redundant fleet.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Single entry point for clients",
+            "text": "One entry point for routing",
             "at": 2
           },
           {
-            "text": "Auth and rate limits handled once",
+            "text": "TLS, auth, rate limits in one place",
             "at": 7
           },
           {
-            "text": "Redundant instances avoid the single point of failure",
-            "at": 12
-          },
-          {
-            "text": "Extra hop and logic creep are the costs",
-            "at": 20
+            "text": "Redundant fleet, or it is a chokepoint",
+            "at": 14
           }
         ]
       },
-      "describe": "Four takeaways about API gateways."
+      "describe": "Three takeaways."
     }
   ],
   "sources": [
@@ -784,20 +806,20 @@
       "url": "https://en.wikipedia.org/wiki/IBM_API_Management"
     },
     {
-      "title": "IBM: What is an API gateway?",
-      "url": "https://www.ibm.com/think/topics/api-gateway"
+      "title": "Why use an API gateway?",
+      "url": "https://docs.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
     },
     {
-      "title": "Envoy Gateway: API Gateways",
-      "url": "https://gateway.envoyproxy.io/latest/concepts/api-gateways/"
-    },
-    {
-      "title": "microservices.io: Pattern: API Gateway / Backends for Frontends",
-      "url": "https://microservices.io/patterns/apigateway.html"
-    },
-    {
-      "title": "arc42: API Gateway",
+      "title": "API Gateway (arc42 quality)",
       "url": "https://quality.arc42.org/approaches/api-gateway"
+    },
+    {
+      "title": "What Is an API Gateway? How It Works, Benefits & Use Cases",
+      "url": "https://konghq.com/blog/learning-center/what-is-an-api-gateway"
+    },
+    {
+      "title": "API Gateways | Envoy Gateway",
+      "url": "https://gateway.envoyproxy.io/latest/concepts/api-gateways/"
     }
   ]
 }

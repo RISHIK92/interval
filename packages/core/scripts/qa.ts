@@ -2,11 +2,14 @@
 // Renders frame() at every diagram step's start and every beat's midpoint, for each
 // scenario x level, and flags: text nodes that overlap each other or leave the canvas (overlap,
 // offcanvas), text piled on a shape (clutter), shapes or labels that do not fit (offcanvas,
-// crowded: repeated shapes), and a beat whose visual stays empty after its header (blank-visual).
+// crowded: repeated shapes), any arrow or shape stroke crossing a text box with no paper backing
+// over it (line-through-text), and a beat whose visual stays empty after its header (blank-visual).
+// (crowded: repeated shapes), and a beat whose visual stays empty after its header (blank-visual).
 // Prints {"ok", "frames", "issues": [...]} as JSON.
 import { readFileSync } from "node:fs";
 import { Explainer, Learner, diagramBox, diagramState, estimateTiming, frame, measure, personalize, shapeBox, withLead } from "../src/index.ts";
 import type { GeometryClip, Node } from "../src/index.ts";
+import { inflate, segHitsRect, type Rect, type Seg } from "../src/place.ts";
 
 type Issue = { beat: string; t: number; scenario: string; level: string; kind: string; message: string };
 const file = process.argv[2];
@@ -32,6 +35,70 @@ function boxes(nodes: Node[], dx = 0, dy = 0, op = 1, outBoxes: Box[] = []): Box
   }
   return outBoxes;
 }
+
+
+// ---- strokes through text ----
+type Stroke = { order: number; segs: Seg[]; box: Rect; width: number };
+type Cover = { order: number; box: Rect };
+const NUM = /-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
+// A path as polyline segments (absolute M L H V Q C Z, curves sampled): enough for rough.js output.
+function flatten(d: string, dx: number, dy: number): Seg[] {
+  const segs: Seg[] = [];
+  let cur: [number, number] = [0, 0];
+  let start: [number, number] = [0, 0];
+  for (const m of d.matchAll(/([MLHVCQZ])([^MLHVCQZ]*)/g)) {
+    const n = (m[2]!.match(NUM) ?? []).map(Number);
+    const cmd = m[1]!;
+    const line = (to: [number, number]) => {
+      segs.push([[cur[0] + dx, cur[1] + dy], [to[0] + dx, to[1] + dy]]);
+      cur = to;
+    };
+    if (cmd === "M") { cur = [n[0]!, n[1]!]; start = cur; for (let i = 2; i + 1 < n.length; i += 2) line([n[i]!, n[i + 1]!]); }
+    else if (cmd === "L") for (let i = 0; i + 1 < n.length; i += 2) line([n[i]!, n[i + 1]!]);
+    else if (cmd === "H") for (const x of n) line([x, cur[1]]);
+    else if (cmd === "V") for (const y of n) line([cur[0], y]);
+    else if (cmd === "Z") line(start);
+    else {
+      const k = cmd === "C" ? 6 : 4;
+      for (let i = 0; i + k <= n.length; i += k) {
+        const p0 = cur;
+        for (let j = 1; j <= 6; j++) {
+          const u = j / 6, v = 1 - u;
+          const pt: [number, number] = cmd === "C"
+            ? [v ** 3 * p0[0] + 3 * v * v * u * n[i]! + 3 * v * u * u * n[i + 2]! + u ** 3 * n[i + 4]!, v ** 3 * p0[1] + 3 * v * v * u * n[i + 1]! + 3 * v * u * u * n[i + 3]! + u ** 3 * n[i + 5]!]
+            : [v * v * p0[0] + 2 * v * u * n[i]! + u * u * n[i + 2]!, v * v * p0[1] + 2 * v * u * n[i + 1]! + u * u * n[i + 3]!];
+          line(pt);
+        }
+      }
+    }
+  }
+  return segs;
+}
+const segsBox = (segs: Seg[]): Rect => ({
+  x0: Math.min(...segs.flatMap((s) => [s[0][0], s[1][0]])), y0: Math.min(...segs.flatMap((s) => [s[0][1], s[1][1]])),
+  x1: Math.max(...segs.flatMap((s) => [s[0][0], s[1][0]])), y1: Math.max(...segs.flatMap((s) => [s[0][1], s[1][1]])),
+});
+// Settled strokes and paper-coloured fills in draw order, plus every text box with its order.
+function layers(nodes: Node[], strokes: Stroke[], covers: Cover[], texts: (Box & { order: number })[], st = { n: 0 }, dx = 0, dy = 0, op = 1): void {
+  for (const n of nodes) {
+    st.n++;
+    if (n.t === "group") layers(n.children, strokes, covers, texts, st, dx + (n.translate?.[0] ?? 0), dy + (n.translate?.[1] ?? 0), op * (n.opacity ?? 1));
+    else if (n.t === "text") {
+      if (op * (n.opacity ?? 1) < 0.3 || (n.reveal !== undefined && n.reveal < 0.95)) continue;
+      const w = measure(n.text, n.size, n.font, n.weight);
+      const x0 = n.anchor === "middle" ? n.x - w / 2 : n.x;
+      texts.push({ x0: x0 + dx, y0: n.y - n.size * 0.8 + dy, x1: x0 + w + dx, y1: n.y + n.size * 0.22 + dy, text: n.text, order: st.n });
+    } else if (n.t === "path") {
+      if (n.draw !== undefined && n.draw < 0.95) continue;
+      const segs = flatten(n.d, dx, dy);
+      if (segs.length === 0) continue;
+      const filled = n.paint.fill !== undefined && n.paint.fill !== "none";
+      if (filled) covers.push({ order: st.n, box: segsBox(segs) });
+      else if (n.paint.stroke !== undefined && n.paint.stroke !== "none") strokes.push({ order: st.n, segs, box: segsBox(segs), width: n.paint.strokeWidth ?? 2 });
+    }
+  }
+}
+const cardinal = (dxx: number, dyy: number) => (Math.abs(dxx) >= Math.abs(dyy) ? (dxx >= 0 ? "right" : "left") : dyy >= 0 ? "down" : "up");
 
 // Does the visual area (below the header, above the captions) hold anything drawn yet?
 function visualNodes(nodes: Node[], sy: number, lo = 330, hi = 1600): number {
@@ -99,6 +166,18 @@ for (const sc of spec.scenarios) {
         const m = 4;
         if (b.x0 < -m || b.y0 < -m || b.x1 > list.width + m || b.y1 > list.height + m) rec("offcanvas", `text "${b.text}" leaves the ${list.width}x${list.height} canvas (x ${Math.round(b.x0)}..${Math.round(b.x1)}, y ${Math.round(b.y0)}..${Math.round(b.y1)}); shorten it`);
       }
+      // Who a piece of text belongs to, so a message can say what to move.
+      const dg = beat.visual.kind === "diagram" ? beat.visual.diagram : undefined;
+      const ownerOf = (txt: string) => {
+        const sh = dg?.shapes.find((x) => x.label === txt || (x.label.includes(txt) && txt.length > 3));
+        if (sh !== undefined) return { shape: sh.id, what: `the label of shape ${sh.id}` };
+        const ar = dg?.arrows.find((x) => x.label === txt);
+        if (ar !== undefined) return { arrow: `${ar.from}->${ar.to}`, what: `the label of arrow ${ar.from}->${ar.to}` };
+        const lb = beat.visual.kind === "diagram" ? beat.visual.steps.flatMap((st) => [...(st.label ?? [])]).find((x) => x.text === txt || txt.includes(x.text)) : undefined;
+        if (lb !== undefined) return { shape: lb.id, what: `the status label "${txt}" under shape ${lb.id}` };
+        return { what: `the text "${txt}"` };
+      };
+      const shapeAt = (id: string | undefined) => dg?.shapes.find((x) => x.id === id);
       for (let i = 0; i < bx.length; i++)
         for (let j = i + 1; j < bx.length; j++) {
           const a = bx[i]!, b = bx[j]!;
@@ -106,10 +185,57 @@ for (const sc of spec.scenarios) {
           const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
           if (ox > 2 && oy > 4) {
             const small = Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0));
-            if ((ox * oy) / small > 0.1) rec("overlap", `text "${a.text}" overlaps "${b.text}"; move shapes apart, shorten labels or split the step`);
+            if ((ox * oy) / small > 0.02) {
+              const oa = ownerOf(a.text), ob = ownerOf(b.text);
+              const mover = [oa, ob].find((o) => o.shape !== undefined && shapeAt(o.shape)?.kind !== "group");
+              const other = mover === oa ? b : a;
+              const me = mover === oa ? a : b;
+              const where = mover === undefined ? "" : `; move shape ${mover.shape} one ${cardinal((me.x0 + me.x1 - other.x0 - other.x1) / 2, (me.y0 + me.y1 - other.y0 - other.y1) / 2)} (its at col/row), or shorten the label`;
+              rec("overlap", `${oa.what} overlaps ${ob.what}${where === "" ? "; shorten the label or move the shapes apart" : where}`);
+            }
           }
         }
       if (beat.visual.kind === "diagram" && why !== "blank") {
+        // Lines through text: an arrow or shape stroke that crosses a settled text box with no
+        // paper-coloured fill drawn over the stroke and under the text.
+        const strokes: Stroke[] = [], covers: Cover[] = [], tx: (Box & { order: number })[] = [];
+        layers(list.nodes, strokes, covers, tx);
+        const area0 = diagramBox(list.width, list.height);
+        const dgm = beat.visual.diagram;
+        for (const tb of tx) {
+          if (tb.y1 < area0.y || tb.y0 > area0.y + area0.h) continue; // header and captions
+          const probe = { x0: tb.x0 + 2, y0: tb.y0 + 4, x1: tb.x1 - 2, y1: tb.y1 - 3 };
+          for (const sk of strokes) {
+            if (sk.box.x1 < probe.x0 || sk.box.x0 > probe.x1 || sk.box.y1 < probe.y0 || sk.box.y0 > probe.y1) continue;
+            if (!sk.segs.some((sg) => segHitsRect(sg, probe))) continue;
+            if (covers.some((cv) => cv.order > sk.order && cv.order < tb.order && cv.box.x0 <= probe.x0 && cv.box.x1 >= probe.x1 && cv.box.y0 <= probe.y0 && cv.box.y1 >= probe.y1)) continue;
+            // Whose stroke? A shape's if it sits inside that shape's box, else the nearest arrow's.
+            const shapeHit = dgm.shapes.find((x) => {
+              const bb = shapeBox(area0, x);
+              return x.kind !== "group" && sk.box.x0 >= bb.x - 8 && sk.box.x1 <= bb.x + bb.w + 8 && sk.box.y0 >= bb.y - 8 && sk.box.y1 <= bb.y + bb.h + 8;
+            });
+            const to = ownerOf(tb.text);
+            if (shapeHit !== undefined && to.shape === shapeHit.id) continue; // a shape's own label sits in its own box
+            const mx = (sk.box.x0 + sk.box.x1) / 2, my = (sk.box.y0 + sk.box.y1) / 2;
+            let arrow: string | undefined;
+            let best = Infinity;
+            for (const a of dgm.arrows) {
+              const f = dgm.shapes.find((x) => x.id === a.from), g = dgm.shapes.find((x) => x.id === a.to);
+              if (f === undefined || g === undefined) continue;
+              const [cx1, cy1] = [shapeBox(area0, f).x + shapeBox(area0, f).w / 2, shapeBox(area0, f).y + shapeBox(area0, f).h / 2];
+              const [cx2, cy2] = [shapeBox(area0, g).x + shapeBox(area0, g).w / 2, shapeBox(area0, g).y + shapeBox(area0, g).h / 2];
+              const l2 = (cx2 - cx1) ** 2 + (cy2 - cy1) ** 2 || 1;
+              const u = Math.max(0, Math.min(1, ((mx - cx1) * (cx2 - cx1) + (my - cy1) * (cy2 - cy1)) / l2));
+              const dist = Math.hypot(mx - (cx1 + u * (cx2 - cx1)), my - (cy1 + u * (cy2 - cy1)));
+              if (dist < best) { best = dist; arrow = `${a.from}->${a.to}`; }
+            }
+            const who = shapeHit !== undefined ? `the outline of shape ${shapeHit.id}` : `arrow ${arrow ?? "?"}`;
+            const grp = to.shape !== undefined ? groupOf(to.shape) : undefined;
+            const fix = grp !== undefined ? `copies of the repeated shape ${grp} are packed too tightly for arrows to reach them; place the arrows' source level with the middle of ${grp}, shrink ${grp}'s size box, lower repeat.max, or use dir "row" with ${grp} directly below/above the source` : to.arrow !== undefined ? `shorten the label "${tb.text}" or move a shape one column left/right so the arrows part` : to.shape !== undefined ? `move shape ${to.shape} one column away from it` : `move the shape or shorten the text`;
+            rec("line-through-text", `${who} runs through ${to.what}; ${fix}`);
+            break;
+          }
+        }
         const v = beat.visual;
         const area = diagramBox(list.width, list.height);
         const shown = diagramState(v, withLead(beat, bt), t).shown;

@@ -23,6 +23,14 @@ MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
 CLAIM_MIN = 0.7  # a narration claim below this needs review
 SLOT_MIN, PREREQ_MIN, RIGHTS_MAX, PREDICT_MIN = 0.6, 0.5, 0.5, 0.6
+DIAGRAM_MIN = 0.6  # a diagram beat that depicts its narration less than this is repaired (api-gateway: partitioning drawn as redundancy)
+DIAGRAM_PROBLEMS = {
+    "none": "The diagram depicts the narration faithfully",
+    "topology": "Topology contradicts the narration: the arrows connect the wrong things (e.g. replicas that each serve only part of the clients or services, which is partitioning, not redundancy)",
+    "failure": "A failure or its handling is not shown: a failed component is not marked dead, or traffic does not reroute to the survivors, or arrows/flows still go to the dead component",
+    "component": "A shape or label is the wrong component for what the narration names",
+    "missing": "Something the narration relies on is missing from the diagram",
+}
 TECH_MIN = 0.8  # a tech slot option must BE the thing (api-gateway got 'OpenAPI and Swagger')
 MAX_SECONDS = 120  # longer videos go to human review
 APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
@@ -350,6 +358,14 @@ def review(w: Work, sources: list[dict]) -> dict:
         q[f"level:{b['id']}"] = {"type": "choice", "instructions": f"For the beat \"{b['id']}\" narrating: \"{n}\"\nWhat is the lowest learner level this beat is needed for?", "criteria": {"intro": "Needed even by a complete beginner (the basic idea)", "core": "Needed by a typical working engineer, but a beginner can skip it", "deep": "Extra depth: only for learners who want the details"}}
         q[f"priority:{b['id']}"] = {"type": "choice", "instructions": f"For the beat \"{b['id']}\" narrating: \"{n}\"\nHow important is it if the video must be shortened?", "criteria": {"1": "Essential: the explanation breaks without it", "2": "Useful: helps understanding but can be dropped", "3": "Optional: a nice extra, drop first"}}
         q[f"rights:{b['id']}"] = _noul_q(f"Does this narration reproduce source wording closely? Narration: \"{n}\"", "It copies or nearly copies sentences or distinctive phrasing from the source passages", "It is in the author's own words")
+    # diagram meaning, per diagram beat: a plain-text step-by-step description (resolve.ts
+    # --diagram-steps) judged against the narration. Same decision call as the rest.
+    dsteps = {x["beat"]: x for x in _node("resolve.ts", str(w.spec_path), "--diagram-steps").get("diagrams", [])}
+    for bid, x in dsteps.items():
+        desc = "\n".join(f"Step {st['step']} (as the narrator says \"{st['said']}\"; intended: {st['describe']}):\n{st['state']}" for st in x["steps"])
+        ask = f"A diagram is shown beside this narration, built up in steps. Narration: \"{x['narration']}\"\nThe diagram, step by step, as plain text:\n{desc}\n"
+        q[f"diagram:{bid}"] = _noul_q(ask + "Does this diagram, step by step, depict exactly what the narration says (for example: redundancy means every client and service can reach every replica; a failure reroutes traffic to the survivors), with nothing contradicting it?", "Yes: the diagram depicts what the narration says, step by step, and nothing in it contradicts the narration", "No: something in the diagram contradicts, omits or misrepresents what the narration says")
+        q[f"diagram-problem:{bid}"] = {"type": "choice", "instructions": ask + "What is the main problem, if any, with how this diagram depicts the narration?", "criteria": DIAGRAM_PROBLEMS}
     d = decide(ledger=w.ledger, stage="review", state=_state(w, sources), questions=q)
     out["cost_usd"] = round(out["cost_usd"] + d.cost_usd, 8); out["model"] = d.model
     backup = json.loads(json.dumps(spec))
@@ -368,6 +384,12 @@ def review(w: Work, sources: list[dict]) -> dict:
         r = round(d.noul(f"rights:{b['id']}"), 3); rights[b["id"]] = r
         if r > RIGHTS_MAX: reasons.append(f"ING-2 rights: beat {b['id']} reproduces source wording closely (p={r})")
     out["rights"] = rights
+    diagrams = {}
+    for bid, x in dsteps.items():
+        sc = round(d.noul(f"diagram:{bid}"), 3)
+        kind, kp = d.choice(f"diagram-problem:{bid}")
+        diagrams[bid] = {"score": sc, "problem": kind if sc < DIAGRAM_MIN else "none", "problem_p": round(kp.get(kind, 0), 3), "claim": x["narration"]}
+    out["diagrams"] = diagrams
     if changes:
         w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
         issues = _node("validate.ts", str(w.spec_path))["issues"]
@@ -377,6 +399,8 @@ def review(w: Work, sources: list[dict]) -> dict:
             reasons.append("review's level/priority changes were reverted: validation failed")
             changes = []
     out["spec_changes"] = changes
+    if any(v["score"] < DIAGRAM_MIN for v in diagrams.values()):
+        reasons.append("diagram meaning: " + "; ".join(f"beat {b} scored {v['score']} ({v['problem']})" for b, v in diagrams.items() if v["score"] < DIAGRAM_MIN))
     out["needs_review"] = bool(reasons)
     out["reasons"] = reasons
     w.save(review=out)
@@ -656,7 +680,45 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
             else:
                 w.save(rights_paraphrased=flagged, video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
                 factcheck(w, sources, factcheck_mode)
-                review(w, sources)
+                rv = review(w, sources)
+        # Diagram meaning (owner, 2026-11-30: api-gateway drew partitioning for "run two so one
+        # can fail"). One repair round with its own budget, then the check runs again; a
+        # still-failing beat is flagged for a human.
+        bad = {b: v for b, v in (rv.get("diagrams") or {}).items() if v["score"] < DIAGRAM_MIN}
+        if bad:
+            print(f"[diagram] repairing {', '.join(bad)}", flush=True)
+            backup = w.spec_path.read_text()
+            fixes = [{"path": f"beats/{b}/visual", "message": f"the diagram does not depict the narration (reviewer score {v['score']}, problem: {v['problem']}). Narration claim: \"{v['claim']}\". Redraw this beat's diagram so every step shows exactly what the narration says: redundancy means every client and every service can reach every replica (draw all those arrows); a failure marks the component dead (state dead, cross) and the next step reroutes flows through the survivors to all services; no arrow or flow may use a dead component as the active path. Keep every shape and arrow id used in steps.show, keep the narration and its `at` anchors valid."} for b, v in bad.items()]
+            dlft = [2]
+            try:
+                repair(w, base, fixes, "repair-diagram", dlft)
+                iss = validate(w, sources)
+                if iss and dlft[0] > 0:
+                    repair(w, base, iss, "repair-diagram", dlft)
+                    iss = validate(w, sources)
+                if not iss:
+                    qr = qa(w)
+                    if not qr["ok"] and dlft[0] > 0:
+                        repair(w, base, [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in qr["issues"]], "repair-diagram", dlft)
+                        iss = validate(w, sources)
+                        qr = qa(w) if not iss else qr
+                    if not iss and not qr["ok"]:
+                        iss = [{"path": "(qa)", "message": f"{len(qr['issues'])} QA issue(s)"}]
+            except (ModelError, ValueError) as e:
+                iss = [{"path": "(diagram)", "message": str(e)}]
+            if iss:
+                w.spec_path.write_text(backup)
+                status = "needs_review"
+                reasons.append("diagram repair reverted: the redrawn spec failed validation/QA")
+                reasons += [f"diagram meaning: beat {b} scored {v['score']} ({v['problem']}): {v['claim'][:80]}" for b, v in bad.items()]
+            else:
+                w.save(diagram_repaired=list(bad), video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+                factcheck(w, sources, factcheck_mode)
+                rv = review(w, sources)
+                still = {b: v for b, v in (rv.get("diagrams") or {}).items() if v["score"] < DIAGRAM_MIN}
+                if still:
+                    status = "needs_review"
+                    reasons += [f"diagram meaning: beat {b} still scored {v['score']} ({v['problem']}) after repair: {v['claim'][:80]}" for b, v in still.items()]
     else:
         status = "needs_review"
         reasons.append("factcheck skipped")

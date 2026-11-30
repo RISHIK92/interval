@@ -4,6 +4,7 @@ import type { Role, Visual } from "./spec";
 import { arrowKey, centre, diagramBox, edgePoint, icon, iconArea, shapeBox, type Box, type Shape, type ShapeState } from "./layout";
 import { palette, type Palette } from "./palette";
 import { rArrow, rCross, rEllipse, rLine, rRect, rTick, seedOf, toNodes } from "./sketch";
+import { inflate, pick, rectsOverlap, roundRectPath, segHitsRect, textRect, trimSeg, wireCandidates, type Rect, type Seg } from "./place";
 import { fit, LETTER_SPACING, LINE_HEIGHT, measure, type Font, type Weight } from "./text";
 
 // frame(): everything on screen at time t, as a display list. A pure function of its
@@ -286,6 +287,25 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
 
   // Groups behind everything.
   const ordered = [...v.diagram.shapes].sort((a, b) => (a.kind === "group" ? 0 : 1) - (b.kind === "group" ? 0 : 1));
+  // Everything placed so far that text must keep clear of: shape boxes, text boxes,
+  // meter bars and arrow segments. Built from the spec and the time only (what is shown),
+  // never from reveal progress, so a label's place does not jump while it wipes in.
+  const solids: { id: string; r: Rect }[] = [];
+  const texts: Rect[] = [];
+  const segs = new Map<string, Seg>();
+  for (const sh of v.diagram.shapes) if (sh.kind !== "group" && s.shown.has(sh.id)) {
+    const b = boxOf(sh);
+    solids.push({ id: sh.id, r: { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h } });
+  }
+  for (const a of v.diagram.arrows) {
+    const fa = shapes.get(a.from);
+    const ta = shapes.get(a.to);
+    if (!s.shown.has(arrowKey(a)) || fa === undefined || ta === undefined) continue;
+    const fb = boxOf(fa);
+    const tb = boxOf(ta);
+    segs.set(arrowKey(a), [edgePoint(fb, ...centre(tb)), edgePoint(tb, ...centre(fb))]);
+  }
+  const inCanvas = (r: Rect) => r.x0 >= 2 && r.y0 >= 2 && r.x1 <= c.W - 2 && r.y1 <= c.H - 2;
   // Arrows.
   for (const a of v.diagram.arrows) {
     const key = arrowKey(a);
@@ -306,10 +326,6 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
       dash: a.style === "dashed" || dead ? [10, 10] : undefined,
     });
     wires.push(...toNodes(paths, drawAt(t0)));
-    if (a.label !== undefined) {
-      const rv = prog(c, t0 + 0.3, WIPE);
-      if (rv > 0) wireLabels.push(text(c, a.label, (x1 + x2) / 2 + 10, (y1 + y2) / 2 - 8, { size: 28, font: "hand", color: p.muted, reveal: rv }));
-    }
   }
   // Shapes.
   for (const sh of ordered) {
@@ -324,13 +340,16 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const paths = icon(sh.kind, ia.icon, `s:${sh.id}:${sh.kind}`, { ink: p.ink, paper: p.paper, tint: p.familyTint, accent: p.familyLeft, led, faint: p.faint }, lit);
     shapesLayer.push(...toNodes(paths, drawAt(t0), op));
     const rv = prog(c, t0 + 0.25, WIPE);
-    if (rv > 0) {
+    {
       const isNote = sh.kind === "note";
       const isGroup = sh.kind === "group";
       const f = fit(sh.label, b.w - 8, isNote ? 32 : 28, isNote ? "hand" : "sans", isGroup || isNote ? 400 : 700, isNote ? 3 : 1, 14);
-      f.lines.forEach((line, i) =>
-        shapesLayer.push(
-          text(c, line, isGroup ? b.x + 12 : b.x + b.w / 2, (isNote ? b.y + f.size : ia.labelY) + i * f.size * LINE_HEIGHT, {
+      f.lines.forEach((line, i) => {
+        const lx = isGroup ? b.x + 12 : b.x + b.w / 2;
+        const ly = (isNote ? b.y + f.size : ia.labelY) + i * f.size * LINE_HEIGHT;
+        texts.push(textRect(lx, ly, measure(line, f.size, isNote ? "hand" : isGroup ? "mono" : "sans", isGroup || isNote ? 400 : 700), f.size, isGroup ? "start" : "middle"));
+        if (rv > 0) shapesLayer.push(
+          text(c, line, lx, ly, {
             size: f.size,
             font: isNote ? "hand" : isGroup ? "mono" : "sans",
             weight: isGroup || isNote ? 400 : 700,
@@ -339,17 +358,28 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
             reveal: rv,
             opacity: op,
           }),
-        ),
-      );
+        );
+      });
     }
   }
-  // Meters, labels and crosses over shapes.
+  // Meters, labels and crosses over shapes. A meter or label sits under its shape; when
+  // that spot is taken (another shape, text or meter) it moves above, then sideways.
+  const arrowSegs = [...segs.values()];
+  const others = (id: string) => solids.filter((o) => o.id !== id).map((o) => o.r);
+  const hitsOf = (r: Rect, id: string) => ({
+    hard: (inCanvas(r) ? 0 : 1) + others(id).filter((o) => rectsOverlap(inflate(r, 2), o)).length + texts.filter((o) => rectsOverlap(r, o)).length,
+    soft: arrowSegs.filter((sg) => segHitsRect(sg, inflate(r, 3))).length,
+  });
+  const meterAbove = new Set<string>();
   for (const [id, m] of s.meters) {
     const sh = shapes.get(id);
     if (sh === undefined || !s.shown.has(id)) continue;
     const b = boxOf(sh);
-    const y = Math.min(b.y + b.h + 8, c.H - 30);
     const w = b.w;
+    const below = Math.min(b.y + b.h + 8, c.H - 30);
+    const y = pick([below, b.y - 30], (yy) => hitsOf({ x0: b.x, y0: yy, x1: b.x + w, y1: yy + 22 }, id));
+    if (y !== below) meterAbove.add(id);
+    texts.push({ x0: b.x, y0: y, x1: b.x + w, y1: y + 22 });
     const fill = m.value > 0.95 ? p.live : m.value > 0.6 ? p.familyLeft : p.go;
     marks.push(...toNodes(rRect(`m:${id}`, b.x, y, w, 22, { stroke: p.ink, strokeWidth: 2.5 }), drawAt(m.at)));
     if (m.value > 0)
@@ -359,11 +389,53 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const sh = shapes.get(id);
     if (sh === undefined || !s.shown.has(id)) continue;
     const b = boxOf(sh);
-    const y = b.y + b.h + (s.meters.has(id) ? 64 : 34);
     const f = fit(l.text, Math.max(b.w + 40, 160), 26, "mono", 400, 1, 14);
-    const cx = Math.min(Math.max(b.x + b.w / 2, measure(f.lines[0] ?? "", f.size, "mono") / 2 + 8), c.W - measure(f.lines[0] ?? "", f.size, "mono") / 2 - 8);
+    const line = f.lines[0] ?? "";
+    const tw = measure(line, f.size, "mono");
+    const clampX = (x: number) => Math.min(Math.max(x, tw / 2 + 8), c.W - tw / 2 - 8);
+    const hasM = s.meters.has(id);
+    const underY = b.y + b.h + (hasM && !meterAbove.has(id) ? 64 : 34);
+    const aboveY = b.y - (hasM && meterAbove.has(id) ? 42 : 12);
+    const cands: { x: number; y: number }[] = [];
+    for (const dx of [0, 1, -1, 2, -2]) for (const y of [underY, aboveY]) cands.push({ x: clampX(b.x + b.w / 2 + dx * (tw / 2 + 24)), y });
+    const at = pick(cands, (q) => hitsOf(textRect(q.x, q.y, tw, f.size, "middle"), id));
+    texts.push(textRect(at.x, at.y, tw, f.size, "middle"));
     const rv = prog(c, l.at, WIPE);
-    if (rv > 0) marks.push(text(c, f.lines[0] ?? "", cx, y, { size: f.size, font: "mono", color: roleColor(p, l.color), anchor: "middle", reveal: rv }));
+    if (rv > 0) marks.push(text(c, line, at.x, at.y, { size: f.size, font: "mono", color: roleColor(p, l.color), anchor: "middle", reveal: rv }));
+  }
+  // Arrow labels, last: a position whose box touches no shape, no other text and no
+  // other arrow (its own line only at the ends), with a paper backing as the last line
+  // of defence against a line reading through the text.
+  for (const a of v.diagram.arrows) {
+    const key = arrowKey(a);
+    const sg = segs.get(key);
+    const t0 = s.shown.get(key);
+    if (a.label === undefined || sg === undefined || t0 === undefined) continue;
+    const size = 28;
+    const tw = measure(a.label, size, "hand");
+    const th = size * 1.02;
+    const own = trimSeg(sg, 22);
+    const rectAt = (q: { cx: number; cy: number }) => textRect(q.cx, q.cy + size * 0.29, tw, size, "middle");
+    const at = pick(wireCandidates(sg, tw, th), (q) => {
+      const r = rectAt(q);
+      return {
+        hard:
+          (inCanvas(r) ? 0 : 1) +
+          solids.filter((o) => rectsOverlap(inflate(r, 3), o.r)).length +
+          texts.filter((o) => rectsOverlap(r, o)).length +
+          [...segs].filter(([k, o]) => k !== key && segHitsRect(o, inflate(r, 3))).length +
+          (own !== undefined && segHitsRect(own, inflate(r, 3)) ? 1 : 0),
+        soft: 0,
+      };
+    });
+    const r = rectAt(at);
+    texts.push(r);
+    const rv = prog(c, t0 + 0.3, WIPE);
+    if (rv > 0) {
+      const back = { x0: r.x0 + 2, y0: r.y0 + 3, x1: r.x0 + 2 + (r.x1 - r.x0 - 4) * rv, y1: r.y1 };
+      wireLabels.push({ t: "path", d: roundRectPath(back, 6), paint: { fill: p.paper, stroke: "none" } });
+      wireLabels.push(text(c, a.label, at.cx, at.cy + size * 0.29, { size, font: "hand", color: p.muted, anchor: "middle", reveal: rv }));
+    }
   }
   for (const [id, t0] of s.crosses) {
     const sh = shapes.get(id);

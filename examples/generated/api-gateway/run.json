@@ -85,7 +85,7 @@
         "candidates": 4,
         "kept": 4,
         "dropped": 0,
-        "cost_usd": 1.206e-05
+        "cost_usd": 1.184e-05
       }
     ],
     "search_ran": true,
@@ -139,33 +139,33 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.00554,
+      "cost_usd": 0.00555,
       "citations": [
-        "https://www.ibm.com/think/topics/api-gateway",
-        "https://docs.cloud.google.com/api-gateway/docs",
         "https://docs.aws.amazon.com/apigateway/",
-        "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
-        "https://www.mulesoft.com/api/security/what-is-api-gateway",
-        "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
-        "https://www.solo.io/topics/api-gateway",
-        "https://aws.amazon.com/blogs/architecture/using-api-gateway-as-a-single-entry-point-for-web-applications-and-api-microservices/",
-        "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
+        "https://docs.cloud.google.com/api-gateway/docs",
+        "https://www.ibm.com/think/topics/api-gateway",
         "https://www.wiz.io/academy/api-security/api-gateway",
+        "https://choreolabs.com/api-management/learn/what-is-an-api-gateway/",
+        "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway",
+        "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
+        "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
+        "https://www.solo.io/topics/api-gateway",
+        "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
         "https://aws.amazon.com/documentation-overview/api-gateway/",
+        "https://airbyte.com/agentic-data/what-is-an-api-gateway",
+        "https://www.mulesoft.com/api/security/what-is-api-gateway",
         "https://www.paloaltonetworks.com/cyberpedia/what-is-api-gateway",
-        "https://www.back4app.com/glossary/api-gateway-architecture/",
-        "https://microservices.io/patterns/apigateway.html",
         "https://quality.arc42.org/approaches/api-gateway"
       ],
       "urls_cited_not_returned": [
-        "https://docs.cloud.google.com/api-gateway/docs",
         "https://docs.aws.amazon.com/apigateway/",
-        "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
-        "https://www.mulesoft.com/api/security/what-is-api-gateway",
-        "https://www.solo.io/topics/api-gateway",
-        "https://aws.amazon.com/blogs/architecture/using-api-gateway-as-a-single-entry-point-for-web-applications-and-api-microservices/",
+        "https://docs.cloud.google.com/api-gateway/docs",
+        "https://www.ibm.com/think/topics/api-gateway",
+        "https://www.wiz.io/academy/api-security/api-gateway",
+        "https://choreolabs.com/api-management/learn/what-is-an-api-gateway/",
+        "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway",
         "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
-        "https://www.wiz.io/academy/api-security/api-gateway"
+        "https://www.solo.io/topics/api-gateway"
       ]
     },
     "kept_sources": [
@@ -177,19 +177,7 @@
       },
       {
         "layer": "search",
-        "url": "https://www.ibm.com/think/topics/api-gateway",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://microservices.io/patterns/apigateway.html",
+        "url": "https://docs.microsoft.com/en-us/azure/architecture/microservices/design/gateway",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
@@ -198,40 +186,29 @@
         "url": "https://quality.arc42.org/approaches/api-gateway",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
       }
     ],
     "kept_passages": 6,
     "dropped_passages": 23,
-    "cost_usd": 0.00561,
+    "cost_usd": 0.00562,
     "skip_reason": null
   },
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
-    "tech_slots": [
-      {
-        "options": [
-          "Auth frameworks",
-          "OpenAPI and Swagger",
-          "AWS CDK",
-          "Express",
-          "AWS SDKs",
-          "GraphQL",
-          "Fastify",
-          "FastAPI"
-        ],
-        "probabilities": {
-          "Auth frameworks": 0.968,
-          "OpenAPI and Swagger": 0.955,
-          "AWS CDK": 0.817,
-          "Express": 0.784,
-          "AWS SDKs": 0.732,
-          "GraphQL": 0.7,
-          "Fastify": 0.616,
-          "FastAPI": 0.612
-        }
-      }
-    ],
-    "tech_candidates": 18,
+    "tech_slots": [],
+    "tech_candidates": 17,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -240,218 +217,208 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.991,
-      "gaming": 0.959,
-      "fintech": 0.998,
-      "social": 0.999,
-      "media": 0.986
+      "ecommerce": 0.978,
+      "gaming": 0.947,
+      "fintech": 0.996,
+      "social": 0.998,
+      "media": 0.981
     },
     "prerequisites": [
       {
         "slug": "reverse-proxy",
         "name": "Reverse proxies",
-        "p": 0.754
+        "p": 0.787
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.898
+        "p": 0.884
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "reverse-proxy",
         "name": "Reverse proxies",
-        "p": 0.754
+        "p": 0.787
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.898
+        "p": 0.884
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "HashRing": 0.073,
-      "none": 0.927
+      "BTreeSplit": 0.008,
+      "BackoffJitter": 0.09,
+      "HashRing": 0.007,
+      "LatencyDistribution": 0.031,
+      "QueueingCurve": 0.2,
+      "QuorumOverlap": 0.004,
+      "none": 0.66
     },
-    "questions": 26,
-    "cost_usd": 4.37e-05
+    "questions": 25,
+    "cost_usd": 5.758e-05
   },
-  "repair_rounds": 1,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 282,
+    "frames": 612,
     "issues": []
   },
-  "video_seconds": 99,
+  "video_seconds": 82.8,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 13,
-    "mean_score": 0.992,
-    "min_score": 0.932,
-    "overall_accuracy": 0.874,
+    "claims": 11,
+    "mean_score": 0.991,
+    "min_score": 0.961,
+    "overall_accuracy": 0.935,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
     "weak_claims": [],
     "detail": [
       {
-        "id": "what-it-is#0",
-        "beat": "what-it-is",
-        "claim": "Think of a gateway as a layer of software that gives clients just one front door.",
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Client apps need a way in.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.977
       },
       {
-        "id": "what-it-is#1",
-        "beat": "what-it-is",
-        "claim": "Behind it sit many services, and the gateway handles how the two sides talk.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "cross-cutting#0",
-        "beat": "cross-cutting",
-        "claim": "Login checks and rate limits are shared concerns.",
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "TLS, auth checks, rate limits, routing, protocol translation and telemetry are cross-cutting.",
         "worked_example": false,
         "score": 0.997
       },
       {
-        "id": "cross-cutting#1",
-        "beat": "cross-cutting",
-        "claim": "Rather than rebuild them in every service, the gateway applies them once for all traffic, which puts policy in a single spot.",
+        "id": "saving#1",
+        "beat": "saving",
+        "claim": "Put one address in front and every client talks to one component.",
+        "worked_example": false,
+        "score": 0.99
+      },
+      {
+        "id": "gateway#0",
+        "beat": "gateway",
+        "claim": "Clients call a single address.",
+        "worked_example": false,
+        "score": 0.982
+      },
+      {
+        "id": "gateway#1",
+        "beat": "gateway",
+        "claim": "The API gateway then decides which service gets each call, and it absorbs the shared chores like TLS termination, sign-in checks and request throttling.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "predict-outage#0",
-        "beat": "predict-outage",
-        "claim": "One front door means everything depends on it.",
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step, think: the gateway fleet has no redundancy.",
+        "worked_example": false,
+        "score": 0.961
+      },
+      {
+        "id": "outage#0",
+        "beat": "outage",
+        "claim": "Every public request funnels through this one layer.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "outage#1",
+        "beat": "outage",
+        "claim": "Without spare gateway capacity, it becomes a chokepoint: the moment it drops, all of the services it fronts become unreachable.",
         "worked_example": false,
         "score": 0.998
       },
       {
-        "id": "redundancy#0",
-        "beat": "redundancy",
-        "claim": "Since every call passes the same gate, one broken gate can stall the whole fleet.",
-        "worked_example": false,
-        "score": 0.997
-      },
-      {
-        "id": "redundancy#1",
-        "beat": "redundancy",
-        "claim": "Keeping spare gateway copies is what prevents that.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "trade-offs#0",
-        "beat": "trade-offs",
-        "claim": "Putting everything in one place costs something.",
-        "worked_example": false,
-        "score": 0.997
-      },
-      {
-        "id": "trade-offs#1",
-        "beat": "trade-offs",
-        "claim": "You gain a component you must build, ship and operate.",
-        "worked_example": false,
-        "score": 0.996
-      },
-      {
-        "id": "trade-offs#2",
-        "beat": "trade-offs",
-        "claim": "And when routing cleverness grows inside it, the gateway turns into a spot everything couples to.",
-        "worked_example": false,
-        "score": 0.994
-      },
-      {
-        "id": "metrics#0",
-        "beat": "metrics",
-        "claim": "Because it sees every call, the gateway can tally how much is used and which calls worked or did not, and those counts are kept for later analysis.",
+        "id": "fix#0",
+        "beat": "fix",
+        "claim": "The answer is redundancy by design: run several API gateway nodes in active-active mode and scale them out horizontally.",
         "worked_example": false,
         "score": 0.999
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: one entry point in front of many services.",
+        "claim": "Recap: a gateway is one entry point that handles TLS, auth, rate limits and routing.",
         "worked_example": false,
-        "score": 0.999
+        "score": 0.998
       },
       {
-        "id": "recap#2",
+        "id": "recap#1",
         "beat": "recap",
-        "claim": "But add redundant instances, and watch the extra hop and logic creep.",
+        "claim": "That centralization is convenient, but it concentrates risk, so run a scaled, redundant fleet.",
         "worked_example": false,
-        "score": 0.932
+        "score": 0.997
       }
     ]
   },
-  "claim_grounding": {
-    "searched": 2,
-    "sources_added": [
-      "https://docs.axway.com/bundle/axway-open-docs/page/docs/apim_administration/apigtw_admin/apigw_ha/index.html"
-    ],
-    "log": [
-      {
-        "claim": "Before the next step, think it over.",
-        "cost_usd": 0.0052,
-        "supported": false,
-        "beat": "predict-outage"
-      },
-      {
-        "claim": "The one gateway instance stops answering.",
-        "cost_usd": 0.00524,
-        "supported": true,
-        "url": "https://docs.axway.com/bundle/axway-open-docs/page/docs/apim_administration/apigtw_admin/apigw_ha/index.html",
-        "beat": "predict-outage"
-      }
-    ],
-    "rewrite": "1 claim(s) rewritten or cut"
-  },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 7.508e-05,
+    "cost_usd": 0.00021552,
     "predict": {
-      "beat": "predict-outage",
+      "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.998,
+      "top_probability": 0.995,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.998,
-        "C": 0.001
+        "A": 0.002,
+        "B": 0.995,
+        "C": 0.002
       }
     },
     "rights": {
-      "hook": 0.027,
-      "what-it-is": 0.222,
-      "cross-cutting": 0.196,
-      "the-hop": 0.222,
-      "predict-outage": 0.016,
-      "redundancy": 0.022,
-      "trade-offs": 0.038,
-      "metrics": 0.081,
-      "recap": 0.06
+      "hook": 0.088,
+      "problem": 0.337,
+      "saving": 0.021,
+      "gateway": 0.148,
+      "predict": 0.049,
+      "outage": 0.393,
+      "fix": 0.22,
+      "recap": 0.048
+    },
+    "diagrams": {
+      "gateway": {
+        "score": 0.858,
+        "problem": "none",
+        "problem_p": 0.962,
+        "claim": "Clients call a single address. The API gateway then decides which service gets each call, and it absorbs the shared chores like TLS termination, sign-in checks and request throttling."
+      },
+      "outage": {
+        "score": 0.631,
+        "problem": "none",
+        "problem_p": 0.529,
+        "claim": "Every public request funnels through this one layer. Without spare gateway capacity, it becomes a chokepoint: the moment it drops, all of the services it fronts become unreachable."
+      },
+      "fix": {
+        "score": 0.315,
+        "problem": "failure",
+        "problem_p": 0.518,
+        "claim": "The answer is redundancy by design: run several API gateway nodes in active-active mode and scale them out horizontally. Then 50k requests/s divide over 3 nodes, roughly 2 apiece."
+      }
     },
     "spec_changes": [],
-    "needs_review": false,
-    "reasons": []
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat fix scored 0.315 (failure)"
+    ]
   },
   "rights_paraphrased": [
-    "what-it-is",
-    "cross-cutting",
-    "predict-outage",
-    "redundancy",
-    "trade-offs",
-    "metrics"
+    "gateway",
+    "outage",
+    "fix"
+  ],
+  "diagram_repaired": [
+    "fix"
   ],
   "geometry": {
     "beats": 0,
@@ -462,79 +429,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1406,
+    "characters": 1259,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "df4d857734abc3f76b46ba8043eb315329a7adbe28b80b636eda9a8c589f880c",
-        "chars": 112,
-        "seconds_est": 7.4,
+        "key": "735d6adf93d471d3fe9bfdb0a0212e9f51b6fc6f3b04e56b12f1bd3d03edb32a",
+        "chars": 121,
+        "seconds_est": 8.9,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "what-it-is",
-        "key": "4bf7d8ff1232106a3a8269c4fdac36c36f58f58ee694d45a38d89b9f7e98b29c",
-        "chars": 158,
-        "seconds_est": 11.1,
+        "beat": "problem",
+        "key": "c50a13cecb7bc2627ea6999b8bbe0f3a39504ad4cf180f93733afe02acc0bd78",
+        "chars": 160,
+        "seconds_est": 8.9,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "cross-cutting",
-        "key": "9a7939f6c254157826000fb7712a3c63ca5920eee08d356dc68b8d84fb133679",
-        "chars": 175,
-        "seconds_est": 11.1,
+        "beat": "saving",
+        "key": "39a3817ac25138d824eadd388265997ce1ac24ce58f33b6167e176efcbfe1720",
+        "chars": 144,
+        "seconds_est": 9.6,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "the-hop",
-        "key": "d8c11b6af77e6095b37bf5ae3dc414d1166d51f97390cddd4e359e6dc30cdda3",
-        "chars": 145,
-        "seconds_est": 10.0,
+        "beat": "gateway",
+        "key": "da1a122a364745963bce3ebca1fbde3aea07ace803590be939771d572a5dc0b3",
+        "chars": 183,
+        "seconds_est": 10.7,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "predict-outage",
-        "key": "79563d34b673e046f84e40170407ebead4f53abf862dbf6db8a5ff85ecd93a80",
-        "chars": 155,
-        "seconds_est": 10.0,
+        "beat": "predict",
+        "key": "dcd553e51c919b656de06676b524e1e2b3c3a77a953062b1d09ca31b82119c65",
+        "chars": 113,
+        "seconds_est": 7.0,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "redundancy",
-        "key": "5edf8b2d730ff832cedcb9390b5899b8f33af7ad8a89580ffe546d2d4bf9eac3",
-        "chars": 175,
-        "seconds_est": 11.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "trade-offs",
-        "key": "01fa50ea766c99173ea53e5e3775ec34cdbcffa97a00b39a6a897e9cc4e2c8c0",
-        "chars": 201,
-        "seconds_est": 12.2,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "metrics",
-        "key": "399345318dc9dc8250b1a825539293d0630e2932518149e9006286a7bd7d86a2",
-        "chars": 147,
+        "beat": "outage",
+        "key": "a4bb33287e04626f25271df80f4184c505c78721aede410584ca80130ecf851c",
+        "chars": 180,
         "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
+        "beat": "fix",
+        "key": "fa9937fb45716e7c51187d7b8e072f5d22c65f54b8a3797e8bfbbddeb145cbbe",
+        "chars": 179,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
         "beat": "recap",
-        "key": "4f987b97edbaceff40892b25d8d1eac87e3c72555d0d7aaa91dec580750be2b3",
-        "chars": 138,
-        "seconds_est": 8.9,
+        "key": "897ecdff6e625c6674979fd8f701e1841660210eda34e59794955b5301f0bead",
+        "chars": 179,
+        "seconds_est": 10.7,
         "audio": null,
         "cached": false
       }
@@ -544,12 +503,14 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/api-gateway/api-gateway.mp4",
-    "video_seconds": 99,
-    "wall_seconds": 130.3,
-    "cpu_seconds": 116.0,
-    "cpu_per_video_minute": 70.3,
-    "bytes": 3461442
+    "video_seconds": 82.8,
+    "wall_seconds": 96.3,
+    "cpu_seconds": 95.5,
+    "cpu_per_video_minute": 69.2,
+    "bytes": 3505869
   },
-  "status": "ready",
-  "status_reasons": []
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat fix still scored 0.315 (failure) after repair: The answer is redundancy by design: run several API gateway nodes in active-acti"
+  ]
 }
