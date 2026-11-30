@@ -1,0 +1,24 @@
+{
+  "name": "@interval/video-remotion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts",
+    "render:lb": "npm run prep && remotion render src/index.ts Explainer out/load-balancer.mp4 --props=./props/lb.json",
+    "render:lb:gaming": "npm run prep && remotion render src/index.ts Explainer out/load-balancer-gaming.mp4 --props=./props/lb-gaming.json",
+    "prep": "mkdir -p public/specs && cp ../../examples/*.json public/specs/"
+  },
+  "dependencies": {
+    "@interval/video-core": "*",
+    "@interval/video-render-web": "*",
+    "@remotion/cli": "4.0.547",
+    "remotion": "4.0.547",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.9.3"
+  }
+}

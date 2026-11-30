@@ -1,0 +1,9 @@
+[project]
+name = "interval-manim"
+version = "0.1.0"
+description = "Manim scenes exported as display-list keyframes (GeometryClip) for Interval renderers"
+requires-python = ">=3.11"
+dependencies = ["manim==0.22.1"]  # installed editable from ../../manim-fork (unpatched v0.22.1)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
