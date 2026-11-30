@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "string",
+      "enum": [
+        "intro",
+        "core",
+        "deep"
+      ]
+    },
+    "mastered": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "due": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missed": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tech": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "project": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "domain": {
+      "default": "general",
+      "type": "string",
+      "enum": [
+        "general",
+        "ecommerce",
+        "gaming",
+        "fintech",
+        "social",
+        "media"
+      ]
+    },
+    "language": {
+      "default": "en",
+      "type": "string"
+    },
+    "budgetSeconds": {
+      "type": "number",
+      "minimum": 15,
+      "maximum": 600
+    },
+    "theme": {
+      "default": "light",
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "reducedMotion": {
+      "default": false,
+      "type": "boolean"
+    },
+    "previous": {
+      "type": "string"
+    },
+    "next": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "level"
+  ],
+  "additionalProperties": false
+}
