@@ -1,7 +1,7 @@
 """Daily explainer worker: one video per concept (ADR-0058), sources refreshed by new articles.
 
-Reads Interval's Postgres in a READ ONLY transaction and never writes to it. DATABASE_URL is
-loaded from ../interval/.env (only that variable) and is never printed or logged.
+Reads Interval's Postgres in a READ ONLY transaction and never writes to it. INTERVAL_DATABASE_URL (env or
+./.env) or else DATABASE_URL from ../interval/.env (only that variable) and is never printed or logged.
 Local state lives in state/explainers.db (SQLite).
 
 Rights mapping (ING-2; interval_jobs/rights.py matrix + migration 20261025010000):
@@ -37,6 +37,12 @@ FULL = ("full_text_internal", "full_text_display")
 
 
 def _db_url() -> str:
+    # INTERVAL_DATABASE_URL (environment or this repo's .env) points the worker at a
+    # specific Interval database; otherwise ../interval/.env's DATABASE_URL.
+    from .gateway import load_env_var
+    url = load_env_var("INTERVAL_DATABASE_URL")
+    if url:
+        return url
     for line in ENV_FILE.read_text().splitlines():
         if line.startswith("DATABASE_URL="):
             return line.split("=", 1)[1].strip().strip("'\"")
