@@ -1,0 +1,105 @@
+"""Prompt construction: the ADR rules, the spec contract and few-shot examples, all read from the repo."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from .gateway import REPO
+
+RULES = """You write Interval explainer specs (spec v2, ADR-0062): a 45-75 second visual explainer of ONE software-engineering concept, as a single JSON object. Reply with the JSON object only, no prose, no code fence.
+
+HARD RULES (a validator rejects the spec otherwise; the model never writes figures):
+1. NUMBERS: every number a viewer sees or hears comes from `vars` / `derived` and is written as {=expr|fmt} (fmt: int, k, 1dp, pct, raw) in narration, line text, labels, cards. No bare figures (no "100", "5k", "50%") in any Text. Expr fields (flow.rate, meter.value) are expressions too. Single digits inside names ("Server 5", "L4", "N + 1") are fine. Put the arithmetic in `derived` (e.g. "need": "ceil(users/capacity)") and show it as worked math. Expressions: + - * / ( ) numbers, variable names, ceil() floor() round() min() max(). Every var used must exist in vars or derived. Scenarios override `vars` only (never add a name that is not in the base vars) and supply `words` ({w:word} placeholders, keep the same keys in every scenario). Include scenarios general (default), ecommerce, gaming and fintech, with plausible different var values. Numbers are illustrative: label them so.
+2. GRID: diagrams sit on a 24 col x 16 row grid, no automatic layout. Default sizes (cols x rows): client 2x2, service 3x2, database 2x2, cache 3x2, queue 3x2, group 4x4, note 3x2. at.col + cols <= 24, at.row + rows <= 16. Shapes (except groups) never overlap; leave at least one empty cell between shapes so arrows are visible. A label has at most cols*5 characters (service: 15, client/database: 10). One arrow per pair of shapes, either direction. Ids match ^[a-z0-9][a-z0-9_-]{0,31}$. Keep text short: it must fit on a phone-width canvas without overlapping.
+3. ARROWS BY STEPS: nothing shows until a step shows it. `steps[].show` must list EVERY shape id and every arrow as "from->to" (exactly the arrow's from and to). Step `at` is a word index into that beat's narration (0-based, must be < the word count) and steps are in increasing `at`. Use flows (dots travelling along path ids), meter (0..1 expr), state (ok/hot/dead), label, highlight, cross for motion. Each step has a `describe`.
+4. PREDICT BEAT: exactly one beat of kind "predict" in the middle-to-late part (question, 2-4 options, answer index, explain, concept tag) that asks the viewer to predict what happens next before the next beat reveals it.
+5. LEVELS AND PRIORITIES: every beat has priority 1 (always kept), 2 or 3 (dropped first to fit a time budget) and `levels` (subset of intro/core/deep). At least one beat has priority 2 or 3, and at least one beat is limited to ["core","deep"] or ["deep"] (extra depth) or ["intro","core"]. Beat anchors: `at` of each line/card/item/callout < narration word count. Narration is spoken text: 15-40 words per beat, plain sentences, no markup other than {=expr|fmt}, {slot}, {w:word}.
+6. SLOTS: declare at least a project slot ({project}, default "your app") and one tech slot whose `options` lists real tools for the concept (e.g. nginx, envoy), used in narration or headers as {id}. Slot text must read correctly with the default AND with any option.
+7. SOURCES: `sources` lists ONLY the sources provided (title + exact url). The narration draws only on the provided passages (general, uncontroversial facts that follow from them are fine). Never copy a source's figures: scenario numbers are the spec's own illustrative vars.
+8. STRUCTURE: 6-9 beats: hook -> problem -> worked math -> mechanism (diagram) -> predict -> consequence -> optional depth -> recap checklist. Vary visual kinds (hook, math, diagram, cards, checklist, predict). Use a `geometry` beat ONLY if a scene listed below fits the concept; otherwise never use geometry. Optional beat fields: teaches+recap (a prerequisite concept id and its one-sentence recap), emphasisFor+extra, header {tag,title}. `describe` fields are plain-language alt text.
+9. family is one of: distributed-systems, databases, system-design, software-design, backend. concept and title as given by the user.
+"""
+
+
+def scenes_available() -> list[str]:
+    src = (REPO / "workers/manim/interval_manim/scenes/__init__.py").read_text()
+    m = re.search(r"SCENES\s*=\s*\{(.*?)\}", src, re.S)
+    return re.findall(r'"([A-Za-z0-9]+)"', m.group(1)) if m else []
+
+
+def contract() -> str:
+    return (REPO / "packages/core/src/spec.ts").read_text()
+
+
+def few_shots() -> str:
+    parts = []
+    for name in ("consistent-hashing", "load-balancer"):
+        data = json.loads((REPO / f"examples/{name}.json").read_text())
+        parts.append(f"### Example: {name}\n{json.dumps(data, separators=(',', ':'))}")
+    return "\n\n".join(parts)
+
+
+def sources_block(sources: list[dict]) -> str:
+    out = []
+    for i, s in enumerate(sources, 1):
+        out.append(f"[{i}] {s['title']} <{s['url']}>\n" + "\n".join(f"- {p}" for p in s["passages"]))
+    return "\n\n".join(out)
+
+
+def draft_messages(concept: str, title: str, family: str, sources: list[dict]) -> list[dict]:
+    system = (
+        RULES
+        + f"\nManim geometry scenes available: {scenes_available()} (HashRing is only for hash-ring / consistent-hashing concepts).\n"
+        + "\nThe spec contract (zod, the single definition):\n```ts\n"
+        + contract()
+        + "\n```\nThe Diagram type (from @interval/diagrams) is: {title, shapes:[{id,kind,label,at:{col,row},size?:{cols,rows}}], arrows:[{from,to,label?<=20 chars,style?:'solid'|'dashed'}]}; kind is one of client, service, database, cache, queue, group, note.\n"
+        + "\nTwo approved specs follow as few-shot examples. Match their structure, not their content.\n\n"
+        + few_shots()
+    )
+    user = (
+        f"Write the spec for concept id `{concept}`, title \"{title}\", family `{family}`.\n\n"
+        f"Source passages (cite them in `sources`, draw the narration from them):\n\n{sources_block(sources)}\n\n"
+        "Return the JSON object only."
+    )
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def repair_messages(base: list[dict], spec: dict, issues: list[dict]) -> list[dict]:
+    listing = "\n".join(f"- {i['path']}: {i['message']}" for i in issues[:40])
+    return base + [
+        {"role": "assistant", "content": json.dumps(spec, separators=(",", ":"))},
+        {
+            "role": "user",
+            "content": "The checker found these problems with your spec:\n"
+            + listing
+            + "\n\nFix every one, change nothing else that already passes, and return the complete corrected JSON object only.",
+        },
+    ]
+
+
+FACTCHECK_SYSTEM = """You fact-check the narration of a short educational explainer against the given source passages. Judge each factual claim in each beat's narration: is it supported by the passages, or a plainly correct general fact that follows from them? Numbers written in the narration are the explainer's own illustrative scenario figures: do NOT judge them as claims about the real world, only judge the statements around them. Score each claim from 0 to 1 (1 = directly supported, 0.7 = reasonable inference, below 0.5 = unsupported or contradicted). Reply with JSON only."""
+
+FACTCHECK_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "beat": {"type": "string"},
+                    "claim": {"type": "string"},
+                    "score": {"type": "number"},
+                    "source": {"type": "integer"},
+                    "note": {"type": "string"},
+                },
+                "required": ["beat", "claim", "score", "source", "note"],
+            },
+        },
+        "overall": {"type": "number"},
+    },
+    "required": ["claims", "overall"],
+}

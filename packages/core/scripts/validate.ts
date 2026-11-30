@@ -1,0 +1,100 @@
+// Full spec validation for the generate pipeline: `npx tsx scripts/validate.ts <spec.json>`.
+// Prints {"ok": bool, "issues": [{path, message}]} as JSON. Beyond the zod schema it checks the
+// ADR-0062 rules the examples tests enforce (every arrow shown by a step, every anchor inside
+// its narration), the generation rules (one predict beat, priority-1 beats, sources, no bare
+// numbers in text), and personalizes every scenario x level so expression errors surface.
+import { readFileSync } from "node:fs";
+import { Explainer, Learner, estimateTiming, personalize } from "../src/index.ts";
+
+type Issue = { path: string; message: string };
+const issues: Issue[] = [];
+const add = (path: string, message: string) => issues.push({ path, message });
+
+function main() {
+  const file = process.argv[2];
+  if (!file) throw new Error("usage: validate.ts <spec.json>");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    add("(file)", `not valid JSON: ${(e as Error).message}`);
+    return out();
+  }
+  const r = Explainer.safeParse(raw);
+  if (!r.success) {
+    for (const i of r.error.issues) add(i.path.join("/") || "(root)", i.message);
+    return out();
+  }
+  const spec = r.data;
+
+  spec.beats.forEach((b, bi) => {
+    const p = `beats/${bi}(${b.id})`;
+    const words = b.narration.trim().split(/\s+/).length;
+    const v = b.visual;
+    const ats: [string, number][] = [];
+    if (v.kind === "diagram") {
+      v.steps.forEach((s, i) => ats.push([`steps/${i}`, s.at]));
+      const shown = new Set(v.steps.flatMap((s) => s.show ?? []));
+      for (const a of v.diagram.arrows) if (!shown.has(`${a.from}->${a.to}`)) add(`${p}/visual`, `arrow ${a.from}->${a.to} is never shown by a step (steps.show must list "${a.from}->${a.to}")`);
+      for (const s of v.diagram.shapes) if (s.kind !== "group" && !shown.has(s.id)) add(`${p}/visual`, `shape ${s.id} is never shown by a step`);
+      const known = new Set([...v.diagram.shapes.map((s) => s.id), ...v.diagram.arrows.map((a) => `${a.from}->${a.to}`)]);
+      v.steps.forEach((s, i) => {
+        for (const k of [...(s.show ?? []), ...(s.hide ?? []), ...(s.highlight ?? [])]) if (!known.has(k)) add(`${p}/visual/steps/${i}`, `unknown shape or arrow id "${k}"`);
+      });
+    }
+    if (v.kind === "hook" || v.kind === "math") v.lines.forEach((l, i) => ats.push([`lines/${i}`, l.at]));
+    if (v.kind === "math" && v.callout) ats.push(["callout", v.callout.at]);
+    if (v.kind === "cards") v.cards.forEach((c, i) => ats.push([`cards/${i}`, c.at]));
+    if (v.kind === "checklist") v.items.forEach((c, i) => ats.push([`items/${i}`, c.at]));
+    for (const [where, at] of ats) if (at >= words) add(`${p}/visual/${where}`, `anchor at=${at} is outside the narration (${words} words, valid 0..${words - 1})`);
+    if (v.kind === "predict" && v.answer >= v.options.length) add(`${p}/visual/answer`, "answer index is outside options");
+
+    // Numbers come only from vars: a digit outside {=expr} in visible text or narration is a model-written figure.
+    const texts: [string, string][] = [[`${p}/narration`, b.narration]];
+    if (v.kind === "hook" || v.kind === "math") v.lines.forEach((l, i) => texts.push([`${p}/visual/lines/${i}`, l.text]));
+    if (v.kind === "cards") v.cards.forEach((c, i) => texts.push([`${p}/visual/cards/${i}`, `${c.title} ${c.body}`]));
+    if (v.kind === "checklist") v.items.forEach((c, i) => texts.push([`${p}/visual/items/${i}`, c.text]));
+    if (v.kind === "diagram") v.steps.forEach((s, i) => (s.label ?? []).forEach((l, j) => texts.push([`${p}/visual/steps/${i}/label/${j}`, l.text])));
+    for (const [where, t] of texts) {
+      const bare = t.replace(/\{=[^}]*\}/g, "").replace(/\{[^}]*\}/g, "");
+      const m = bare.match(/\d[\d,]*\.\d+|\d{2,}[\d,]*|\d+\s?(%|k\b|ms\b|s\b|x\b)/); // single digits in names ("Server 5", "L4", "N + 1") are fine
+      if (m) add(where, `bare number "${m[0]}" in "${t}": write every figure as {=expr|fmt} from vars/derived`);
+    }
+  });
+
+  const kinds = spec.beats.map((b) => b.visual.kind);
+  if (!kinds.includes("predict")) add("beats", "no predict beat (add one kind=predict beat)");
+  if (kinds.filter((k) => k === "predict").length > 2) add("beats", "more than 2 predict beats");
+  if (!spec.beats.some((b) => b.priority === 1)) add("beats", "no priority-1 beat");
+  if (spec.beats.some((b) => b.priority !== 1) === false) add("beats", "use priority 2/3 for optional beats so the length can shrink");
+  if (!spec.beats.some((b) => b.levels.length < 3)) add("beats", "no beat is limited by levels (use intro/core/deep variants)");
+  if (spec.sources.length === 0) add("sources", "no sources cited");
+  if (spec.slots.length === 0) add("slots", "no slots declared");
+  if (!spec.scenarios.some((s) => s.domain === "general")) add("scenarios", "need a scenario with domain general (the default)");
+  const ids = new Set(spec.beats.map((b) => b.id));
+  if (ids.size !== spec.beats.length) add("beats", "duplicate beat ids");
+
+  // Personalize every scenario x level: catches unknown variables, bad expressions, missing words/slots.
+  if (issues.length === 0 || issues.every((i) => !i.message.includes("outside"))) {
+    for (const sc of spec.scenarios) {
+      for (const level of ["intro", "core", "deep"] as const) {
+        try {
+          const learner = Learner.parse({ level, domain: sc.domain });
+          const res = personalize(spec, learner);
+          const t = estimateTiming(res);
+          if (sc.domain === "general" && level === "core" && (t.total < 35 || t.total > 90)) add("(timing)", `core video is ${t.total.toFixed(0)}s; target 45-75s (adjust narration length / priorities)`);
+        } catch (e) {
+          add(`personalize(${sc.id},${level})`, (e as Error).message);
+        }
+      }
+    }
+  }
+  out();
+}
+
+function out() {
+  const seen = new Set<string>();
+  const uniq = issues.filter((i) => (seen.has(i.path + i.message) ? false : (seen.add(i.path + i.message), true)));
+  console.log(JSON.stringify({ ok: uniq.length === 0, issues: uniq.slice(0, 40) }));
+}
+main();

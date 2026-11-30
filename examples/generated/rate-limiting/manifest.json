@@ -1,0 +1,82 @@
+{
+  "concept": "rate-limiting",
+  "title": "Rate limiting",
+  "spec": "examples/generated/rate-limiting/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "models": {
+    "draft": "anthropic/claude-sonnet-5.5",
+    "factcheck": "anthropic/claude-haiku-5.5"
+  },
+  "model_prices": {
+    "anthropic/claude-sonnet-5.5": {
+      "usd_per_mtok_in": 2.0,
+      "usd_per_mtok_out": 10.0
+    },
+    "anthropic/claude-haiku-5.5": {
+      "usd_per_mtok_in": 0.1,
+      "usd_per_mtok_out": 0.5
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12220,
+        "tokens_out": 10779,
+        "cost_usd": 0.13223
+      },
+      "factcheck": {
+        "calls": 1,
+        "tokens_in": 1575,
+        "tokens_out": 2728,
+        "cost_usd": 0.001522
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.133752
+  },
+  "repair_rounds": 0,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 212,
+    "issues": []
+  },
+  "factcheck": {
+    "model": "anthropic/claude-haiku-5.5",
+    "claims": 17,
+    "mean_score": 0.871,
+    "min_score": 0.6,
+    "threshold": 0.8,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1207,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 88.7,
+    "wall_seconds": 99.7,
+    "cpu_seconds": 97.9,
+    "cpu_per_video_minute": 66.2,
+    "bytes": 2742946
+  },
+  "video_seconds": 88.7
+}

@@ -8,3 +8,4 @@ __pycache__
 manim-fork/
 packages/remotion/public/specs
 workers/manim/media/
+*.mp4

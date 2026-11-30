@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/rate-limiting.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}

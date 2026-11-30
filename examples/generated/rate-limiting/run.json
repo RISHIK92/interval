@@ -1,0 +1,234 @@
+{
+  "repair_rounds": 0,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 212,
+    "issues": []
+  },
+  "video_seconds": 88.7,
+  "factcheck": {
+    "model": "anthropic/claude-haiku-5.5",
+    "claims": 17,
+    "mean_score": 0.871,
+    "min_score": 0.6,
+    "threshold": 0.8,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "beat": "hook",
+        "claim": "Without a cap, one source can use up everything.",
+        "score": 0.7,
+        "source": 1,
+        "note": "Reasonable inference: rate limiting caps how often one source can repeat an action, so an uncapped source can monopolize capacity."
+      },
+      {
+        "beat": "the-problem",
+        "claim": "The bot repeats an action over and over, so the flood strains the server and slows everyone else down.",
+        "score": 0.8,
+        "source": 1,
+        "note": "Supported: rate limiting can reduce strain on web servers and is used against floods and repeated attempts; the slowdown for others is a reasonable inference."
+      },
+      {
+        "beat": "the-math",
+        "claim": "A rate limit is a number per time window.",
+        "score": 0.9,
+        "source": 1,
+        "note": "Supported: it caps how often someone can repeat an action within a timeframe."
+      },
+      {
+        "beat": "the-math",
+        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
+        "score": 0.7,
+        "source": 0,
+        "note": "Arithmetic is 10/60 \u2248 0.17, so 'about 0.2' is loose rounding; the figures are illustrative, so this is only a minor precision issue."
+      },
+      {
+        "beat": "the-limiter",
+        "claim": "Put a check in front of the server.",
+        "score": 0.7,
+        "source": 1,
+        "note": "Reasonable inference: rate limiting is a check on incoming requests, though the sources do not specify placement."
+      },
+      {
+        "beat": "the-limiter",
+        "claim": "It counts requests per client, by IP address or API key, inside the window.",
+        "score": 1.0,
+        "source": 1,
+        "note": "Directly supported: counts requests from an IP address or API key within a set time window."
+      },
+      {
+        "beat": "the-limiter",
+        "claim": "Enforce it at the edge, for example with a rate limiter.",
+        "score": 0.6,
+        "source": 0,
+        "note": "Plausible general practice, but the passages do not mention edge enforcement."
+      },
+      {
+        "beat": "the-response",
+        "claim": "The refusal is HTTP status 429, Too Many Requests.",
+        "score": 1.0,
+        "source": 2,
+        "note": "Directly supported by both sources."
+      },
+      {
+        "beat": "the-response",
+        "claim": "A Retry-After header says how long to wait.",
+        "score": 0.8,
+        "source": 2,
+        "note": "Supported, but the source says the server 'may add' this header, so 'says' slightly overstates it."
+      },
+      {
+        "beat": "the-response",
+        "claim": "RateLimit fields report the limit, what remains, and when the window resets.",
+        "score": 1.0,
+        "source": 2,
+        "note": "Directly supported: limit, remaining requests, and time until reset."
+      },
+      {
+        "beat": "retry-spread",
+        "claim": "A told client should not retry at once.",
+        "score": 1.0,
+        "source": 2,
+        "note": "Directly supported: clients told to back off should not retry immediately."
+      },
+      {
+        "beat": "retry-spread",
+        "claim": "If every blocked client retries at the same moment, a burst arrives together.",
+        "score": 0.9,
+        "source": 2,
+        "note": "Supported: spreading retries avoids a burst of retries arriving at the same moment."
+      },
+      {
+        "beat": "retry-spread",
+        "claim": "Spreading retries out over time avoids another burst.",
+        "score": 1.0,
+        "source": 2,
+        "note": "Directly supported."
+      },
+      {
+        "beat": "recap",
+        "claim": "Count requests per client in a time window.",
+        "score": 1.0,
+        "source": 1,
+        "note": "Directly supported."
+      },
+      {
+        "beat": "recap",
+        "claim": "Over the limit means refused with a clear status.",
+        "score": 0.9,
+        "source": 1,
+        "note": "Supported: the server stops serving and typically replies with HTTP 429."
+      },
+      {
+        "beat": "recap",
+        "claim": "Tell clients when to retry.",
+        "score": 0.8,
+        "source": 2,
+        "note": "Supported via Retry-After and reset-time fields, which the sources describe as optional hints."
+      },
+      {
+        "beat": "recap",
+        "claim": "Spread retries out.",
+        "score": 1.0,
+        "source": 2,
+        "note": "Directly supported."
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1207,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "e34cdd82ffcd5fd3c74745f458797940ef63b5099ae7c9f6c86e62271480eed5",
+        "chars": 128,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-problem",
+        "key": "1e8dcc81f00c3184acc6328fa431bd9298cacff98d914589a6f4cc39fb83b54b",
+        "chars": 142,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "4d96e850afa63c8e1424b4673b851b72670492375a4e2446321963a8fbef78a4",
+        "chars": 128,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-limiter",
+        "key": "6eae24a734d7d0e41f757364de75f023997da1b958dd33b1338e62bf747260a3",
+        "chars": 168,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-over-limit",
+        "key": "067ff6d8cf0fc58a1f41389efdba70dc5896c5bb3edf6146f57406053fe513fc",
+        "chars": 143,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-response",
+        "key": "1627d43b80097242f3a8910b6b984585c9746e96753b495749996f0bc8411d9f",
+        "chars": 175,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "retry-spread",
+        "key": "a6eb27bd46fa8a31afdc12d25a2cee2802c3b1d0758ff99e02506719d117adaa",
+        "chars": 171,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "ce23c34a5ee07ed9e0029f8e2917b4df5a6088948c570537cb8ece2986f7e4ad",
+        "chars": 152,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 88.7,
+    "wall_seconds": 99.7,
+    "cpu_seconds": 97.9,
+    "cpu_per_video_minute": 66.2,
+    "bytes": 2742946
+  },
+  "status": "ready",
+  "status_reasons": []
+}
