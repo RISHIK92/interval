@@ -13,7 +13,7 @@ ADR-0019 (ACCEPTED) set the web Home layout, with:
 >
 > - a `ComingLater` column appears at `lg`;
 
-On 2026-11-29 the owner supplied a redesigned web Home (design "Web · Home, redesigned", W09b), then replaced it the same day with "Web · Home, the deck" (W09c), keeping the path and review cards' designs. The owner answered: the deck holds every feed card; no "Remind me" on the battle tile (no battle reminder exists); "Picked for you" on unread articles.
+On 2026-11-29 the owner supplied a redesigned web Home (design "Web · Home, redesigned", W09b), then replaced it the same day with "Web · Home, the deck" (W09c), keeping the path and review cards' designs. The owner answered: the deck holds every feed card; no "Remind me" on the battle tile (no battle reminder exists); "Picked for you" on unread articles (removed again by the owner on 2026-11-30: an unread article shows no state chip).
 
 ## Options
 

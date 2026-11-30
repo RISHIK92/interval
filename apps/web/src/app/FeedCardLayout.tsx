@@ -44,9 +44,9 @@ export function FeedCardLayout({
   title: string;
   attribution: string;
   length: string;
-  // ADR-0058: "Continue reading" or "Completed"; "Picked for you" for an unread
-  // article (owner's design, 2026-11-29).
-  state: string;
+  // ADR-0058: "Continue reading" or "Completed"; null for an unread article, which
+  // shows no chip (owner, 2026-11-30).
+  state: string | null;
   reasons: FeedCard["reasons"];
   projectNote?: FeedCard["projectNote"];
   read: {
@@ -150,9 +150,11 @@ export function FeedCardLayout({
             </p>
             {/* Shown at the cover's top left (owner, 2026-11-29); read after the
               length, as before. */}
-            <p className="absolute top-4 left-5 z-10 inline-flex h-7 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-go-text shadow-sm before:size-1.5 before:rounded-full before:bg-current ">
-              {state}
-            </p>
+            {state === null ? null : (
+              <p className="absolute top-4 left-5 z-10 inline-flex h-7 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-go-text shadow-sm before:size-1.5 before:rounded-full before:bg-current">
+                {state}
+              </p>
+            )}
             {labels.length === 0 ? null : (
               <p className="inline-flex h-7 items-center rounded-full border border-hairline px-3 text-[13px] font-medium text-ink-muted lg:px-2.5">
                 {labels.join(" · ")}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { FeedCard } from "../server/ports";
 import { outHref, readHref } from "../server/outbound";
-import { cardLabel } from "./articleState";
+import { stateLabel } from "./articleState";
 import { FeedCardLayout } from "./FeedCardLayout";
 
 // ADR-0058: every card is a whole article (§3.2): a link to the publisher's page with
@@ -27,7 +27,7 @@ export function ArticleCard({
       length={
         minutes === null ? "Length unknown" : `${String(minutes)} min read`
       }
-      state={cardLabel(card.state)}
+      state={stateLabel(card.state)}
       reasons={card.reasons}
       projectNote={card.projectNote}
       read={{
