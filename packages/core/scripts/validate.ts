@@ -4,7 +4,7 @@
 // its narration), the generation rules (one predict beat, priority-1 beats, sources, no bare
 // numbers in text), and personalizes every scenario x level so expression errors surface.
 import { readFileSync } from "node:fs";
-import { DEFAULT_SIZE, Explainer, Learner, diagramIds, estimateTiming, personalize } from "../src/index.ts";
+import { DEFAULT_SIZE, Explainer, Learner, diagramIds, estimateTiming, flowPairs, hopArrow, personalize } from "../src/index.ts";
 
 type Issue = { path: string; message: string };
 const issues: Issue[] = [];
@@ -98,6 +98,30 @@ function main() {
                   add(`personalize(${sc.id},${level})/beats/${b.id}`, `shapes ${x.id} and ${y.id} overlap in scenario ${sc.id}; move shapes apart or shrink the repeated shape's size box`);
               }),
             );
+          }
+          // Flows and pulses ride arrows: every hop needs an arrow (flows: in its direction; pings: either way)
+          // that a step has shown by then. A dot with no arrow would float in empty space.
+          for (const b of res.beats) {
+            if (b.visual.kind !== "diagram") continue;
+            const { shapes, arrows } = b.visual.diagram;
+            const shown = new Set<string>();
+            b.visual.steps.forEach((st, i) => {
+              for (const k of st.show ?? []) shown.add(k);
+              const where = `beats/${b.id}/visual/steps/${i}`;
+              const visible = (x: { from: string; to: string }) => shown.has(`${x.from}->${x.to}`);
+              for (const f of st.flows ?? [])
+                for (const [from, to] of flowPairs(f)) {
+                  const ar = hopArrow(shapes, arrows, from, to, false);
+                  if (ar === undefined) add(`${where}/flows/${f.id}`, `flow ${f.id}: hop ${from} -> ${to} has no arrow ${from}->${to}; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)`);
+                  else if (!visible(ar)) add(`${where}/flows/${f.id}`, `flow ${f.id}: hop ${from} -> ${to} runs on arrow ${ar.from}->${ar.to}, which no step has shown by then (show it at or before this step)`);
+                }
+              for (const p of st.pulse ?? [])
+                for (const to of p.to) {
+                  const ar = hopArrow(shapes, arrows, p.from, to, true);
+                  if (ar === undefined) add(`${where}/pulse`, `pulse ${p.from} -> ${to} has no arrow between them (either direction); a ping may only travel along an arrow: add one or pulse to a shape it connects to`);
+                  else if (!visible(ar)) add(`${where}/pulse`, `pulse ${p.from} -> ${to} runs on arrow ${ar.from}->${ar.to}, which no step has shown by then`);
+                }
+            });
           }
           // Owner, 2026-11-30: longer is fine; only too short is a defect. Over 120s goes to
           // human review (stages.run), never a repair round.

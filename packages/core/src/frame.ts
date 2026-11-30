@@ -4,6 +4,7 @@ import type { Role, Visual } from "./spec";
 import { arrowKey, centre, diagramBox, edgePoint, icon, iconArea, shapeBox, type Box, type Shape, type ShapeState } from "./layout";
 import { palette, type Palette } from "./palette";
 import { rArrow, rCross, rEllipse, rLine, rRect, rTick, seedOf, toNodes } from "./sketch";
+import { hopArrow, poolOf } from "./pool";
 import { inflate, pick, rectsOverlap, roundRectPath, segHitsRect, textRect, trimSeg, wireCandidates, type Rect, type Seg } from "./place";
 import { fit, LETTER_SPACING, LINE_HEIGHT, measure, type Font, type Weight } from "./text";
 
@@ -231,26 +232,34 @@ export function diagramState(v: DiagramVisual, bt: BeatTiming & { lead?: Lead },
   return s;
 }
 
-// A shape's state at a given time (for dots spawned earlier).
-function stateAt(v: DiagramVisual, bt: BeatTiming, id: string, time: number): ShapeState {
-  let cur: ShapeState = "ok";
+// Is a shape dead at a given time? A `state: dead` or a `cross` kills it (a later `state` revives
+// it); a pool is dead when every member is.
+function deadAt(v: DiagramVisual, bt: BeatTiming & { lead?: Lead }, id: string, time: number): boolean {
+  const members = v.diagram.shapes.find((x) => x.id === id)?.members;
+  if (members !== undefined && members.length > 0) return members.every((m) => deadAt(v, bt, m, time));
+  let dead = false;
   for (const step of v.steps) {
     if (wordTime(bt, step.at) > time) break;
-    for (const x of step.state ?? []) if (x.id === id) cur = x.state;
+    for (const x of step.state ?? []) if (x.id === id) dead = x.state === "dead";
+    if (step.cross?.includes(id)) dead = true;
   }
-  return cur;
+  return dead;
 }
 
 export type Dot = { k: number; spawn: number; hops: string[] };
 
-// The dots of one flow spawned in [from, to): seeded pick, round-robin skipping dead targets.
-export function flowDots(v: DiagramVisual, bt: BeatTiming, f: { flow: Flow; start: number; end: number }, from: number, to: number): Dot[] {
+// The dots of one flow spawned in [from, to). Targets are picked seeded or round-robin among the
+// live ones; a pool on the path is replaced by a live member (round-robin). A dot whose path
+// touches a dead shape at spawn is not spawned, and one whose next hop starts at or into a shape
+// that has died since stops where it is (a dot already on a hop into the shape finishes it).
+export function flowDots(v: DiagramVisual, bt: BeatTiming & { lead?: Lead }, f: { flow: Flow; start: number; end: number }, from: number, to: number): Dot[] {
   const rate = Number.parseFloat(f.flow.rate);
   if (!(rate > 0)) return [];
   const out: Dot[] = [];
   const k0 = Math.max(0, Math.ceil((from - f.start) * rate - 1e-9));
   const last = Math.min(to, f.end);
   let rr = 0;
+  const poolRr = new Map<string, number>();
   // Round-robin counts every dot before k0 too, so a dot's target never changes as t moves.
   for (let k = 0; ; k++) {
     const spawn = f.start + k / rate;
@@ -258,13 +267,34 @@ export function flowDots(v: DiagramVisual, bt: BeatTiming, f: { flow: Flow; star
     let hops = [...f.flow.path];
     if (f.flow.from !== undefined && f.flow.from.length > 0) hops[0] = f.flow.from[k % f.flow.from.length] ?? hops[0]!;
     if (f.flow.pick !== undefined && f.flow.targets !== undefined && f.flow.targets.length > 0) {
-      const alive = f.flow.targets.filter((id) => stateAt(v, bt, id, spawn) !== "dead");
+      const alive = f.flow.targets.filter((id) => !deadAt(v, bt, id, spawn));
       if (alive.length === 0) continue;
       const pick = f.flow.pick === "round-robin" ? alive[rr % alive.length]! : alive[seedOf(f.flow.id, k) % alive.length]!;
       rr += 1;
       hops = [...hops.slice(0, -1), pick];
     }
-    if (k >= k0) out.push({ k, spawn, hops });
+    let drop = false;
+    hops = hops.map((id) => {
+      const members = v.diagram.shapes.find((x) => x.id === id)?.members;
+      if (members === undefined || members.length === 0) return id;
+      const alive = members.filter((m) => !deadAt(v, bt, m, spawn));
+      if (alive.length === 0) {
+        drop = true;
+        return id;
+      }
+      const n = poolRr.get(id) ?? 0;
+      poolRr.set(id, n + 1);
+      return alive[n % alive.length]!;
+    });
+    if (drop || hops.some((id) => deadAt(v, bt, id, spawn))) continue;
+    let m = 0;
+    for (let i = 0; i + 1 < hops.length; i++) {
+      const ts = spawn + i * HOP;
+      if (deadAt(v, bt, hops[i]!, ts) || deadAt(v, bt, hops[i + 1]!, ts)) break;
+      m = i + 1;
+    }
+    if (m === 0) continue;
+    if (k >= k0) out.push({ k, spawn, hops: hops.slice(0, m + 1) });
   }
   return out;
 }
@@ -274,6 +304,7 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
   const s = diagramState(v, c.bt, c.t);
   const p = c.pal;
   const shapes = new Map(v.diagram.shapes.map((sh) => [sh.id, sh]));
+  const deadNow = (id: string) => deadAt(v, c.bt, id, c.t);
   const boxOf = (sh: Shape) => shapeBox(box, sh, s.at.get(sh.id) ?? sh.at);
   // Layers, back to front: wires (arrows) → motion (dots, pings) → shapes → marks
   // (labels, meters, crosses) → wire labels. Moving things pass under every focused
@@ -305,6 +336,17 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const tb = boxOf(ta);
     segs.set(arrowKey(a), [edgePoint(fb, ...centre(tb)), edgePoint(tb, ...centre(fb))]);
   }
+  // Arrow ends and arrowheads: text and meters keep clear of them (hard).
+  const arrowEnds: Rect[] = [...segs.values()].flatMap(([a0, a1]) => [
+    { x0: a0[0] - 14, y0: a0[1] - 14, x1: a0[0] + 14, y1: a0[1] + 14 },
+    { x0: a1[0] - 26, y0: a1[1] - 26, x1: a1[0] + 26, y1: a1[1] + 26 },
+  ]);
+  // A pool's frame lines are walls too: a label or meter must not sit across one.
+  const frameSegs: Seg[] = v.diagram.shapes.filter((sh) => sh.kind === "group" && s.shown.has(sh.id)).flatMap((sh) => {
+    const b = boxOf(sh);
+    const [x0, y0, x1, y1] = [b.x, b.y, b.x + b.w, b.y + b.h];
+    return [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]] as Seg[];
+  });
   const inCanvas = (r: Rect) => r.x0 >= 2 && r.y0 >= 2 && r.x1 <= c.W - 2 && r.y1 <= c.H - 2;
   // Arrows.
   for (const a of v.diagram.arrows) {
@@ -318,7 +360,7 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const [x1, y1] = edgePoint(fb, ...centre(tb));
     const [x2, y2] = edgePoint(tb, ...centre(fb));
     const lit = s.highlight.has(key);
-    const dead = s.state.get(a.to) === "dead";
+    const dead = deadNow(a.from) || deadNow(a.to);
     const paths = rArrow(`a:${key}`, x1, y1, x2, y2, {
       stroke: lit ? p.familyLeft : dead ? p.faint : p.muted,
       strokeWidth: lit ? 4 : 2.5,
@@ -367,23 +409,32 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
   const arrowSegs = [...segs.values()];
   const others = (id: string) => solids.filter((o) => o.id !== id).map((o) => o.r);
   const hitsOf = (r: Rect, id: string) => ({
-    hard: (inCanvas(r) ? 0 : 1) + others(id).filter((o) => rectsOverlap(inflate(r, 2), o)).length + texts.filter((o) => rectsOverlap(r, o)).length,
+    hard: (inCanvas(r) ? 0 : 1) + arrowEnds.filter((o) => rectsOverlap(r, o)).length + frameSegs.filter((sg) => segHitsRect(sg, inflate(r, 2))).length + others(id).filter((o) => rectsOverlap(inflate(r, 2), o)).length + texts.filter((o) => rectsOverlap(r, o)).length,
     soft: arrowSegs.filter((sg) => segHitsRect(sg, inflate(r, 3))).length,
   });
   const meterAbove = new Set<string>();
+  const meterAside = new Set<string>();
   for (const [id, m] of s.meters) {
     const sh = shapes.get(id);
     if (sh === undefined || !s.shown.has(id)) continue;
     const b = boxOf(sh);
     const w = b.w;
     const below = Math.min(b.y + b.h + 8, c.H - 30);
-    const y = pick([below, b.y - 30], (yy) => hitsOf({ x0: b.x, y0: yy, x1: b.x + w, y1: yy + 22 }, id));
-    if (y !== below) meterAbove.add(id);
-    texts.push({ x0: b.x, y0: y, x1: b.x + w, y1: y + 22 });
+    const rectOf = (q: { x: number; y: number }) => ({ x0: q.x, y0: q.y, x1: q.x + w, y1: q.y + 22 });
+    // Below the shape, then beside it, and above only where no arrow end or arrowhead is near.
+    const cands = [{ x: b.x, y: below, k: 0 }, { x: b.x + b.w + 14, y: b.y + b.h / 2 - 11, k: 1 }, { x: b.x - w - 14, y: b.y + b.h / 2 - 11, k: 1 }];
+    const up = { x: b.x, y: b.y - 30, k: 2 };
+    if (hitsOf(rectOf(up), id).hard === 0) cands.push(up);
+    const at = pick(cands, (q) => hitsOf(rectOf(q), id));
+    if (at.k === 2) meterAbove.add(id);
+    if (at.k === 1) meterAside.add(id);
+    const y = at.y;
+    const mx = at.x;
+    texts.push({ x0: mx, y0: y, x1: mx + w, y1: y + 22 });
     const fill = m.value > 0.95 ? p.live : m.value > 0.6 ? p.familyLeft : p.go;
-    marks.push(...toNodes(rRect(`m:${id}`, b.x, y, w, 22, { stroke: p.ink, strokeWidth: 2.5 }), drawAt(m.at)));
+    marks.push(...toNodes(rRect(`m:${id}`, mx, y, w, 22, { stroke: p.ink, strokeWidth: 2.5 }), drawAt(m.at)));
     if (m.value > 0)
-      marks.push(...toNodes(rRect(`mf:${id}:${m.value}`, b.x + 2, y + 2, Math.max(4, (w - 4) * m.value), 18, { fill, fillStyle: "hachure", stroke: "none", hachureGap: 7, fillWeight: 3 }), drawAt(m.at)));
+      marks.push(...toNodes(rRect(`mf:${id}:${m.value}`, mx + 2, y + 2, Math.max(4, (w - 4) * m.value), 18, { fill, fillStyle: "hachure", stroke: "none", hachureGap: 7, fillWeight: 3 }), drawAt(m.at)));
   }
   for (const [id, l] of s.labels) {
     const sh = shapes.get(id);
@@ -394,7 +445,7 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const tw = measure(line, f.size, "mono");
     const clampX = (x: number) => Math.min(Math.max(x, tw / 2 + 8), c.W - tw / 2 - 8);
     const hasM = s.meters.has(id);
-    const underY = b.y + b.h + (hasM && !meterAbove.has(id) ? 64 : 34);
+    const underY = b.y + b.h + (hasM && !meterAbove.has(id) && !meterAside.has(id) ? 64 : 34);
     const aboveY = b.y - (hasM && meterAbove.has(id) ? 42 : 12);
     const cands: { x: number; y: number }[] = [];
     for (const dx of [0, 1, -1, 2, -2]) for (const y of [underY, aboveY]) cands.push({ x: clampX(b.x + b.w / 2 + dx * (tw / 2 + 24)), y });
@@ -444,17 +495,41 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const [cx, cy] = centre(b);
     marks.push(...toNodes(rCross(`x:${id}`, cx, cy, Math.min(b.w, b.h) * 0.5, { stroke: p.live, strokeWidth: 7 }), prog(c, t0, 0.4)));
   }
-  // A dot's hops run boundary to boundary, never centre to centre: it leaves a shape
-  // at the edge facing the next one and enters at the edge facing it, and is hidden
-  // while "inside" a hub (as a request passes through a load balancer).
-  const hopSegments = (hops: string[]): [[number, number], [number, number]][] => {
-    const segs: [[number, number], [number, number]][] = [];
-    for (let i = 0; i + 1 < hops.length; i++) {
-      const a = boxOf(shapes.get(hops[i]!)!);
-      const b = boxOf(shapes.get(hops[i + 1]!)!);
-      segs.push([edgePoint(a, ...centre(b)), edgePoint(b, ...centre(a))]);
+  // A dot's hop follows its arrow's drawn line, boundary to boundary, never centre to centre. When
+  // the arrow ends at a pool's frame and the dot's real end is a member, a short leg inside the
+  // frame carries it to the member (and from a member out to the frame). Hidden while "inside" a hub.
+  type Pt = [number, number];
+  const hopPoints = (a: string, b: string): Pt[] => {
+    const ba = boxOf(shapes.get(a)!);
+    const bb = boxOf(shapes.get(b)!);
+    const ar = hopArrow(v.diagram.shapes, v.diagram.arrows, a, b, true);
+    if (ar === undefined) return [edgePoint(ba, ...centre(bb)), edgePoint(bb, ...centre(ba))];
+    const fb = boxOf(shapes.get(ar.from)!);
+    const tb = boxOf(shapes.get(ar.to)!);
+    let pts: Pt[] = [edgePoint(fb, ...centre(tb)), edgePoint(tb, ...centre(fb))];
+    const forward = ar.from === a || poolOf(v.diagram.shapes, a) === ar.from || ar.to === b || poolOf(v.diagram.shapes, b) === ar.to;
+    const [startId, endId] = forward ? [ar.from, ar.to] : [ar.to, ar.from];
+    if (!forward) pts = [pts[1]!, pts[0]!];
+    if (a !== startId) pts = [edgePoint(ba, ...pts[0]!), ...pts];
+    if (b !== endId) pts = [...pts, edgePoint(bb, ...pts[pts.length - 1]!)];
+    return pts;
+  };
+  // `u` hops along the chain of hops (undefined once past the last): each hop takes one unit,
+  // eased, moving along its polyline by length.
+  const alongHops = (hops: string[], u: number): Pt | undefined => {
+    if (u < 0 || u >= hops.length - 1) return undefined;
+    const i = Math.floor(u);
+    const pts = hopPoints(hops[i]!, hops[i + 1]!);
+    const lens = pts.slice(1).map((q, j) => Math.hypot(q[0] - pts[j]![0], q[1] - pts[j]![1]));
+    let d = easeInOut(u - i) * lens.reduce((x, y) => x + y, 0);
+    for (let j = 0; j < lens.length; j++) {
+      if (d <= lens[j]! || j === lens.length - 1) {
+        const k = lens[j]! > 0 ? Math.min(1, d / lens[j]!) : 0;
+        return [pts[j]![0] + (pts[j + 1]![0] - pts[j]![0]) * k, pts[j]![1] + (pts[j + 1]![1] - pts[j]![1]) * k];
+      }
+      d -= lens[j]!;
     }
-    return segs;
+    return pts[0];
   };
 
   // Moving things: off with reduced motion.
@@ -463,7 +538,9 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
       const life = HOP * (f.flow.path.length - 1);
       for (const d of flowDots(v, c.bt, f, c.t - life, c.t + 1e-9)) {
         if (d.hops.some((id) => !s.shown.has(id) || !shapes.has(id))) continue;
-        const pos = alongSegments(hopSegments(d.hops), (c.t - d.spawn) / HOP);
+        // A dot rides a visible arrow, hop by hop, in the arrow's direction.
+        if (d.hops.slice(1).some((id, i) => { const ar = hopArrow(v.diagram.shapes, v.diagram.arrows, d.hops[i]!, id, false); return ar === undefined || !s.shown.has(arrowKey(ar)); })) continue;
+        const pos = alongHops(d.hops, (c.t - d.spawn) / HOP);
         if (pos === undefined) continue;
         motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
       }
@@ -474,8 +551,11 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
         const t0 = pl.start + k * pl.p.every;
         for (const to of pl.p.to) {
           if (!shapes.has(pl.p.from) || !shapes.has(to) || !s.shown.has(pl.p.from) || !s.shown.has(to)) continue;
-          const dead = stateAt(v, c.bt, to, t0) === "dead";
-          const pos = alongSegments(hopSegments(dead ? [pl.p.from, to] : [pl.p.from, to, pl.p.from]), (c.t - t0) / (HOP * 0.9));
+          if (deadAt(v, c.bt, pl.p.from, t0)) continue;
+          const ar = hopArrow(v.diagram.shapes, v.diagram.arrows, pl.p.from, to, true);
+          if (ar === undefined || !s.shown.has(arrowKey(ar))) continue; // a ping rides a visible arrow, either way
+          const dead = deadAt(v, c.bt, to, t0);
+          const pos = alongHops(dead ? [pl.p.from, to] : [pl.p.from, to, pl.p.from], (c.t - t0) / (HOP * 0.9));
           if (pos === undefined) continue;
           motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 7, paint: { fill: roleColor(p, pl.p.color), stroke: p.ink, strokeWidth: 1.5 } });
         }
@@ -484,16 +564,6 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
   }
   return [...wires, ...motion, ...shapesLayer, ...marks, ...wireLabels];
 }
-
-// A point `u` segments along disjoint segments (undefined once past the last).
-function alongSegments(segs: [[number, number], [number, number]][], u: number): [number, number] | undefined {
-  if (u < 0 || u >= segs.length) return undefined;
-  const i = Math.floor(u);
-  const k = easeInOut(u - i);
-  const [a, b] = segs[i]!;
-  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-}
-
 
 // ---- math ----
 function math(c: Ctx, v: Extract<Visual, { kind: "math" }>): Node[] {

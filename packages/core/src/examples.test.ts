@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Explainer } from "./spec";
 
-const files = ["load-balancer", "consistent-hashing"];
+const files = ["load-balancer", "consistent-hashing", "pool-failover"];
 
 describe.each(files)("example %s", (name) => {
   const raw = JSON.parse(readFileSync(new URL(`../../../examples/${name}.json`, import.meta.url), "utf8"));

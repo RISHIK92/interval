@@ -1,6 +1,6 @@
 import { evalExpr } from "./expr";
 import { DEFAULT_SIZE } from "./layout";
-import type { Beat, DiagramShape } from "./spec";
+import { poolId, type Beat, type DiagramShape } from "./spec";
 
 // Repeated shapes (spec v2 `repeat`): one shape template -> N copies, N from an Expr.
 // expandDiagram() runs inside personalize(), so everything downstream (frame, QA, renderers)
@@ -11,7 +11,7 @@ type Step = DiagramVisual["steps"][number];
 export const copyId = (id: string, i: number) => `${id}${i}`;
 export const moreId = (id: string) => `${id}-more`;
 
-type Group = { id: string; drawn: number; more: number; ids: string[] };
+type Group = { id: string; drawn: number; more: number; total: number; ids: string[] };
 
 const round = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -43,17 +43,25 @@ export function repeatPlan(count: number, max: number): { drawn: number; more: n
 
 export function expandDiagram(v: DiagramVisual, vars: Record<string, number>): DiagramVisual {
   const groups = new Map<string, Group>();
+  const pools = new Map<string, string>(); // repeated shape id -> the group shape that frames it
   const plain = new Set<string>();
   for (const s of v.diagram.shapes) {
     if (!s.repeat) {
       plain.add(s.id);
       continue;
     }
-    const { drawn, more } = repeatPlan(repeatCount(s, vars), s.repeat.max);
+    const total = repeatCount(s, vars);
+    const { drawn, more } = repeatPlan(total, s.repeat.max);
     const ids = Array.from({ length: drawn }, (_x, k) => copyId(s.id, k + 1));
-    groups.set(s.id, { id: s.id, drawn, more, ids });
+    groups.set(s.id, { id: s.id, drawn, more, total, ids });
+    if (s.repeat.in !== undefined) pools.set(s.id, s.repeat.in);
+    else if (s.repeat.pool) {
+      pools.set(s.id, poolId(s.id));
+      plain.add(poolId(s.id));
+    }
   }
   if (groups.size === 0) return v;
+  const poolOfGroup = new Map([...pools].map(([rid, gid]) => [gid, rid]));
 
   // A reference -> the real ids it means in this scenario. `marker` includes "+k more".
   const ref = (id: string, marker: boolean): string[] => {
@@ -86,11 +94,31 @@ export function expandDiagram(v: DiagramVisual, vars: Record<string, number>): D
   };
 
   const shapes: DiagramShape[] = [];
+  const poolLabel = (s: DiagramShape, g: Group, frame: string | undefined) => {
+    const base = typeof s.repeat?.pool === "string" ? s.repeat.pool : frame ?? `${s.label.replaceAll("{i}", "").replace(/\s+/g, " ").trim() || "pool"} \u00d7{n}`;
+    return base.replaceAll("{n}", String(g.total));
+  };
   for (const s of v.diagram.shapes) {
     const g = groups.get(s.id);
+    const into = poolOfGroup.get(s.id);
+    if (into !== undefined && !g) {
+      // A group the author placed around a repeated shape: it learns its members.
+      const m = groups.get(into)!;
+      shapes.push({ ...s, label: s.label.replaceAll("{n}", String(m.total)), members: m.ids });
+      continue;
+    }
     if (!g) {
       shapes.push(s);
       continue;
+    }
+    if (s.repeat!.pool) {
+      // A pool frame drawn for the author: the copies' box with room above for its label.
+      const z = s.size!;
+      const c0 = Math.max(0, s.at.col - 0.3);
+      const r0 = Math.max(0, s.at.row - 0.9);
+      const c1 = Math.min(24, s.at.col + z.cols + 0.3);
+      const r1 = Math.min(16, s.at.row + z.rows + 1.2);
+      shapes.push({ id: poolId(s.id), kind: "group", label: poolLabel(s, g, undefined), at: { col: round(c0), row: round(r0) }, size: { cols: round(c1 - c0), rows: round(r1 - r0) }, members: g.ids });
     }
     const { repeat: _r, size: _z, ...base } = s;
     const slots = g.drawn + (g.more > 0 ? 1 : 0);
@@ -113,6 +141,7 @@ export function expandDiagram(v: DiagramVisual, vars: Record<string, number>): D
       }
   }
 
+  const framed = new Set<string>();
   const steps: Step[] = v.steps.map((s) => {
     const o: Step = { ...s };
     for (const k of ["show", "hide", "highlight"] as const) if (s[k]) o[k] = [...new Set(s[k]!.flatMap(keyRef))];
@@ -120,6 +149,18 @@ export function expandDiagram(v: DiagramVisual, vars: Record<string, number>): D
     if (s.label) o.label = entries(s.label);
     if (s.meter) o.meter = entries(s.meter);
     if (s.move) o.move = entries(s.move);
+    if (s.show) {
+      // A pool's frame shows together with its first copy.
+      for (const [rid, gid] of pools) {
+        const g = groups.get(rid)!;
+        if (framed.has(gid)) continue;
+        if (o.show!.includes(gid)) framed.add(gid);
+        else if (o.show!.some((x) => g.ids.includes(x) || x === moreId(rid))) {
+          o.show = [...o.show!, gid];
+          framed.add(gid);
+        }
+      }
+    }
     if (s.cross) o.cross = refs(s.cross, false);
     if (s.stop) o.stop = s.stop;
     if (s.flows)
@@ -128,7 +169,7 @@ export function expandDiagram(v: DiagramVisual, vars: Record<string, number>): D
         const from = f.from && refs(f.from, false);
         return {
           ...f,
-          path: f.path.map((id) => ref(id, false)[0] ?? id), // a group on a path means its first copy
+          path: f.path.map((id) => pools.get(id) ?? ref(id, false)[0] ?? id), // a pool on a path stays the pool (a live member per dot); a plain group means its first copy
           ...(targets ? { targets } : {}),
           ...(from ? { from } : {}),
         };

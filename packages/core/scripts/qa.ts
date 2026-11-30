@@ -7,9 +7,9 @@
 // (crowded: repeated shapes), and a beat whose visual stays empty after its header (blank-visual).
 // Prints {"ok", "frames", "issues": [...]} as JSON.
 import { readFileSync } from "node:fs";
-import { Explainer, Learner, diagramBox, diagramState, estimateTiming, frame, measure, personalize, shapeBox, withLead } from "../src/index.ts";
+import { Explainer, Learner, centre, diagramBox, diagramState, edgePoint, estimateTiming, frame, measure, personalize, shapeBox, withLead } from "../src/index.ts";
 import type { GeometryClip, Node } from "../src/index.ts";
-import { inflate, segHitsRect, type Rect, type Seg } from "../src/place.ts";
+import { inflate, segHitsRect, segsCross, type Rect, type Seg } from "../src/place.ts";
 
 type Issue = { beat: string; t: number; scenario: string; level: string; kind: string; message: string };
 const file = process.argv[2];
@@ -123,6 +123,8 @@ function visualNodes(nodes: Node[], sy: number, lo = 330, hi = 1600): number {
   walk(nodes, 1);
   return n;
 }
+const MAX_ARROWS = 8;
+const MAX_CROSSINGS = 6;
 const CLUTTER_MAX = 2; // foreign text nodes allowed over one shape's box
 // A repeated shape's copies: ids "<group><n>" and "<group>-more".
 const groups = new Set<string>();
@@ -240,7 +242,22 @@ for (const sc of spec.scenarios) {
         const area = diagramBox(list.width, list.height);
         const shown = diagramState(v, withLead(beat, bt), t).shown;
         const visible = v.diagram.shapes.filter((sh) => shown.has(sh.id));
+        // Spaghetti: too many arrows on screen at once, or too many of them crossing.
+        const live = v.diagram.arrows.filter((a) => shown.has(`${a.from}->${a.to}`) && shown.has(a.from) && shown.has(a.to));
+        const arrowSegs: Seg[] = live.map((a) => {
+          const fb = shapeBox(area, v.diagram.shapes.find((x) => x.id === a.from)!);
+          const tb = shapeBox(area, v.diagram.shapes.find((x) => x.id === a.to)!);
+          return [edgePoint(fb, ...centre(tb)), edgePoint(tb, ...centre(fb))];
+        });
+        let crossings = 0;
+        for (let i = 0; i < arrowSegs.length; i++) for (let j = i + 1; j < arrowSegs.length; j++) if (segsCross(arrowSegs[i]!, arrowSegs[j]!)) crossings++;
+        if (live.length > MAX_ARROWS || crossings > MAX_CROSSINGS) {
+          const rep = [...new Set(live.flatMap((a) => [a.from, a.to]).map(groupOf).filter((x): x is string => x !== undefined))];
+          const name = rep.length > 0 ? rep.join(", ") : "the repeated shapes";
+          rec("arrow-clutter", `${live.length} arrows and ${crossings} crossings on screen at once (at most ${MAX_ARROWS} arrows, about ${MAX_CROSSINGS} crossings); draw ${name} as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member`);
+        }
         for (const sh of visible) {
+          if (sh.kind === "group") continue; // a group frames its members: their labels sit inside it by design
           const b = shapeBox(area, sh);
           const g = groupOf(sh.id);
           const where = g !== undefined ? `copy ${sh.id} of the repeated shape ${g}` : `shape ${sh.id}`;

@@ -416,6 +416,22 @@
                                     "row",
                                     "column"
                                   ]
+                                },
+                                "in": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+                                },
+                                "pool": {
+                                  "anyOf": [
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 40
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -423,6 +439,14 @@
                                 "max"
                               ],
                               "additionalProperties": false
+                            },
+                            "members": {
+                              "maxItems": 16,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+                              }
                             }
                           },
                           "required": [

@@ -10,3 +10,4 @@ export * from "./text";
 export * from "./sketch";
 export * from "./layout";
 export * from "./repeat";
+export * from "./pool";

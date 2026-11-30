@@ -36,6 +36,19 @@ export function segHitsRect(s: Seg, r: Rect): boolean {
   return true;
 }
 
+// Do two segments properly cross (an interior point shared)? Segments meeting at an end do not count.
+export function segsCross(p: Seg, q: Seg): boolean {
+  const [[ax, ay], [bx, by]] = p;
+  const [[cx, cy], [dx, dy]] = q;
+  const near = (x0: number, y0: number, x1: number, y1: number) => Math.hypot(x0 - x1, y0 - y1) < 10;
+  if (near(ax, ay, cx, cy) || near(ax, ay, dx, dy) || near(bx, by, cx, cy) || near(bx, by, dx, dy)) return false;
+  const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+  if (Math.abs(d) < 1e-9) return false;
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d;
+  const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
+  return t > 0.02 && t < 0.98 && u > 0.02 && u < 0.98;
+}
+
 // The segment with `d` px cut off each end (empty if shorter): where an arrow's own
 // label may not sit, while its ends (touching the shapes) are allowed.
 export function trimSeg(s: Seg, d: number): Seg | undefined {

@@ -60,7 +60,7 @@ describe("repeated shapes: counts per scenario", () => {
 
   it("labels each copy with its index and leaves no repeat behind", () => {
     const v = diagramOf("fintech");
-    expect(v.diagram.shapes.filter((s) => s.id.startsWith("s")).map((s) => s.label)).toEqual(["server 1", "server 2", "server 3", "server 4"]);
+    expect(v.diagram.shapes.filter((s) => /^s\d+$/.test(s.id)).map((s) => s.label)).toEqual(["server 1", "server 2", "server 3", "server 4"]);
     expect(JSON.stringify(v)).not.toContain('"repeat"');
   });
 
@@ -73,9 +73,10 @@ describe("repeated shapes: counts per scenario", () => {
 describe("repeated shapes: ids, arrows and steps expand", () => {
   it("expands arrows, show lists and flow targets from the group id", () => {
     const v = diagramOf("fintech");
-    expect(v.diagram.arrows.filter((a) => a.from === "lb").map((a) => a.to)).toEqual(["s1", "s2", "s3", "s4"]);
+    expect(v.diagram.arrows.filter((a) => a.from === "lb").map((a) => a.to)).toEqual(["s-pool"]); // load-balancer.json connects the pool, not each server
+    expect(v.diagram.shapes.find((s) => s.id === "s-pool")).toMatchObject({ kind: "group", label: "servers \u00d74", members: ["s1", "s2", "s3", "s4"] });
     const first = v.steps[0]!;
-    expect(first.show).toEqual(expect.arrayContaining(["s1", "s4", "lb->s1", "lb->s4"]));
+    expect(first.show).toEqual(expect.arrayContaining(["s1", "s4", "s-pool", "lb->s-pool"]));
     expect(first.show).not.toContain("s");
     const flow = v.steps.flatMap((s) => s.flows ?? [])[0]!;
     expect(flow.targets).toEqual(["s1", "s2", "s3", "s4"]);

@@ -1,0 +1,451 @@
+{
+ "version": 2,
+ "concept": "pool-failover",
+ "title": "A gateway pool survives a failure",
+ "family": "system-design",
+ "slots": [
+  {
+   "id": "gwtech",
+   "kind": "tech",
+   "default": "gateway",
+   "options": [
+    "envoy",
+    "nginx",
+    "kong",
+    "traefik"
+   ]
+  },
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
+  }
+ ],
+ "vars": {
+  "load": 12000,
+  "gwcap": 9000,
+  "gateways": 3,
+  "services": 4
+ },
+ "derived": {
+  "per": "load/gateways",
+  "perAfter": "load/(gateways-1)",
+  "headroom": "gwcap*(gateways-1)"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Busy afternoon",
+   "vars": {},
+   "words": {
+    "event": "a busy afternoon"
+   }
+  },
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Black Friday",
+   "vars": {
+    "load": 15000
+   },
+   "words": {
+    "event": "Black Friday"
+   }
+  },
+  {
+   "id": "gaming",
+   "domain": "gaming",
+   "label": "Launch day",
+   "vars": {
+    "load": 18000,
+    "gateways": 4,
+    "gwcap": 8000
+   },
+   "words": {
+    "event": "launch day"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Salary day",
+   "vars": {
+    "load": 9000
+   },
+   "words": {
+    "event": "salary day"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "One gateway dies"
+   },
+   "narration": "{project} runs {=gateways|int} {gwtech} gateways. One of them just crashed during {w:event}. Do users notice?",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "A gateway just died.",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "Do users notice?",
+      "at": 10,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a gateway crashes."
+  },
+  {
+   "id": "pool",
+   "priority": 1,
+   "header": {
+    "tag": "02 · the pool",
+    "title": "Gateways as one pool"
+   },
+   "narration": "Clients talk to the pool, not to one gateway. Each request goes to a live member in turn, and every member can reach every service behind it.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Clients reach services through a gateway pool",
+     "shapes": [
+      {
+       "id": "users",
+       "kind": "client",
+       "label": "clients",
+       "at": {
+        "col": 11,
+        "row": 0
+       }
+      },
+      {
+       "id": "gw",
+       "kind": "service",
+       "label": "gw {i}",
+       "at": {
+        "col": 3,
+        "row": 6
+       },
+       "size": {
+        "cols": 18,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "gateways",
+        "max": 6,
+        "dir": "row",
+        "pool": "gateways ×{n}"
+       }
+      },
+      {
+       "id": "s",
+       "kind": "service",
+       "label": "svc {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "services",
+        "max": 8,
+        "dir": "row"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "users",
+       "to": "gw-pool"
+      },
+      {
+       "from": "gw-pool",
+       "to": "s"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "users",
+       "gw",
+       "users->gw-pool"
+      ],
+      "describe": "Clients and the gateway pool appear."
+     },
+     {
+      "at": 8,
+      "show": [
+       "s",
+       "gw-pool->s"
+      ],
+      "highlight": [
+       "gw-pool"
+      ],
+      "describe": "The pool connects to all services."
+     },
+     {
+      "at": 14,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "users",
+         "gw",
+         "s1"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "s"
+        ],
+        "rate": "9"
+       }
+      ],
+      "describe": "Requests rotate over the members and reach every service."
+     }
+    ]
+   },
+   "describe": "A pool of gateways in front of the services."
+  },
+  {
+   "id": "predict-failover",
+   "priority": 2,
+   "header": {
+    "tag": "03 · predict",
+    "title": "Your turn"
+   },
+   "narration": "Before the next step, think. Gateway two is about to crash. What happens to its share of the traffic?",
+   "visual": {
+    "kind": "predict",
+    "question": "Gateway two crashes. What happens to its traffic?",
+    "options": [
+     "Requests to it fail until someone restarts it",
+     "The pool skips it and the other members take over",
+     "Every service goes down too"
+    ],
+    "answer": 1,
+    "explain": "The pool only sends traffic to live members, so the rest absorb the load.",
+    "concept": "failover"
+   },
+   "describe": "Predict how the pool reacts."
+  },
+  {
+   "id": "failover",
+   "priority": 1,
+   "emphasisFor": [
+    "failover"
+   ],
+   "extra": "Failover works because every member can reach every service, so any survivor can take any request.",
+   "header": {
+    "tag": "04 · failover",
+    "title": "The pool reroutes"
+   },
+   "narration": "Gateway two dies. The pool skips it, so traffic flows only through the survivors. Each now takes {=perAfter|k} of the {=load|k}, and every service is still reached.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "One gateway dies and traffic reroutes",
+     "shapes": [
+      {
+       "id": "users",
+       "kind": "client",
+       "label": "clients",
+       "at": {
+        "col": 11,
+        "row": 0
+       }
+      },
+      {
+       "id": "gw",
+       "kind": "service",
+       "label": "gw {i}",
+       "at": {
+        "col": 3,
+        "row": 6
+       },
+       "size": {
+        "cols": 18,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "gateways",
+        "max": 6,
+        "dir": "row",
+        "pool": "gateways ×{n}"
+       }
+      },
+      {
+       "id": "s",
+       "kind": "service",
+       "label": "svc {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "services",
+        "max": 8,
+        "dir": "row"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "users",
+       "to": "gw-pool"
+      },
+      {
+       "from": "gw-pool",
+       "to": "s"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "users",
+       "gw",
+       "s",
+       "users->gw-pool",
+       "gw-pool->s"
+      ],
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "users",
+         "gw",
+         "s1"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "s"
+        ],
+        "rate": "9"
+       }
+      ],
+      "describe": "Traffic flows through all members."
+     },
+     {
+      "at": 4,
+      "state": [
+       {
+        "id": "gw2",
+        "state": "dead"
+       }
+      ],
+      "cross": [
+       "gw2"
+      ],
+      "describe": "Gateway two dies; dots now avoid it."
+     },
+     {
+      "at": 14,
+      "meter": [
+       {
+        "id": "gw1",
+        "value": "perAfter/gwcap"
+       },
+       {
+        "id": "gw3",
+        "value": "perAfter/gwcap"
+       }
+      ],
+      "label": [
+       {
+        "id": "gw1",
+        "text": "{=perAfter|k} each",
+        "color": "go"
+       }
+      ],
+      "describe": "Survivors carry its share."
+     }
+    ]
+   },
+   "describe": "A gateway dies and the pool reroutes traffic to the survivors."
+  },
+  {
+   "id": "why-pool",
+   "priority": 3,
+   "levels": [
+    "core",
+    "deep"
+   ],
+   "header": {
+    "tag": "05 · why",
+    "title": "Why a pool"
+   },
+   "narration": "A pool hides its members. Clients keep one address, and you can add or remove a member without touching a client.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "One address",
+      "body": "Clients never see the members.",
+      "color": "data",
+      "at": 4
+     },
+     {
+      "title": "Add or remove",
+      "body": "Change members, clients stay the same.",
+      "color": "go",
+      "at": 12
+     }
+    ]
+   },
+   "describe": "Why pools help."
+  },
+  {
+   "id": "recap",
+   "priority": 1,
+   "header": {
+    "tag": "recap",
+    "title": "Gateway pool"
+   },
+   "narration": "Recap: connect clients to the pool. Skip dead members. Keep enough headroom that the survivors can carry the load.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Clients talk to the pool",
+      "at": 2
+     },
+     {
+      "text": "Dead members are skipped",
+      "at": 6
+     },
+     {
+      "text": "Survivors need headroom",
+      "at": 10
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Envoy: Load balancing overview",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/overview"
+  }
+ ]
+}

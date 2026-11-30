@@ -86,10 +86,16 @@ const Step = z.strictObject({
 // plus a "+k more" marker (id s-more). personalize() expands all of this; frame() never sees it.
 export const MAX_REPEAT = 16;
 const KINDS = ["client", "service", "database", "cache", "queue", "group", "note"] as const;
+export const poolId = (id: string) => `${id}-pool`;
 export const Repeat = z.strictObject({
   count: Expr,
   max: z.number().int().min(2).max(MAX_REPEAT),
   dir: z.enum(["row", "column"]).default("row"),
+  // Pool: the copies are one pool, framed by a light group box that arrows can attach to.
+  // `in` names a `group` shape you placed around the copies; `pool: true` (or a label string,
+  // "{n}" = the count) draws that group for you, with id "<id>-pool", labelled "<label> x<count>".
+  in: Id.optional(),
+  pool: z.union([z.boolean(), z.string().min(1).max(40)]).optional(),
 });
 export type Repeat = z.infer<typeof Repeat>;
 
@@ -108,6 +114,8 @@ const DShape = z
     // With `repeat`, size is the box the copies spread over (required there).
     size: z.strictObject({ cols: z.number().min(1).max(GRID.cols), rows: z.number().min(1).max(GRID.rows) }).optional(),
     repeat: Repeat.optional(),
+    // Set by expandDiagram() on a pool's group box: the live copies a flow through it may pick.
+    members: z.array(Id).max(MAX_REPEAT).optional(),
   })
   .refine((s) => s.repeat === undefined || s.size !== undefined, { message: "a repeated shape needs a size: the box its copies spread over" })
   .refine((s) => s.repeat === undefined || s.id.length <= 24, { message: "a repeated shape's id is at most 24 characters (copies add digits)" })
@@ -124,6 +132,7 @@ export function diagramIds(shapes: DiagramShape[]): Set<string> {
     if (s.repeat) {
       for (let i = 1; i <= s.repeat.max; i++) ids.add(`${s.id}${i}`);
       ids.add(`${s.id}-more`);
+      if (s.repeat.pool) ids.add(poolId(s.id));
     }
   }
   return ids;
@@ -142,8 +151,14 @@ export const Diagram = z
       seen.add(s.id);
     }
     const ids = diagramIds(d.shapes);
-    const copies = d.shapes.reduce((n, s) => n + (s.repeat ? s.repeat.max + 2 : 1), 0);
+    const copies = d.shapes.reduce((n, s) => n + (s.repeat ? s.repeat.max + 2 + (s.repeat.pool ? 1 : 0) : 1), 0);
     if (copies !== ids.size) ctx.addIssue({ code: "custom", message: "a repeated shape's copy ids (id1, id2, ..., id-more) clash with another shape id; rename one" });
+    for (const s of d.shapes) {
+      if (s.repeat?.in === undefined) continue;
+      const g = d.shapes.find((x) => x.id === s.repeat!.in);
+      if (g === undefined || g.kind !== "group" || g.repeat !== undefined) ctx.addIssue({ code: "custom", message: `${s.id}: repeat.in must name a plain shape of kind group (the pool frame), got "${s.repeat.in}"` });
+      if (s.repeat.pool) ctx.addIssue({ code: "custom", message: `${s.id}: use repeat.in or repeat.pool, not both` });
+    }
     const solid = d.shapes.filter((s) => s.kind !== "group");
     for (const [i, a] of solid.entries())
       for (const b of solid.slice(i + 1)) {

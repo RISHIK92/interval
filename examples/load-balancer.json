@@ -421,7 +421,8 @@
               "repeat": {
                 "count": "servers",
                 "max": 12,
-                "dir": "row"
+                "dir": "row",
+                "pool": "servers \u00d7{n}"
               }
             }
           ],
@@ -448,7 +449,7 @@
             },
             {
               "from": "lb",
-              "to": "s"
+              "to": "s-pool"
             }
           ]
         },
@@ -468,7 +469,7 @@
               "c4->lb",
               "c5->lb",
               "s",
-              "lb->s"
+              "lb->s-pool"
             ],
             "describe": "A load balancer appears in front of the servers."
           },
@@ -600,14 +601,15 @@
               "repeat": {
                 "count": "servers",
                 "max": 12,
-                "dir": "row"
+                "dir": "row",
+                "pool": "servers \u00d7{n}"
               }
             }
           ],
           "arrows": [
             {
               "from": "lb",
-              "to": "s"
+              "to": "s-pool"
             }
           ]
         },
@@ -617,7 +619,7 @@
             "show": [
               "lb",
               "s",
-              "lb->s"
+              "lb->s-pool"
             ],
             "state": [
               {
