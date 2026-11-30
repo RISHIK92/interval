@@ -235,6 +235,30 @@ def web_search(ledger: Ledger, concept: dict, missing: str) -> tuple[list[dict],
     return list(by.values()), info
 
 
+def claim_search(ledger: Ledger, concept: str, claim: str) -> tuple[list[dict], dict]:
+    """One weak narration claim: look for an authoritative page that states it (owner,
+    2026-11-30: strict grounding, plus a search per weak claim). Returns sources in the
+    usual shape; an empty list when nothing supports it."""
+    prompt = (f"In the context of the software-engineering concept \"{concept}\", find an authoritative web source (official docs, standards, "
+              f"well-known engineering references) that explicitly states or directly supports this claim:\n\"{claim}\"\n"
+              'Return JSON only: {"supported": true|false, "url": "<page URL>", "title": "<page title>", "text": "<2-4 sentences: what that page says that bears on the claim>"}. '
+              "Set supported=false if no reliable page states it, or if pages contradict it.")
+    info = {"model": model_for("SEARCH_MODEL"), "claim": claim, "cost_usd": 0.0}
+    try:
+        c = complete(ledger=ledger, stage="claims-search", model=info["model"], messages=[{"role": "user", "content": prompt}], max_tokens=1200, temperature=0)
+        info["cost_usd"] = c.cost_usd
+        it = parse_json(c.text)
+    except (ModelError, ValueError) as e:
+        info["error"] = f"{type(e).__name__}: {str(e)[:200]}"
+        return [], info
+    url, text = str(it.get("url") or ""), re.sub(r"\s+", " ", str(it.get("text") or "")).strip()
+    info["supported"] = bool(it.get("supported"))
+    if not info["supported"] or not url.startswith("http") or len(text) < 40:
+        return [], info
+    info["url"] = url
+    return [{"title": str(it.get("title") or urlsplit(url).netloc)[:160], "url": url, "layer": "claim-search", "license": SEARCH_LICENSE, "passages": [text[:MAX_PARA_CHARS]]}], info
+
+
 # ---- the resolver -----------------------------------------------------------------------------
 def resolve(concept: dict) -> dict:
     """concept: {slug, name, topic, description}. Returns {sources, report}; ledger at examples/generated/<slug>/."""

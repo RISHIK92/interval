@@ -368,6 +368,57 @@ def review(w: Work, sources: list[dict]) -> dict:
     return out
 
 
+# ---- c3. weak claims: search, else rewrite or cut -----------------------------------------
+MAX_CLAIM_SEARCHES = 6
+
+
+def ground_weak_claims(w: Work, base: list[dict], sources: list[dict], fc: dict, mode: str) -> tuple[list[dict], dict]:
+    """Strict grounding (owner, 2026-11-30): each weak claim gets one web search. A page
+    that supports it is added as a cited source; claims still unsupported are rewritten
+    or cut in one repair round (reverted if the spec then fails validation/QA)."""
+    from . import sources as S
+    weak = fc["weak_claims"][:MAX_CLAIM_SEARCHES]
+    print(f"[claims] searching {len(weak)} weak claim(s)", flush=True)
+    have = {s["url"].split("#")[0] for s in sources}
+    found, log = [], []
+    for c in weak:
+        got, info = S.claim_search(w.ledger, w.title or w.concept, c["claim"])
+        log.append({k: v for k, v in info.items() if k != "model"} | {"beat": c["beat"]})
+        for s in got:
+            if s["url"].split("#")[0] not in have:
+                have.add(s["url"].split("#")[0]); found.append(s)
+    sources = sources + found
+    if found:  # cite them: the spec may only cite provided sources, and now these are
+        spec = w.spec()
+        spec.setdefault("sources", []).extend({"title": s["title"], "url": s["url"]} for s in found)
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        fc = factcheck(w, sources, mode)
+    out = {"searched": len(weak), "sources_added": [s["url"] for s in found], "log": log}
+    still = fc.get("weak_claims") or []
+    if still:
+        print(f"[claims] rewriting/cutting {len(still)} unsupported claim(s)", flush=True)
+        backup = w.spec_path.read_text()
+        issues = [{"path": f"beats/{c['beat']}/narration", "message": f"this statement is not supported by the source passages: \"{c['claim']}\". Rewrite it so it says only what the passages support, or cut the sentence. Keep {{=expr}}/{{slot}} placeholders and every `at` anchor inside the narration's word count."} for c in still]
+        left = [2]
+        try:
+            repair(w, base, issues, "repair-claims", left)
+            iss = validate(w, sources)
+            if iss and left[0] > 0:
+                repair(w, base, iss, "repair-claims", left)
+                iss = validate(w, sources)
+        except (ModelError, ValueError) as e:
+            iss = [{"path": "(claims)", "message": str(e)}]
+        if iss or not qa(w)["ok"]:
+            w.spec_path.write_text(backup)
+            out["rewrite"] = "reverted: the rewritten spec failed validation/QA"
+        else:
+            out["rewrite"] = f"{len(still)} claim(s) rewritten or cut"
+            w.save(video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+            fc = factcheck(w, sources, mode)
+    w.save(claim_grounding=out)
+    return sources, fc
+
+
 # ---- e. geometry ------------------------------------------------------------------------
 def _num(v):
     if isinstance(v, str):
@@ -547,7 +598,9 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         status = "needs_review"
         reasons.append(f"QA still has {len(qa_res['issues'])} overlap/offcanvas issue(s) after repair budget")
     if max_factcheck_calls > 0:
-        factcheck(w, sources, factcheck_mode)  # a failed check sets needs_review in manifest()
+        fc = factcheck(w, sources, factcheck_mode)  # a failed check sets needs_review in manifest()
+        if fc.get("weak_claims"):
+            sources, fc = ground_weak_claims(w, base, sources, fc, factcheck_mode)
         rv = review(w, sources)
         # ING-2: a beat too close to the source wording is rewritten, not just flagged
         # (owner, 2026-11-30). One paraphrase round (its own call, outside the draft

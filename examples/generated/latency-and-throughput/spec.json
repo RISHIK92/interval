@@ -5,109 +5,111 @@
   "family": "system-design",
   "slots": [
     {
-      "id": "otel",
-      "kind": "tech",
-      "default": "OpenTelemetry",
-      "options": [
-        "OpenTelemetry",
-        "Prometheus"
-      ]
-    },
-    {
       "id": "project",
       "kind": "project",
       "default": "your app"
+    },
+    {
+      "id": "monitor",
+      "kind": "tech",
+      "default": "Prometheus",
+      "options": [
+        "Prometheus",
+        "Redis",
+        "Fastify",
+        "FastAPI",
+        "Gin"
+      ]
     }
   ],
   "vars": {
-    "users": 4000,
-    "requests_per_user": 3,
+    "ops": 2000,
     "workers": 8,
-    "op_ms": 120,
-    "wall_s": 60
+    "perOp": 0.25,
+    "ramNs": 100,
+    "ssdUs": 16,
+    "dcUs": 500
   },
   "derived": {
-    "requests": "users*requests_per_user",
-    "per_worker": "requests/workers",
-    "tput": "workers*1000/op_ms",
-    "dispatched": "tput*wall_s",
-    "backlog": "requests-dispatched",
-    "tput_needed": "ceil(requests/wall_s)",
-    "workers_needed": "ceil(tput_needed*op_ms/1000)",
-    "latency_s": "op_ms/1000"
+    "timePerOp": "perOp",
+    "opsPerWorker": "1/timePerOp",
+    "capacity": "floor(workers/timePerOp)",
+    "ramUs": "ramNs/1000",
+    "batchOf": "ceil(capacity*timePerOp)"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "API traffic spike",
+      "label": "API under load",
       "vars": {},
       "words": {
-        "thing": "request"
+        "thing": "requests"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Checkout traffic",
+      "label": "Checkout calls",
       "vars": {
-        "users": 6000,
-        "requests_per_user": 2
+        "ops": 5000,
+        "workers": 12,
+        "perOp": 0.2
       },
       "words": {
-        "thing": "order"
+        "thing": "checkouts"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Match traffic",
+      "label": "Session updates",
       "vars": {
-        "users": 20000,
-        "requests_per_user": 5,
-        "op_ms": 30
+        "ops": 40000,
+        "workers": 6,
+        "perOp": 0.5
       },
       "words": {
-        "thing": "match"
+        "thing": "moves"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payment traffic",
+      "label": "Payment records",
       "vars": {
-        "users": 3000,
-        "requests_per_user": 4,
-        "op_ms": 200
+        "ops": 1200,
+        "workers": 4,
+        "perOp": 0.8
       },
       "words": {
-        "thing": "payment"
+        "thing": "payments"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Feed traffic",
+      "label": "Feed reads",
       "vars": {
-        "users": 9000,
-        "requests_per_user": 6,
-        "op_ms": 80
+        "ops": 15000,
+        "workers": 10,
+        "perOp": 0.1
       },
       "words": {
-        "thing": "feed load"
+        "thing": "feed reads"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Stream start traffic",
+      "label": "Video manifests",
       "vars": {
-        "users": 12000,
-        "requests_per_user": 2,
-        "workers": 10
+        "ops": 3000,
+        "workers": 5,
+        "perOp": 0.6
       },
       "words": {
-        "thing": "stream start"
+        "thing": "manifests"
       }
     }
   ],
@@ -117,189 +119,210 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "Fast, but slow"
+        "title": "One number hides two"
       },
-      "narration": "A service answers each {w:thing} in {=latency_s|1dp} seconds. That looks fast. Yet {=users|k} users arrive and the queue keeps growing.",
+      "narration": "{project} serves {=ops|int} {w:thing} a second. That single figure hides two different questions: how long one takes, and how many finish.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{=latency_s|1dp} s per {w:thing}",
-            "at": 2,
-            "size": "xl"
+            "text": "One operation.",
+            "at": 0,
+            "size": "xl",
+            "color": "ink"
           },
           {
-            "text": "{=users|k} users",
-            "at": 10,
+            "text": "How long?",
+            "at": 4,
             "size": "l",
             "color": "data"
           },
           {
-            "text": "still a growing queue",
-            "at": 14,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "circle": 1
-      },
-      "describe": "Hook: one fast request, yet a growing queue under load."
-    },
-    {
-      "id": "definitions",
-      "priority": 1,
-      "teaches": "performance-metrics",
-      "recap": "Latency is how long one operation takes; throughput is how many finish per unit time.",
-      "header": {
-        "tag": "02 \u00b7 the two metrics",
-        "title": "Time versus rate"
-      },
-      "narration": "Ask two separate questions. How long does one operation take, end to end? That is latency. How many operations finish each second? That is throughput. Related, yet distinct.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "latency = time for one operation",
+            "text": "How many per second?",
             "at": 8,
             "size": "l",
-            "font": "sans"
-          },
-          {
-            "text": "throughput = operations / second",
-            "at": 18,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=latency_s|1dp} s vs {=tput|int} per worker per second",
-            "at": 27,
-            "size": "m",
-            "color": "muted"
+            "color": "go"
           }
         ],
-        "callout": {
-          "text": "same service, two measures",
-          "at": 25,
-          "color": "family"
-        }
+        "circle": 5
       },
-      "describe": "Latency is per-operation time; throughput is a rate."
+      "describe": "Hook: one traffic figure hides a per-operation time and a completion rate."
     },
     {
-      "id": "the-math",
+      "id": "two-questions",
       "priority": 1,
+      "teaches": "latency",
+      "recap": "Latency is the time to complete a single operation, from start to finish.",
+      "header": {
+        "tag": "02 \u00b7 the split",
+        "title": "Latency vs throughput"
+      },
+      "narration": "Think of one request being handled start to finish: that span is latency. Throughput counts differently: it is how many messages get delivered successfully in each unit of time.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Latency",
+            "body": "Time to finish one operation, in ms, \u00b5s or ns.",
+            "color": "data",
+            "at": 2
+          },
+          {
+            "title": "Throughput",
+            "body": "A rate, such as operations per second.",
+            "color": "go",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Cards contrasting latency as one-operation time with throughput as a rate."
+    },
+    {
+      "id": "worked-math",
+      "priority": 2,
       "header": {
         "tag": "03 \u00b7 the math",
-        "title": "How much gets done?"
+        "title": "One line of arithmetic"
       },
-      "narration": "One worker finishes {=1000/op_ms|1dp} operations per second. With {=workers|int} workers that is {=tput|int} per second. In {=wall_s|int} seconds: {=dispatched|int} of {=requests|int}. The rest wait.",
+      "narration": "Here each operation takes {=timePerOp|1dp} seconds, which is {=opsPerWorker|1dp} per second per worker. With {=workers|int} workers, throughput is {=capacity|int} per second.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "{=1000/op_ms|1dp} per worker",
-            "at": 3,
-            "size": "l"
+            "text": "per worker: 1 \u00f7 {=timePerOp|1dp} s",
+            "at": 5,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "= {=opsPerWorker|1dp} ops/s",
+            "at": 9,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
           },
           {
             "text": "\u00d7 {=workers|int} workers",
-            "at": 9,
-            "size": "l"
+            "at": 14,
+            "size": "l",
+            "font": "mono"
           },
           {
-            "text": "= {=tput|int} per second",
-            "at": 13,
+            "text": "= {=capacity|int} ops/s",
+            "at": 17,
             "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "\u00d7 {=wall_s|int} s = {=dispatched|int}",
-            "at": 22,
-            "size": "l",
+            "font": "mono",
             "color": "go"
-          },
-          {
-            "text": "{=requests|k} arrived",
-            "at": 23,
-            "size": "m",
-            "color": "muted"
           }
         ],
         "callout": {
-          "text": "{=backlog|int} left waiting",
-          "at": 23,
+          "text": "steady state, illustrative numbers",
+          "at": 20,
           "color": "family"
         }
       },
-      "describe": "Workers times per-second rate gives completed work in the time window."
+      "describe": "Worked math: one over per-operation time, times the number of workers, gives throughput."
     },
     {
-      "id": "mechanism",
-      "priority": 1,
-      "emphasisFor": [
-        "throughput",
-        "queueing"
-      ],
-      "extra": "The time window matters: measure over one second and bursts dominate; measure over a minute and the average settles.",
+      "id": "different-sides",
+      "priority": 2,
       "header": {
-        "tag": "04 \u00b7 why",
-        "title": "Capacity versus queue"
+        "tag": "04 \u00b7 which knob",
+        "title": "Each changes one"
       },
-      "narration": "Requests arrive faster than {=tput|int} per second, so the queue fills. Each request on its own is still only {=latency_s|1dp} seconds of work. The wait is not slowness, it is a backlog.",
+      "narration": "The two move separately. Beating latency means cutting per-operation time. Beating throughput means more work finishing per second, the rate the {monitor} scrape reports.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Slow arrival rate, full queue",
+          "title": "Latency and throughput side by side",
           "shapes": [
             {
               "id": "c1",
               "kind": "client",
-              "label": "users",
+              "label": "caller",
               "at": {
                 "col": 2,
-                "row": 0
+                "row": 1
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "caller",
+              "at": {
+                "col": 2,
+                "row": 6
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "caller",
+              "at": {
+                "col": 2,
+                "row": 11
+              }
+            },
+            {
+              "id": "api",
+              "kind": "service",
+              "label": "endpoint",
+              "at": {
+                "col": 10,
+                "row": 6
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "mon",
+              "kind": "service",
+              "label": "{monitor}",
+              "at": {
+                "col": 18,
+                "row": 1
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
               }
             },
             {
               "id": "q",
               "kind": "queue",
-              "label": "backlog",
+              "label": "waiting work",
               "at": {
-                "col": 9,
-                "row": 6
-              }
-            },
-            {
-              "id": "w",
-              "kind": "service",
-              "label": "workers",
-              "at": {
-                "col": 15,
-                "row": 6
-              }
-            },
-            {
-              "id": "db",
-              "kind": "database",
-              "label": "store",
-              "at": {
-                "col": 15,
+                "col": 18,
                 "row": 11
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
               "from": "c1",
+              "to": "api"
+            },
+            {
+              "from": "c2",
+              "to": "api"
+            },
+            {
+              "from": "c3",
+              "to": "api"
+            },
+            {
+              "from": "api",
+              "to": "mon"
+            },
+            {
+              "from": "api",
               "to": "q"
-            },
-            {
-              "from": "q",
-              "to": "w"
-            },
-            {
-              "from": "w",
-              "to": "db"
             }
           ]
         },
@@ -308,294 +331,299 @@
             "at": 0,
             "show": [
               "c1",
-              "q",
-              "w",
-              "db",
-              "c1->q",
-              "q->w",
-              "w->db"
+              "c2",
+              "c3",
+              "api",
+              "c1->api",
+              "c2->api",
+              "c3->api"
             ],
-            "describe": "Users send requests into a queue feeding a worker pool."
+            "describe": "Callers issue single operations to an endpoint."
           },
           {
             "at": 6,
             "flows": [
               {
-                "id": "in",
+                "id": "one",
                 "path": [
                   "c1",
-                  "q"
+                  "api"
                 ],
-                "rate": "6",
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3"
+                ],
+                "rate": "2",
                 "color": "data"
               }
             ],
-            "describe": "Arrivals keep pouring into the queue."
+            "highlight": [
+              "api"
+            ],
+            "describe": "Each dot is one operation being timed end to end."
           },
           {
-            "at": 12,
-            "meter": [
+            "at": 14,
+            "show": [
+              "mon",
+              "api->mon"
+            ],
+            "label": [
               {
-                "id": "q",
-                "value": "min(1,requests/tput/2)"
+                "id": "api",
+                "text": "one op: {=timePerOp|1dp} s",
+                "color": "data"
               }
             ],
-            "highlight": [
-              "q"
-            ],
-            "describe": "The queue depth grows because arrivals outpace completions."
+            "describe": "The endpoint's per-operation time is the latency."
           },
           {
             "at": 22,
-            "flows": [
-              {
-                "id": "work",
-                "path": [
-                  "q",
-                  "w",
-                  "db"
-                ],
-                "rate": "tput",
-                "color": "go"
-              }
-            ],
-            "label": [
-              {
-                "id": "w",
-                "text": "{=tput|int}/s",
-                "color": "go"
-              },
-              {
-                "id": "q",
-                "text": "{=backlog|int} waiting",
-                "color": "data"
-              }
-            ],
-            "describe": "Workers complete requests at their fixed rate; the rest wait."
-          },
-          {
-            "at": 30,
-            "state": [
-              {
-                "id": "w",
-                "state": "hot"
-              }
-            ],
-            "describe": "The worker pool runs hot while the backlog remains."
-          }
-        ]
-      },
-      "describe": "Arrivals outpace the worker pool's completion rate, so the queue grows."
-    },
-    {
-      "id": "predict",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step: you must finish {=requests|int} requests in {=wall_s|int} seconds. What raises throughput?",
-      "visual": {
-        "kind": "predict",
-        "question": "To finish more requests per second, what works?",
-        "options": [
-          "Make each request faster, keeping the same workers",
-          "Add more workers at the same per-request time",
-          "Both help throughput, in different ways"
-        ],
-        "answer": 2,
-        "explain": "More workers or less time per operation both raise the rate; per-request latency alone is not the whole story.",
-        "concept": "throughput"
-      },
-      "describe": "Predict which change raises throughput."
-    },
-    {
-      "id": "the-fix",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 the fix",
-        "title": "Plan the rate"
-      },
-      "narration": "Do the arithmetic first. To finish {=requests|int} in {=wall_s|int} seconds you need {=tput_needed|int} per second, so {=workers_needed|int} workers at {=op_ms|int} milliseconds each. Watch both with {otel}.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Sized worker pool, healthy queue",
-          "shapes": [
-            {
-              "id": "c1",
-              "kind": "client",
-              "label": "users",
-              "at": {
-                "col": 2,
-                "row": 0
-              }
-            },
-            {
-              "id": "q",
-              "kind": "queue",
-              "label": "backlog",
-              "at": {
-                "col": 9,
-                "row": 6
-              }
-            },
-            {
-              "id": "w",
-              "kind": "service",
-              "label": "workers",
-              "at": {
-                "col": 15,
-                "row": 6
-              }
-            },
-            {
-              "id": "m",
-              "kind": "note",
-              "label": "{otel}",
-              "at": {
-                "col": 2,
-                "row": 11
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "c1",
-              "to": "q"
-            },
-            {
-              "from": "q",
-              "to": "w"
-            },
-            {
-              "from": "w",
-              "to": "m"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
             "show": [
-              "c1",
               "q",
-              "w",
-              "m",
-              "c1->q",
-              "q->w",
-              "w->m"
+              "api->q"
             ],
-            "describe": "The same pipeline with a sized pool and a metrics note."
-          },
-          {
-            "at": 8,
             "meter": [
               {
                 "id": "q",
-                "value": "min(1,requests/tput_needed)"
-              }
-            ],
-            "highlight": [
-              "w"
-            ],
-            "describe": "The queue drains because capacity now matches demand."
-          },
-          {
-            "at": 18,
-            "flows": [
-              {
-                "id": "work",
-                "path": [
-                  "q",
-                  "w"
-                ],
-                "rate": "tput_needed",
-                "color": "go"
+                "value": "min(capacity/ops+0.2,1)"
               }
             ],
             "label": [
               {
-                "id": "w",
-                "text": "{=tput_needed|int}/s",
-                "color": "go"
-              },
-              {
                 "id": "q",
-                "text": "empty soon",
-                "color": "muted"
+                "text": "{=capacity|int} ops/s",
+                "color": "go"
               }
             ],
-            "state": [
-              {
-                "id": "w",
-                "state": "ok"
-              }
-            ],
-            "describe": "Completions keep up with arrivals; the backlog clears."
-          },
-          {
-            "at": 25,
-            "flows": [
-              {
-                "id": "tel",
-                "path": [
-                  "w",
-                  "m"
-                ],
-                "rate": "2",
-                "color": "control"
-              }
-            ],
-            "describe": "Latency and throughput are measured and reported."
+            "describe": "Finished work accumulates as a rate, the throughput."
           }
         ]
       },
-      "describe": "Sizing the pool to the needed rate keeps the queue near empty.",
+      "describe": "A diagram separating the per-operation path from the accumulated completion rate.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "for-big-pools",
+      "id": "predict-batch",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Suppose you group {=batchOf|int} operations into one call that still takes {=timePerOp|1dp} seconds. What happens to throughput?",
+      "visual": {
+        "kind": "predict",
+        "question": "One call handles {=batchOf|int} operations in the same {=timePerOp|1dp} s. Throughput?",
+        "options": [
+          "Stays the same, since the time per call is unchanged",
+          "Goes up, since each call completes more work",
+          "Goes down, because batching is always slower"
+        ],
+        "answer": 1,
+        "explain": "Throughput counts work completed per unit of time, so finishing more operations per call raises it, while per-operation time is a separate measure.",
+        "concept": "throughput"
+      },
+      "describe": "Predict what batching does to throughput when the per-call time is unchanged."
+    },
+    {
+      "id": "consequence",
+      "priority": 2,
+      "emphasisFor": [
+        "throughput"
+      ],
+      "extra": "Throughput is measured from the arrival of the first bit of data at the receiver, which decouples it from latency.",
+      "header": {
+        "tag": "06 \u00b7 the catch",
+        "title": "Units and windows"
+      },
+      "narration": "What caps throughput? The bandwidth on offer, plus whatever the hardware can manage. You also count it across some chosen stretch of time, and that stretch often decides the number you report.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Throughput depends on the pipe and the window",
+          "shapes": [
+            {
+              "id": "src",
+              "kind": "service",
+              "label": "source",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "net",
+              "kind": "queue",
+              "label": "network",
+              "at": {
+                "col": 8,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "dst",
+              "kind": "service",
+              "label": "receiver",
+              "at": {
+                "col": 17,
+                "row": 2
+              }
+            },
+            {
+              "id": "win",
+              "kind": "note",
+              "label": "time window",
+              "at": {
+                "col": 8,
+                "row": 9
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "src",
+              "to": "net"
+            },
+            {
+              "from": "net",
+              "to": "dst"
+            },
+            {
+              "from": "win",
+              "to": "net",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "src",
+              "net",
+              "dst",
+              "src->net",
+              "net->dst"
+            ],
+            "describe": "Operations travel from a source through a network to a receiver."
+          },
+          {
+            "at": 8,
+            "flows": [
+              {
+                "id": "data",
+                "path": [
+                  "src",
+                  "net",
+                  "dst"
+                ],
+                "rate": "6",
+                "color": "go"
+              }
+            ],
+            "meter": [
+              {
+                "id": "net",
+                "value": "capacity/ops"
+              }
+            ],
+            "describe": "Dots flow through the pipe; how many arrive per second is throughput."
+          },
+          {
+            "at": 16,
+            "show": [
+              "win",
+              "win->net"
+            ],
+            "highlight": [
+              "win"
+            ],
+            "describe": "A dashed link marks the time window over which throughput is counted."
+          },
+          {
+            "at": 23,
+            "label": [
+              {
+                "id": "dst",
+                "text": "counted over the window",
+                "color": "muted"
+              }
+            ],
+            "describe": "The chosen window decides how many completions the figure includes."
+          }
+        ]
+      },
+      "describe": "Throughput counted over a chosen time window across a bandwidth-limited pipe.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "magnitudes",
       "priority": 2,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 depth",
-        "title": "Batching and waves"
+        "tag": "07 \u00b7 scales",
+        "title": "Latency is not one size"
       },
-      "narration": "Bigger batches raise throughput but add wait per request, so latency climbs. Cap the batch, and keep a separate time budget for the queue.",
+      "narration": "Latency spans a huge range. Main memory access is about {=ramNs|int} nanoseconds, an SSD random read around {=ssdUs|int} microseconds, and a same-datacenter round trip around {=dcUs|int} microseconds.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Small batch",
-            "body": "Low latency, lower rate.",
+            "title": "Main memory",
+            "body": "about {=ramNs|int} ns",
             "color": "data",
             "at": 5
           },
           {
-            "title": "Large batch",
-            "body": "High rate, longer wait.",
+            "title": "SSD random read",
+            "body": "about {=ssdUs|int} \u00b5s",
             "color": "go",
-            "at": 14
+            "at": 13
+          },
+          {
+            "title": "Same-datacenter RTT",
+            "body": "about {=dcUs|int} \u00b5s",
+            "color": "control",
+            "at": 21
+          }
+        ],
+        "footer": [
+          {
+            "text": "typical magnitudes, illustrative",
+            "at": 26,
+            "size": "s",
+            "color": "muted"
           }
         ]
       },
-      "describe": "Batch size trades latency against throughput."
+      "describe": "Cards listing typical latency magnitudes from memory to the network."
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "Latency and throughput"
       },
-      "narration": "Recap: latency is one operation's time, throughput is a rate. Compare the rate to the arrival rate, then plan the pool.",
+      "narration": "Recap: latency is one operation's time. Throughput is completions per unit time. Keep the time window in mind, and note that light sets a floor on latency.",
       "visual": {
         "kind": "checklist",
         "items": [
@@ -604,16 +632,20 @@
             "at": 2
           },
           {
-            "text": "Throughput: completions per second",
-            "at": 7
+            "text": "Throughput: completions per unit time",
+            "at": 8
           },
           {
-            "text": "Size capacity to the arrival rate",
-            "at": 14
+            "text": "The time window can dominate the figure",
+            "at": 13
+          },
+          {
+            "text": "Speed of light sets a latency floor",
+            "at": 19
           }
         ]
       },
-      "describe": "Three takeaways."
+      "describe": "Four takeaways distinguishing latency from throughput."
     }
   ],
   "sources": [
@@ -626,16 +658,16 @@
       "url": "https://www.cs.uic.edu/~jakob/cs463_book.pdf"
     },
     {
-      "title": "Understand LLM latency and throughput metrics",
-      "url": "https://docs.anyscale.com/llm/serving/benchmarking/metrics"
-    },
-    {
       "title": "Latency and Throughput Estimates - 2024.2 English - UG1076",
       "url": "https://docs.amd.com/r/2024.2-English/ug1076-ai-engine-environment/Latency-and-Throughput-Estimates"
     },
     {
-      "title": "Latency (engineering) - Wikipedia",
-      "url": "https://en.wikipedia.org/wiki/Latency_(engineering)"
+      "title": "Numbers Every Engineer Should Know - System Design",
+      "url": "https://www.datainterview.com/courses/system-design/playbook-numbers"
+    },
+    {
+      "title": "Chapter 5: Latency, Throughput & Bandwidth | System Design Bible",
+      "url": "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html"
     }
   ]
 }

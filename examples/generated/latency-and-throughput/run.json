@@ -45,7 +45,7 @@
         "candidates": 4,
         "kept": 4,
         "dropped": 0,
-        "cost_usd": 1.046e-05
+        "cost_usd": 1.248e-05
       }
     ],
     "search_ran": true,
@@ -77,7 +77,7 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "numbers",
-      "cost_usd": 0.0055,
+      "cost_usd": 0.00561,
       "citations": [
         "https://www.datainterview.com/courses/system-design/playbook-numbers",
         "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
@@ -96,11 +96,11 @@
         "https://dev.to/gowthampotureddi/latency-vs-throughput-for-system-design-interviews-explained-2mea"
       ],
       "urls_cited_not_returned": [
-        "https://www.datainterview.com/courses/system-design/playbook-numbers",
-        "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
+        "https://en.wikipedia.org/wiki/Latency_(engineering)",
         "https://www.calibreos.com/learn/hld-numbers-cheat-sheet",
         "https://ngpestelos.com/reference/latency/",
         "https://github.com/Sunchit/SystemDesignCrashCourse/blob/main/01-fundamentals/03-latency-numbers.md",
+        "https://docs.anyscale.com/llm/serving/benchmarking/metrics",
         "https://github.com/handbook-academy/engineering-handbook/blob/main/content/hld/part-1-core-fundamentals/01-latency-and-throughput.md",
         "https://estuary.dev/blog/latency-vs-throughput/",
         "https://ngpestelos.com/reference/throughput/"
@@ -121,26 +121,26 @@
       },
       {
         "layer": "search",
-        "url": "https://docs.anyscale.com/llm/serving/benchmarking/metrics",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
         "url": "https://docs.amd.com/r/2024.2-English/ug1076-ai-engine-environment/Latency-and-Throughput-Estimates",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://en.wikipedia.org/wiki/Latency_(engineering)",
+        "url": "https://www.datainterview.com/courses/system-design/playbook-numbers",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       }
     ],
     "kept_passages": 7,
     "dropped_passages": 21,
-    "cost_usd": 0.005594,
+    "cost_usd": 0.005706,
     "skip_reason": null
   },
   "plan": {
@@ -148,16 +148,22 @@
     "tech_slots": [
       {
         "options": [
-          "OpenTelemetry",
-          "Prometheus"
+          "Prometheus",
+          "Redis",
+          "Fastify",
+          "FastAPI",
+          "Gin"
         ],
         "probabilities": {
-          "OpenTelemetry": 0.963,
-          "Prometheus": 0.855
+          "Prometheus": 0.995,
+          "Redis": 0.882,
+          "Fastify": 0.811,
+          "FastAPI": 0.738,
+          "Gin": 0.679
         }
       }
     ],
-    "tech_candidates": 3,
+    "tech_candidates": 16,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -166,141 +172,155 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.986,
+      "ecommerce": 0.998,
       "gaming": 1.0,
       "fintech": 0.999,
-      "social": 0.998,
+      "social": 0.999,
       "media": 0.999
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "HashRing": 0.015,
-      "none": 0.985
+      "HashRing": 0.016,
+      "none": 0.984
     },
-    "questions": 9,
-    "cost_usd": 2.66e-05
+    "questions": 22,
+    "cost_usd": 4.436e-05
   },
-  "repair_rounds": 1,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 300,
+    "frames": 282,
     "issues": []
   },
-  "video_seconds": 76.1,
+  "video_seconds": 79.5,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 5,
-    "mean_score": 0.317,
-    "min_score": 0.047,
-    "overall_accuracy": 0.426,
+    "claims": 11,
+    "mean_score": 0.986,
+    "min_score": 0.916,
+    "overall_accuracy": 0.835,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "mechanism#2",
-        "beat": "mechanism",
-        "claim": "The wait is not slowness, it is a backlog.",
-        "worked_example": false,
-        "score": 0.261
-      },
-      {
-        "id": "for-big-pools#0",
-        "beat": "for-big-pools",
-        "claim": "Bigger batches raise throughput but add wait per request, so latency climbs.",
-        "worked_example": false,
-        "score": 0.136
-      },
-      {
-        "id": "for-big-pools#1",
-        "beat": "for-big-pools",
-        "claim": "Cap the batch, and keep a separate time budget for the queue.",
-        "worked_example": false,
-        "score": 0.047
-      },
-      {
-        "id": "recap#1",
-        "beat": "recap",
-        "claim": "Compare the rate to the arrival rate, then plan the pool.",
-        "worked_example": false,
-        "score": 0.142
-      }
-    ],
+    "passed": true,
+    "weak_claims": [],
     "detail": [
       {
-        "id": "mechanism#2",
-        "beat": "mechanism",
-        "claim": "The wait is not slowness, it is a backlog.",
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "That single figure hides two different questions: how long one takes, and how many finish.",
         "worked_example": false,
-        "score": 0.261
+        "score": 0.965
       },
       {
-        "id": "for-big-pools#0",
-        "beat": "for-big-pools",
-        "claim": "Bigger batches raise throughput but add wait per request, so latency climbs.",
+        "id": "two-questions#0",
+        "beat": "two-questions",
+        "claim": "Think of one request being handled start to finish: that span is latency.",
         "worked_example": false,
-        "score": 0.136
+        "score": 0.992
       },
       {
-        "id": "for-big-pools#1",
-        "beat": "for-big-pools",
-        "claim": "Cap the batch, and keep a separate time budget for the queue.",
+        "id": "two-questions#1",
+        "beat": "two-questions",
+        "claim": "Throughput counts differently: it is how many messages get delivered successfully in each unit of time.",
         "worked_example": false,
-        "score": 0.047
+        "score": 0.997
+      },
+      {
+        "id": "different-sides#1",
+        "beat": "different-sides",
+        "claim": "Beating latency means cutting per-operation time.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "different-sides#2",
+        "beat": "different-sides",
+        "claim": "Beating throughput means more work finishing per second, the rate the Prometheus scrape reports.",
+        "worked_example": false,
+        "score": 0.916
+      },
+      {
+        "id": "consequence#1",
+        "beat": "consequence",
+        "claim": "The bandwidth on offer, plus whatever the hardware can manage.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "consequence#2",
+        "beat": "consequence",
+        "claim": "You also count it across some chosen stretch of time, and that stretch often decides the number you report.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "magnitudes#0",
+        "beat": "magnitudes",
+        "claim": "Latency spans a huge range.",
+        "worked_example": false,
+        "score": 0.997
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: latency is one operation's time, throughput is a rate.",
+        "claim": "Recap: latency is one operation's time.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.999
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "Compare the rate to the arrival rate, then plan the pool.",
+        "claim": "Throughput is completions per unit time.",
         "worked_example": false,
-        "score": 0.142
+        "score": 0.998
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Keep the time window in mind, and note that light sets a floor on latency.",
+        "worked_example": false,
+        "score": 0.999
       }
     ]
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 6.954e-05,
+    "cost_usd": 7.146e-05,
     "predict": {
-      "beat": "predict",
-      "picked": "C",
-      "expected": "C",
-      "top_probability": 0.974,
+      "beat": "predict-batch",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.982,
       "probabilities": {
-        "A": 0.013,
-        "B": 0.013,
-        "C": 0.974
+        "A": 0.016,
+        "B": 0.982,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.021,
-      "definitions": 0.117,
-      "the-math": 0.009,
-      "mechanism": 0.008,
-      "predict": 0.014,
-      "the-fix": 0.007,
-      "for-big-pools": 0.018,
-      "recap": 0.082
+      "hook": 0.025,
+      "two-questions": 0.47,
+      "worked-math": 0.041,
+      "different-sides": 0.044,
+      "predict-batch": 0.018,
+      "consequence": 0.288,
+      "magnitudes": 0.347,
+      "recap": 0.162
     },
     "spec_changes": [],
     "needs_review": false,
     "reasons": []
   },
   "rights_paraphrased": [
-    "definitions"
+    "two-questions",
+    "consequence"
   ],
   "geometry": {
     "beats": 0,
@@ -311,71 +331,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1080,
+    "characters": 1220,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "9156eb7d2b90051d39081bbeeb6bac80739c2979e761bdcc4f7a2d373d42e501",
-        "chars": 112,
-        "seconds_est": 7.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "definitions",
-        "key": "301b51c0eac48d7de40b9f252235361e1bed8ee1d878771743a9391818000bd3",
-        "chars": 173,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-math",
-        "key": "83d690e302c1ac6d8caae1f1892e8a7665757d5386e57fb38f973f6d08ad9eb8",
+        "key": "76ba92635718e0c7f2111a34889105d05fa5be6bfdbe7d5262b361fb1dd37e99",
         "chars": 131,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "two-questions",
+        "key": "15835bb90a84807363f6216709d17fdefc6ba08b93d401e0f5159d783f0eba71",
+        "chars": 177,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "worked-math",
+        "key": "ae5c262899baecd575670e54ea138beca984289219324c88a8745f4f3ef02b61",
+        "chars": 119,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "different-sides",
+        "key": "8f6f37b8b577b674145a06f45a04bac4b3a7afd7db670a16b96dfae3cb701cde",
+        "chars": 171,
         "seconds_est": 8.9,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "mechanism",
-        "key": "d34b7f6245ff7e47fad6f9d2dd572d3eb3ef02efad4a29d5d43e28e1de1b3a60",
-        "chars": 164,
+        "beat": "predict-batch",
+        "key": "5ff38d84c7b946f7df3e4f06e03d3c43640ebd2c0dcc698227df0307efe87292",
+        "chars": 102,
+        "seconds_est": 6.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "d6e3ddbcabea9f7302c4e161d8f43530c071ad40ebb1e3c7def10151c6746626",
+        "chars": 192,
         "seconds_est": 11.9,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "predict",
-        "key": "6832e7f28532e578067f8fda256c95f3fc1890efa203c88e2e2e382045b32abe",
-        "chars": 92,
-        "seconds_est": 5.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-fix",
-        "key": "bdc3f98528c1ef0f04404328e3e9dec538dc4810975adee3ece56363e592cc5c",
-        "chars": 151,
-        "seconds_est": 9.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "for-big-pools",
-        "key": "dd56fd0301633889c01e783606704505e9ef0967f9540c9316092c410f18ae2b",
-        "chars": 138,
-        "seconds_est": 8.9,
+        "beat": "magnitudes",
+        "key": "5bdccebe74ad55b6a07baf2d4f3bf3ec0d381e2fd02a08ed1e35f0c303ddce04",
+        "chars": 173,
+        "seconds_est": 10.0,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "d20d4acdd528d9748d68490f65d695b781a83a988dcfbd644f3d937e62ea1399",
-        "chars": 119,
-        "seconds_est": 7.8,
+        "key": "3e0ba4a8e344000a45e8ffa9cfe424cee2633871c3cae63b6c447c22de6b0eb3",
+        "chars": 155,
+        "seconds_est": 10.0,
         "audio": null,
         "cached": false
       }
@@ -385,11 +405,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/latency-and-throughput/latency-and-throughput.mp4",
-    "video_seconds": 76.1,
-    "wall_seconds": 87.0,
-    "cpu_seconds": 85.2,
-    "cpu_per_video_minute": 67.2,
-    "bytes": 2273809
+    "video_seconds": 79.5,
+    "wall_seconds": 93.1,
+    "cpu_seconds": 90.1,
+    "cpu_per_video_minute": 68.0,
+    "bytes": 2402818
   },
   "status": "ready",
   "status_reasons": []
