@@ -1,9 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "interval-manim"
 version = "0.1.0"
 description = "Manim scenes exported as display-list keyframes (GeometryClip) for Interval renderers"
 requires-python = ">=3.11"
-dependencies = ["manim==0.22.1"]  # installed editable from ../../manim-fork (unpatched v0.22.1)
+# The Manim fork (unpatched v0.22.1, see manim-fork/INTERVAL_PATCHES.md) is installed editable first:
+#   uv venv .venv && uv pip install -e ../../manim-fork -e '.[dev]'
+dependencies = ["manim==0.22.1", "numpy>=2.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["interval_manim*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
