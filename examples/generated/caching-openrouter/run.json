@@ -1,0 +1,363 @@
+{
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "TanStack Query and SWR",
+          "Express",
+          "Fastify",
+          "Flask",
+          "HTTP clients",
+          "Next.js",
+          "Hono and Koa",
+          "Gin"
+        ],
+        "probabilities": {
+          "TanStack Query and SWR": 0.998,
+          "Express": 0.938,
+          "Fastify": 0.905,
+          "Flask": 0.894,
+          "HTTP clients": 0.893,
+          "Next.js": 0.863,
+          "Hono and Koa": 0.851,
+          "Gin": 0.808
+        }
+      }
+    ],
+    "tech_candidates": 13,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 1.0,
+      "gaming": 0.996,
+      "fintech": 0.879,
+      "social": 1.0,
+      "media": 0.999
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.092,
+      "none": 0.908
+    },
+    "questions": 19,
+    "cost_usd": 2.88e-05
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 330,
+    "issues": []
+  },
+  "video_seconds": 68.8,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 17,
+    "mean_score": 0.502,
+    "min_score": 0.003,
+    "overall_accuracy": 0.48,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Every request to your app repeats the same expensive work.",
+        "score": 0.263
+      },
+      {
+        "id": "no-cache#0",
+        "beat": "no-cache",
+        "claim": "Every request goes all the way to the origin.",
+        "score": 0.249
+      },
+      {
+        "id": "no-cache#1",
+        "beat": "no-cache",
+        "claim": "With 20k a second and 120 milliseconds each, the origin does that work 20k times a second.",
+        "score": 0.064
+      },
+      {
+        "id": "the-math#0",
+        "beat": "the-math",
+        "claim": "A cache changes the average.",
+        "score": 0.328
+      },
+      {
+        "id": "the-math#1",
+        "beat": "the-math",
+        "claim": "If 90% of requests hit at 5 milliseconds, and misses pay 120, the average wait is 16.5 milliseconds, not 120.",
+        "score": 0.065
+      },
+      {
+        "id": "add-cache#0",
+        "beat": "add-cache",
+        "claim": "Put a cache in front of the origin.",
+        "score": 0.69
+      },
+      {
+        "id": "add-cache#1",
+        "beat": "add-cache",
+        "claim": "The first request fills it, then 90% of requests stop there.",
+        "score": 0.074
+      },
+      {
+        "id": "add-cache#2",
+        "beat": "add-cache",
+        "claim": "Only 2k a second reach the origin.",
+        "score": 0.015
+      },
+      {
+        "id": "predict-stale#0",
+        "beat": "predict-stale",
+        "claim": "Before the next step, guess.",
+        "score": 0.003
+      },
+      {
+        "id": "predict-stale#1",
+        "beat": "predict-stale",
+        "claim": "The cached copy is 60 seconds old and the origin's data has changed.",
+        "score": 0.034
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Every request to your app repeats the same expensive work.",
+        "score": 0.263
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "A cache keeps a copy, so the next one is instant.",
+        "score": 0.874
+      },
+      {
+        "id": "no-cache#0",
+        "beat": "no-cache",
+        "claim": "Every request goes all the way to the origin.",
+        "score": 0.249
+      },
+      {
+        "id": "no-cache#1",
+        "beat": "no-cache",
+        "claim": "With 20k a second and 120 milliseconds each, the origin does that work 20k times a second.",
+        "score": 0.064
+      },
+      {
+        "id": "the-math#0",
+        "beat": "the-math",
+        "claim": "A cache changes the average.",
+        "score": 0.328
+      },
+      {
+        "id": "the-math#1",
+        "beat": "the-math",
+        "claim": "If 90% of requests hit at 5 milliseconds, and misses pay 120, the average wait is 16.5 milliseconds, not 120.",
+        "score": 0.065
+      },
+      {
+        "id": "add-cache#0",
+        "beat": "add-cache",
+        "claim": "Put a cache in front of the origin.",
+        "score": 0.69
+      },
+      {
+        "id": "add-cache#1",
+        "beat": "add-cache",
+        "claim": "The first request fills it, then 90% of requests stop there.",
+        "score": 0.074
+      },
+      {
+        "id": "add-cache#2",
+        "beat": "add-cache",
+        "claim": "Only 2k a second reach the origin.",
+        "score": 0.015
+      },
+      {
+        "id": "predict-stale#0",
+        "beat": "predict-stale",
+        "claim": "Before the next step, guess.",
+        "score": 0.003
+      },
+      {
+        "id": "predict-stale#1",
+        "beat": "predict-stale",
+        "claim": "The cached copy is 60 seconds old and the origin's data has changed.",
+        "score": 0.034
+      },
+      {
+        "id": "ttl#0",
+        "beat": "ttl",
+        "claim": "Every copy has a time to live.",
+        "score": 0.999
+      },
+      {
+        "id": "ttl#1",
+        "beat": "ttl",
+        "claim": "After 60 seconds it goes stale and the cache revalidates.",
+        "score": 0.91
+      },
+      {
+        "id": "ttl#2",
+        "beat": "ttl",
+        "claim": "If the origin says not modified, the copy is reused.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: keep a copy close to the reader.",
+        "score": 0.987
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Give it a time to live.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "When it goes stale, revalidate instead of refetching.",
+        "score": 0.985
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 5.928e-05,
+    "predict": {
+      "beat": "predict-stale",
+      "picked": "C",
+      "expected": "C",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.001,
+        "C": 0.998
+      }
+    },
+    "rights": {
+      "hook": 0.052,
+      "no-cache": 0.046,
+      "the-math": 0.013,
+      "add-cache": 0.011,
+      "predict-stale": 0.03,
+      "ttl": 0.372,
+      "where-copies-live": 0.116,
+      "recap": 0.142
+    },
+    "spec_changes": [
+      {
+        "beat": "ttl",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.74
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 900,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "45e5f50dcdef7ecf0ce31aeaa6cfddf081eb0f3cab5fa332b329488b96c51dc7",
+        "chars": 108,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "no-cache",
+        "key": "7077999a9ab1c0fa814a763f0dbea48f2ac2e2314906ed5f33fd42a5ae703b16",
+        "chars": 136,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "f3473726c89c347c401d52bb414bc6f9e6de1ff12409dbff6f9186f0e3bb4ce7",
+        "chars": 138,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "add-cache",
+        "key": "cfe5c7c65a32c0ebc0bc022cc3d5b147d50ac5a37c7fdaf45f0044ed0112c9c7",
+        "chars": 131,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-stale",
+        "key": "38f6c0989ad8960ded8aa4fc25f012428c3c2105eadaf024bbca679abb61d0eb",
+        "chars": 129,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "ttl",
+        "key": "8082bc69d72c00e8749a14b0f20023a7874e7cd4b81efd18279656a70c889013",
+        "chars": 141,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "ce849c0c64eeb899744207f39d18ecfdd10bede2c8efd4bed9f51b114ba21006",
+        "chars": 117,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "skipped",
+    "reason": "--skip-render"
+  },
+  "status": "ready",
+  "status_reasons": []
+}

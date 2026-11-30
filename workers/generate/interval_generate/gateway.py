@@ -20,6 +20,7 @@ import os
 import re
 import time
 from dataclasses import dataclass
+from typing import Any
 from pathlib import Path
 
 import httpx
@@ -35,6 +36,9 @@ DEFAULTS = {
     # AZURE_AI_DEPLOYMENT names the deployment; "azure:" alone means "use that".
     "EXPLAINER_MODEL": "azure:",
     "FACTCHECK_MODEL": "azure:",
+    # When Azure fails, the same request goes to OpenRouter (owner, 2026-11-30: DeepSeek
+    # v4.1 flash there too, not Sonnet). "" turns the fallback off.
+    "FALLBACK_MODEL": "deepseek/deepseek-v4.1-flash",
     # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
     "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
 }
@@ -176,7 +180,7 @@ def supports_schema(model: str) -> bool:
     return "structured_outputs" in params or "response_format" in params
 
 
-def complete(
+def _complete_once(
     *,
     ledger: Ledger,
     stage: str,
@@ -238,6 +242,17 @@ def complete(
             time.sleep(min(2**attempt * 2, 20))
     ledger.record(stage=stage, model=model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
     raise ModelError(f"{stage} {model}: {last}")
+
+
+def complete(**kw: Any) -> Completion:
+    """One model call; an Azure model that fails falls back to FALLBACK_MODEL on OpenRouter."""
+    try:
+        return _complete_once(**kw)
+    except ModelError:
+        fallback = model_for("FALLBACK_MODEL")
+        if not str(kw.get("model", "")).startswith("azure:") or not fallback:
+            raise
+        return _complete_once(**{**kw, "model": fallback, "stage": f"{kw['stage']} (fallback)"})
 
 
 def parse_json(text: str) -> dict:

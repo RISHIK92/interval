@@ -1,5 +1,24 @@
 # Explainer generation: cost estimate
 
+## Current setup (owner, 2026-11-30): DeepSeek V4.1 Flash everywhere, Sonnet dropped
+
+| Role | Model | Price (USD / M tokens in / out) |
+|---|---|---|
+| Draft + repair (default) | `azure:` DeepSeek-V4.1-Flash-1017 on Azure AI Foundry | free (Foundry credits) |
+| Fallback when Azure fails | `deepseek/deepseek-v4.1-flash` on OpenRouter | $0.051 / $0.567 (live listing) |
+| Plan, factcheck, review | `decisions:perplexity/pplx-decider-v1.2` (Decisions API) | about $0.0001 a concept |
+
+Measured on "caching" with the same sources and caps:
+
+| Run | Calls to a valid spec | Draft + repair cost | Decision cost | Total |
+|---|---|---|---|---|
+| Azure DeepSeek-V4.1-Flash | 4 (3 repairs) | $0 | $0.00013 | **$0.00013** |
+| OpenRouter deepseek-v4.1-flash | 2 (1 repair) | $0.0179 (20.4k in, 24.9k out incl. reasoning) | $0.00013 | **$0.018** |
+| (earlier) OpenRouter claude-sonnet-5.5 | 1 | $0.141 | $0.00013 | $0.141 |
+
+250 launch concepts: about $0.03 on Azure; about $4.50 if every one fell back to OpenRouter DeepSeek; voice (below) dominates either way. The Sonnet rows further down are kept as the earlier measurement, not the plan.
+
+
 Prices: OpenRouter public `/api/v1/models` on 2026-11-30 (USD per million tokens, in / out). TTS: the vendors' public pricing pages, fetched the same day. Legend: **[M]** measured in the run, **[L]** live listed price, **[A]** assumption.
 
 ## 1. Measured: one end-to-end run (`rate-limiting`, 2026-11-30) [M]
