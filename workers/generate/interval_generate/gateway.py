@@ -52,6 +52,17 @@ TIMEOUT_S = 300.0
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
 
 
+# The run every ledger row belongs to; set by the worker before resolving sources (so
+# their cost counts) or by stages.run. One ledger file holds every run of a concept.
+RUN: dict[str, str | None] = {"id": None}
+
+
+def new_run() -> str:
+    import uuid
+    RUN["id"] = uuid.uuid4().hex[:12]
+    return RUN["id"]
+
+
 class ModelError(RuntimeError):
     pass
 
@@ -152,7 +163,7 @@ class Ledger:
         path.parent.mkdir(parents=True, exist_ok=True)
 
     def record(self, **row: object) -> None:
-        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **row}
+        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run": RUN["id"], **row}
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
         print(
@@ -167,9 +178,10 @@ class Ledger:
         return [json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
     def by_stage(self) -> dict[str, dict]:
+        """Calls of the current run only (RUN), so a re-run's cost isn't added to the last."""
         out: dict[str, dict] = {}
         for r in self.rows():
-            if not r.get("ok", True):
+            if not r.get("ok", True) or (RUN["id"] and r.get("run") != RUN["id"]):
                 continue
             s = out.setdefault(r["stage"], {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0})
             s["calls"] += 1

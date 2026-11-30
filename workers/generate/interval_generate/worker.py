@@ -9,6 +9,8 @@ Rights: further_reading carries title + url only (no passage text) and only for 
 """
 from __future__ import annotations
 
+from . import gateway
+
 import argparse
 import fcntl
 import hashlib
@@ -163,6 +165,7 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
         if spent_today(st) >= max_usd:
             log(event="budget_stop", spent_usd=round(spent_today(st), 4), max_usd=max_usd)
             break
+        gateway.new_run()  # the sources' calls belong to this concept's run
         res = sources.resolve(c)
         srcs, report = res["sources"], res["report"]
         # The passages a run was grounded in, kept so factcheck/review can be re-run on

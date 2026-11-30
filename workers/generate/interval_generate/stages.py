@@ -557,6 +557,9 @@ def manifest(w: Work) -> dict:
 
 # ---- the whole thing -----------------------------------------------------------------------
 def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None) -> dict:
+    from . import gateway
+    if gateway.RUN["id"] is None:  # run directly (not via the worker)
+        gateway.new_run()
     w = Work(concept, title, family)
     w.results = {}
     w.save(further_reading=further_reading or [], sources_report=sources_report)
