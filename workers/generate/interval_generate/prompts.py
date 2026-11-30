@@ -23,10 +23,21 @@ HARD RULES (a validator rejects the spec otherwise; the model never writes figur
 """
 
 
+SCENE_CATALOG = REPO / "workers/manim/interval_manim/scenes/catalog.json"
+
+
+def scene_catalog() -> dict:
+    """Manim scenes with their params (workers/manim/.../catalog.json)."""
+    return {k: v for k, v in json.loads(SCENE_CATALOG.read_text()).items() if not k.startswith("_")}
+
+
 def scenes_available() -> list[str]:
-    src = (REPO / "workers/manim/interval_manim/scenes/__init__.py").read_text()
-    m = re.search(r"SCENES\s*=\s*\{(.*?)\}", src, re.S)
-    return re.findall(r'"([A-Za-z0-9]+)"', m.group(1)) if m else []
+    return sorted(scene_catalog())
+
+
+def scene_params_text(scene: str) -> str:
+    ps = scene_catalog()[scene]["params"]
+    return "; ".join(f"{k} ({v['type']}, {v['min']}..{v['max']}, default {v['default']}: {v['means']})" for k, v in ps.items())
 
 
 def contract() -> str:
@@ -51,7 +62,7 @@ def sources_block(sources: list[dict]) -> str:
 def draft_messages(concept: str, title: str, family: str, sources: list[dict], plan: dict | None = None, further_reading: list[dict] | None = None) -> list[dict]:
     system = (
         RULES
-        + f"\nManim geometry scenes available: {scenes_available()} (HashRing is only for hash-ring / consistent-hashing concepts).\n"
+        + "\nManim geometry scenes available (use one only if it fits): " + "; ".join(f"{k} (for {v['for']})" for k, v in scene_catalog().items()) + ".\n"
         + "\nThe spec contract (zod, the single definition):\n```ts\n"
         + contract()
         + "\n```\nThe Diagram type (from @interval/diagrams) is: {title, shapes:[{id,kind,label,at:{col,row},size?:{cols,rows}}], arrows:[{from,to,label?<=20 chars,style?:'solid'|'dashed'}]}, where a shape may also carry repeat:{count:Expr,max:int<=16,dir?:'row'|'column'} (rule 2b); kind is one of client, service, database, cache, queue, group, note.\n"
@@ -89,7 +100,7 @@ def constraints_block(plan: dict | None) -> str:
     for pr in plan.get("prerequisites", []):
         lines.append(f"- Prerequisite: include one beat with `teaches`: \"{pr['slug']}\" and a one-sentence `recap` of {pr['name']}.")
     scene = plan.get("manim_scene", "none")
-    lines.append("- Geometry: do NOT use a geometry beat." if scene == "none" else f"- Geometry: use exactly one geometry beat with scene {scene!r}.")
+    lines.append("- Geometry: do NOT use a geometry beat." if scene == "none" else f"- Geometry: use exactly one geometry beat with scene {scene!r}. Its `params` take ONLY these keys, each a plain number (or an {{=expr}} over vars), nothing else: {scene_params_text(scene)}.")
     return "HARD CONSTRAINTS from the planning stage (the validator and reviewers check these):\n" + "\n".join(lines) + "\n\n"
 
 

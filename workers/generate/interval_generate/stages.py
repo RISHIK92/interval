@@ -112,6 +112,20 @@ def validate(w: Work, sources: list[dict] | None = None) -> list[dict]:
                 issues.append({"path": "sources", "message": f"source {s.get('url')} was not provided; cite only the given sources"})
         if not spec.get("sources"):
             issues.append({"path": "sources", "message": "cite the provided sources"})
+    cat = prompts.scene_catalog()
+    for bi, b in enumerate(spec.get("beats", [])):
+        v = b.get("visual") or {}
+        if v.get("kind") != "geometry":
+            continue
+        sc = cat.get(v.get("scene"))
+        if sc is None:
+            issues.append({"path": f"beats/{bi}/visual/scene", "message": f"unknown Manim scene {v.get('scene')!r}; use one of {sorted(cat)} or a non-geometry visual"})
+            continue
+        for k, val in (v.get("params") or {}).items():
+            if k not in sc["params"]:
+                issues.append({"path": f"beats/{bi}/visual/params/{k}", "message": f"{v['scene']} has no param {k!r}; allowed: {sorted(sc['params'])}"})
+            elif not (isinstance(val, (int, float)) or (isinstance(val, str) and (val.startswith("{=") or re.fullmatch(r"-?\d+(\.\d+)?", val)))):
+                issues.append({"path": f"beats/{bi}/visual/params/{k}", "message": f"param {k} must be a number ({sc['params'][k]['means']}), got {val!r}"})
     if not any(i["path"] != "sources" for i in issues):
         # json-schema clean: now the full zod rules + personalize of every scenario x level.
         issues += _node("validate.ts", str(w.spec_path))["issues"]
@@ -220,11 +234,8 @@ def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict
             for s2 in [sl] + (concepts.get(sl, {}).get("prerequisites", []) or []):
                 if s2 in concepts: cand[s2] = concepts[s2]["name"]
     scenes = prompts.scenes_available()
-    scene_doc = {}
-    for n in scenes:
-        f = REPO / "workers/manim/interval_manim/scenes"
-        doc = next((m.group(1).strip().split("\n\n")[0].replace("\n", " ") for p in f.glob("*.py") if (m := re.match(r'"""(.*?)"""', p.read_text(), re.S)) and n.lower().replace("_", "") in p.stem.replace("_", "")), n)
-        scene_doc[n] = doc[:200]
+    cat = prompts.scene_catalog()
+    scene_doc = {n: f"An animated {n} scene, for {cat[n]['for']}" for n in scenes}
 
     q: dict[str, dict] = {}
     for t in short:
@@ -444,7 +455,16 @@ def geometry(w: Work) -> dict:
         if g["scene"] not in scenes:
             raise RuntimeError(f"beat {g['beat']} needs Manim scene {g['scene']!r}, which does not exist (available: {sorted(scenes)}); write the scene in workers/manim or redraft without geometry")
         out = w.root / "assets" / f"{g['beat']}.clip.json"
-        params = {k: _num(v) for k, v in g["params"].items()}
+        spec_ps = prompts.scene_catalog()[g["scene"]]["params"]
+        params, dropped = {}, []
+        for k, v in g["params"].items():  # last guard: the validator should have caught these
+            n = _num(v)
+            if k in spec_ps and isinstance(n, (int, float)):
+                params[k] = n
+            else:
+                dropped.append(k)
+        if dropped:
+            w.results.setdefault("geometry_warnings", []).append(f"{g['beat']}: dropped params {dropped}, scene defaults used")
         r = subprocess.run([str(MANIM_PY), "-m", "interval_manim", "export", g["scene"], "--params", json.dumps(params), "--out", str(out)], cwd=REPO / "workers/manim", capture_output=True, text=True, timeout=600)
         if r.returncode != 0:
             raise RuntimeError(f"manim export failed for {g['beat']}: {r.stderr[-500:]}")
@@ -642,6 +662,9 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
     except RuntimeError as e:
         w.save(status="failed", status_reasons=reasons + [str(e)])
         return manifest(w)
+    if w.results.get("geometry_warnings"):  # a clip drawn with defaults may not match the narration
+        status = "needs_review"
+        reasons += [f"geometry: {x}" for x in w.results["geometry_warnings"]]
     voice_stage(w, tts)
     if skip_render:
         w.save(render={"status": "skipped", "reason": "--skip-render"})

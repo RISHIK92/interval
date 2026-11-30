@@ -1,0 +1,27 @@
+{
+  "_doc": "Every Manim scene the explainer pipeline may use, with its params (numbers only). The drafting prompt, the validator and the geometry stage read this. Keep in step with each scene's __init__.",
+  "HashRing": {"for": "consistent hashing, hash rings, sharding by hash", "params": {
+    "nodes": {"type": "int", "min": 2, "max": 12, "default": 5, "means": "nodes on the ring"},
+    "keys": {"type": "int", "min": 1, "max": 40, "default": 12, "means": "keys placed on the ring"},
+    "highlight": {"type": "int", "min": 0, "max": 11, "default": 2, "means": "index of the node that leaves (0-based)"}}},
+  "QueueingCurve": {"for": "queueing, utilisation vs latency, capacity planning, load shedding", "params": {
+    "service_ms": {"type": "number", "min": 1, "max": 5000, "default": 20, "means": "service time per request in ms"},
+    "cap": {"type": "number", "min": 2, "max": 100, "default": 20, "means": "y-axis cap as a multiple of service time"}}},
+  "QuorumOverlap": {"for": "quorums, replication, R+W>N, consistency levels", "params": {
+    "n": {"type": "int", "min": 3, "max": 9, "default": 5, "means": "replicas"},
+    "r": {"type": "int", "min": 1, "max": 9, "default": 3, "means": "read quorum"},
+    "w": {"type": "int", "min": 1, "max": 9, "default": 3, "means": "write quorum"}}},
+  "BTreeSplit": {"for": "B-trees, B+ trees, database indexes, page splits", "params": {
+    "max_keys": {"type": "int", "min": 2, "max": 4, "default": 3, "means": "keys per node before it splits"},
+    "inserts": {"type": "int", "min": 4, "max": 14, "default": 10, "means": "keys inserted"}}},
+  "LatencyDistribution": {"for": "tail latency, percentiles, p50/p99, SLOs", "params": {
+    "median_ms": {"type": "number", "min": 1, "max": 10000, "default": 80, "means": "median latency in ms"},
+    "spread": {"type": "number", "min": 0.05, "max": 1.5, "default": 0.4, "means": "log-normal spread"},
+    "slow_pct": {"type": "number", "min": 0, "max": 30, "default": 4, "means": "percent of slow requests"},
+    "slow_mult": {"type": "number", "min": 1, "max": 50, "default": 6, "means": "slow requests are this many times slower"}}},
+  "BackoffJitter": {"for": "retries, exponential backoff, jitter, thundering herd", "params": {
+    "clients": {"type": "int", "min": 2, "max": 8, "default": 6, "means": "clients retrying"},
+    "base_ms": {"type": "number", "min": 1, "max": 10000, "default": 100, "means": "first backoff in ms"},
+    "retries": {"type": "int", "min": 2, "max": 7, "default": 5, "means": "retries per client"},
+    "jitter": {"type": "number", "min": 0.05, "max": 1, "default": 0.5, "means": "jitter fraction"}}}
+}
