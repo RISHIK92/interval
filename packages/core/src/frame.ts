@@ -1,0 +1,685 @@
+import type { DisplayList, Node } from "./display";
+import type { GeometryClip, Resolved, ResolvedBeat, Timing } from "./resolved";
+import type { Role, Visual } from "./spec";
+import { arrowKey, centre, diagramBox, edgePoint, icon, iconArea, shapeBox, type Box, type Shape, type ShapeState } from "./layout";
+import { palette, type Palette } from "./palette";
+import { rArrow, rCross, rEllipse, rLine, rRect, rTick, seedOf, toNodes } from "./sketch";
+import { fit, LETTER_SPACING, LINE_HEIGHT, measure, type Font, type Weight } from "./text";
+
+// frame(): everything on screen at time t, as a display list. A pure function of its
+// inputs (no clock, no randomness, no DOM), so every renderer draws the same picture.
+
+export type FrameOpts = { width?: number; height?: number; clips?: Record<string, GeometryClip> };
+
+const FADE = 0.33; // s, each beat fades out over its last third of a second
+const DRAW = 0.5; // s, a stroke's draw-on
+const WIPE = 0.5; // s, a text line's left-to-right wipe
+const HOP = 0.55; // s, a flow dot's time per hop
+const CAPTION_WORDS = 7;
+
+type DiagramVisual = Extract<Visual, { kind: "diagram" }>;
+type Step = DiagramVisual["steps"][number];
+type Flow = NonNullable<Step["flows"]>[number];
+type BeatTiming = Timing["beats"][number];
+
+type Ctx = {
+  W: number;
+  H: number;
+  t: number; // absolute seconds
+  pal: Palette;
+  rm: boolean; // reduced motion
+  beat: ResolvedBeat;
+  bt: BeatTiming;
+  clips: Record<string, GeometryClip>;
+  sx: number; // horizontal scale against the 1080 reference
+  sy: number;
+};
+
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const easeOut = (x: number) => 1 - (1 - x) * (1 - x);
+const easeInOut = (x: number) => -(Math.cos(Math.PI * x) - 1) / 2;
+const r1 = (x: number) => Math.round(x * 10) / 10;
+
+// 0..1 progress of an animation starting at t0 (seconds); reduced motion snaps to 1.
+function prog(c: Ctx, t0: number, dur: number): number {
+  if (c.t < t0) return 0;
+  if (c.rm) return 1;
+  return easeOut(clamp01((c.t - t0) / dur));
+}
+
+// When a beat's word starts (absolute seconds); past the end: the last word.
+function wordTime(bt: BeatTiming, at: number): number {
+  if (bt.words.length === 0) return bt.start;
+  const w = bt.words[Math.min(at, bt.words.length - 1)];
+  return w === undefined ? bt.start : w.start;
+}
+
+// The word being spoken at t (-1 before the first).
+function currentWord(bt: BeatTiming, t: number): number {
+  let cur = -1;
+  bt.words.forEach((w, i) => {
+    if (w.start <= t) cur = i;
+  });
+  return cur;
+}
+
+const roleColor = (p: Palette, r: Role) => p[r];
+
+function text(
+  c: Ctx,
+  s: string,
+  x: number,
+  y: number,
+  o: { size: number; font?: Font; weight?: Weight; color?: string; anchor?: "start" | "middle"; reveal?: number; opacity?: number },
+): Node {
+  const font = o.font ?? "sans";
+  const n: Node = {
+    t: "text",
+    x: r1(x),
+    y: r1(y),
+    text: s,
+    size: o.size,
+    weight: o.weight ?? 400,
+    font,
+    color: o.color ?? c.pal.ink,
+    anchor: o.anchor ?? "start",
+  };
+  if (o.reveal !== undefined && o.reveal < 1) n.reveal = r1(o.reveal * 100) / 100;
+  if (o.opacity !== undefined && o.opacity < 1) n.opacity = Math.round(o.opacity * 100) / 100;
+  if (LETTER_SPACING[font] !== 0) n.letterSpacing = LETTER_SPACING[font];
+  return n;
+}
+
+// A wrapped block of text, top at y; returns nodes and the y under it.
+function block(
+  c: Ctx,
+  s: string,
+  x: number,
+  y: number,
+  maxW: number,
+  o: { size: number; font?: Font; weight?: Weight; color?: string; anchor?: "start" | "middle"; t0: number; maxLines?: number },
+): { nodes: Node[]; bottom: number } {
+  const font = o.font ?? "sans";
+  const weight = o.weight ?? 400;
+  const f = fit(s, maxW, o.size, font, weight, o.maxLines ?? 3);
+  const lh = f.size * LINE_HEIGHT;
+  const nodes: Node[] = [];
+  f.lines.forEach((line, i) => {
+    const t0 = o.t0 + i * WIPE * 0.6;
+    const rv = prog(c, t0, WIPE);
+    if (rv <= 0) return;
+    nodes.push(text(c, line, x, y + f.size * 0.9 + i * lh, { ...o, size: f.size, font, weight, reveal: rv }));
+  });
+  return { nodes, bottom: y + f.lines.length * lh };
+}
+
+const SIZES = { xl: 150, l: 92, m: 60, s: 44 } as const;
+
+// ---- header ----
+function header(c: Ctx): Node[] {
+  const h = c.beat.header;
+  if (h === undefined) return [];
+  const t0 = c.bt.start;
+  const x = 80 * c.sx;
+  const out: Node[] = [];
+  if (h.tag !== "") out.push(text(c, h.tag, x, 150 * c.sy, { size: 34, font: "mono", color: c.pal.familyLine, reveal: prog(c, t0, WIPE) }));
+  const f = fit(h.title, c.W - 2 * x, 84, "sans", 700, 1, 48);
+  const title = f.lines[0] ?? "";
+  const rv = prog(c, t0 + 0.13, WIPE);
+  if (rv > 0) out.push(text(c, title, x, 250 * c.sy, { size: f.size, weight: 700, reveal: rv }));
+  const w = Math.min(measure(title, f.size, "sans", 700), c.W - 2 * x);
+  const ul = rLine(`ul:${h.title}`, x - 4, 278 * c.sy, x + w, 272 * c.sy, { stroke: c.pal.familyLeft, strokeWidth: 4 });
+  out.push(...toNodes(ul, prog(c, t0 + 0.45, 0.4)));
+  return out;
+}
+
+// ---- hook ----
+function hook(c: Ctx, v: Extract<Visual, { kind: "hook" }>): Node[] {
+  const maxW = c.W - 160 * c.sx;
+  const fitted = v.lines.map((l) => {
+    const weight: Weight = l.font === "hand" || l.size === "m" || l.size === "s" ? 400 : 700;
+    return { l, weight, ...fit(l.text, maxW, SIZES[l.size], l.font, weight, 2) };
+  });
+  const gap = 40;
+  const total = fitted.reduce((a, f) => a + f.lines.length * f.size * LINE_HEIGHT, 0) + gap * (fitted.length - 1);
+  const top = c.beat.header ? 420 * c.sy : 0;
+  let y = Math.max(top, (c.H * 0.47) - total / 2);
+  const out: Node[] = [];
+  const cx = c.W / 2;
+  fitted.forEach((f, i) => {
+    const t0 = wordTime(c.bt, f.l.at);
+    const lh = f.size * LINE_HEIGHT;
+    const y0 = y;
+    f.lines.forEach((line, j) => {
+      const rv = prog(c, t0 + j * 0.3, WIPE);
+      if (rv > 0)
+        out.push(text(c, line, cx, y + f.size * 0.9 + j * lh, { size: f.size, font: f.l.font, weight: f.weight, color: roleColor(c.pal, f.l.color), anchor: "middle", reveal: rv }));
+    });
+    y += f.lines.length * lh + gap;
+    if (v.circle === i) {
+      const wMax = Math.max(...f.lines.map((s) => measure(s, f.size, f.l.font, f.weight)));
+      const h = f.lines.length * lh;
+      const el = rEllipse(`hook:${f.l.text}`, cx, y0 + h / 2, Math.min(c.W - 40, wMax + 120), h + 70, { stroke: c.pal.live, strokeWidth: 4 });
+      out.push(...toNodes(el, prog(c, t0 + 0.7, 0.55)));
+    }
+  });
+  return out;
+}
+
+// ---- diagram ----
+type DState = {
+  shown: Map<string, number>; // id → time shown
+  highlight: Set<string>;
+  state: Map<string, ShapeState>;
+  labels: Map<string, { text: string; color: Role; at: number }>;
+  meters: Map<string, { value: number; at: number }>;
+  crosses: Map<string, number>;
+  at: Map<string, { col: number; row: number }>;
+  flows: { flow: Flow; start: number; end: number }[];
+  pulses: { p: NonNullable<Step["pulse"]>[number]; start: number }[];
+};
+
+// The steps up to time t, cumulatively (as the diagrams timeline's frames()).
+export function diagramState(v: DiagramVisual, bt: BeatTiming, t: number): DState {
+  const s: DState = { shown: new Map(), highlight: new Set(), state: new Map(), labels: new Map(), meters: new Map(), crosses: new Map(), at: new Map(), flows: [], pulses: [] };
+  const end = bt.start + bt.duration;
+  for (const step of v.steps) {
+    const st = wordTime(bt, step.at);
+    if (st > t) break;
+    for (const id of step.show ?? []) if (!s.shown.has(id)) s.shown.set(id, st);
+    for (const id of step.hide ?? []) s.shown.delete(id);
+    s.highlight = new Set(step.highlight ?? []); // a highlight lasts its own step
+    for (const x of step.state ?? []) s.state.set(x.id, x.state);
+    for (const x of step.label ?? []) s.labels.set(x.id, { text: x.text, color: x.color, at: st });
+    for (const x of step.meter ?? []) s.meters.set(x.id, { value: clamp01(Number.parseFloat(x.value) || 0), at: st });
+    for (const id of step.cross ?? []) if (!s.crosses.has(id)) s.crosses.set(id, st);
+    // `move` is not in spec v2's Step yet; honoured if present (timeline.ts has it).
+    const move = (step as { move?: { id: string; to: { col: number; row: number } }[] }).move;
+    for (const m of move ?? []) s.at.set(m.id, m.to);
+    for (const id of step.stop ?? []) for (const f of s.flows) if (f.flow.id === id && f.end > st) f.end = st;
+    for (const f of step.flows ?? []) s.flows.push({ flow: f, start: st, end: f.until !== undefined ? Math.min(end, wordTime(bt, f.until)) : end });
+    for (const p of step.pulse ?? []) s.pulses.push({ p, start: st });
+  }
+  return s;
+}
+
+// A shape's state at a given time (for dots spawned earlier).
+function stateAt(v: DiagramVisual, bt: BeatTiming, id: string, time: number): ShapeState {
+  let cur: ShapeState = "ok";
+  for (const step of v.steps) {
+    if (wordTime(bt, step.at) > time) break;
+    for (const x of step.state ?? []) if (x.id === id) cur = x.state;
+  }
+  return cur;
+}
+
+export type Dot = { k: number; spawn: number; hops: string[] };
+
+// The dots of one flow spawned in [from, to): seeded pick, round-robin skipping dead targets.
+export function flowDots(v: DiagramVisual, bt: BeatTiming, f: { flow: Flow; start: number; end: number }, from: number, to: number): Dot[] {
+  const rate = Number.parseFloat(f.flow.rate);
+  if (!(rate > 0)) return [];
+  const out: Dot[] = [];
+  const k0 = Math.max(0, Math.ceil((from - f.start) * rate - 1e-9));
+  const last = Math.min(to, f.end);
+  let rr = 0;
+  // Round-robin counts every dot before k0 too, so a dot's target never changes as t moves.
+  for (let k = 0; ; k++) {
+    const spawn = f.start + k / rate;
+    if (spawn >= last) break;
+    let hops = [...f.flow.path];
+    if (f.flow.from !== undefined && f.flow.from.length > 0) hops[0] = f.flow.from[k % f.flow.from.length] ?? hops[0]!;
+    if (f.flow.pick !== undefined && f.flow.targets !== undefined && f.flow.targets.length > 0) {
+      const alive = f.flow.targets.filter((id) => stateAt(v, bt, id, spawn) !== "dead");
+      if (alive.length === 0) continue;
+      const pick = f.flow.pick === "round-robin" ? alive[rr % alive.length]! : alive[seedOf(f.flow.id, k) % alive.length]!;
+      rr += 1;
+      hops = [...hops.slice(0, -1), pick];
+    }
+    if (k >= k0) out.push({ k, spawn, hops });
+  }
+  return out;
+}
+
+function diagram(c: Ctx, v: DiagramVisual): Node[] {
+  const box = diagramBox(c.W, c.H);
+  const s = diagramState(v, c.bt, c.t);
+  const p = c.pal;
+  const shapes = new Map(v.diagram.shapes.map((sh) => [sh.id, sh]));
+  const boxOf = (sh: Shape) => shapeBox(box, sh, s.at.get(sh.id) ?? sh.at);
+  const centreOf = (id: string): [number, number] | undefined => {
+    const sh = shapes.get(id);
+    return sh === undefined ? undefined : centre(boxOf(sh));
+  };
+  const out: Node[] = [];
+  const drawAt = (t0: number) => prog(c, t0, DRAW);
+
+  // Groups behind everything.
+  const ordered = [...v.diagram.shapes].sort((a, b) => (a.kind === "group" ? 0 : 1) - (b.kind === "group" ? 0 : 1));
+  // Arrows.
+  for (const a of v.diagram.arrows) {
+    const key = arrowKey(a);
+    const t0 = s.shown.get(key);
+    const fa = shapes.get(a.from);
+    const ta = shapes.get(a.to);
+    if (t0 === undefined || fa === undefined || ta === undefined) continue;
+    const fb = boxOf(fa);
+    const tb = boxOf(ta);
+    const [x1, y1] = edgePoint(fb, ...centre(tb));
+    const [x2, y2] = edgePoint(tb, ...centre(fb));
+    const lit = s.highlight.has(key);
+    const dead = s.state.get(a.to) === "dead";
+    const paths = rArrow(`a:${key}`, x1, y1, x2, y2, {
+      stroke: lit ? p.familyLeft : dead ? p.faint : p.muted,
+      strokeWidth: lit ? 4 : 2.5,
+      roughness: 0.8,
+      dash: a.style === "dashed" || dead ? [10, 10] : undefined,
+    });
+    out.push(...toNodes(paths, drawAt(t0)));
+    if (a.label !== undefined) {
+      const rv = prog(c, t0 + 0.3, WIPE);
+      if (rv > 0) out.push(text(c, a.label, (x1 + x2) / 2 + 10, (y1 + y2) / 2 - 8, { size: 28, font: "hand", color: p.muted, reveal: rv }));
+    }
+  }
+  // Shapes.
+  for (const sh of ordered) {
+    const t0 = s.shown.get(sh.id);
+    if (t0 === undefined) continue;
+    const b = boxOf(sh);
+    const st = s.state.get(sh.id) ?? "ok";
+    const lit = s.highlight.has(sh.id);
+    const ia = iconArea(b, sh.kind);
+    const op = st === "dead" ? 0.45 : 1;
+    const led = st === "dead" ? p.faint : st === "hot" ? p.live : p.go;
+    const paths = icon(sh.kind, ia.icon, `s:${sh.id}:${sh.kind}`, { ink: p.ink, paper: p.paper, tint: p.familyTint, accent: p.familyLeft, led, faint: p.faint }, lit);
+    out.push(...toNodes(paths, drawAt(t0), op));
+    const rv = prog(c, t0 + 0.25, WIPE);
+    if (rv > 0) {
+      const isNote = sh.kind === "note";
+      const isGroup = sh.kind === "group";
+      const f = fit(sh.label, b.w - 8, isNote ? 32 : 28, isNote ? "hand" : "sans", isGroup || isNote ? 400 : 700, isNote ? 3 : 1, 14);
+      f.lines.forEach((line, i) =>
+        out.push(
+          text(c, line, isGroup ? b.x + 12 : b.x + b.w / 2, (isNote ? b.y + f.size : ia.labelY) + i * f.size * LINE_HEIGHT, {
+            size: f.size,
+            font: isNote ? "hand" : isGroup ? "mono" : "sans",
+            weight: isGroup || isNote ? 400 : 700,
+            color: isGroup ? p.muted : lit ? p.familyLine : p.ink,
+            anchor: isGroup ? "start" : "middle",
+            reveal: rv,
+            opacity: op,
+          }),
+        ),
+      );
+    }
+  }
+  // Meters, labels and crosses over shapes.
+  for (const [id, m] of s.meters) {
+    const sh = shapes.get(id);
+    if (sh === undefined || !s.shown.has(id)) continue;
+    const b = boxOf(sh);
+    const y = Math.min(b.y + b.h + 8, c.H - 30);
+    const w = b.w;
+    const fill = m.value > 0.95 ? p.live : m.value > 0.6 ? p.familyLeft : p.go;
+    out.push(...toNodes(rRect(`m:${id}`, b.x, y, w, 22, { stroke: p.ink, strokeWidth: 2.5 }), drawAt(m.at)));
+    if (m.value > 0)
+      out.push(...toNodes(rRect(`mf:${id}:${m.value}`, b.x + 2, y + 2, Math.max(4, (w - 4) * m.value), 18, { fill, fillStyle: "hachure", stroke: "none", hachureGap: 7, fillWeight: 3 }), drawAt(m.at)));
+  }
+  for (const [id, l] of s.labels) {
+    const sh = shapes.get(id);
+    if (sh === undefined || !s.shown.has(id)) continue;
+    const b = boxOf(sh);
+    const y = b.y + b.h + (s.meters.has(id) ? 64 : 34);
+    const f = fit(l.text, Math.max(b.w + 40, 160), 26, "mono", 400, 1, 14);
+    const cx = Math.min(Math.max(b.x + b.w / 2, measure(f.lines[0] ?? "", f.size, "mono") / 2 + 8), c.W - measure(f.lines[0] ?? "", f.size, "mono") / 2 - 8);
+    const rv = prog(c, l.at, WIPE);
+    if (rv > 0) out.push(text(c, f.lines[0] ?? "", cx, y, { size: f.size, font: "mono", color: roleColor(p, l.color), anchor: "middle", reveal: rv }));
+  }
+  for (const [id, t0] of s.crosses) {
+    const sh = shapes.get(id);
+    if (sh === undefined) continue;
+    const b = boxOf(sh);
+    const [cx, cy] = centre(b);
+    out.push(...toNodes(rCross(`x:${id}`, cx, cy, Math.min(b.w, b.h) * 0.5, { stroke: p.live, strokeWidth: 7 }), prog(c, t0, 0.4)));
+  }
+  // Moving things: off with reduced motion.
+  if (!c.rm) {
+    for (const f of s.flows) {
+      const life = HOP * (f.flow.path.length - 1);
+      for (const d of flowDots(v, c.bt, f, c.t - life, c.t + 1e-9)) {
+        const pts = d.hops.map(centreOf);
+        if (pts.some((q) => q === undefined) || d.hops.some((id) => !s.shown.has(id))) continue;
+        const pos = along(pts as [number, number][], (c.t - d.spawn) / HOP);
+        if (pos === undefined) continue;
+        out.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
+      }
+    }
+    for (const pl of s.pulses) {
+      const n = Math.floor((c.t - pl.start) / pl.p.every);
+      for (let k = Math.max(0, n - 1); k <= n; k++) {
+        const t0 = pl.start + k * pl.p.every;
+        for (const to of pl.p.to) {
+          const a = centreOf(pl.p.from);
+          const b = centreOf(to);
+          if (a === undefined || b === undefined || !s.shown.has(pl.p.from) || !s.shown.has(to)) continue;
+          const dead = stateAt(v, c.bt, to, t0) === "dead";
+          const pos = along(dead ? [a, b] : [a, b, a], (c.t - t0) / (HOP * 0.9));
+          if (pos === undefined) continue;
+          out.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 7, paint: { fill: roleColor(p, pl.p.color), stroke: p.ink, strokeWidth: 1.5 } });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+// A point `u` hops along a polyline (undefined once past its end).
+function along(pts: [number, number][], u: number): [number, number] | undefined {
+  if (u < 0 || u >= pts.length - 1) return undefined;
+  const i = Math.floor(u);
+  const k = easeInOut(u - i);
+  const a = pts[i]!;
+  const b = pts[i + 1]!;
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+}
+
+// ---- math ----
+function math(c: Ctx, v: Extract<Visual, { kind: "math" }>): Node[] {
+  const x = 90 * c.sx;
+  let y = (c.beat.header ? 400 : 300) * c.sy;
+  const out: Node[] = [];
+  for (const l of v.lines) {
+    const size = Math.min(SIZES[l.size], 96);
+    const b = block(c, l.text, x, y, c.W - 2 * x, { size, font: l.font, weight: 400, color: roleColor(c.pal, l.color), t0: wordTime(c.bt, l.at), maxLines: 2 });
+    out.push(...b.nodes);
+    y = b.bottom + 30;
+  }
+  if (v.callout !== undefined) {
+    const t0 = wordTime(c.bt, v.callout.at);
+    const col = roleColor(c.pal, v.callout.color);
+    y += 30;
+    const f = fit(v.callout.text, c.W - 2 * x - 60, 60, "sans", 700, 2, 32);
+    const h = f.lines.length * f.size * LINE_HEIGHT + 60;
+    out.push(...toNodes(rRect(`co:${v.callout.text}`, x, y, c.W - 2 * x, h, { fill: col, fillStyle: "hachure", stroke: col, hachureGap: 14, fillWeight: 1.5 }), prog(c, t0, DRAW), 0.9));
+    f.lines.forEach((line, i) => {
+      const rv = prog(c, t0 + 0.25 + i * 0.3, WIPE);
+      if (rv > 0) out.push(text(c, line, c.W / 2, y + 30 + f.size * 0.9 + i * f.size * LINE_HEIGHT, { size: f.size, weight: 700, anchor: "middle", reveal: rv }));
+    });
+  }
+  return out;
+}
+
+// ---- cards ----
+function cards(c: Ctx, v: Extract<Visual, { kind: "cards" }>): Node[] {
+  const x = 80 * c.sx;
+  const w = c.W - 2 * x;
+  let y = (c.beat.header ? 380 : 300) * c.sy;
+  const out: Node[] = [];
+  const gap = 40;
+  const room = 1560 * c.sy - y - (v.footer?.length ?? 0) * 90;
+  const each = Math.min(240, (room - gap * (v.cards.length - 1)) / v.cards.length);
+  for (const card of v.cards) {
+    const t0 = wordTime(c.bt, card.at);
+    const col = roleColor(c.pal, card.color);
+    out.push(...toNodes(rRect(`card:${card.title}`, x, y, w, each, { stroke: col, strokeWidth: 4 }), prog(c, t0, DRAW)));
+    const tf = fit(card.title, w - 100, 64, "sans", 700, 1, 36);
+    const rv = prog(c, t0 + 0.2, WIPE);
+    if (rv > 0) out.push(text(c, tf.lines[0] ?? "", x + 50, y + 30 + tf.size * 0.9, { size: tf.size, weight: 700, color: col, reveal: rv }));
+    const bf = fit(card.body, w - 100, 42, "hand", 400, 2, 26);
+    bf.lines.forEach((line, i) => {
+      const r = prog(c, t0 + 0.45 + i * 0.3, WIPE);
+      if (r > 0 && 30 + tf.size * LINE_HEIGHT + (i + 1) * bf.size * LINE_HEIGHT < each)
+        out.push(text(c, line, x + 50, y + 40 + tf.size * LINE_HEIGHT + bf.size * 0.9 + i * bf.size * LINE_HEIGHT, { size: bf.size, font: "hand", color: c.pal.soft, reveal: r }));
+    });
+    y += each + gap;
+  }
+  for (const l of v.footer ?? []) {
+    const b = block(c, l.text, x + 10, y, w - 20, { size: Math.min(SIZES[l.size], 60), font: l.font, color: roleColor(c.pal, l.color), t0: wordTime(c.bt, l.at), maxLines: 1 });
+    out.push(...b.nodes);
+    y = b.bottom + 20;
+  }
+  return out;
+}
+
+// ---- checklist ----
+function checklist(c: Ctx, v: Extract<Visual, { kind: "checklist" }>): Node[] {
+  const out: Node[] = [];
+  const x = 100 * c.sx;
+  let y = (c.beat.header ? 420 : 340) * c.sy;
+  v.items.forEach((it) => {
+    const t0 = wordTime(c.bt, it.at);
+    out.push(...toNodes(rTick(`tick:${it.text}`, x, y + 10, 1, { stroke: c.pal.go, strokeWidth: 6 }), prog(c, t0, 0.3)));
+    const b = block(c, it.text, x + 90, y, c.W - x - 90 - 60 * c.sx, { size: 58, weight: 700, t0: t0 + 0.15, maxLines: 2 });
+    out.push(...b.nodes);
+    y = Math.max(b.bottom, y + 90) + 60;
+  });
+  return out;
+}
+
+// ---- geometry (Manim keyframes) ----
+function geometry(c: Ctx, v: Extract<Visual, { kind: "geometry" }>): Node[] {
+  const box = diagramBox(c.W, c.H);
+  const clip = c.clips[c.beat.id] ?? c.clips[v.scene];
+  if (clip === undefined || clip.frames.length === 0) {
+    return [
+      ...toNodes(rRect(`geo:${v.scene}`, box.x, box.y, box.w, box.h, { stroke: c.pal.faint, strokeWidth: 3, dash: [14, 12] })),
+      text(c, v.scene, c.W / 2, box.y + box.h / 2, { size: 48, font: "mono", color: c.pal.muted, anchor: "middle" }),
+    ];
+  }
+  const local = c.t - c.bt.start;
+  let kf = clip.frames[0]!;
+  for (const f of clip.frames) if (f.t <= local && f.t >= kf.t) kf = f;
+  const s = Math.min(box.w / clip.box.w, box.h / clip.box.h);
+  const ox = box.x + (box.w - clip.box.w * s) / 2;
+  const oy = box.y + (box.h - clip.box.h * s) / 2;
+  return kf.nodes.map((n) => place(n, s, ox, oy));
+}
+
+// Scale then translate a node (the display list's group has no scale).
+export function place(n: Node, s: number, ox: number, oy: number): Node {
+  const X = (x: number) => r1(x * s + ox);
+  const Y = (y: number) => r1(y * s + oy);
+  switch (n.t) {
+    case "path":
+      return { ...n, d: scalePath(n.d, s, ox, oy), paint: n.paint.strokeWidth !== undefined ? { ...n.paint, strokeWidth: r1(n.paint.strokeWidth * s) } : n.paint };
+    case "circle":
+      return { ...n, cx: X(n.cx), cy: Y(n.cy), r: r1(n.r * s), paint: n.paint.strokeWidth !== undefined ? { ...n.paint, strokeWidth: r1(n.paint.strokeWidth * s) } : n.paint };
+    case "text":
+      return { ...n, x: X(n.x), y: Y(n.y), size: r1(n.size * s) };
+    case "choice":
+      return { ...n, x: X(n.x), y: Y(n.y), w: r1(n.w * s), h: r1(n.h * s) };
+    case "group": {
+      const [tx, ty] = n.translate ?? [0, 0];
+      const g: Node = { t: "group", children: n.children.map((ch) => place(ch, s, ox + tx * s, oy + ty * s)) };
+      if (n.opacity !== undefined) g.opacity = n.opacity;
+      return g;
+    }
+  }
+}
+
+// Absolute SVG path commands scaled; relative ones scaled without the offset.
+export function scalePath(d: string, s: number, ox: number, oy: number): string {
+  const out: string[] = [];
+  const re = /([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)/g;
+  for (const m of d.matchAll(re)) {
+    const cmd = m[1]!;
+    const nums = (m[2]!.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? []).map(Number);
+    const abs = cmd === cmd.toUpperCase();
+    const U = cmd.toUpperCase();
+    const mapped = nums.map((v, i) => {
+      if (U === "H") return abs ? v * s + ox : v * s;
+      if (U === "V") return abs ? v * s + oy : v * s;
+      if (U === "A") {
+        const j = i % 7;
+        if (j === 2 || j === 3 || j === 4) return v; // rotation and flags
+        if (j === 5) return abs ? v * s + ox : v * s;
+        if (j === 6) return abs ? v * s + oy : v * s;
+        return v * s;
+      }
+      return abs ? (i % 2 === 0 ? v * s + ox : v * s + oy) : v * s;
+    });
+    out.push(cmd + mapped.map((v) => String(r1(v))).join(" "));
+  }
+  return out.join(" ");
+}
+
+// ---- predict ----
+function predict(c: Ctx, v: Extract<Visual, { kind: "predict" }>): { nodes: Node[]; pause: boolean } {
+  const out: Node[] = [];
+  const x = 80 * c.sx;
+  const w = c.W - 2 * x;
+  const q = block(c, v.question, x, (c.beat.header ? 400 : 320) * c.sy, w, { size: 72, weight: 700, t0: c.bt.start, maxLines: 3 });
+  out.push(...q.nodes);
+  const answered = c.t >= c.bt.start + c.bt.duration / 2;
+  let y = q.bottom + 60;
+  const h = 130;
+  v.options.forEach((opt, i) => {
+    const correct = i === v.answer;
+    const t0 = c.bt.start + 0.4 + i * 0.25;
+    const col = answered && correct ? c.pal.go : c.pal.ink;
+    out.push(...toNodes(rRect(`opt:${i}:${opt}`, x, y, w, h, { stroke: col, strokeWidth: answered && correct ? 5 : 3 }), prog(c, t0, DRAW), answered && !correct ? 0.4 : 1));
+    const f = fit(opt, w - 80, 52, "sans", 700, 1, 28);
+    const rv = prog(c, t0 + 0.15, WIPE);
+    if (rv > 0) out.push(text(c, f.lines[0] ?? "", x + 40, y + h / 2 + f.size * 0.35, { size: f.size, weight: 700, color: answered && correct ? c.pal.go : c.pal.ink, reveal: rv, opacity: answered && !correct ? 0.4 : 1 }));
+    out.push({ t: "choice", id: `${c.beat.id}:${i}`, x: r1(x), y: r1(y), w: r1(w), h, label: opt, correct });
+    y += h + 30;
+  });
+  if (answered) {
+    const t0 = c.bt.start + c.bt.duration / 2;
+    out.push(...block(c, v.explain, x, y + 30, w, { size: 48, font: "hand", color: c.pal.familyLine, t0, maxLines: 4 }).nodes);
+  }
+  return { nodes: out, pause: !answered };
+}
+
+// ---- recap card ----
+function recapCard(c: Ctx): Node[] {
+  const x = 80 * c.sx;
+  const w = c.W - 2 * x;
+  const y = 700 * c.sy;
+  const title = c.beat.header?.title ?? c.beat.teaches ?? "recap";
+  const body = c.beat.recap ?? c.beat.describe;
+  const tf = fit(title, w - 100, 64, "sans", 700, 1, 36);
+  const bf = fit(body, w - 100, 48, "hand", 400, 4, 28);
+  const h = 60 + 34 + 20 + tf.size * LINE_HEIGHT + bf.lines.length * bf.size * LINE_HEIGHT + 40;
+  const t0 = c.bt.start;
+  const out: Node[] = [...toNodes(rRect(`recap:${title}`, x, y, w, h, { fill: c.pal.familyTint, fillStyle: "solid", stroke: c.pal.familyLeft, strokeWidth: 4 }), prog(c, t0, DRAW))];
+  out.push(text(c, "recap", x + 50, y + 60, { size: 30, font: "mono", color: c.pal.familyLine, reveal: prog(c, t0 + 0.2, WIPE) }));
+  const rv = prog(c, t0 + 0.3, WIPE);
+  if (rv > 0) out.push(text(c, tf.lines[0] ?? "", x + 50, y + 94 + tf.size * 0.9, { size: tf.size, weight: 700, reveal: rv }));
+  bf.lines.forEach((line, i) => {
+    const r = prog(c, t0 + 0.6 + i * 0.3, WIPE);
+    if (r > 0) out.push(text(c, line, x + 50, y + 114 + tf.size * LINE_HEIGHT + bf.size * 0.9 + i * bf.size * LINE_HEIGHT, { size: bf.size, font: "hand", color: c.pal.soft, reveal: r }));
+  });
+  return out;
+}
+
+// ---- captions ----
+const NUMERIC = /\d/;
+
+// The narration chunk (about 7 words) holding the current word.
+export function captionChunk(words: string[], current: number): { from: number; to: number } {
+  if (words.length === 0) return { from: 0, to: 0 };
+  const i = Math.max(0, Math.min(current, words.length - 1));
+  const n = Math.ceil(words.length / CAPTION_WORDS);
+  const per = Math.ceil(words.length / n); // even chunks, no stub at the end
+  const from = Math.floor(i / per) * per;
+  return { from, to: Math.min(words.length, from + per) };
+}
+
+function captions(c: Ctx): Node[] {
+  const words = c.beat.words;
+  const cur = currentWord(c.bt, c.t);
+  if (cur < 0 || words.length === 0) return [];
+  const { from, to } = captionChunk(words, cur);
+  const chunk = words.slice(from, to);
+  const maxW = c.W - 120 * c.sx;
+  const f = fit(chunk.join(" "), maxW, 62, "sans", 700, 2, 36);
+  const t0 = wordTime(c.bt, from);
+  const o = c.rm ? 1 : clamp01((c.t - t0) / 0.23);
+  const lift = (1 - o) * 14;
+  const out: Node[] = [];
+  const space = measure(" ", f.size, "sans", 700);
+  let k = from;
+  f.lines.forEach((line, li) => {
+    const ws = line.split(" ");
+    const lw = measure(line, f.size, "sans", 700);
+    let x = c.W / 2 - lw / 2;
+    const y = 1660 * c.sy + f.size * 0.9 + li * f.size * LINE_HEIGHT + lift;
+    for (const w of ws) {
+      const isNum = NUMERIC.test(w);
+      const spoken = k <= cur;
+      out.push(text(c, w, x, y, { size: f.size, weight: 700, color: isNum ? c.pal.data : c.pal.ink, opacity: o * (spoken ? 1 : 0.55) }));
+      x += measure(w, f.size, "sans", 700) + space;
+      k += 1;
+    }
+  });
+  return out;
+}
+
+// ---- the frame ----
+function beatAt(timing: Timing, t: number): number {
+  let idx = 0;
+  timing.beats.forEach((b, i) => {
+    if (b.start <= t) idx = i;
+  });
+  return idx;
+}
+
+export function frame(resolved: Resolved, timing: Timing, t: number, opts: FrameOpts = {}): DisplayList {
+  const W = opts.width ?? 1080;
+  const H = opts.height ?? 1920;
+  const pal = palette(resolved.theme, resolved.family);
+  const list: DisplayList = { width: W, height: H, background: pal.paper, nodes: [] };
+  const bi = beatAt(timing, t);
+  const bt = timing.beats[bi];
+  const beat = bt === undefined ? undefined : resolved.beats.find((b) => b.id === bt.id);
+  if (bt === undefined || beat === undefined) return list;
+  const c: Ctx = { W, H, t, pal, rm: resolved.reducedMotion, beat, bt, clips: opts.clips ?? {}, sx: W / 1080, sy: H / 1920 };
+
+  const body: Node[] = [];
+  let pause = false;
+  if (beat.mode === "recap") body.push(...recapCard(c));
+  else {
+    body.push(...header(c));
+    const v = beat.visual;
+    switch (v.kind) {
+      case "hook":
+        body.push(...hook(c, v));
+        break;
+      case "diagram":
+        body.push(...diagram(c, v));
+        break;
+      case "math":
+        body.push(...math(c, v));
+        break;
+      case "cards":
+        body.push(...cards(c, v));
+        break;
+      case "checklist":
+        body.push(...checklist(c, v));
+        break;
+      case "geometry":
+        body.push(...geometry(c, v));
+        break;
+      case "predict": {
+        const p = predict(c, v);
+        body.push(...p.nodes);
+        pause = p.pause;
+        if (pause) list.pauseFor = { beat: beat.id, question: v.question };
+        break;
+      }
+    }
+  }
+  body.push(...captions(c));
+
+  const end = bt.start + bt.duration;
+  const fade = bi === timing.beats.length - 1 && t >= end ? 0 : clamp01((end - t) / FADE);
+  const group: Node = { t: "group", children: body };
+  if (fade < 1) group.opacity = Math.round(fade * 100) / 100;
+  // Progress bar along the top, in the family colour.
+  const pw = r1(W * clamp01(timing.total > 0 ? t / timing.total : 0));
+  list.nodes.push(group, { t: "path", d: `M0 0 H${pw} V8 H0 Z`, paint: { fill: pal.familyLeft, stroke: "none" } });
+  return list;
+}
+
+export type { Box };

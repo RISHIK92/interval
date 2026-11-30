@@ -65,6 +65,8 @@ const Step = z.strictObject({
   show: z.array(z.string().min(1).max(70)).max(32).optional(),
   hide: z.array(z.string().min(1).max(70)).max(32).optional(),
   highlight: z.array(z.string().min(1).max(70)).max(8).optional(),
+  // As in TTS-5's timeline: moves add up from step to step, on the same grid.
+  move: z.array(z.strictObject({ id: Id, to: z.strictObject({ col: z.number().int().min(0).max(23), row: z.number().int().min(0).max(15) }) })).max(8).optional(),
   state: z.array(z.strictObject({ id: Id, state: z.enum(["ok", "hot", "dead"]) })).max(12).optional(),
   label: z.array(z.strictObject({ id: Id, text: Text, color: Role.default("muted") })).max(12).optional(),
   meter: z.array(z.strictObject({ id: Id, value: Expr })).max(8).optional(), // 0..1 bar under the shape

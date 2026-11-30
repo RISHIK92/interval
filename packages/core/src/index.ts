@@ -4,3 +4,8 @@ export * from "./resolved";
 export * from "./expr";
 export * from "./personalize";
 export * from "./timing";
+export * from "./frame";
+export * from "./palette";
+export * from "./text";
+export * from "./sketch";
+export * from "./layout";
