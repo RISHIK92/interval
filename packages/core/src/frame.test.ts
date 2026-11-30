@@ -269,4 +269,16 @@ describe("wrap", () => {
     const s = "one two three four five six seven eight nine ten";
     expect(wrap(s, 300, 62, "sans", 700).join(" ")).toBe(s);
   });
+
+  // A visual whose first anchor is late would leave the beat blank under its header.
+  it("pulls a late first anchor to the beat start + 0.3s", () => {
+    const late = { ...R.beats[0]!, id: "late", visual: { kind: "cards" as const, cards: [{ title: "Late", body: "arrives late", color: "data" as const, at: 8 }] }, header: { tag: "x", title: "Late" } };
+    const r: Resolved = { ...R, beats: [{ ...late, narration: "a b c d e f g h i j", words: "a b c d e f g h i j".split(" ") }] };
+    const t = timingFor(r);
+    const has = (time: number) => [...walk(frame(r, t, time).nodes)].some((n) => n.t === "text" && n.text === "Late" && n.y > 380);
+    expect(wordAtT(t, 8)).toBeGreaterThan(1.2); // the raw anchor is late
+    expect(has(0.2)).toBe(false);
+    expect(has(1.0)).toBe(true);
+  });
 });
+const wordAtT = (t: Timing, i: number) => t.beats[0]!.words[i]!.start - t.beats[0]!.start;

@@ -360,12 +360,12 @@
                               "type": "object",
                               "properties": {
                                 "col": {
-                                  "type": "integer",
+                                  "type": "number",
                                   "minimum": 0,
                                   "maximum": 23
                                 },
                                 "row": {
-                                  "type": "integer",
+                                  "type": "number",
                                   "minimum": 0,
                                   "maximum": 15
                                 }
@@ -380,12 +380,12 @@
                               "type": "object",
                               "properties": {
                                 "cols": {
-                                  "type": "integer",
+                                  "type": "number",
                                   "minimum": 1,
                                   "maximum": 24
                                 },
                                 "rows": {
-                                  "type": "integer",
+                                  "type": "number",
                                   "minimum": 1,
                                   "maximum": 16
                                 }
@@ -393,6 +393,34 @@
                               "required": [
                                 "cols",
                                 "rows"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "repeat": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "max": {
+                                  "type": "integer",
+                                  "minimum": 2,
+                                  "maximum": 16
+                                },
+                                "dir": {
+                                  "default": "row",
+                                  "type": "string",
+                                  "enum": [
+                                    "row",
+                                    "column"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "count",
+                                "max"
                               ],
                               "additionalProperties": false
                             }
@@ -486,6 +514,44 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 70
+                          }
+                        },
+                        "move": {
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+                              },
+                              "to": {
+                                "type": "object",
+                                "properties": {
+                                  "col": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 23
+                                  },
+                                  "row": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 15
+                                  }
+                                },
+                                "required": [
+                                  "col",
+                                  "row"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "to"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "state": {

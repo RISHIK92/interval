@@ -1,4 +1,4 @@
-import type { Diagram } from "@interval/diagrams";
+import type { Diagram } from "./spec";
 import { rCircle, rEllipse, rLine, rPath, rRect, type Sketch } from "./sketch";
 
 // The shared 24×16 grid mapped to px inside the diagram box, and each kind's icon.

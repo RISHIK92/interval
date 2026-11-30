@@ -4,7 +4,7 @@
 // its narration), the generation rules (one predict beat, priority-1 beats, sources, no bare
 // numbers in text), and personalizes every scenario x level so expression errors surface.
 import { readFileSync } from "node:fs";
-import { Explainer, Learner, estimateTiming, personalize } from "../src/index.ts";
+import { DEFAULT_SIZE, Explainer, Learner, diagramIds, estimateTiming, personalize } from "../src/index.ts";
 
 type Issue = { path: string; message: string };
 const issues: Issue[] = [];
@@ -36,8 +36,10 @@ function main() {
       v.steps.forEach((s, i) => ats.push([`steps/${i}`, s.at]));
       const shown = new Set(v.steps.flatMap((s) => s.show ?? []));
       for (const a of v.diagram.arrows) if (!shown.has(`${a.from}->${a.to}`)) add(`${p}/visual`, `arrow ${a.from}->${a.to} is never shown by a step (steps.show must list "${a.from}->${a.to}")`);
-      for (const s of v.diagram.shapes) if (s.kind !== "group" && !shown.has(s.id)) add(`${p}/visual`, `shape ${s.id} is never shown by a step`);
-      const known = new Set([...v.diagram.shapes.map((s) => s.id), ...v.diagram.arrows.map((a) => `${a.from}->${a.to}`)]);
+      for (const s of v.diagram.shapes) if (s.kind !== "group" && !shown.has(s.id)) add(`${p}/visual`, `shape ${s.id} is never shown by a step${s.repeat ? ` (list the group id "${s.id}": it shows every copy)` : ""}`);
+      // A repeated shape may be named as a group ("s") or by copy ("s3"); so may an arrow's ends.
+      const copies = (id: string) => [id, ...[...diagramIds(v.diagram.shapes)].filter((x) => x.startsWith(id) && /^\d+$/.test(x.slice(id.length)))];
+      const known = new Set([...diagramIds(v.diagram.shapes), ...v.diagram.arrows.flatMap((a) => copies(a.from).flatMap((f) => copies(a.to).map((t) => `${f}->${t}`)))]);
       v.steps.forEach((s, i) => {
         for (const k of [...(s.show ?? []), ...(s.hide ?? []), ...(s.highlight ?? [])]) if (!known.has(k)) add(`${p}/visual/steps/${i}`, `unknown shape or arrow id "${k}"`);
       });
@@ -84,6 +86,19 @@ function main() {
           const learner = Learner.parse({ level, domain: sc.domain });
           const res = personalize(spec, learner);
           const t = estimateTiming(res);
+          // Repeated shapes: the expanded copies must not collide with other shapes in this scenario.
+          for (const b of res.beats) {
+            if (b.visual.kind !== "diagram") continue;
+            const solid = b.visual.diagram.shapes.filter((x) => x.kind !== "group");
+            const box = (x: (typeof solid)[number]) => ({ ...(x.size ?? DEFAULT_SIZE[x.kind]), ...x.at });
+            solid.forEach((x, i) =>
+              solid.slice(i + 1).forEach((y) => {
+                const a = box(x), c = box(y), e = 0.001;
+                if (a.col < c.col + c.cols - e && c.col < a.col + a.cols - e && a.row < c.row + c.rows - e && c.row < a.row + a.rows - e)
+                  add(`personalize(${sc.id},${level})/beats/${b.id}`, `shapes ${x.id} and ${y.id} overlap in scenario ${sc.id}; move shapes apart or shrink the repeated shape's size box`);
+              }),
+            );
+          }
           // Owner, 2026-11-30: longer is fine; only too short is a defect. Over 120s goes to
           // human review (stages.run), never a repair round.
           if (sc.domain === "general" && level === "core" && t.total < 35) add("(timing)", `core video is ${t.total.toFixed(0)}s; too short (at least 35s)`);
