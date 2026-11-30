@@ -1,0 +1,18 @@
+{
+  "name": "@interval/video-render-native",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@interval/video-core": "*" },
+  "peerDependencies": { "react": "*", "react-native-svg": "15.16.0" },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "@types/react-test-renderer": "19.1.0",
+    "react": "19.1.0",
+    "react-native-svg": "15.16.0",
+    "react-test-renderer": "19.1.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
