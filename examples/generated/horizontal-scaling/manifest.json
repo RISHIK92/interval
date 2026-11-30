@@ -1,0 +1,363 @@
+{
+  "concept": "horizontal-scaling",
+  "title": "Horizontal scaling",
+  "spec": "examples/generated/horizontal-scaling/spec.json",
+  "status": "failed",
+  "status_reasons": [
+    "manim export failed for ring-depth: derer=GeometryRenderer(ex), **({\"params\": params} if _takes_params(scene_cls) else {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rishikchowdarykaruturi/interval-video/workers/manim/interval_manim/scenes/hash_ring.py\", line 53, in __init__\n    self.highlight = int(p.get(\"highlight\", 2)) % self.n_nodes\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'new-node'\n"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Redis"
+        ],
+        "probabilities": {
+          "Redis": 0.922
+        }
+      }
+    ],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.998,
+      "gaming": 0.998,
+      "fintech": 0.99,
+      "social": 1.0,
+      "media": 0.995
+    },
+    "prerequisites": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.713
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.713
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.327
+      }
+    ],
+    "manim_scene": "HashRing",
+    "manim_probabilities": {
+      "HashRing": 0.626,
+      "none": 0.374
+    },
+    "questions": 23,
+    "cost_usd": 3.848e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 9,
+        "candidates": 9,
+        "kept": 3,
+        "dropped": 6
+      },
+      "system-design-primer": {
+        "sources": 2,
+        "raw_passages": 3,
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6,
+        "cost_usd": 3.03e-05
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "scale out",
+      "scaling out",
+      "scale horizontally",
+      "horizontally scalable",
+      "horizontal scalability"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability_testing",
+        "passages": 4
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.986,
+      "missing": "none",
+      "cost_usd": 1.422e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability_testing",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling",
+        "license": "CC BY 4.0 (System Design Primer, Donne Martin)",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling",
+        "license": "CC BY 4.0 (System Design Primer, Donne Martin)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 6,
+    "dropped_passages": 6,
+    "cost_usd": 4.5e-05,
+    "skip_reason": null
+  },
+  "further_reading": [
+    {
+      "title": "1.5+ million PDFs in 25 minutes",
+      "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+      "id": 31659
+    },
+    {
+      "title": "Capturing A Billion Emo(j)i-ons",
+      "url": "https://highscalability.com/capturing-a-billion-emo-j-i-ons/",
+      "id": 31607
+    },
+    {
+      "title": "Essential Non Functional Requirements",
+      "url": "https://newsletter.systemdesigncodex.com/p/essential-non-functional-requirements",
+      "id": 31598
+    }
+  ],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 7.754e-05,
+    "predict": {
+      "beat": "predict-sessions",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.002
+      }
+    },
+    "rights": {
+      "hook": 0.08,
+      "out-vs-up": 0.085,
+      "the-math": 0.013,
+      "clone-servers": 0.23,
+      "predict-sessions": 0.559,
+      "stateful-cost": 0.446,
+      "downstream": 0.082,
+      "ring-depth": 0.209,
+      "recap": 0.248
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat predict-sessions reproduces source wording closely (p=0.559)"
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 1515,
+        "tokens_out": 12,
+        "cost_usd": 3e-05
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 711,
+        "tokens_out": 2,
+        "cost_usd": 1.4e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 1924,
+        "tokens_out": 23,
+        "cost_usd": 3.8e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 9007,
+        "tokens_out": 2725,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 24062,
+        "tokens_out": 5514,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 4,
+        "tokens_in": 9128,
+        "tokens_out": 58,
+        "cost_usd": 0.000182
+      },
+      "claims-search": {
+        "calls": 6,
+        "tokens_in": 656,
+        "tokens_out": 599,
+        "cost_usd": 0.03125
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 12144,
+        "tokens_out": 2776,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 7676,
+        "tokens_out": 56,
+        "cost_usd": 0.000154
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 12270,
+        "tokens_out": 2785,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.031668
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 264,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 14,
+    "mean_score": 0.982,
+    "min_score": 0.815,
+    "overall_accuracy": 0.866,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": null,
+  "voice": null,
+  "render": null,
+  "video_seconds": 100.1
+}

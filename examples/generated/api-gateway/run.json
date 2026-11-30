@@ -1,0 +1,555 @@
+{
+  "further_reading": [
+    {
+      "title": "Top 13 Microservices Interview Questions Answered",
+      "url": "https://newsletter.systemdesign.one/p/microservices-interview-questions",
+      "id": 31602
+    },
+    {
+      "title": "DoorDash Cuts LLM Search Costs by 98% by Decoupling Retrieval from Reasoning",
+      "url": "https://www.infoq.com/news/2026/11/doordash-decoupled-search/",
+      "id": 31610
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 2,
+        "dropped": 2
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 17,
+        "candidates": 17,
+        "kept": 0,
+        "dropped": 17
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 0,
+        "dropped": 4
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 25,
+        "kept": 2,
+        "dropped": 23,
+        "cost_usd": 5.034e-05
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.206e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "API gateway",
+      "backend for frontend",
+      "backends for frontends"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/RAML_%28software%29",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/IBM_API_Management",
+        "passages": 3
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/API",
+        "passages": 5
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/46114185",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/39696368",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.042,
+      "missing": "tradeoff",
+      "cost_usd": 7.4e-06
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00554,
+      "citations": [
+        "https://www.ibm.com/think/topics/api-gateway",
+        "https://docs.cloud.google.com/api-gateway/docs",
+        "https://docs.aws.amazon.com/apigateway/",
+        "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
+        "https://www.mulesoft.com/api/security/what-is-api-gateway",
+        "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
+        "https://www.solo.io/topics/api-gateway",
+        "https://aws.amazon.com/blogs/architecture/using-api-gateway-as-a-single-entry-point-for-web-applications-and-api-microservices/",
+        "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
+        "https://www.wiz.io/academy/api-security/api-gateway",
+        "https://aws.amazon.com/documentation-overview/api-gateway/",
+        "https://www.paloaltonetworks.com/cyberpedia/what-is-api-gateway",
+        "https://www.back4app.com/glossary/api-gateway-architecture/",
+        "https://microservices.io/patterns/apigateway.html",
+        "https://quality.arc42.org/approaches/api-gateway"
+      ],
+      "urls_cited_not_returned": [
+        "https://docs.cloud.google.com/api-gateway/docs",
+        "https://docs.aws.amazon.com/apigateway/",
+        "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
+        "https://www.mulesoft.com/api/security/what-is-api-gateway",
+        "https://www.solo.io/topics/api-gateway",
+        "https://aws.amazon.com/blogs/architecture/using-api-gateway-as-a-single-entry-point-for-web-applications-and-api-microservices/",
+        "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
+        "https://www.wiz.io/academy/api-security/api-gateway"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/IBM_API_Management",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "search",
+        "url": "https://www.ibm.com/think/topics/api-gateway",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://microservices.io/patterns/apigateway.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://quality.arc42.org/approaches/api-gateway",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 6,
+    "dropped_passages": 23,
+    "cost_usd": 0.00561,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Auth frameworks",
+          "OpenAPI and Swagger",
+          "AWS CDK",
+          "Express",
+          "AWS SDKs",
+          "GraphQL",
+          "Fastify",
+          "FastAPI"
+        ],
+        "probabilities": {
+          "Auth frameworks": 0.968,
+          "OpenAPI and Swagger": 0.955,
+          "AWS CDK": 0.817,
+          "Express": 0.784,
+          "AWS SDKs": 0.732,
+          "GraphQL": 0.7,
+          "Fastify": 0.616,
+          "FastAPI": 0.612
+        }
+      }
+    ],
+    "tech_candidates": 18,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.991,
+      "gaming": 0.959,
+      "fintech": 0.998,
+      "social": 0.999,
+      "media": 0.986
+    },
+    "prerequisites": [
+      {
+        "slug": "reverse-proxy",
+        "name": "Reverse proxies",
+        "p": 0.754
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.898
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "reverse-proxy",
+        "name": "Reverse proxies",
+        "p": 0.754
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.898
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.073,
+      "none": 0.927
+    },
+    "questions": 26,
+    "cost_usd": 4.37e-05
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 282,
+    "issues": []
+  },
+  "video_seconds": 99,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.992,
+    "min_score": 0.932,
+    "overall_accuracy": 0.874,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "what-it-is#0",
+        "beat": "what-it-is",
+        "claim": "Think of a gateway as a layer of software that gives clients just one front door.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "what-it-is#1",
+        "beat": "what-it-is",
+        "claim": "Behind it sit many services, and the gateway handles how the two sides talk.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "cross-cutting#0",
+        "beat": "cross-cutting",
+        "claim": "Login checks and rate limits are shared concerns.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "cross-cutting#1",
+        "beat": "cross-cutting",
+        "claim": "Rather than rebuild them in every service, the gateway applies them once for all traffic, which puts policy in a single spot.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "predict-outage#0",
+        "beat": "predict-outage",
+        "claim": "One front door means everything depends on it.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "redundancy#0",
+        "beat": "redundancy",
+        "claim": "Since every call passes the same gate, one broken gate can stall the whole fleet.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "redundancy#1",
+        "beat": "redundancy",
+        "claim": "Keeping spare gateway copies is what prevents that.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "trade-offs#0",
+        "beat": "trade-offs",
+        "claim": "Putting everything in one place costs something.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "trade-offs#1",
+        "beat": "trade-offs",
+        "claim": "You gain a component you must build, ship and operate.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "trade-offs#2",
+        "beat": "trade-offs",
+        "claim": "And when routing cleverness grows inside it, the gateway turns into a spot everything couples to.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "metrics#0",
+        "beat": "metrics",
+        "claim": "Because it sees every call, the gateway can tally how much is used and which calls worked or did not, and those counts are kept for later analysis.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: one entry point in front of many services.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "But add redundant instances, and watch the extra hop and logic creep.",
+        "worked_example": false,
+        "score": 0.932
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://docs.axway.com/bundle/axway-open-docs/page/docs/apim_administration/apigtw_admin/apigw_ha/index.html"
+    ],
+    "log": [
+      {
+        "claim": "Before the next step, think it over.",
+        "cost_usd": 0.0052,
+        "supported": false,
+        "beat": "predict-outage"
+      },
+      {
+        "claim": "The one gateway instance stops answering.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://docs.axway.com/bundle/axway-open-docs/page/docs/apim_administration/apigtw_admin/apigw_ha/index.html",
+        "beat": "predict-outage"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 7.508e-05,
+    "predict": {
+      "beat": "predict-outage",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.027,
+      "what-it-is": 0.222,
+      "cross-cutting": 0.196,
+      "the-hop": 0.222,
+      "predict-outage": 0.016,
+      "redundancy": 0.022,
+      "trade-offs": 0.038,
+      "metrics": 0.081,
+      "recap": 0.06
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "what-it-is",
+    "cross-cutting",
+    "predict-outage",
+    "redundancy",
+    "trade-offs",
+    "metrics"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1406,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "df4d857734abc3f76b46ba8043eb315329a7adbe28b80b636eda9a8c589f880c",
+        "chars": 112,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "what-it-is",
+        "key": "4bf7d8ff1232106a3a8269c4fdac36c36f58f58ee694d45a38d89b9f7e98b29c",
+        "chars": 158,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "cross-cutting",
+        "key": "9a7939f6c254157826000fb7712a3c63ca5920eee08d356dc68b8d84fb133679",
+        "chars": 175,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-hop",
+        "key": "d8c11b6af77e6095b37bf5ae3dc414d1166d51f97390cddd4e359e6dc30cdda3",
+        "chars": 145,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-outage",
+        "key": "79563d34b673e046f84e40170407ebead4f53abf862dbf6db8a5ff85ecd93a80",
+        "chars": 155,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "redundancy",
+        "key": "5edf8b2d730ff832cedcb9390b5899b8f33af7ad8a89580ffe546d2d4bf9eac3",
+        "chars": 175,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "trade-offs",
+        "key": "01fa50ea766c99173ea53e5e3775ec34cdbcffa97a00b39a6a897e9cc4e2c8c0",
+        "chars": 201,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "metrics",
+        "key": "399345318dc9dc8250b1a825539293d0630e2932518149e9006286a7bd7d86a2",
+        "chars": 147,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "4f987b97edbaceff40892b25d8d1eac87e3c72555d0d7aaa91dec580750be2b3",
+        "chars": 138,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/api-gateway/api-gateway.mp4",
+    "video_seconds": 99,
+    "wall_seconds": 130.3,
+    "cpu_seconds": 116.0,
+    "cpu_per_video_minute": 70.3,
+    "bytes": 3461442
+  },
+  "status": "ready",
+  "status_reasons": []
+}

@@ -1,0 +1,654 @@
+{
+  "version": 2,
+  "concept": "dead-letter-queues",
+  "title": "Dead-letter queues",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "broker",
+      "kind": "tech",
+      "default": "RabbitMQ",
+      "options": [
+        "Amazon SQS",
+        "Kafka",
+        "RabbitMQ",
+        "NATS",
+        "BullMQ",
+        "Celery"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "messages": 100000,
+    "failRate": 0.02,
+    "retryLimit": 3,
+    "batch": 500
+  },
+  "derived": {
+    "dead": "round(messages*failRate)",
+    "good": "messages-dead",
+    "deadPairs": "dead/2",
+    "attempts": "messages*retryLimit",
+    "batches": "ceil(dead/batch)"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Background jobs",
+      "vars": {},
+      "words": {
+        "thing": "message",
+        "event": "a schema change"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Order processing",
+      "vars": {
+        "messages": 120000,
+        "failRate": 0.03
+      },
+      "words": {
+        "thing": "order event",
+        "event": "a new order system"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payment notifications",
+      "vars": {
+        "messages": 80000,
+        "failRate": 0.01
+      },
+      "words": {
+        "thing": "payment event",
+        "event": "a processor update"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed fanout",
+      "vars": {
+        "messages": 200000,
+        "failRate": 0.015
+      },
+      "words": {
+        "thing": "post event",
+        "event": "a feed change"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Transcode jobs",
+      "vars": {
+        "messages": 150000,
+        "failRate": 0.04
+      },
+      "words": {
+        "thing": "transcode job",
+        "event": "a format change"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "The message that fails"
+      },
+      "narration": "{project} processes {=messages|k} messages a day. Some cannot be delivered, no matter how often you retry. Where do those go?",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{=messages|k} messages a day",
+            "at": 3,
+            "size": "xl",
+            "color": "ink"
+          },
+          {
+            "text": "{=dead|k} keep failing",
+            "at": 9,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "Where do they go?",
+            "at": 14,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a small share of messages keeps failing and needs somewhere to go."
+    },
+    {
+      "id": "the-problem",
+      "priority": 1,
+      "teaches": "message-queues",
+      "recap": "A message queue lets a producer hand work to a consumer through a buffer, so the consumer can process it later at its own pace.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Poison messages"
+      },
+      "narration": "A consumer may receive a message it treats as invalid. Left in the queue, it blocks and retries. One bad {w:thing} can stall the rest.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=messages|k} messages \u00d7 {=retryLimit|int} tries",
+            "at": 3,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "= {=attempts|k} deliveries",
+            "at": 8,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=dead|k} of them will never succeed",
+            "at": 11,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "retries alone do not fix it",
+          "at": 15,
+          "color": "family"
+        }
+      },
+      "describe": "Invalid messages burn retries and never succeed, stalling the queue."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Size of the DLQ"
+      },
+      "narration": "With an illustrative failure rate of {=failRate|pct}, about {=dead|k} of {=messages|k} messages deserve a home elsewhere. That leaves {=good|k} delivered normally.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=failRate|pct} of {=messages|k}",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "= {=dead|k} for the DLQ",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=good|k} delivered normally",
+            "at": 14,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "routes them aside for analysis",
+          "at": 17,
+          "color": "family"
+        }
+      },
+      "describe": "Illustrative share of messages that ends up in the dead-letter queue."
+    },
+    {
+      "id": "the-dlq",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the fix",
+        "title": "A dead-letter queue"
+      },
+      "narration": "Think of a side parking lot for {w:thing}s the pipeline can't deliver or shouldn't. A {broker} rule can divert a rejected one there, so the main lane stays clear.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Failed messages move to a DLQ",
+          "shapes": [
+            {
+              "id": "prod",
+              "kind": "service",
+              "label": "producer",
+              "at": {
+                "col": 1,
+                "row": 1
+              }
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "main queue",
+              "at": {
+                "col": 7,
+                "row": 1
+              }
+            },
+            {
+              "id": "wk",
+              "kind": "service",
+              "label": "consumer",
+              "at": {
+                "col": 14,
+                "row": 1
+              }
+            },
+            {
+              "id": "dlq",
+              "kind": "queue",
+              "label": "dead-letter",
+              "at": {
+                "col": 14,
+                "row": 9
+              }
+            },
+            {
+              "id": "ops",
+              "kind": "service",
+              "label": "ops",
+              "at": {
+                "col": 14,
+                "row": 13
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "prod",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "wk"
+            },
+            {
+              "from": "wk",
+              "to": "dlq",
+              "label": "rejected",
+              "style": "dashed"
+            },
+            {
+              "from": "dlq",
+              "to": "ops",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "prod",
+              "q",
+              "wk",
+              "dlq",
+              "ops",
+              "prod->q",
+              "q->wk",
+              "wk->dlq",
+              "dlq->ops"
+            ],
+            "describe": "A producer feeds the main queue; the consumer rejects bad messages to a DLQ."
+          },
+          {
+            "at": 6,
+            "flows": [
+              {
+                "id": "work",
+                "path": [
+                  "prod",
+                  "q",
+                  "wk"
+                ],
+                "rate": "6"
+              }
+            ],
+            "describe": "Messages flow normally from producer through queue to consumer."
+          },
+          {
+            "at": 13,
+            "flows": [
+              {
+                "id": "work",
+                "path": [
+                  "prod",
+                  "q",
+                  "wk"
+                ],
+                "rate": "6"
+              },
+              {
+                "id": "bad",
+                "path": [
+                  "q",
+                  "wk",
+                  "dlq"
+                ],
+                "rate": "2",
+                "color": "go"
+              }
+            ],
+            "state": [
+              {
+                "id": "dlq",
+                "state": "hot"
+              }
+            ],
+            "describe": "A rejected message is routed to the dead-letter queue instead of retrying."
+          },
+          {
+            "at": 24,
+            "flows": [
+              {
+                "id": "work",
+                "path": [
+                  "prod",
+                  "q",
+                  "wk"
+                ],
+                "rate": "6"
+              },
+              {
+                "id": "bad",
+                "path": [
+                  "q",
+                  "wk",
+                  "dlq"
+                ],
+                "rate": "2",
+                "color": "go"
+              },
+              {
+                "id": "review",
+                "path": [
+                  "dlq",
+                  "ops"
+                ],
+                "rate": "2",
+                "color": "control"
+              }
+            ],
+            "label": [
+              {
+                "id": "dlq",
+                "text": "{=dead|k} messages",
+                "color": "data"
+              }
+            ],
+            "describe": "Ops can inspect the dead-letter queue for fault patterns."
+          }
+        ]
+      },
+      "describe": "Producer, queue, consumer, and a dead-letter queue that holds rejected messages for review."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "The main queue keeps receiving new messages while {=dead|k} sit in the DLQ. Does the DLQ touch throughput? What do you predict?",
+      "visual": {
+        "kind": "predict",
+        "question": "What does routing bad messages to a DLQ do for the main queue?",
+        "options": [
+          "Nothing; the bad messages keep blocking it",
+          "It keeps the bad messages out, so the queue keeps moving",
+          "It retries them more times than before",
+          "It delivers them to the consumer anyway"
+        ],
+        "answer": 1,
+        "explain": "The DLQ is a separate store, so the main queue no longer retries messages the consumer rejects.",
+        "concept": "fault-isolation"
+      },
+      "describe": "Predict the effect of a DLQ on the main queue."
+    },
+    {
+      "id": "consequence",
+      "priority": 2,
+      "emphasisFor": [
+        "fault-isolation"
+      ],
+      "extra": "Routing messages to a DLQ separates application-level faults from delivery failures, so you can analyse common fault patterns.",
+      "header": {
+        "tag": "06 \u00b7 consequence",
+        "title": "Analyse, don't retry"
+      },
+      "narration": "Pull the rejected ones out and {=good|k} keep moving, while {=dead|k} wait in the DLQ. That pile becomes evidence: you can spot which faults repeat and where the software misbehaves.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "{=good|k} clean",
+            "body": "The main queue keeps moving on valid messages.",
+            "color": "go",
+            "at": 4
+          },
+          {
+            "title": "{=dead|k} held",
+            "body": "Rejected messages are stored aside, not retried forever.",
+            "color": "data",
+            "at": 10
+          },
+          {
+            "title": "Fault patterns",
+            "body": "The DLQ shows which problems recur in the software.",
+            "color": "family",
+            "at": 19
+          }
+        ]
+      },
+      "describe": "Clean traffic continues while failed messages accumulate for analysis.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "operations",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 operations",
+        "title": "Monitoring and handling"
+      },
+      "narration": "Running a DLQ usually means watching it and alerting when it grows. Teams often add dedicated handlers that fix messages automatically, or someone repairs a copy by hand and sends it back through.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A DLQ gets monitored and handled",
+          "shapes": [
+            {
+              "id": "dlq",
+              "kind": "service",
+              "label": "dead-letter",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "mon",
+              "kind": "service",
+              "label": "monitor",
+              "at": {
+                "col": 9,
+                "row": 2
+              }
+            },
+            {
+              "id": "src",
+              "kind": "queue",
+              "label": "source queue",
+              "at": {
+                "col": 1,
+                "row": 13
+              }
+            },
+            {
+              "id": "h",
+              "kind": "service",
+              "label": "handler",
+              "at": {
+                "col": 9,
+                "row": 13
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "dlq",
+              "to": "mon",
+              "style": "dashed"
+            },
+            {
+              "from": "mon",
+              "to": "h",
+              "style": "dashed"
+            },
+            {
+              "from": "dlq",
+              "to": "h",
+              "label": "redrive",
+              "style": "dashed"
+            },
+            {
+              "from": "h",
+              "to": "src",
+              "label": "resubmit",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "dlq",
+              "mon",
+              "h",
+              "src",
+              "dlq->mon",
+              "mon->h",
+              "dlq->h",
+              "h->src"
+            ],
+            "describe": "A dead-letter queue watched by monitoring with a handler and the source queue."
+          },
+          {
+            "at": 5,
+            "pulse": [
+              {
+                "from": "mon",
+                "to": [
+                  "dlq"
+                ],
+                "color": "control",
+                "every": 2
+              }
+            ],
+            "describe": "Monitoring pings the DLQ size and alarms on it."
+          },
+          {
+            "at": 13,
+            "flows": [
+              {
+                "id": "move",
+                "path": [
+                  "dlq",
+                  "h",
+                  "src"
+                ],
+                "rate": "2",
+                "color": "control"
+              }
+            ],
+            "label": [
+              {
+                "id": "mon",
+                "text": "{=batches|int} batches",
+                "color": "muted"
+              }
+            ],
+            "describe": "A handler can redrive held messages, back to the source queue or elsewhere."
+          },
+          {
+            "at": 28,
+            "state": [
+              {
+                "id": "src",
+                "state": "ok"
+              }
+            ],
+            "describe": "Fixed messages return to the source queue."
+          }
+        ]
+      },
+      "describe": "Monitoring and alerting on a DLQ, with automated or manual handling of messages."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Dead-letter queues"
+      },
+      "narration": "To sum up: a DLQ is where messages land when delivery fails or is refused. Keep an eye on it, alert when it fills, and read it for repeating faults.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Bad messages go aside, not away",
+            "at": 4
+          },
+          {
+            "text": "Monitor and alert on the DLQ",
+            "at": 13
+          },
+          {
+            "text": "Its contents reveal fault patterns",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Dead letter queue",
+      "url": "https://en.wikipedia.org/wiki/Dead_letter_queue"
+    },
+    {
+      "title": "Stack Exchange: How can I automatically move messages off DLQ in Amazon SQS?",
+      "url": "https://stackoverflow.com/a/70207838"
+    },
+    {
+      "title": "Stack Exchange: Resubmitting a message from dead letter queue - Azure Service Bus",
+      "url": "https://stackoverflow.com/a/41801286"
+    }
+  ]
+}

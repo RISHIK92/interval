@@ -4,35 +4,35 @@
   "spec": "examples/generated/caching/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "factcheck (decisions) mean 0.651 (threshold 0.8), 10 weak claim(s)"
+    "factcheck (decisions) mean 0.949 (threshold 0.8), 1 weak claim(s)"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
       {
         "options": [
+          "Redis",
+          "In-process caches",
           "TanStack Query and SWR",
           "Express",
           "Fastify",
-          "Flask",
-          "HTTP clients",
-          "Next.js",
           "Hono and Koa",
-          "Gin"
+          "Flask",
+          "HTTP clients"
         ],
         "probabilities": {
-          "TanStack Query and SWR": 0.998,
-          "Express": 0.938,
-          "Fastify": 0.905,
-          "Flask": 0.894,
-          "HTTP clients": 0.893,
-          "Next.js": 0.863,
-          "Hono and Koa": 0.851,
-          "Gin": 0.808
+          "Redis": 0.999,
+          "In-process caches": 0.998,
+          "TanStack Query and SWR": 0.991,
+          "Express": 0.927,
+          "Fastify": 0.916,
+          "Hono and Koa": 0.864,
+          "Flask": 0.86,
+          "HTTP clients": 0.834
         }
       }
     ],
-    "tech_candidates": 13,
+    "tech_candidates": 15,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -41,63 +41,263 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 1.0,
+      "ecommerce": 0.999,
       "gaming": 0.996,
-      "fintech": 0.879,
+      "fintech": 0.949,
       "social": 1.0,
-      "media": 0.999
+      "media": 0.998
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "HashRing": 0.092,
-      "none": 0.908
+      "HashRing": 0.066,
+      "none": 0.934
     },
-    "questions": 19,
-    "cost_usd": 2.88e-05
+    "questions": 21,
+    "cost_usd": 6.94e-05
   },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 11,
+        "kept": 4,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 26,
+        "candidates": 16,
+        "kept": 14,
+        "dropped": 2
+      },
+      "system-design-primer": {
+        "sources": 4,
+        "raw_passages": 6,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 13,
+        "kept": 8,
+        "dropped": 5
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 3,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 9,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 22,
+        "dropped": 18,
+        "cost_usd": 0.00010546
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "cache hit",
+      "cache miss",
+      "cache hit rate",
+      "hit ratio"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cache_%28computing%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Inline_caching",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Pageview",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#client-caching",
+        "passages": 1
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#web-server-caching",
+        "passages": 1
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#database-caching",
+        "passages": 1
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#application-caching",
+        "passages": 3
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc3040.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc2756.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc2308.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/1139797",
+        "passages": 7
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/2194530",
+        "passages": 2
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.927,
+      "missing": "tradeoff",
+      "cost_usd": 3.364e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cache_%28computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Inline_caching",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Pageview",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 3
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 5
+      }
+    ],
+    "kept_passages": 22,
+    "dropped_passages": 18,
+    "cost_usd": 0.000139,
+    "skip_reason": null
+  },
+  "further_reading": [
+    {
+      "title": "DoorDash Cuts LLM Search Costs by 98% by Decoupling Retrieval from Reasoning",
+      "url": "https://www.infoq.com/news/2026/11/doordash-decoupled-search/",
+      "id": 31610
+    },
+    {
+      "title": "Session revocations at scale",
+      "url": "https://www.canva.dev/blog/engineering/session-revocations-at-scale/",
+      "id": 31656
+    }
+  ],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 5.934e-05,
+    "cost_usd": 0.00010412,
     "predict": {
-      "beat": "predict-ttl",
+      "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.996,
+      "top_probability": 0.999,
       "probabilities": {
-        "A": 0.003,
-        "B": 0.996,
+        "A": 0.001,
+        "B": 0.999,
         "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.022,
-      "what-cache": 0.25,
-      "the-math": 0.013,
-      "flow": 0.075,
-      "predict-ttl": 0.017,
-      "ttl": 0.213,
-      "time-saved": 0.015,
-      "recap": 0.104
+      "hook": 0.042,
+      "hit-or-miss": 0.034,
+      "the-math": 0.015,
+      "in-front": 0.062,
+      "predict": 0.034,
+      "freshness": 0.368,
+      "collapsing": 0.144,
+      "recap": 0.122
     },
-    "spec_changes": [
-      {
-        "beat": "ttl",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.733
-      }
-    ],
+    "spec_changes": [],
     "needs_review": false,
     "reasons": []
   },
@@ -106,12 +306,21 @@
     "draft": "DeepSeek-V4.1-Flash-1017",
     "repair": "DeepSeek-V4.1-Flash-1017",
     "factcheck": "perplexity/pplx-decider-v1.2",
-    "review": "perplexity/pplx-decider-v1.2"
+    "review": "perplexity/pplx-decider-v1.2",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
@@ -120,121 +329,98 @@
   },
   "cost_usd": {
     "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5273,
+        "tokens_out": 40,
+        "cost_usd": 0.000105
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1682,
+        "tokens_out": 2,
+        "cost_usd": 3.4e-05
+      },
       "plan": {
         "calls": 1,
-        "tokens_in": 1440,
-        "tokens_out": 19,
-        "cost_usd": 2.9e-05
+        "tokens_in": 3470,
+        "tokens_out": 21,
+        "cost_usd": 6.9e-05
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 8577,
-        "tokens_out": 2773,
+        "tokens_in": 10614,
+        "tokens_out": 2592,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 3,
-        "tokens_in": 34063,
-        "tokens_out": 7937,
+        "calls": 2,
+        "tokens_in": 27442,
+        "tokens_out": 5290,
         "cost_usd": 0.0
       },
       "factcheck": {
+        "calls": 4,
+        "tokens_in": 15696,
+        "tokens_out": 58,
+        "cost_usd": 0.000314
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 333,
+        "tokens_out": 362,
+        "cost_usd": 0.0157
+      },
+      "repair-claims": {
         "calls": 1,
-        "tokens_in": 2101,
-        "tokens_out": 20,
-        "cost_usd": 4.2e-05
+        "tokens_in": 13428,
+        "tokens_out": 2723,
+        "cost_usd": 0.0
       },
       "review": {
-        "calls": 2,
-        "tokens_in": 2967,
-        "tokens_out": 25,
-        "cost_usd": 6e-05
+        "calls": 4,
+        "tokens_in": 10331,
+        "tokens_out": 50,
+        "cost_usd": 0.000207
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 13537,
+        "tokens_out": 2766,
+        "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000131
+    "total": 0.016429
   },
-  "repair_rounds": 3,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 264,
+    "frames": 282,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 19,
-    "mean_score": 0.651,
-    "min_score": 0.06,
-    "overall_accuracy": 0.558,
+    "claims": 15,
+    "mean_score": 0.949,
+    "min_score": 0.691,
+    "overall_accuracy": 0.846,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
     "weak_claims": [
       {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "your app keeps serving the same pages.",
-        "score": 0.695
-      },
-      {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "100k requests a second, all hitting the origin, mostly asking for something you just sent.",
-        "score": 0.255
-      },
-      {
-        "id": "the-math#0",
-        "beat": "the-math",
-        "claim": "Say 90% of 100k requests hit.",
-        "score": 0.338
-      },
-      {
-        "id": "the-math#1",
-        "beat": "the-math",
-        "claim": "That is 90k hits and 10k misses, and only the misses reach the origin.",
-        "score": 0.693
-      },
-      {
-        "id": "flow#0",
-        "beat": "flow",
-        "claim": "Cached copies answer most requests as hits.",
-        "score": 0.671
-      },
-      {
-        "id": "predict-ttl#0",
-        "beat": "predict-ttl",
-        "claim": "Suppose the product price changes on the origin.",
-        "score": 0.121
-      },
-      {
-        "id": "predict-ttl#1",
-        "beat": "predict-ttl",
-        "claim": "A viewer asks for the page again before anything expires.",
-        "score": 0.169
-      },
-      {
-        "id": "ttl#0",
-        "beat": "ttl",
-        "claim": "Each copy has a time to live near 60 seconds.",
-        "score": 0.61
-      },
-      {
-        "id": "time-saved#0",
-        "beat": "time-saved",
-        "claim": "An origin response takes about 200 milliseconds; a hit takes 5.",
-        "score": 0.111
-      },
-      {
-        "id": "time-saved#1",
-        "beat": "time-saved",
-        "claim": "Across 90k hits that removes 17.6k seconds of waiting every second.",
-        "score": 0.06
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "A cache looks up a stored response, and it is not fresh.",
+        "worked_example": false,
+        "score": 0.691
       }
     ]
   },
@@ -246,7 +432,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 987,
+    "characters": 1164,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -254,11 +440,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/caching/caching.mp4",
-    "video_seconds": 73.5,
-    "wall_seconds": 88.3,
-    "cpu_seconds": 85.7,
-    "cpu_per_video_minute": 69.9,
-    "bytes": 2400323
+    "video_seconds": 85.7,
+    "wall_seconds": 127.5,
+    "cpu_seconds": 104.1,
+    "cpu_per_video_minute": 72.9,
+    "bytes": 2531077
   },
-  "video_seconds": 73.5
+  "video_seconds": 85.7
 }

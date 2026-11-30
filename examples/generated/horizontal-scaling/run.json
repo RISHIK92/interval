@@ -1,0 +1,419 @@
+{
+  "further_reading": [
+    {
+      "title": "1.5+ million PDFs in 25 minutes",
+      "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+      "id": 31659
+    },
+    {
+      "title": "Capturing A Billion Emo(j)i-ons",
+      "url": "https://highscalability.com/capturing-a-billion-emo-j-i-ons/",
+      "id": 31607
+    },
+    {
+      "title": "Essential Non Functional Requirements",
+      "url": "https://newsletter.systemdesigncodex.com/p/essential-non-functional-requirements",
+      "id": 31598
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 9,
+        "candidates": 9,
+        "kept": 3,
+        "dropped": 6
+      },
+      "system-design-primer": {
+        "sources": 2,
+        "raw_passages": 3,
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6,
+        "cost_usd": 3.03e-05
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "scale out",
+      "scaling out",
+      "scale horizontally",
+      "horizontally scalable",
+      "horizontal scalability"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability_testing",
+        "passages": 4
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.986,
+      "missing": "none",
+      "cost_usd": 1.422e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability_testing",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling",
+        "license": "CC BY 4.0 (System Design Primer, Donne Martin)",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling",
+        "license": "CC BY 4.0 (System Design Primer, Donne Martin)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 6,
+    "dropped_passages": 6,
+    "cost_usd": 4.5e-05,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Redis"
+        ],
+        "probabilities": {
+          "Redis": 0.922
+        }
+      }
+    ],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.998,
+      "gaming": 0.998,
+      "fintech": 0.99,
+      "social": 1.0,
+      "media": 0.995
+    },
+    "prerequisites": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.713
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.713
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.327
+      }
+    ],
+    "manim_scene": "HashRing",
+    "manim_probabilities": {
+      "HashRing": 0.626,
+      "none": 0.374
+    },
+    "questions": 23,
+    "cost_usd": 3.848e-05
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 264,
+    "issues": []
+  },
+  "video_seconds": 100.1,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 14,
+    "mean_score": 0.982,
+    "min_score": 0.815,
+    "overall_accuracy": 0.866,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "You need more than a bigger machine.",
+        "worked_example": false,
+        "score": 0.99
+      },
+      {
+        "id": "out-vs-up#1",
+        "beat": "out-vs-up",
+        "claim": "Going out means putting more nodes to work, so one web server turns into a few.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "out-vs-up#2",
+        "beat": "out-vs-up",
+        "claim": "Going up means trading a part for a stronger one, a faster chip for instance.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "clone-servers#0",
+        "beat": "clone-servers",
+        "claim": "Scaling out means cloning servers.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "clone-servers#2",
+        "beat": "clone-servers",
+        "claim": "In practice, scaling out from one to three clones is common.",
+        "worked_example": false,
+        "score": 0.815
+      },
+      {
+        "id": "predict-sessions#0",
+        "beat": "predict-sessions",
+        "claim": "A cloned server should hold no user-related data, no sessions or profile pictures.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "stateful-cost#0",
+        "beat": "stateful-cost",
+        "claim": "The catch: this makes things harder to run, since every clone must be a blank slate.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "stateful-cost#1",
+        "beat": "stateful-cost",
+        "claim": "No sessions or profile pictures on a server.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "stateful-cost#2",
+        "beat": "stateful-cost",
+        "claim": "Instead, keep sessions in a shared store or cache such as Redis.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "downstream#0",
+        "beat": "downstream",
+        "claim": "Now the parts below feel the strain.",
+        "worked_example": false,
+        "score": 0.988
+      },
+      {
+        "id": "downstream#1",
+        "beat": "downstream",
+        "claim": "The more front-end clones you run, the more parallel connections your caches and databases have to keep open.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "ring-depth#0",
+        "beat": "ring-depth",
+        "claim": "Getting real value out of scale-out takes software that manages resources and keeps them healthy.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "ring-depth#1",
+        "beat": "ring-depth",
+        "claim": "As node counts climb, a load balancer matters too: it keeps performance up and availability high.",
+        "worked_example": false,
+        "score": 0.988
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: scale out by adding nodes, keeping them stateless with sessions in a central store, and watch the connections your caches and databases must absorb.",
+        "worked_example": false,
+        "score": 0.997
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 6,
+    "sources_added": [
+      "https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability",
+      "https://learn.microsoft.com/en-us/azure/load-balancer/manage-rules-how-to"
+    ],
+    "log": [
+      {
+        "claim": "You need more than a bigger machine.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability",
+        "beat": "hook"
+      },
+      {
+        "claim": "In practice, scaling out from one to three clones is common.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "clone-servers"
+      },
+      {
+        "claim": "Before the next step, think.",
+        "cost_usd": 0.0052,
+        "supported": false,
+        "beat": "predict-sessions"
+      },
+      {
+        "claim": "A request that carried a login lands on clone 2.",
+        "cost_usd": 0.00523,
+        "supported": false,
+        "beat": "predict-sessions"
+      },
+      {
+        "claim": "The next one lands on clone 3.",
+        "cost_usd": 0.00518,
+        "supported": false,
+        "beat": "predict-sessions"
+      },
+      {
+        "claim": "A load balancer needs a rule for picking a clone.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://learn.microsoft.com/en-us/azure/load-balancer/manage-rules-how-to",
+        "beat": "ring-depth"
+      }
+    ],
+    "rewrite": "4 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 7.754e-05,
+    "predict": {
+      "beat": "predict-sessions",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.002
+      }
+    },
+    "rights": {
+      "hook": 0.08,
+      "out-vs-up": 0.085,
+      "the-math": 0.013,
+      "clone-servers": 0.23,
+      "predict-sessions": 0.559,
+      "stateful-cost": 0.446,
+      "downstream": 0.082,
+      "ring-depth": 0.209,
+      "recap": 0.248
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat predict-sessions reproduces source wording closely (p=0.559)"
+    ]
+  },
+  "rights_paraphrased": [
+    "out-vs-up",
+    "predict-sessions",
+    "stateful-cost",
+    "downstream",
+    "ring-depth"
+  ],
+  "status": "failed",
+  "status_reasons": [
+    "manim export failed for ring-depth: derer=GeometryRenderer(ex), **({\"params\": params} if _takes_params(scene_cls) else {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rishikchowdarykaruturi/interval-video/workers/manim/interval_manim/scenes/hash_ring.py\", line 53, in __init__\n    self.highlight = int(p.get(\"highlight\", 2)) % self.n_nodes\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'new-node'\n"
+  ]
+}

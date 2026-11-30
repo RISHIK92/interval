@@ -1,0 +1,487 @@
+{
+  "further_reading": [
+    {
+      "title": "Worker Backpressure (Part 1)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+      "id": 31655
+    },
+    {
+      "title": "How Country Road Group built a pattern-driven integration solution on AWS",
+      "url": "https://aws.amazon.com/blogs/architecture/how-country-road-group-built-a-pattern-driven-integration-solution-on-aws/",
+      "id": 31578
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 6,
+        "kept": 3,
+        "dropped": 3
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 18,
+        "candidates": 18,
+        "kept": 0,
+        "dropped": 18
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 3,
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 27,
+        "kept": 6,
+        "dropped": 21,
+        "cost_usd": 5.58e-05
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "dead letter queue",
+      "dead-letter queue",
+      "DLQ",
+      "poison message",
+      "poison messages"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dead_letter_queue",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Poison_message",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/letter-spacing",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/letter-spacing",
+        "passages": 12
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/70207838",
+        "passages": 2
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/41801286",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.813,
+      "missing": "tradeoff",
+      "cost_usd": 1.118e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dead_letter_queue",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/70207838",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/41801286",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 6,
+    "dropped_passages": 21,
+    "cost_usd": 6.7e-05,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Amazon SQS",
+          "Kafka",
+          "RabbitMQ",
+          "NATS",
+          "BullMQ",
+          "Celery"
+        ],
+        "probabilities": {
+          "Amazon SQS": 0.993,
+          "Kafka": 0.982,
+          "RabbitMQ": 0.97,
+          "NATS": 0.814,
+          "BullMQ": 0.76,
+          "Celery": 0.715
+        }
+      }
+    ],
+    "tech_candidates": 7,
+    "scenarios": [
+      "ecommerce",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.799,
+      "gaming": 0.339,
+      "fintech": 0.905,
+      "social": 0.813,
+      "media": 0.762
+    },
+    "prerequisites": [
+      {
+        "slug": "message-queues",
+        "name": "Message queues",
+        "p": 0.995
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "message-queues",
+        "name": "Message queues",
+        "p": 0.995
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.003,
+      "none": 0.997
+    },
+    "questions": 14,
+    "cost_usd": 2.592e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 215,
+    "issues": []
+  },
+  "video_seconds": 83.9,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 11,
+    "mean_score": 0.923,
+    "min_score": 0.219,
+    "overall_accuracy": 0.676,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "the-dlq#1",
+        "beat": "the-dlq",
+        "claim": "A RabbitMQ rule can divert a rejected one there, so the main lane stays clear.",
+        "worked_example": false,
+        "score": 0.219
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Some cannot be delivered, no matter how often you retry.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "the-problem#0",
+        "beat": "the-problem",
+        "claim": "A consumer may receive a message it treats as invalid.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "the-problem#1",
+        "beat": "the-problem",
+        "claim": "Left in the queue, it blocks and retries.",
+        "worked_example": false,
+        "score": 0.962
+      },
+      {
+        "id": "the-problem#2",
+        "beat": "the-problem",
+        "claim": "One bad message can stall the rest.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "the-dlq#0",
+        "beat": "the-dlq",
+        "claim": "Think of a side parking lot for messages the pipeline can't deliver or shouldn't.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "the-dlq#1",
+        "beat": "the-dlq",
+        "claim": "A RabbitMQ rule can divert a rejected one there, so the main lane stays clear.",
+        "worked_example": false,
+        "score": 0.219
+      },
+      {
+        "id": "consequence#1",
+        "beat": "consequence",
+        "claim": "That pile becomes evidence: you can spot which faults repeat and where the software misbehaves.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "operations#0",
+        "beat": "operations",
+        "claim": "Running a DLQ usually means watching it and alerting when it grows.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "operations#1",
+        "beat": "operations",
+        "claim": "Teams often add dedicated handlers that fix messages automatically, or someone repairs a copy by hand and sends it back through.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "To sum up: a DLQ is where messages land when delivery fails or is refused.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Keep an eye on it, alert when it fills, and read it for repeating faults.",
+        "worked_example": false,
+        "score": 0.996
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 5,
+    "sources_added": [
+      "https://artemis.apache.org/components/artemis/documentation/latest/undelivered-messages",
+      "https://dev.to/infrasim/one-bad-message-can-stall-your-whole-queue-dead-letter-queues-are-the-fix-1o7d"
+    ],
+    "log": [
+      {
+        "claim": "Some cannot be delivered, no matter how often you retry.",
+        "cost_usd": 0.00523,
+        "supported": true,
+        "url": "https://artemis.apache.org/components/artemis/documentation/latest/undelivered-messages",
+        "beat": "hook"
+      },
+      {
+        "claim": "Left in the queue, it blocks and retries.",
+        "cost_usd": 0.00524,
+        "error": "JSONDecodeError: Unterminated string starting at: line 1 column 112 (char 111)",
+        "beat": "the-problem"
+      },
+      {
+        "claim": "One bad message can stall the rest.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://dev.to/infrasim/one-bad-message-can-stall-your-whole-queue-dead-letter-queues-are-the-fix-1o7d",
+        "beat": "the-problem"
+      },
+      {
+        "claim": "The consumer twice rejects a message, and a RabbitMQ rule moves it aside.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "the-dlq"
+      },
+      {
+        "claim": "Before the next step, think it through.",
+        "cost_usd": 0.00523,
+        "supported": false,
+        "beat": "predict"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 6.772e-05,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.0,
+        "D": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.071,
+      "the-problem": 0.406,
+      "the-math": 0.011,
+      "the-dlq": 0.03,
+      "predict": 0.012,
+      "consequence": 0.13,
+      "operations": 0.231,
+      "recap": 0.074
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "the-dlq",
+    "consequence",
+    "operations",
+    "recap"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1168,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "39d1805d3586ee8d5f4cc7d8ad1b74341a8664ae4e3e3c4e799903dea3b29b17",
+        "chars": 115,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-problem",
+        "key": "9d239ffd56deb2bf44804c022f15b582478c5c8c516b06993c232537ae4b582f",
+        "chars": 132,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "2c1272b84809c8be3d04757b9d5ca35c53dcd0be3f62f0aafb75dfc1a34f2718",
+        "chars": 128,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-dlq",
+        "key": "b4286409849a1f25393e0c1b3dd909f8ecc5e725450676bc171d55a1c2cf68c6",
+        "chars": 160,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "c1cd59cddb691a71c16335b9f615af9e680cf9e0c4e5ca4e37d23c4f7ec258fe",
+        "chars": 120,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "ec9d5494199b9ff37ce4a491a5eed5e3b219a0fb44f3f5f31f15efceca2b782a",
+        "chars": 169,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "operations",
+        "key": "dbae371948314da4321b00c6444d2d83882047fda7ae1af4208e3cee37592939",
+        "chars": 196,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "2fdd00ef17f3428b0460a50fbc3633000331a6df1033805d30fc7c65717578bb",
+        "chars": 148,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/dead-letter-queues/dead-letter-queues.mp4",
+    "video_seconds": 83.9,
+    "wall_seconds": 95.5,
+    "cpu_seconds": 93.9,
+    "cpu_per_video_minute": 67.1,
+    "bytes": 2861970
+  },
+  "status": "ready",
+  "status_reasons": []
+}
