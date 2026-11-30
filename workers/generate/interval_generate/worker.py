@@ -58,8 +58,15 @@ def pg_read(sql: str, params: tuple = ()) -> list[dict]:
             rows = c.execute(sql, params).fetchall()
             c.rollback()
             return rows
-    except psycopg.Error as e:  # message may echo connection details: report class only
-        raise SystemExit(f"postgres read failed: {type(e).__name__}")
+    except psycopg.Error as e:
+        # The driver's message may echo connection details: say only where we went (no
+        # user or password) and a hint for the usual cause.
+        from urllib.parse import urlsplit
+        u = urlsplit(_db_url())
+        where = f"{u.hostname}:{u.port or 5432}/{u.path.lstrip('/')}"
+        auth = "password authentication failed" in str(e)
+        hint = " (wrong credentials for this database: set INTERVAL_DATABASE_URL in interval-video/.env)" if auth else ""
+        raise SystemExit(f"postgres read failed at {where}: {type(e).__name__}{hint}")
 
 
 def state() -> sqlite3.Connection:
