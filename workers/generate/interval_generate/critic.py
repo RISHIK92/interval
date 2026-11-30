@@ -33,6 +33,16 @@ KINDS = ("mislabel", "contradiction", "clutter", "collision", "unreadable", "oth
 
 SYSTEM = """You review one frame of a short vertical explainer video for software engineers. The style is a hand-drawn sketch: boxes, person icons, arrows, dots travelling along arrows (requests in flight), red crosses on dead components, short captions. You get the frame and what the narrator says during this beat. The caption at the bottom shows only the phrase being spoken right now, so a caption that ends mid-sentence is normal, not cut off. Report only real defects a viewer would notice.
 
+The visual vocabulary (these are NOT defects):
+- A small bar under (or beside) a component, outlined, with diagonal hatching inside, is a LOAD METER: how busy that component is. More fill = busier; orange/red hatching = hot or near capacity, green = fine, an empty outline = idle or no traffic. Red hatching is load, never "dead".
+- A component is dead/failed ONLY when it has a big red X over it and is greyed out.
+- Dashed grey arrows are inactive or failed paths; solid arrows are live paths.
+- Blue dots on arrows are requests in flight; small dots between two components are health checks.
+- A light rounded frame around several identical components labelled like "gateways ×3" is a POOL: arrows to the frame mean "to any member".
+- Short monospace text under a component (e.g. "8.3k each", "40k dropped") is a value label for that component.
+- The header (small tag + bold title) and the bottom caption are fixed layout; illustrative numbers come from a worked example.
+Judge numbers only for consistency WITH THE NARRATION (e.g. a label says 2 req/s while the narration says 50k split over 3 nodes = a contradiction).
+
 Finding kinds:
 - mislabel: a component is labelled as something it is not, or an icon/shape is wrong for the named thing.
 - contradiction: the picture contradicts the narration or itself. Examples: a component crossed out / greyed as dead that still has solid arrows or travelling dots going to or from it as if it were serving traffic (dashed faint arrows to a dead node are an acceptable "it was tried" hint only if traffic clearly goes elsewhere); redundancy narrated but each client reaches only one replica; a number on screen that disagrees with the narration.

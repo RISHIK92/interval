@@ -112,32 +112,43 @@ def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: d
 
 # ---- b. validate (+ c. qa) and repair ----------------------------------------------------
 def validate(w: Work, sources: list[dict] | None = None) -> list[dict]:
+    """Every problem the drafting model must fix, with messages it can act on. The zod
+    rules (validate.ts) always run: they name the exact field. The JSON Schema check only
+    adds what zod doesn't say, and its generic "not valid under any of the given schemas"
+    (which dumps a whole beat) is dropped once zod has reported (smoke run, 2026-11-30)."""
     spec = w.spec()
-    issues = [{"path": e.split(": ", 1)[0], "message": e.split(": ", 1)[-1]} for e in validate_explainer(spec)]
-    if sources is not None:
+    zod = _node("validate.ts", str(w.spec_path))["issues"]
+    schema = [{"path": e.split(": ", 1)[0], "message": e.split(": ", 1)[-1]} for e in validate_explainer(spec)]
+    if zod:
+        schema = [i for i in schema if "is not valid under any of the given schemas" not in i["message"]]
+    for i in schema:
+        if len(i["message"]) > 300:
+            i["message"] = i["message"][:140] + " … " + i["message"][-140:]
+    issues = zod + [i for i in schema if (i["path"], i["message"]) not in {(z["path"], z["message"]) for z in zod}]
+    beats = [b for b in (spec.get("beats") or []) if isinstance(b, dict)] if isinstance(spec, dict) else []
+    if sources is not None and isinstance(spec, dict):
         allowed = {s["url"] for s in sources}
-        for s in spec.get("sources", []):
-            if s.get("url") not in allowed:
-                issues.append({"path": "sources", "message": f"source {s.get('url')} was not provided; cite only the given sources"})
+        for s in spec.get("sources") or []:
+            url = s.get("url") if isinstance(s, dict) else s
+            if url not in allowed:
+                issues.append({"path": "sources", "message": f"source {url} was not provided; cite only the given sources (as {{title, url}})"})
         if not spec.get("sources"):
             issues.append({"path": "sources", "message": "cite the provided sources"})
     cat = prompts.scene_catalog()
-    for bi, b in enumerate(spec.get("beats", [])):
-        v = b.get("visual") or {}
+    for bi, b in enumerate(beats):
+        v = b.get("visual") if isinstance(b.get("visual"), dict) else {}
         if v.get("kind") != "geometry":
             continue
         sc = cat.get(v.get("scene"))
         if sc is None:
             issues.append({"path": f"beats/{bi}/visual/scene", "message": f"unknown Manim scene {v.get('scene')!r}; use one of {sorted(cat)} or a non-geometry visual"})
             continue
-        for k, val in (v.get("params") or {}).items():
+        ps = v.get("params") if isinstance(v.get("params"), dict) else {}
+        for k, val in ps.items():
             if k not in sc["params"]:
                 issues.append({"path": f"beats/{bi}/visual/params/{k}", "message": f"{v['scene']} has no param {k!r}; allowed: {sorted(sc['params'])}"})
             elif not (isinstance(val, (int, float)) or (isinstance(val, str) and (val.startswith("{=") or re.fullmatch(r"-?\d+(\.\d+)?", val)))):
                 issues.append({"path": f"beats/{bi}/visual/params/{k}", "message": f"param {k} must be a number ({sc['params'][k]['means']}), got {val!r}"})
-    if not any(i["path"] != "sources" for i in issues):
-        # json-schema clean: now the full zod rules + personalize of every scenario x level.
-        issues += _node("validate.ts", str(w.spec_path))["issues"]
     return issues
 
 
