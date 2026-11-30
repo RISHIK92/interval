@@ -5,8 +5,13 @@ with `usage: {include: true}` so the response carries the real cost, one call si
 from env (EXPLAINER_MODEL, FACTCHECK_MODEL), and a "call" record of model, tokens in/out and
 cost_usd per call, here appended to a JSONL ledger instead of the jobs DB.
 
-The API key: only OPENROUTER_API_KEY is read from ../interval/.env (or the environment). It is
-used in one Authorization header and is never printed, logged or written anywhere.
+Providers by model prefix (as interval's gateway routes "groq:"/"google:"): "azure:<deployment>"
+is the Azure AI Foundry OpenAI-compatible endpoint (AZURE_AI_BASE_URL); anything else is
+OpenRouter. Decision models stay on OpenRouter: Azure has no Decisions API.
+
+API keys: only OPENROUTER_API_KEY and AZURE_AI_API_KEY are read, from the environment, this
+repo's .env, or ../interval/.env. Each is used in one request header and is never printed,
+logged or written anywhere.
 """
 from __future__ import annotations
 
@@ -23,9 +28,13 @@ URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELS_URL = "https://openrouter.ai/api/v1/models"
 REPO = Path(__file__).resolve().parents[3]
 DEFAULT_ENV_FILE = REPO.parent / "interval" / ".env"
+AZURE_BASE_URL = "https://veddeepseek-resource.services.ai.azure.com/openai/v1"
+LOCAL_ENV_FILE = REPO / ".env"
 DEFAULTS = {
-    "EXPLAINER_MODEL": "anthropic/claude-sonnet-5.5",  # $2/M in, $10/M out (2026-11-30 listing)
-    "FACTCHECK_MODEL": "anthropic/claude-haiku-5.5",  # $0.10/M in, $0.50/M out
+    # Owner, 2026-11-30: generation runs on the Azure deployment, not OpenRouter.
+    # AZURE_AI_DEPLOYMENT names the deployment; "azure:" alone means "use that".
+    "EXPLAINER_MODEL": "azure:",
+    "FACTCHECK_MODEL": "azure:",
     # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
     "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
 }
@@ -42,23 +51,63 @@ def model_for(role: str) -> str:
     return os.environ.get(role) or DEFAULTS[role]
 
 
-def load_api_key() -> str | None:
-    """Put only OPENROUTER_API_KEY into this process's environment; return it (or None)."""
-    if os.environ.get("OPENROUTER_API_KEY"):
-        return os.environ["OPENROUTER_API_KEY"]
-    path = Path(os.environ.get("INTERVAL_ENV_FILE", DEFAULT_ENV_FILE))
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    m = re.search(r"^\s*(?:export\s+)?OPENROUTER_API_KEY\s*=\s*(.*?)\s*$", text, re.M)
-    if not m:
-        return None
-    value = m.group(1).strip().strip("'\"")
-    if value:
-        os.environ["OPENROUTER_API_KEY"] = value
-        return value
+def load_env_var(name: str) -> str | None:
+    """Put one named variable into this process's environment from the environment, this
+    repo's .env or ../interval/.env (first found); return it or None. Nothing else is read."""
+    if os.environ.get(name):
+        return os.environ[name]
+    for path in (LOCAL_ENV_FILE, Path(os.environ.get("INTERVAL_ENV_FILE", DEFAULT_ENV_FILE))):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        m = re.search(rf"^\s*(?:export\s+)?{name}\s*=\s*(.*?)\s*$", text, re.M)
+        value = m.group(1).strip().strip("'\"") if m else ""
+        if value:
+            os.environ[name] = value
+            return value
     return None
+
+
+def load_api_key() -> str | None:
+    return load_env_var("OPENROUTER_API_KEY")
+
+
+@dataclass(frozen=True)
+class Route:
+    provider: str  # "openrouter" | "azure"
+    url: str
+    headers: dict[str, str]
+    model: str  # what the provider calls it
+
+
+def route(model: str) -> Route:
+    """Which provider serves `model`, with its URL and auth header."""
+    prefix, sep, bare = model.partition(":")
+    if sep and prefix == "azure":
+        key = load_env_var("AZURE_AI_API_KEY")
+        if not key:
+            raise ModelError("AZURE_AI_API_KEY is not set (environment, ./.env or ../interval/.env)")
+        deployment = bare or load_env_var("AZURE_AI_DEPLOYMENT") or ""
+        if not deployment:
+            raise ModelError("no Azure deployment: use azure:<deployment> or set AZURE_AI_DEPLOYMENT")
+        base = (load_env_var("AZURE_AI_BASE_URL") or AZURE_BASE_URL).rstrip("/")
+        return Route("azure", f"{base}/chat/completions", {"api-key": key}, deployment)
+    key = load_api_key()
+    if not key:
+        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
+    return Route("openrouter", URL, {"authorization": f"Bearer {key}"}, bare if sep and prefix == "openrouter" else model)
+
+
+def azure_cost(tokens_in: int, tokens_out: int) -> float:
+    """Azure doesn't report cost per call: priced from AZURE_PRICE_IN/OUT (USD per million
+    tokens, the deployment's rate card); 0 when unset, and the ledger says so."""
+    try:
+        pin = float(load_env_var("AZURE_PRICE_IN") or 0)
+        pout = float(load_env_var("AZURE_PRICE_OUT") or 0)
+    except ValueError:
+        return 0.0
+    return (tokens_in * pin + tokens_out * pout) / 1e6
 
 
 @dataclass(frozen=True)
@@ -140,20 +189,20 @@ def complete(
     retries: int = 3,
     client: httpx.Client | None = None,
 ) -> Completion:
-    key = load_api_key()
-    if not key:
-        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
-    body: dict = {"model": model, "messages": messages, "usage": {"include": True}, "max_tokens": max_tokens}
+    rt = route(model)
+    body: dict = {"model": rt.model, "messages": messages, "max_tokens": max_tokens}
+    if rt.provider == "openrouter":
+        body["usage"] = {"include": True}  # the real cost comes back on the response
     if temperature is not None:
         body["temperature"] = temperature
-    if schema is not None and supports_schema(model):
+    if schema is not None and (rt.provider == "azure" or supports_schema(rt.model)):
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": schema_name, "strict": True, "schema": schema}}
     http = client or httpx.Client(timeout=TIMEOUT_S)
     last = ""
     for attempt in range(retries + 1):
         t0 = time.time()
         try:
-            r = http.post(URL, json=body, headers={"authorization": f"Bearer {key}"}, timeout=TIMEOUT_S)
+            r = http.post(rt.url, json=body, headers=rt.headers, timeout=TIMEOUT_S)
         except httpx.HTTPError as e:
             last = f"{type(e).__name__}"
             r = None
@@ -169,9 +218,14 @@ def complete(
                 last = f"error body: {str(data.get('error'))[:200]}"
             else:
                 u = data.get("usage") or {}
-                text = data["choices"][0]["message"].get("content") or ""
-                c = Completion(text, int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0)), float(u.get("cost") or 0.0), model, round(time.time() - t0, 2))
-                ledger.record(stage=stage, model=model, tokens_in=c.input_tokens, tokens_out=c.output_tokens, cost_usd=c.cost_usd, seconds=c.seconds, finish=data["choices"][0].get("finish_reason"), ok=True)
+                # Reasoning models (DeepSeek R1-style) may put their thinking before the answer.
+                text = re.sub(r"<think>.*?</think>", "", data["choices"][0]["message"].get("content") or "", flags=re.S).strip()
+                tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+                cost = float(u.get("cost") or 0.0) if rt.provider == "openrouter" else azure_cost(tin, tout)
+                c = Completion(text, tin, tout, cost, model, round(time.time() - t0, 2))
+                ledger.record(stage=stage, provider=rt.provider, model=rt.model, tokens_in=tin, tokens_out=tout, cost_usd=cost,
+                              cost_source="provider" if rt.provider == "openrouter" else ("rate card" if cost else "unpriced"),
+                              seconds=c.seconds, finish=data["choices"][0].get("finish_reason"), ok=True)
                 return c
         elif r is not None:
             last = f"HTTP {r.status_code}: {r.text[:200]}"

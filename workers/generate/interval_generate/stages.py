@@ -435,8 +435,11 @@ def manifest(w: Work) -> dict:
     total = round(sum(s["cost_usd"] for s in by_stage.values()) + w.results.get("voice", {}).get("cost_usd", 0.0), 6)
     models = {r["stage"]: r["model"] for r in w.ledger.rows() if r.get("ok", True)}
     prices = {}
+    azure = {r["model"] for r in w.ledger.rows() if r.get("provider") == "azure"}
+    for m in azure:  # Azure's rate card comes from env (gateway.azure_cost); None when unset
+        prices[m] = {"usd_per_mtok_in": float(os.environ.get("AZURE_PRICE_IN") or 0) or None, "usd_per_mtok_out": float(os.environ.get("AZURE_PRICE_OUT") or 0) or None}
     try:
-        for m in set(models.values()):
+        for m in set(models.values()) - azure:
             p = list_models().get(m, {}).get("pricing", {})
             prices[m] = {"usd_per_mtok_in": round(float(p.get("prompt", 0)) * 1e6, 4), "usd_per_mtok_out": round(float(p.get("completion", 0)) * 1e6, 4)}
     except Exception:
