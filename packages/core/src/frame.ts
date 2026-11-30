@@ -247,11 +247,14 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
   const p = c.pal;
   const shapes = new Map(v.diagram.shapes.map((sh) => [sh.id, sh]));
   const boxOf = (sh: Shape) => shapeBox(box, sh, s.at.get(sh.id) ?? sh.at);
-  const centreOf = (id: string): [number, number] | undefined => {
-    const sh = shapes.get(id);
-    return sh === undefined ? undefined : centre(boxOf(sh));
-  };
-  const out: Node[] = [];
+  // Layers, back to front: wires (arrows) → motion (dots, pings) → shapes → marks
+  // (labels, meters, crosses) → wire labels. Moving things pass under every focused
+  // item, so a dot never covers a shape, its icon or any text.
+  const wires: Node[] = [];
+  const motion: Node[] = [];
+  const shapesLayer: Node[] = [];
+  const marks: Node[] = [];
+  const wireLabels: Node[] = [];
   const drawAt = (t0: number) => prog(c, t0, DRAW);
 
   // Groups behind everything.
@@ -275,10 +278,10 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
       roughness: 0.8,
       dash: a.style === "dashed" || dead ? [10, 10] : undefined,
     });
-    out.push(...toNodes(paths, drawAt(t0)));
+    wires.push(...toNodes(paths, drawAt(t0)));
     if (a.label !== undefined) {
       const rv = prog(c, t0 + 0.3, WIPE);
-      if (rv > 0) out.push(text(c, a.label, (x1 + x2) / 2 + 10, (y1 + y2) / 2 - 8, { size: 28, font: "hand", color: p.muted, reveal: rv }));
+      if (rv > 0) wireLabels.push(text(c, a.label, (x1 + x2) / 2 + 10, (y1 + y2) / 2 - 8, { size: 28, font: "hand", color: p.muted, reveal: rv }));
     }
   }
   // Shapes.
@@ -292,14 +295,14 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const op = st === "dead" ? 0.45 : 1;
     const led = st === "dead" ? p.faint : st === "hot" ? p.live : p.go;
     const paths = icon(sh.kind, ia.icon, `s:${sh.id}:${sh.kind}`, { ink: p.ink, paper: p.paper, tint: p.familyTint, accent: p.familyLeft, led, faint: p.faint }, lit);
-    out.push(...toNodes(paths, drawAt(t0), op));
+    shapesLayer.push(...toNodes(paths, drawAt(t0), op));
     const rv = prog(c, t0 + 0.25, WIPE);
     if (rv > 0) {
       const isNote = sh.kind === "note";
       const isGroup = sh.kind === "group";
       const f = fit(sh.label, b.w - 8, isNote ? 32 : 28, isNote ? "hand" : "sans", isGroup || isNote ? 400 : 700, isNote ? 3 : 1, 14);
       f.lines.forEach((line, i) =>
-        out.push(
+        shapesLayer.push(
           text(c, line, isGroup ? b.x + 12 : b.x + b.w / 2, (isNote ? b.y + f.size : ia.labelY) + i * f.size * LINE_HEIGHT, {
             size: f.size,
             font: isNote ? "hand" : isGroup ? "mono" : "sans",
@@ -321,9 +324,9 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const y = Math.min(b.y + b.h + 8, c.H - 30);
     const w = b.w;
     const fill = m.value > 0.95 ? p.live : m.value > 0.6 ? p.familyLeft : p.go;
-    out.push(...toNodes(rRect(`m:${id}`, b.x, y, w, 22, { stroke: p.ink, strokeWidth: 2.5 }), drawAt(m.at)));
+    marks.push(...toNodes(rRect(`m:${id}`, b.x, y, w, 22, { stroke: p.ink, strokeWidth: 2.5 }), drawAt(m.at)));
     if (m.value > 0)
-      out.push(...toNodes(rRect(`mf:${id}:${m.value}`, b.x + 2, y + 2, Math.max(4, (w - 4) * m.value), 18, { fill, fillStyle: "hachure", stroke: "none", hachureGap: 7, fillWeight: 3 }), drawAt(m.at)));
+      marks.push(...toNodes(rRect(`mf:${id}:${m.value}`, b.x + 2, y + 2, Math.max(4, (w - 4) * m.value), 18, { fill, fillStyle: "hachure", stroke: "none", hachureGap: 7, fillWeight: 3 }), drawAt(m.at)));
   }
   for (const [id, l] of s.labels) {
     const sh = shapes.get(id);
@@ -333,25 +336,37 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     const f = fit(l.text, Math.max(b.w + 40, 160), 26, "mono", 400, 1, 14);
     const cx = Math.min(Math.max(b.x + b.w / 2, measure(f.lines[0] ?? "", f.size, "mono") / 2 + 8), c.W - measure(f.lines[0] ?? "", f.size, "mono") / 2 - 8);
     const rv = prog(c, l.at, WIPE);
-    if (rv > 0) out.push(text(c, f.lines[0] ?? "", cx, y, { size: f.size, font: "mono", color: roleColor(p, l.color), anchor: "middle", reveal: rv }));
+    if (rv > 0) marks.push(text(c, f.lines[0] ?? "", cx, y, { size: f.size, font: "mono", color: roleColor(p, l.color), anchor: "middle", reveal: rv }));
   }
   for (const [id, t0] of s.crosses) {
     const sh = shapes.get(id);
     if (sh === undefined) continue;
     const b = boxOf(sh);
     const [cx, cy] = centre(b);
-    out.push(...toNodes(rCross(`x:${id}`, cx, cy, Math.min(b.w, b.h) * 0.5, { stroke: p.live, strokeWidth: 7 }), prog(c, t0, 0.4)));
+    marks.push(...toNodes(rCross(`x:${id}`, cx, cy, Math.min(b.w, b.h) * 0.5, { stroke: p.live, strokeWidth: 7 }), prog(c, t0, 0.4)));
   }
+  // A dot's hops run boundary to boundary, never centre to centre: it leaves a shape
+  // at the edge facing the next one and enters at the edge facing it, and is hidden
+  // while "inside" a hub (as a request passes through a load balancer).
+  const hopSegments = (hops: string[]): [[number, number], [number, number]][] => {
+    const segs: [[number, number], [number, number]][] = [];
+    for (let i = 0; i + 1 < hops.length; i++) {
+      const a = boxOf(shapes.get(hops[i]!)!);
+      const b = boxOf(shapes.get(hops[i + 1]!)!);
+      segs.push([edgePoint(a, ...centre(b)), edgePoint(b, ...centre(a))]);
+    }
+    return segs;
+  };
+
   // Moving things: off with reduced motion.
   if (!c.rm) {
     for (const f of s.flows) {
       const life = HOP * (f.flow.path.length - 1);
       for (const d of flowDots(v, c.bt, f, c.t - life, c.t + 1e-9)) {
-        const pts = d.hops.map(centreOf);
-        if (pts.some((q) => q === undefined) || d.hops.some((id) => !s.shown.has(id))) continue;
-        const pos = along(pts as [number, number][], (c.t - d.spawn) / HOP);
+        if (d.hops.some((id) => !s.shown.has(id) || !shapes.has(id))) continue;
+        const pos = alongSegments(hopSegments(d.hops), (c.t - d.spawn) / HOP);
         if (pos === undefined) continue;
-        out.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
+        motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
       }
     }
     for (const pl of s.pulses) {
@@ -359,29 +374,27 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
       for (let k = Math.max(0, n - 1); k <= n; k++) {
         const t0 = pl.start + k * pl.p.every;
         for (const to of pl.p.to) {
-          const a = centreOf(pl.p.from);
-          const b = centreOf(to);
-          if (a === undefined || b === undefined || !s.shown.has(pl.p.from) || !s.shown.has(to)) continue;
+          if (!shapes.has(pl.p.from) || !shapes.has(to) || !s.shown.has(pl.p.from) || !s.shown.has(to)) continue;
           const dead = stateAt(v, c.bt, to, t0) === "dead";
-          const pos = along(dead ? [a, b] : [a, b, a], (c.t - t0) / (HOP * 0.9));
+          const pos = alongSegments(hopSegments(dead ? [pl.p.from, to] : [pl.p.from, to, pl.p.from]), (c.t - t0) / (HOP * 0.9));
           if (pos === undefined) continue;
-          out.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 7, paint: { fill: roleColor(p, pl.p.color), stroke: p.ink, strokeWidth: 1.5 } });
+          motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 7, paint: { fill: roleColor(p, pl.p.color), stroke: p.ink, strokeWidth: 1.5 } });
         }
       }
     }
   }
-  return out;
+  return [...wires, ...motion, ...shapesLayer, ...marks, ...wireLabels];
 }
 
-// A point `u` hops along a polyline (undefined once past its end).
-function along(pts: [number, number][], u: number): [number, number] | undefined {
-  if (u < 0 || u >= pts.length - 1) return undefined;
+// A point `u` segments along disjoint segments (undefined once past the last).
+function alongSegments(segs: [[number, number], [number, number]][], u: number): [number, number] | undefined {
+  if (u < 0 || u >= segs.length) return undefined;
   const i = Math.floor(u);
   const k = easeInOut(u - i);
-  const a = pts[i]!;
-  const b = pts[i + 1]!;
+  const [a, b] = segs[i]!;
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 }
+
 
 // ---- math ----
 function math(c: Ctx, v: Extract<Visual, { kind: "math" }>): Node[] {

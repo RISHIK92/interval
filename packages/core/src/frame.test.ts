@@ -3,6 +3,7 @@ import type { Node } from "./display";
 import { diagramState, flowDots, frame } from "./frame";
 import type { Resolved, ResolvedBeat, Timing } from "./resolved";
 import { measure, wrap } from "./text";
+import { diagramBox, shapeBox } from "./layout";
 
 const words = (s: string) => s.split(" ");
 
@@ -127,6 +128,27 @@ function* walk(ns: Node[]): Generator<Node> {
 describe("frame", () => {
   it("is deterministic", () => {
     for (let t = 0; t < T.total; t += 0.37) expect(frame(R, T, t)).toStrictEqual(frame(R, T, t));
+  });
+
+  // Owner, 2026-11-30: dots were drawn over the load balancer's icon and label.
+  it("never draws a moving dot over a shape or its label", () => {
+    const b = bt("arch");
+    const v = diagramVisual as Extract<ResolvedBeat["visual"], { kind: "diagram" }>;
+    const box = diagramBox(1080, 1920);
+    let dots = 0;
+    for (let t = wordAt("arch", 8); t < b.start + b.duration; t += 0.05) {
+      const nodes = [...walk(frame(R, T, t).nodes)];
+      const shown = diagramState(v, b, t).shown;
+      const boxes = v.diagram.shapes.filter((s) => shown.has(s.id)).map((s) => shapeBox(box, s, s.at));
+      const label = nodes.findIndex((n) => n.t === "text" && n.text === "load balancer");
+      nodes.forEach((n, i) => {
+        if (n.t !== "circle") return;
+        dots += 1;
+        for (const r of boxes) expect(n.cx > r.x + 1 && n.cx < r.x + r.w - 1 && n.cy > r.y + 1 && n.cy < r.y + r.h - 1, `dot inside a shape at t=${t.toFixed(2)}`).toBe(false);
+        if (label >= 0) expect(i, "dots sit under shape labels").toBeLessThan(label);
+      });
+    }
+    expect(dots).toBeGreaterThan(20);
   });
 
   it("accumulates steps up to the current word", () => {
