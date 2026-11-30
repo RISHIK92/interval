@@ -23,6 +23,7 @@ MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
 CLAIM_MIN = 0.7  # a narration claim below this needs review
 SLOT_MIN, PREREQ_MIN, RIGHTS_MAX, PREDICT_MIN = 0.6, 0.5, 0.5, 0.6
+MAX_SECONDS = 120  # longer videos go to human review
 APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
 INTERVAL_SEEDS = REPO.parent / "interval/workers/jobs/seeds"
 SCENARIO_DOMAINS = {
@@ -597,6 +598,10 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
     qa_res = qa(w) if not qa_res else qa_res
     w.save(qa=qa_res, video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
     status = "ready"
+    secs = w.results.get("video_seconds") or 0
+    if secs > MAX_SECONDS:  # owner, 2026-11-30: flag, never reject
+        status = "needs_review"
+        reasons.append(f"long video: {secs:.0f}s (over {MAX_SECONDS}s)")
     if not qa_res["ok"]:
         status = "needs_review"
         reasons.append(f"QA still has {len(qa_res['issues'])} overlap/offcanvas issue(s) after repair budget")

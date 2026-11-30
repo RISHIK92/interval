@@ -10,3 +10,4 @@ packages/remotion/public/specs
 workers/manim/media/
 *.mp4
 .env
+state-patches/

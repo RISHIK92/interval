@@ -84,7 +84,9 @@ function main() {
           const learner = Learner.parse({ level, domain: sc.domain });
           const res = personalize(spec, learner);
           const t = estimateTiming(res);
-          if (sc.domain === "general" && level === "core" && (t.total < 35 || t.total > 90)) add("(timing)", `core video is ${t.total.toFixed(0)}s; target 45-75s (adjust narration length / priorities)`);
+          // Owner, 2026-11-30: longer is fine; only too short is a defect. Over 120s goes to
+          // human review (stages.run), never a repair round.
+          if (sc.domain === "general" && level === "core" && t.total < 35) add("(timing)", `core video is ${t.total.toFixed(0)}s; too short (at least 35s)`);
         } catch (e) {
           add(`personalize(${sc.id},${level})`, (e as Error).message);
         }
