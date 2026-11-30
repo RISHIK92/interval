@@ -1,0 +1,1006 @@
+{
+  "version": 2,
+  "concept": "load-balancer",
+  "title": "Load balancers: one address, many servers",
+  "family": "system-design",
+  "slots": [
+    {
+      "id": "lb",
+      "kind": "tech",
+      "default": "load balancer",
+      "options": [
+        "nginx",
+        "haproxy",
+        "envoy",
+        "traefik",
+        "aws-alb"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "users": 50000,
+    "capacity": 10000,
+    "spare": 1
+  },
+  "derived": {
+    "need": "ceil(users/capacity)",
+    "servers": "need+spare",
+    "total": "servers*capacity",
+    "per": "users/servers",
+    "perAfter": "users/(servers-1)",
+    "dropped": "users-capacity"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Viral traffic spike",
+      "vars": {},
+      "words": {
+        "event": "going viral"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Black Friday checkout",
+      "vars": {
+        "users": 80000
+      },
+      "words": {
+        "event": "Black Friday checkout"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Launch day",
+      "vars": {
+        "users": 120000,
+        "capacity": 15000
+      },
+      "words": {
+        "event": "launch day"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Salary-day payments",
+      "vars": {
+        "users": 30000
+      },
+      "words": {
+        "event": "salary day"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 · hook",
+        "title": "Going viral"
+      },
+      "narration": "{project} just went viral. {=users|k} requests per second are landing on it, right now.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{project} goes viral.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=users|int}",
+            "at": 4,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "requests per second",
+            "at": 8,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: the app goes viral and traffic hits the scale number."
+    },
+    {
+      "id": "one-server",
+      "priority": 1,
+      "header": {
+        "tag": "02 · the problem",
+        "title": "One server"
+      },
+      "narration": "One server handles about {=capacity|k} requests per second. You are sending {=users|k}, so {=dropped|k} requests a second get dropped.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One server takes everything",
+          "shapes": [
+            {
+              "id": "c1",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 2,
+                "row": 0
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 6,
+                "row": 0
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 10,
+                "row": 0
+              }
+            },
+            {
+              "id": "c4",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 14,
+                "row": 0
+              }
+            },
+            {
+              "id": "c5",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 18,
+                "row": 0
+              }
+            },
+            {
+              "id": "srv",
+              "kind": "service",
+              "label": "server",
+              "at": {
+                "col": 10,
+                "row": 11
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c1",
+              "to": "srv"
+            },
+            {
+              "from": "c2",
+              "to": "srv"
+            },
+            {
+              "from": "c3",
+              "to": "srv"
+            },
+            {
+              "from": "c4",
+              "to": "srv"
+            },
+            {
+              "from": "c5",
+              "to": "srv"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "srv"
+            ],
+            "describe": "Five users send traffic to a single server."
+          },
+          {
+            "at": 4,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c1",
+                  "srv"
+                ],
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4",
+                  "c5"
+                ],
+                "rate": "8"
+              }
+            ],
+            "meter": [
+              {
+                "id": "srv",
+                "value": "capacity/users*2"
+              }
+            ],
+            "highlight": [
+              "srv"
+            ],
+            "describe": "The server fills up towards its limit."
+          },
+          {
+            "at": 11,
+            "meter": [
+              {
+                "id": "srv",
+                "value": "1"
+              }
+            ],
+            "state": [
+              {
+                "id": "srv",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "srv",
+                "text": "max {=capacity|k}/s",
+                "color": "muted"
+              }
+            ],
+            "describe": "Load exceeds capacity and the server runs hot."
+          },
+          {
+            "at": 14,
+            "label": [
+              {
+                "id": "srv",
+                "text": "{=dropped|k} dropped",
+                "color": "data"
+              }
+            ],
+            "describe": "The overflow is dropped."
+          }
+        ]
+      },
+      "describe": "One server saturates at its capacity while the rest of the traffic is dropped."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "teaches": "horizontal-scaling",
+      "recap": "Horizontal scaling means adding more servers, each sharing the load, instead of one bigger machine.",
+      "header": {
+        "tag": "03 · the math",
+        "title": "How many servers?"
+      },
+      "narration": "So how many servers? {=users|k} divided by {=capacity|k} is {=need|int}. Add {=spare|int} spare, so plan for N plus one: {=servers|int} servers.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=users|k} req/s",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "÷ {=capacity|k} per server",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "= {=need|int} servers",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "+ {=spare|int} spare = {=servers|int}",
+            "at": 12,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "plan for N + 1",
+          "at": 17,
+          "color": "family"
+        }
+      },
+      "describe": "Divide traffic by per-server capacity, then add a spare."
+    },
+    {
+      "id": "load-balancer",
+      "priority": 1,
+      "header": {
+        "tag": "04 · the fix",
+        "title": "A {lb}"
+      },
+      "narration": "Put one {lb} in front. Clients only know one address. It hands out requests in turn, round robin, so each server gets about {=per|k}.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A load balancer fans traffic out",
+          "shapes": [
+            {
+              "id": "c1",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 2,
+                "row": 0
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 6,
+                "row": 0
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 10,
+                "row": 0
+              }
+            },
+            {
+              "id": "c4",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 14,
+                "row": 0
+              }
+            },
+            {
+              "id": "c5",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 18,
+                "row": 0
+              }
+            },
+            {
+              "id": "lb",
+              "kind": "service",
+              "label": "{lb}",
+              "at": {
+                "col": 9,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s1",
+              "kind": "service",
+              "label": "server 1",
+              "at": {
+                "col": 0,
+                "row": 12
+              }
+            },
+            {
+              "id": "s2",
+              "kind": "service",
+              "label": "server 2",
+              "at": {
+                "col": 4,
+                "row": 12
+              }
+            },
+            {
+              "id": "s3",
+              "kind": "service",
+              "label": "server 3",
+              "at": {
+                "col": 8,
+                "row": 12
+              }
+            },
+            {
+              "id": "s4",
+              "kind": "service",
+              "label": "server 4",
+              "at": {
+                "col": 12,
+                "row": 12
+              }
+            },
+            {
+              "id": "s5",
+              "kind": "service",
+              "label": "server 5",
+              "at": {
+                "col": 16,
+                "row": 12
+              }
+            },
+            {
+              "id": "s6",
+              "kind": "service",
+              "label": "server 6",
+              "at": {
+                "col": 20,
+                "row": 12
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c1",
+              "to": "lb"
+            },
+            {
+              "from": "c2",
+              "to": "lb"
+            },
+            {
+              "from": "c3",
+              "to": "lb"
+            },
+            {
+              "from": "c4",
+              "to": "lb"
+            },
+            {
+              "from": "c5",
+              "to": "lb"
+            },
+            {
+              "from": "lb",
+              "to": "s1"
+            },
+            {
+              "from": "lb",
+              "to": "s2"
+            },
+            {
+              "from": "lb",
+              "to": "s3"
+            },
+            {
+              "from": "lb",
+              "to": "s4"
+            },
+            {
+              "from": "lb",
+              "to": "s5"
+            },
+            {
+              "from": "lb",
+              "to": "s6"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "lb",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6"
+            ],
+            "describe": "A load balancer appears in front of the servers."
+          },
+          {
+            "at": 8,
+            "highlight": [
+              "lb"
+            ],
+            "describe": "Clients only know the balancer's single address."
+          },
+          {
+            "at": 11,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c1",
+                  "lb",
+                  "s1"
+                ],
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4",
+                  "c5"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s1",
+                  "s2",
+                  "s3",
+                  "s4",
+                  "s5",
+                  "s6"
+                ],
+                "rate": "12"
+              }
+            ],
+            "describe": "Requests are handed out in turn."
+          },
+          {
+            "at": 19,
+            "state": [
+              {
+                "id": "s1",
+                "state": "ok"
+              },
+              {
+                "id": "s2",
+                "state": "ok"
+              },
+              {
+                "id": "s3",
+                "state": "ok"
+              },
+              {
+                "id": "s4",
+                "state": "ok"
+              },
+              {
+                "id": "s5",
+                "state": "ok"
+              },
+              {
+                "id": "s6",
+                "state": "ok"
+              }
+            ],
+            "meter": [
+              {
+                "id": "s1",
+                "value": "per/capacity"
+              },
+              {
+                "id": "s2",
+                "value": "per/capacity"
+              },
+              {
+                "id": "s3",
+                "value": "per/capacity"
+              },
+              {
+                "id": "s4",
+                "value": "per/capacity"
+              },
+              {
+                "id": "s5",
+                "value": "per/capacity"
+              },
+              {
+                "id": "s6",
+                "value": "per/capacity"
+              }
+            ],
+            "label": [
+              {
+                "id": "s1",
+                "text": "{=per|k} each",
+                "color": "go"
+              }
+            ],
+            "describe": "Each server carries a small share of the load."
+          }
+        ]
+      },
+      "describe": "A load balancer spreads requests round robin across the servers."
+    },
+    {
+      "id": "predict-failover",
+      "priority": 2,
+      "header": {
+        "tag": "05 · predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step, think. Server 5 is about to die. Where does request 7 go?",
+      "visual": {
+        "kind": "predict",
+        "question": "Server 5 dies. Where does request 7 go?",
+        "options": [
+          "To server 5, and it fails",
+          "To another live server, since the dead one is skipped",
+          "Back to the client to retry"
+        ],
+        "answer": 1,
+        "explain": "The balancer's health checks mark server 5 out, so round robin skips it.",
+        "concept": "failover"
+      },
+      "describe": "Predict how requests are routed once a server dies."
+    },
+    {
+      "id": "health-checks",
+      "priority": 1,
+      "emphasisFor": [
+        "health-checks",
+        "failover"
+      ],
+      "extra": "A health check is just a small ping, for example a request to /health. Miss a few in a row and the server leaves the pool.",
+      "header": {
+        "tag": "06 · failure",
+        "title": "A server dies"
+      },
+      "narration": "The {lb} health-checks every server. Server 5 crashes, so it is pulled from the pool. Now {=users|k} divided by {=servers-1|int} is {=perAfter|k} each. Still fits.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Health checks pull a dead server",
+          "shapes": [
+            {
+              "id": "lb",
+              "kind": "service",
+              "label": "{lb}",
+              "at": {
+                "col": 9,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s1",
+              "kind": "service",
+              "label": "server 1",
+              "at": {
+                "col": 0,
+                "row": 12
+              }
+            },
+            {
+              "id": "s2",
+              "kind": "service",
+              "label": "server 2",
+              "at": {
+                "col": 4,
+                "row": 12
+              }
+            },
+            {
+              "id": "s3",
+              "kind": "service",
+              "label": "server 3",
+              "at": {
+                "col": 8,
+                "row": 12
+              }
+            },
+            {
+              "id": "s4",
+              "kind": "service",
+              "label": "server 4",
+              "at": {
+                "col": 12,
+                "row": 12
+              }
+            },
+            {
+              "id": "s5",
+              "kind": "service",
+              "label": "server 5",
+              "at": {
+                "col": 16,
+                "row": 12
+              }
+            },
+            {
+              "id": "s6",
+              "kind": "service",
+              "label": "server 6",
+              "at": {
+                "col": 20,
+                "row": 12
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "lb",
+              "to": "s1"
+            },
+            {
+              "from": "lb",
+              "to": "s2"
+            },
+            {
+              "from": "lb",
+              "to": "s3"
+            },
+            {
+              "from": "lb",
+              "to": "s4"
+            },
+            {
+              "from": "lb",
+              "to": "s5"
+            },
+            {
+              "from": "lb",
+              "to": "s6"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "lb",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6"
+            ],
+            "state": [
+              {
+                "id": "s1",
+                "state": "ok"
+              },
+              {
+                "id": "s2",
+                "state": "ok"
+              },
+              {
+                "id": "s3",
+                "state": "ok"
+              },
+              {
+                "id": "s4",
+                "state": "ok"
+              },
+              {
+                "id": "s5",
+                "state": "ok"
+              },
+              {
+                "id": "s6",
+                "state": "ok"
+              }
+            ],
+            "describe": "The balancer sits above six healthy servers."
+          },
+          {
+            "at": 4,
+            "pulse": [
+              {
+                "from": "lb",
+                "to": [
+                  "s1",
+                  "s2",
+                  "s3",
+                  "s4",
+                  "s5",
+                  "s6"
+                ],
+                "color": "control",
+                "every": 2
+              }
+            ],
+            "describe": "It pings every server on a schedule."
+          },
+          {
+            "at": 7,
+            "state": [
+              {
+                "id": "s5",
+                "state": "dead"
+              }
+            ],
+            "describe": "Server 5 crashes and stops answering."
+          },
+          {
+            "at": 11,
+            "cross": [
+              "s5"
+            ],
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "lb",
+                  "s1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s1",
+                  "s2",
+                  "s3",
+                  "s4",
+                  "s5",
+                  "s6"
+                ],
+                "from": [
+                  "lb"
+                ],
+                "rate": "10"
+              }
+            ],
+            "describe": "The dead server is crossed out of the pool."
+          },
+          {
+            "at": 18,
+            "label": [
+              {
+                "id": "s1",
+                "text": "{=perAfter|k} each",
+                "color": "go"
+              }
+            ],
+            "meter": [
+              {
+                "id": "s1",
+                "value": "perAfter/capacity"
+              },
+              {
+                "id": "s2",
+                "value": "perAfter/capacity"
+              },
+              {
+                "id": "s3",
+                "value": "perAfter/capacity"
+              },
+              {
+                "id": "s4",
+                "value": "perAfter/capacity"
+              },
+              {
+                "id": "s6",
+                "value": "perAfter/capacity"
+              }
+            ],
+            "describe": "Five servers now take their share each, still within capacity."
+          }
+        ]
+      },
+      "describe": "Health checks detect the dead server and traffic reroutes."
+    },
+    {
+      "id": "strategies",
+      "priority": 2,
+      "header": {
+        "tag": "07 · strategies",
+        "title": "How does it choose?"
+      },
+      "narration": "Different traffic needs different strategies: round robin, least connections, or IP hash.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Round robin",
+            "body": "Take turns: 1, 2, 3, back to 1.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Least connections",
+            "body": "Pick whichever server is least busy.",
+            "color": "go",
+            "at": 6
+          },
+          {
+            "title": "IP hash",
+            "body": "Same user, same server.",
+            "color": "control",
+            "at": 9
+          }
+        ]
+      },
+      "describe": "Three common balancing strategies."
+    },
+    {
+      "id": "l4-l7",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 · layers",
+        "title": "L4 or L7"
+      },
+      "narration": "One more choice: Layer 4 reads only IP and port, so it is fast. Layer 7 reads URLs and headers, so it is smart.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "L4",
+            "body": "Reads IP and port. Fast.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "L7",
+            "body": "Reads URL and headers. Smart.",
+            "color": "family",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Layer 4 versus layer 7 balancing."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Load balancer"
+      },
+      "narration": "Recap: one address, many servers. Health checks skip dead ones. And always plan for N plus one.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "One address, many servers",
+            "at": 2
+          },
+          {
+            "text": "Health checks skip dead servers",
+            "at": 6
+          },
+          {
+            "text": "Plan for N + 1",
+            "at": 11
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "NGINX: HTTP Load Balancing",
+      "url": "https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/"
+    },
+    {
+      "title": "AWS: What is an Application Load Balancer?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html"
+    },
+    {
+      "title": "Cloudflare Learning Center: What is load balancing?",
+      "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+    }
+  ]
+}
