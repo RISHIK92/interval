@@ -1,0 +1,10 @@
+{
+  "specPath": "specs/generated/horizontal-scaling.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {
+    "QueueingCurve": "specs/generated/horizontal-scaling.queueing.clip.json",
+    "queueing": "specs/generated/horizontal-scaling.queueing.clip.json"
+  }
+}

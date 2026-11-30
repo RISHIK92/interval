@@ -157,7 +157,7 @@
           "Redis"
         ],
         "probabilities": {
-          "Redis": 0.922
+          "Redis": 0.929
         }
       }
     ],
@@ -170,250 +170,281 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.998,
+      "ecommerce": 0.996,
       "gaming": 0.998,
-      "fintech": 0.99,
+      "fintech": 0.987,
       "social": 1.0,
-      "media": 0.995
+      "media": 0.998
     },
     "prerequisites": [
       {
         "slug": "load-balancing",
         "name": "Load balancing",
-        "p": 0.713
+        "p": 0.755
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "load-balancing",
         "name": "Load balancing",
-        "p": 0.713
+        "p": 0.755
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.327
+        "p": 0.338
       }
     ],
-    "manim_scene": "HashRing",
+    "manim_scene": "QueueingCurve",
     "manim_probabilities": {
-      "HashRing": 0.626,
-      "none": 0.374
+      "BTreeSplit": 0.018,
+      "BackoffJitter": 0.023,
+      "HashRing": 0.194,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.401,
+      "QuorumOverlap": 0.008,
+      "none": 0.346
     },
     "questions": 23,
-    "cost_usd": 3.848e-05
+    "cost_usd": 4.09e-05
   },
-  "repair_rounds": 2,
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 264,
+    "frames": 486,
     "issues": []
   },
-  "video_seconds": 100.1,
+  "video_seconds": 62.5,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 14,
-    "mean_score": 0.982,
-    "min_score": 0.815,
-    "overall_accuracy": 0.866,
+    "claims": 8,
+    "mean_score": 0.971,
+    "min_score": 0.902,
+    "overall_accuracy": 0.831,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
     "weak_claims": [],
     "detail": [
       {
-        "id": "hook#2",
+        "id": "hook#0",
         "beat": "hook",
-        "claim": "You need more than a bigger machine.",
+        "claim": "your app runs on a single web server.",
         "worked_example": false,
-        "score": 0.99
+        "score": 0.902
       },
       {
-        "id": "out-vs-up#1",
-        "beat": "out-vs-up",
-        "claim": "Going out means putting more nodes to work, so one web server turns into a few.",
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Scaling out means adding nodes: from one web server to several.",
         "worked_example": false,
-        "score": 0.993
+        "score": 0.995
       },
       {
-        "id": "out-vs-up#2",
-        "beat": "out-vs-up",
-        "claim": "Going up means trading a part for a stronger one, a faster chip for instance.",
+        "id": "stateless#0",
+        "beat": "stateless",
+        "claim": "Every clone you spin up has to stay free of sessions, so no user data lives on a single box.",
         "worked_example": false,
-        "score": 0.997
+        "score": 0.995
       },
       {
-        "id": "clone-servers#0",
-        "beat": "clone-servers",
-        "claim": "Scaling out means cloning servers.",
+        "id": "queueing#0",
+        "beat": "queueing",
+        "claim": "More connections means more waiting.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.917
       },
       {
-        "id": "clone-servers#2",
-        "beat": "clone-servers",
-        "claim": "In practice, scaling out from one to three clones is common.",
+        "id": "queueing#1",
+        "beat": "queueing",
+        "claim": "As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
         "worked_example": false,
-        "score": 0.815
-      },
-      {
-        "id": "predict-sessions#0",
-        "beat": "predict-sessions",
-        "claim": "A cloned server should hold no user-related data, no sessions or profile pictures.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "stateful-cost#0",
-        "beat": "stateful-cost",
-        "claim": "The catch: this makes things harder to run, since every clone must be a blank slate.",
-        "worked_example": false,
-        "score": 0.997
-      },
-      {
-        "id": "stateful-cost#1",
-        "beat": "stateful-cost",
-        "claim": "No sessions or profile pictures on a server.",
-        "worked_example": false,
-        "score": 0.993
-      },
-      {
-        "id": "stateful-cost#2",
-        "beat": "stateful-cost",
-        "claim": "Instead, keep sessions in a shared store or cache such as Redis.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "downstream#0",
-        "beat": "downstream",
-        "claim": "Now the parts below feel the strain.",
-        "worked_example": false,
-        "score": 0.988
-      },
-      {
-        "id": "downstream#1",
-        "beat": "downstream",
-        "claim": "The more front-end clones you run, the more parallel connections your caches and databases have to keep open.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "ring-depth#0",
-        "beat": "ring-depth",
-        "claim": "Getting real value out of scale-out takes software that manages resources and keeps them healthy.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "ring-depth#1",
-        "beat": "ring-depth",
-        "claim": "As node counts climb, a load balancer matters too: it keeps performance up and availability high.",
-        "worked_example": false,
-        "score": 0.988
+        "score": 0.962
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: scale out by adding nodes, keeping them stateless with sessions in a central store, and watch the connections your caches and databases must absorb.",
+        "claim": "Recap: scale out by adding nodes.",
         "worked_example": false,
-        "score": 0.997
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Cloned servers must be stateless.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And downstream stores must handle the extra connections.",
+        "worked_example": false,
+        "score": 0.996
       }
     ]
   },
   "claim_grounding": {
-    "searched": 6,
+    "searched": 5,
     "sources_added": [
-      "https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability",
-      "https://learn.microsoft.com/en-us/azure/load-balancer/manage-rules-how-to"
+      "https://www.metabase.com/glossary/horizontal-scaling",
+      "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out"
     ],
     "log": [
       {
-        "claim": "You need more than a bigger machine.",
+        "claim": "your app started on a single web server.",
         "cost_usd": 0.00521,
         "supported": true,
-        "url": "https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability",
+        "url": "https://www.metabase.com/glossary/horizontal-scaling",
         "beat": "hook"
       },
       {
-        "claim": "In practice, scaling out from one to three clones is common.",
+        "claim": "That was fine until every request had to share one machine.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "hook"
+      },
+      {
+        "claim": "Before you go on, predict this.",
         "cost_usd": 0.00522,
         "supported": false,
-        "beat": "clone-servers"
+        "beat": "predict"
       },
       {
-        "claim": "Before the next step, think.",
-        "cost_usd": 0.0052,
+        "claim": "More connections means more waiting.",
+        "cost_usd": 0.00524,
         "supported": false,
-        "beat": "predict-sessions"
+        "beat": "queueing"
       },
       {
-        "claim": "A request that carried a login lands on clone 2.",
-        "cost_usd": 0.00523,
-        "supported": false,
-        "beat": "predict-sessions"
-      },
-      {
-        "claim": "The next one lands on clone 3.",
-        "cost_usd": 0.00518,
-        "supported": false,
-        "beat": "predict-sessions"
-      },
-      {
-        "claim": "A load balancer needs a rule for picking a clone.",
-        "cost_usd": 0.00521,
+        "claim": "As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
+        "cost_usd": 0.00524,
         "supported": true,
-        "url": "https://learn.microsoft.com/en-us/azure/load-balancer/manage-rules-how-to",
-        "beat": "ring-depth"
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out",
+        "beat": "queueing"
       }
     ],
-    "rewrite": "4 claim(s) rewritten or cut"
+    "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 7.754e-05,
+    "cost_usd": 6.144e-05,
     "predict": {
-      "beat": "predict-sessions",
+      "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.998,
+      "top_probability": 0.969,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.998,
-        "C": 0.002
+        "A": 0.03,
+        "B": 0.969,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.08,
-      "out-vs-up": 0.085,
-      "the-math": 0.013,
-      "clone-servers": 0.23,
-      "predict-sessions": 0.559,
-      "stateful-cost": 0.446,
-      "downstream": 0.082,
-      "ring-depth": 0.209,
-      "recap": 0.248
+      "hook": 0.333,
+      "the-math": 0.045,
+      "scaling-out": 0.297,
+      "predict": 0.05,
+      "stateless": 0.273,
+      "queueing": 0.225,
+      "recap": 0.306
     },
     "spec_changes": [],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat predict-sessions reproduces source wording closely (p=0.559)"
-    ]
+    "needs_review": false,
+    "reasons": []
   },
   "rights_paraphrased": [
-    "out-vs-up",
-    "predict-sessions",
-    "stateful-cost",
-    "downstream",
-    "ring-depth"
+    "stateless"
   ],
-  "status": "failed",
-  "status_reasons": [
-    "manim export failed for ring-depth: derer=GeometryRenderer(ex), **({\"params\": params} if _takes_params(scene_cls) else {}))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rishikchowdarykaruturi/interval-video/workers/manim/interval_manim/scenes/hash_ring.py\", line 53, in __init__\n    self.highlight = int(p.get(\"highlight\", 2)) % self.n_nodes\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'new-node'\n"
-  ]
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "QueueingCurve": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/assets/queueing.clip.json",
+      "queueing": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/assets/queueing.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 877,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "11d67d524b68bbdad44e1bc0970c7afc57b35d000dbdda661ba05b51023d6644",
+        "chars": 101,
+        "seconds_est": 7.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "6a3d91c6a6e7991e8cffac032c040d21d9d71b6559558307352d048f15e00a2f",
+        "chars": 124,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "scaling-out",
+        "key": "15d9f1173b2bc6ad9113485acbbe22a75462d20a1febeea6987a56867227bf6b",
+        "chars": 112,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "30063c5c009abd0bca33bfda158141e8e2f493bb75c686279d2e2d61a1e8d3f8",
+        "chars": 78,
+        "seconds_est": 5.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "stateless",
+        "key": "46fcfcd0878d9218de0bf3196f0b3ea81cd9af1362fb365714187ab62dab6bd8",
+        "chars": 199,
+        "seconds_est": 14.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "queueing",
+        "key": "4658d086012646bc39cc3de8db2d6be9346754b57e8bfbb17fb9fe1f3c979121",
+        "chars": 139,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "4a98bab8879627cd20f38b3b393c4c668dd0d4705f88afaa9aa0e114fc781ac8",
+        "chars": 124,
+        "seconds_est": 7.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/horizontal-scaling.mp4",
+    "video_seconds": 62.5,
+    "wall_seconds": 77.0,
+    "cpu_seconds": 75.8,
+    "cpu_per_video_minute": 72.8,
+    "bytes": 2190701
+  },
+  "status": "ready",
+  "status_reasons": []
 }

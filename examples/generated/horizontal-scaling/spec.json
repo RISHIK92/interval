@@ -10,7 +10,7 @@
       "default": "your app"
     },
     {
-      "id": "cache",
+      "id": "store",
       "kind": "tech",
       "default": "Redis",
       "options": [
@@ -19,88 +19,88 @@
     }
   ],
   "vars": {
-    "users": 12000,
-    "capacity": 4000,
-    "spare": 1,
-    "replicas": 3
+    "rps": 6000,
+    "per": 2000,
+    "nodes": 1,
+    "service_ms": 20,
+    "cap": 6
   },
   "derived": {
-    "need": "ceil(users/capacity)",
-    "servers": "need+spare",
-    "total": "servers*capacity",
-    "per": "users/servers",
-    "nodePer": "users/need",
-    "downstream": "users*servers",
-    "downstreamBefore": "users"
+    "need": "ceil(rps/per)",
+    "extra": "need-nodes",
+    "share": "rps/need",
+    "headroom": "need*per",
+    "session": "need*1",
+    "downstream": "need*100"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Growing web app",
+      "label": "Web tier scale-out",
       "vars": {},
       "words": {
-        "thing": "web server"
+        "thing": "sessions"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Holiday sale",
+      "label": "Checkout traffic",
       "vars": {
-        "users": 24000,
-        "capacity": 4000
+        "rps": 9000,
+        "per": 1500
       },
       "words": {
-        "thing": "web server"
+        "thing": "shopping carts"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Game launch",
+      "label": "Game backend",
       "vars": {
-        "users": 40000,
-        "capacity": 5000
+        "rps": 12000,
+        "per": 3000
       },
       "words": {
-        "thing": "game server"
+        "thing": "match state"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payday traffic",
+      "label": "Payments API",
       "vars": {
-        "users": 15000,
-        "capacity": 4000
+        "rps": 4500,
+        "per": 2500
       },
       "words": {
-        "thing": "web server"
+        "thing": "account balances"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Feed traffic",
+      "label": "Social feed",
       "vars": {
-        "users": 60000,
-        "capacity": 6000
+        "rps": 15000,
+        "per": 2500
       },
       "words": {
-        "thing": "web server"
+        "thing": "feed sessions"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Video demand",
+      "label": "Video API",
       "vars": {
-        "users": 30000,
-        "capacity": 5000
+        "rps": 8000,
+        "per": 2000
       },
       "words": {
-        "thing": "streaming server"
+        "thing": "playback tokens"
       }
     }
   ],
@@ -110,143 +110,92 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "One server is not enough"
+        "title": "One web server"
       },
-      "narration": "{project} keeps growing. Traffic is now {=users|k} requests per second, but one server handles about {=capacity|k}. You need more than a bigger machine.",
+      "narration": "{project} runs on a single web server. Scaling out means adding nodes: from one web server to several.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{project} grows.",
+            "text": "One server.",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "{=users|int} req/s",
-            "at": 5,
-            "size": "xl",
+            "text": "Everything shares it.",
+            "at": 6,
+            "size": "l",
             "color": "data"
-          },
-          {
-            "text": "one server: {=capacity|int}",
-            "at": 10,
-            "size": "m",
-            "color": "muted"
           }
         ],
-        "circle": 1
+        "circle": 7
       },
-      "describe": "Hook: traffic exceeds what a single server can handle."
-    },
-    {
-      "id": "out-vs-up",
-      "priority": 1,
-      "teaches": "load-balancing",
-      "recap": "A load balancer sits in front of many servers behind one address and spreads requests across them.",
-      "header": {
-        "tag": "02 \u00b7 two directions",
-        "title": "Out or up"
-      },
-      "narration": "Two ways to grow. Going out means putting more nodes to work, so one {w:thing} turns into a few. Going up means trading a part for a stronger one, a faster chip for instance.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Scale out",
-            "body": "Add nodes: one {w:thing} becomes several, sharing the workload.",
-            "color": "go",
-            "at": 3
-          },
-          {
-            "title": "Scale up",
-            "body": "Swap in a more powerful device, for example a faster processor.",
-            "color": "control",
-            "at": 19
-          }
-        ]
-      },
-      "describe": "Horizontal scaling adds nodes; vertical scaling makes one component more powerful."
+      "describe": "Hook: a single web server carrying all the work."
     },
     {
       "id": "the-math",
       "priority": 1,
+      "teaches": "load-balancing",
+      "recap": "A load balancer sits in front of many servers and spreads requests across them.",
       "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "How many nodes?"
+        "tag": "02 \u00b7 the math",
+        "title": "How many servers?"
       },
-      "narration": "Illustrative numbers: {=users|k} requests per second divided by {=capacity|k} per server is {=need|int}. Add {=spare|int} spare, so {=servers|int} servers in total.",
+      "narration": "The workload is {=rps|k} requests per second. One commodity server handles about {=per|k}. Dividing, that is {=need|int} servers, up {=extra|int} from today.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "{=users|k} req/s",
-            "at": 5,
+            "text": "{=rps|k} requests per second",
+            "at": 3,
             "size": "l"
           },
           {
-            "text": "\u00f7 {=capacity|k} per server",
-            "at": 8,
+            "text": "\u00f7 {=per|k} per server",
+            "at": 7,
             "size": "l"
           },
           {
-            "text": "= {=need|int} nodes",
-            "at": 14,
+            "text": "= {=need|int} servers",
+            "at": 11,
             "size": "l",
             "color": "data"
           },
           {
-            "text": "+ {=spare|int} spare = {=servers|int}",
-            "at": 20,
-            "size": "l",
+            "text": "{=nodes|int} today \u2192 {=need|int} now",
+            "at": 16,
+            "size": "m",
             "color": "go"
           }
         ],
         "callout": {
-          "text": "each node carries about {=per|k}",
+          "text": "add nodes, not a bigger box",
           "at": 20,
           "color": "family"
         }
       },
-      "describe": "Worked math: divide traffic by per-server capacity, then add a spare node."
+      "describe": "Divide total requests by per-server capacity to get the server count."
     },
     {
-      "id": "clone-servers",
+      "id": "scaling-out",
       "priority": 1,
       "header": {
-        "tag": "04 \u00b7 mechanism",
-        "title": "Clones behind a balancer"
+        "tag": "03 \u00b7 mechanism",
+        "title": "Scale out"
       },
-      "narration": "Scaling out means cloning servers. A load balancer spreads requests across the clones, so each one takes about {=per|k}. In practice, scaling out from one to three clones is common.",
+      "narration": "Scaling out means adding nodes: from one web server to {=need|int} of them. Each one handles about {=share|k} requests per second.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Clones share the workload",
+          "title": "From one node to many",
           "shapes": [
-            {
-              "id": "c1",
-              "kind": "client",
-              "label": "user",
-              "at": {
-                "col": 4,
-                "row": 0
-              }
-            },
-            {
-              "id": "c2",
-              "kind": "client",
-              "label": "user",
-              "at": {
-                "col": 16,
-                "row": 0
-              }
-            },
             {
               "id": "lb",
               "kind": "service",
               "label": "load balancer",
               "at": {
                 "col": 9,
-                "row": 6
+                "row": 4
               },
               "size": {
                 "cols": 6,
@@ -254,53 +203,28 @@
               }
             },
             {
-              "id": "s1",
+              "id": "s",
               "kind": "service",
-              "label": "clone 1",
+              "label": "server {i}",
               "at": {
-                "col": 1,
+                "col": 0,
                 "row": 12
-              }
-            },
-            {
-              "id": "s2",
-              "kind": "service",
-              "label": "clone 2",
-              "at": {
-                "col": 10,
-                "row": 12
-              }
-            },
-            {
-              "id": "s3",
-              "kind": "service",
-              "label": "clone 3",
-              "at": {
-                "col": 19,
-                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "need",
+                "max": 12,
+                "dir": "row"
               }
             }
           ],
           "arrows": [
             {
-              "from": "c1",
-              "to": "lb"
-            },
-            {
-              "from": "c2",
-              "to": "lb"
-            },
-            {
               "from": "lb",
-              "to": "s1"
-            },
-            {
-              "from": "lb",
-              "to": "s2"
-            },
-            {
-              "from": "lb",
-              "to": "s3"
+              "to": "s"
             }
           ]
         },
@@ -308,187 +232,142 @@
           {
             "at": 0,
             "show": [
-              "c1",
-              "c2",
               "lb",
-              "s1",
-              "s2",
-              "s3",
-              "c1->lb",
-              "c2->lb",
-              "lb->s1",
-              "lb->s2",
-              "lb->s3"
+              "s",
+              "lb->s"
             ],
-            "describe": "One balancer in front of three identical clones."
+            "describe": "One load balancer appears above the server pool."
           },
           {
-            "at": 9,
+            "at": 8,
             "flows": [
               {
                 "id": "req",
                 "path": [
-                  "c1",
                   "lb",
                   "s1"
                 ],
-                "from": [
-                  "c1",
-                  "c2"
-                ],
                 "pick": "round-robin",
                 "targets": [
-                  "s1",
-                  "s2",
-                  "s3"
+                  "s"
+                ],
+                "from": [
+                  "lb"
                 ],
                 "rate": "10"
               }
             ],
-            "highlight": [
-              "lb"
-            ],
-            "describe": "The balancer hands requests to each clone in turn."
+            "describe": "Requests fan out across the servers in turn."
           },
           {
-            "at": 22,
-            "meter": [
-              {
-                "id": "s1",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s2",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s3",
-                "value": "per/capacity"
-              }
-            ],
+            "at": 17,
             "label": [
               {
-                "id": "s2",
-                "text": "{=per|k} each",
+                "id": "s1",
+                "text": "{=share|k} each",
                 "color": "go"
               }
             ],
-            "describe": "Each clone carries a share of the load."
+            "meter": [
+              {
+                "id": "s",
+                "value": "share/per"
+              }
+            ],
+            "describe": "Each server carries an equal share of the workload."
           }
         ]
       },
-      "describe": "Cloned servers behind a load balancer share the workload.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      "describe": "A load balancer spreads requests across repeated servers."
     },
     {
-      "id": "predict-sessions",
+      "id": "predict",
       "priority": 2,
       "header": {
-        "tag": "05 \u00b7 predict",
+        "tag": "04 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "A cloned server should hold no user-related data, no sessions or profile pictures. So where should session data be stored instead?",
+      "narration": "Consider this. What happens to your cache and database as you add web servers?",
       "visual": {
         "kind": "predict",
-        "question": "Clones must hold no session data. Where should sessions live?",
+        "question": "You scale web servers out. What happens downstream?",
         "options": [
-          "On each clone, in local memory",
-          "In a centralized store such as {cache} or a database",
-          "Nowhere; sessions are not needed"
+          "Nothing downstream changes",
+          "Caches and databases face more simultaneous connections",
+          "The load balancer disappears"
         ],
         "answer": 1,
-        "explain": "Servers should be stateless, so session data belongs in a centralized store, such as a database or a persistent cache like {cache}, that every clone can read.",
-        "concept": "stateless-servers"
+        "explain": "Scaling out clones servers, so downstream caches and databases must handle more simultaneous connections.",
+        "concept": "downstream-scaling"
       },
-      "describe": "Predict where session data lives when servers are cloned.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      "describe": "Predict the downstream effect of scaling out the web tier."
     },
     {
-      "id": "stateful-cost",
-      "priority": 2,
+      "id": "stateless",
+      "priority": 1,
       "emphasisFor": [
         "stateless-servers"
       ],
-      "extra": "A sticky session ties a user to one server; with a central store any clone can serve any request, which makes adding or losing a clone simpler.",
+      "extra": "A centralized store such as {store} keeps sessions out of each server, so any server can serve any request.",
       "header": {
-        "tag": "06 \u00b7 the catch",
-        "title": "Make clones stateless"
+        "tag": "05 \u00b7 the catch",
+        "title": "Servers must be stateless"
       },
-      "narration": "The catch: this makes things harder to run, since every clone must be a blank slate. No sessions or profile pictures on a server. Instead, keep sessions in a shared store or cache such as {cache}.",
+      "narration": "Every clone you spin up has to stay free of {w:thing}, so no user data lives on a single box. Put it in one shared place, like {store}, and expect your downstream systems to carry {=downstream|int} extra connections.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Sessions move to a central store",
+          "title": "State moves to a central store",
           "shapes": [
             {
-              "id": "s1",
+              "id": "s",
               "kind": "service",
-              "label": "clone 1",
+              "label": "server {i}",
               "at": {
-                "col": 1,
-                "row": 2
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "need",
+                "max": 12,
+                "dir": "row"
               }
             },
             {
-              "id": "s2",
-              "kind": "service",
-              "label": "clone 2",
+              "id": "store",
+              "kind": "cache",
+              "label": "{store}",
               "at": {
-                "col": 10,
-                "row": 2
-              }
-            },
-            {
-              "id": "s3",
-              "kind": "service",
-              "label": "clone 3",
-              "at": {
-                "col": 19,
-                "row": 2
+                "col": 2,
+                "row": 6
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
               }
             },
             {
               "id": "db",
               "kind": "database",
-              "label": "sessions",
+              "label": "database",
               "at": {
-                "col": 4,
-                "row": 11
-              }
-            },
-            {
-              "id": "cache",
-              "kind": "cache",
-              "label": "{cache}",
-              "at": {
-                "col": 10,
-                "row": 11
+                "col": 18,
+                "row": 6
               }
             }
           ],
           "arrows": [
             {
-              "from": "s1",
-              "to": "db"
+              "from": "s",
+              "to": "store"
             },
             {
-              "from": "s2",
+              "from": "s",
               "to": "db"
-            },
-            {
-              "from": "s3",
-              "to": "db"
-            },
-            {
-              "from": "s2",
-              "to": "cache",
-              "style": "dashed"
             }
           ]
         },
@@ -496,130 +375,94 @@
           {
             "at": 0,
             "show": [
-              "s1",
-              "s2",
-              "s3",
+              "s",
+              "store",
               "db",
-              "cache",
-              "s1->db",
-              "s2->db",
-              "s3->db",
-              "s2->cache"
+              "s->store",
+              "s->db"
             ],
+            "describe": "Every web server reaches a shared cache and database."
+          },
+          {
+            "at": 6,
             "state": [
               {
-                "id": "s1",
-                "state": "ok"
-              },
-              {
-                "id": "s2",
-                "state": "ok"
-              },
-              {
-                "id": "s3",
+                "id": "s",
                 "state": "ok"
               }
             ],
-            "describe": "Three stateless clones read sessions from shared stores."
+            "describe": "Servers hold no user data of their own."
           },
           {
-            "at": 7,
-            "highlight": [
-              "db",
-              "cache"
+            "at": 15,
+            "label": [
+              {
+                "id": "store",
+                "text": "sessions",
+                "color": "data"
+              }
             ],
-            "describe": "Sessions and profile data live centrally, not on a clone."
-          },
-          {
-            "at": 16,
             "flows": [
               {
-                "id": "sess",
+                "id": "read",
                 "path": [
-                  "s2",
-                  "cache"
+                  "s1",
+                  "store"
                 ],
                 "from": [
-                  "s1",
-                  "s2",
-                  "s3"
+                  "s"
                 ],
-                "rate": "4"
+                "rate": "8"
               }
             ],
-            "describe": "Each clone reads and writes the same central session store."
+            "describe": "Sessions are read from the centralized store."
+          },
+          {
+            "at": 25,
+            "meter": [
+              {
+                "id": "db",
+                "value": "min(need/12*100/100,1)"
+              }
+            ],
+            "label": [
+              {
+                "id": "db",
+                "text": "more conns",
+                "color": "family"
+              }
+            ],
+            "describe": "The database takes more connections as upstream grows."
           }
         ]
       },
-      "describe": "Stateless clones share one central session store.",
+      "describe": "Web servers share state through a central cache and database as the pool grows.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "downstream",
-      "priority": 2,
-      "header": {
-        "tag": "07 \u00b7 downstream",
-        "title": "Caches and databases"
-      },
-      "narration": "Now the parts below feel the strain. The more front-end clones you run, the more parallel connections your caches and databases have to keep open. Up to {=downstream|k} with {=servers|int} clones.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "1 clone: {=downstreamBefore|k} connections",
-            "at": 10,
-            "size": "l"
-          },
-          {
-            "text": "{=servers|int} clones: {=downstream|k}",
-            "at": 10,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "caches and databases must cope",
-            "at": 19,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "callout": {
-          "text": "more clones, more open connections",
-          "at": 20,
-          "color": "family"
-        }
-      },
-      "describe": "Scaling out multiplies connections hitting downstream caches and databases.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "ring-depth",
+      "id": "queueing",
       "priority": 2,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
-        "tag": "08 \u00b7 depth",
-        "title": "Efficient resource management"
+        "tag": "06 \u00b7 keeps up?",
+        "title": "Utilisation vs latency"
       },
-      "narration": "Getting real value out of scale-out takes software that manages resources and keeps them healthy. As node counts climb, a load balancer matters too: it keeps performance up and availability high.",
+      "narration": "More connections means more waiting. As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
       "visual": {
         "kind": "geometry",
-        "scene": "HashRing",
+        "scene": "QueueingCurve",
         "params": {
-          "nodes": "{=need}",
-          "keys": 12,
-          "highlight": "new-node"
+          "service_ms": "{=service_ms}",
+          "cap": "{=cap}"
         }
       },
-      "describe": "A hash ring showing several nodes and keys as a resource-management aid."
+      "describe": "A queueing curve: latency climbs steeply as utilisation approaches capacity."
     },
     {
       "id": "recap",
@@ -628,29 +471,25 @@
         "tag": "recap",
         "title": "Horizontal scaling"
       },
-      "narration": "Recap: scale out by adding nodes, keeping them stateless with sessions in a central store, and watch the connections your caches and databases must absorb.",
+      "narration": "Recap: scale out by adding nodes. Cloned servers must be stateless. And downstream stores must handle the extra connections.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Scale out: add nodes, from one to three",
+            "text": "Scale out: add more nodes",
             "at": 2
           },
           {
-            "text": "Keep clones stateless; sessions central",
-            "at": 8
+            "text": "Keep servers stateless",
+            "at": 6
           },
           {
-            "text": "Downstream must handle more connections",
-            "at": 14
+            "text": "Watch downstream connections",
+            "at": 10
           }
         ]
       },
-      "describe": "Three takeaways on horizontal scaling.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      "describe": "Three takeaways."
     }
   ],
   "sources": [
@@ -667,7 +506,7 @@
       "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling"
     },
     {
-      "title": "System Design Primer: Disadvantage(s): horizontal scaling",
+      "title": "System Design Primer: Disadvantages of horizontal scaling",
       "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling"
     }
   ]
