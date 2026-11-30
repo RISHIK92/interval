@@ -147,6 +147,9 @@ def log(**kv) -> None:
     print(json.dumps(kv), flush=True)
 
 
+QUOTA_EXIT = 3  # a provider refused for money: the batch stops, nothing is marked failed
+
+
 def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False) -> int:
     STATE_DIR.mkdir(exist_ok=True)
     # A whole-queue run holds daily.lock exclusively. A --concept run holds it shared plus a
@@ -172,7 +175,11 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
             log(event="budget_stop", spent_usd=round(spent_today(st), 4), max_usd=max_usd)
             break
         gateway.new_run()  # the sources' calls belong to this concept's run
-        res = sources.resolve(c)
+        try:
+            res = sources.resolve(c)
+        except gateway.QuotaExhausted as e:
+            log(event="quota_stop", concept=slug, error=str(e)[:200])
+            return QUOTA_EXIT
         srcs, report = res["sources"], res["report"]
         # The passages a run was grounded in, kept so factcheck/review can be re-run on
         # them. Under state/ (git-ignored): search snippets have unknown licences.
@@ -200,6 +207,9 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
             manifest = f"examples/generated/{slug}/manifest.json"
             if status == "failed":
                 err = "; ".join(out.get("status_reasons") or []) or "pipeline failed"
+        except gateway.QuotaExhausted as e:  # the key is spent: stop, record nothing for this concept
+            log(event="quota_stop", concept=slug, error=str(e)[:200])
+            return QUOTA_EXIT
         except BaseException as e:  # keep the daily loop alive; never include secrets
             if isinstance(e, KeyboardInterrupt):
                 raise

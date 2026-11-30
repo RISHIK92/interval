@@ -79,7 +79,7 @@ def run_one(slug: str, out: Path, timeout: int) -> dict:
         shutil.copytree(src / "critic", dst / "critic")
     (dst / "worker.json").write_text(json.dumps({"returncode": rc, "wall_seconds": wall, "log": line}, indent=1))
     print(f"[eval] {slug}: {line.get('status') if line else 'no result'} in {wall}s (rc={rc})", flush=True)
-    return {"slug": slug, "wall_seconds": wall}
+    return {"slug": slug, "wall_seconds": wall, "returncode": rc}
 
 
 # ---- scoring ---------------------------------------------------------------------------------
@@ -254,8 +254,20 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     print(f"[eval] {label}: {len(items)} concepts, {a.parallel} at a time", flush=True)
     t0 = time.time()
+    import threading
+    quota = threading.Event()  # a worker exited 3: the provider key is spent
+
+    def one(c: dict) -> None:
+        if quota.is_set():
+            return
+        if run_one(c["slug"], out, a.timeout).get("returncode") == 3:
+            quota.set()
+
     with ThreadPoolExecutor(max_workers=max(1, a.parallel)) as ex:
-        list(ex.map(lambda c: run_one(c["slug"], out, a.timeout), items))
+        list(ex.map(one, items))
+    if quota.is_set():
+        print(f"[eval] {label}: ABORTED, a model provider refused for quota (key spend limit). No scorecard: these would not be quality results. See {out}/logs.", flush=True)
+        return 3
     card = build(label, {c["slug"]: c["why"] for c in items}, round(time.time() - t0, 1))
     print((out / "scorecard.md").read_text())
     return 0

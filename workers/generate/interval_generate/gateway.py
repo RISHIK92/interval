@@ -67,6 +67,16 @@ class ModelError(RuntimeError):
     pass
 
 
+class QuotaExhausted(ModelError):
+    """The provider refuses for money, not for this request (a key's spend limit, no
+    credits). Nothing after it can succeed: callers stop the whole batch."""
+
+
+def _quota(status: int, body: str) -> bool:
+    b = body.lower()
+    return status in (402, 403) and any(k in b for k in ("limit exceeded", "insufficient credits", "key limit", "credit"))
+
+
 # Owner, 2026-11-30: use the models already configured in ../interval/.env, don't add new
 # settings. Each role reads Interval's variable; the DEFAULTS above apply only when it is
 # unset. Decisions = TAGGING_MODEL (pplx-decider); the OpenRouter LLM = PATHS_MODEL
@@ -270,6 +280,8 @@ def _complete_once(
                 return c
         elif r is not None:
             last = f"HTTP {r.status_code}: {r.text[:200]}"
+            if _quota(r.status_code, r.text):
+                raise QuotaExhausted(f"{rt.provider} refused for quota: {r.text[:160]}")
             if r.status_code not in RETRY_STATUS:
                 break
         if attempt < retries:
@@ -372,6 +384,8 @@ def decide(
                 return d
         elif r is not None:
             last = f"HTTP {r.status_code}: {r.text[:300]}"
+            if _quota(r.status_code, r.text):
+                raise QuotaExhausted(f"openrouter refused for quota: {r.text[:160]}")
             if r.status_code not in RETRY_STATUS:
                 ledger.record(stage=stage, model=api_model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
                 hint = " (the endpoint rejected this model: is it a decision model? set DECISION_MODEL=decisions:<id>)" if r.status_code in (400, 404, 422) else ""
