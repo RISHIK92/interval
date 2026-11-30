@@ -28,13 +28,17 @@ def main(argv=None) -> int:
     common(r, True)
     r.add_argument("--max-draft-calls", type=int, default=4, help="draft + repair calls (1 + 3 repair rounds)")
     r.add_argument("--max-factcheck-calls", type=int, default=1)
+    r.add_argument("--factcheck", choices=["decisions", "llm"], default="decisions")
+    r.add_argument("--prereqs", default="", help="comma list of slug or slug:Name prerequisite candidates (default: Interval's concept seeds)")
     r.add_argument("--skip-render", action="store_true")
     r.add_argument("--render-timeout", type=int, default=900)
     r.add_argument("--tts", choices=["stub", "deepgram", "sarvam"], default=None)
     d = sub.add_parser("draft"); common(d, True)
     v = sub.add_parser("validate", help="schema + zod rules + personalize every scenario x level"); common(v); v.add_argument("--sources")
     q = sub.add_parser("qa"); common(q)
-    f = sub.add_parser("factcheck"); common(f, True)
+    f = sub.add_parser("factcheck"); common(f, True); f.add_argument("--factcheck", choices=["decisions", "llm"], default="decisions")
+    pl = sub.add_parser("plan", help="decision-model plan: tech slots, scenarios, prerequisites, Manim scene"); common(pl, True); pl.add_argument("--prereqs", default="")
+    rv = sub.add_parser("review", help="decision-model review: predict check, levels/priorities, rights"); common(rv, True)
     g = sub.add_parser("geometry"); common(g)
     t = sub.add_parser("voice"); common(t); t.add_argument("--tts", choices=["stub", "deepgram", "sarvam"]); t.add_argument("--language", default="en")
     rd = sub.add_parser("render"); common(rd); rd.add_argument("--timeout", type=int, default=900)
@@ -43,7 +47,7 @@ def main(argv=None) -> int:
 
     load_api_key()  # only OPENROUTER_API_KEY; never printed
     if a.cmd == "run":
-        out = stages.run(a.concept, a.title or a.concept, a.family, _sources(a.sources), max_draft_calls=a.max_draft_calls, max_factcheck_calls=a.max_factcheck_calls, skip_render=a.skip_render, tts=a.tts, render_timeout=a.render_timeout)
+        out = stages.run(a.concept, a.title or a.concept, a.family, _sources(a.sources), max_draft_calls=a.max_draft_calls, max_factcheck_calls=a.max_factcheck_calls, factcheck_mode=a.factcheck, prereqs=[p for p in a.prereqs.split(',') if p.strip()] or None, skip_render=a.skip_render, tts=a.tts, render_timeout=a.render_timeout)
         print(json.dumps({"status": out["status"], "total_usd": out["cost_usd"]["total"], "manifest": f"examples/generated/{a.concept}/manifest.json"}))
         return 0 if out["status"] != "failed" else 1
     w = stages.Work(a.concept, a.title or a.concept, a.family)
@@ -55,7 +59,11 @@ def main(argv=None) -> int:
     elif a.cmd == "qa":
         res = stages.qa(w); print(json.dumps(res, indent=1)); return 0 if res["ok"] else 1
     elif a.cmd == "factcheck":
-        res = stages.factcheck(w, _sources(a.sources)); print(json.dumps({k: v for k, v in res.items() if k != "detail"}, indent=1))
+        res = stages.factcheck(w, _sources(a.sources), a.factcheck); print(json.dumps({k: v for k, v in res.items() if k != "detail"}, indent=1))
+    elif a.cmd == "plan":
+        print(json.dumps(stages.plan(w, _sources(a.sources), [p for p in a.prereqs.split(",") if p.strip()] or None), indent=1))
+    elif a.cmd == "review":
+        print(json.dumps(stages.review(w, _sources(a.sources)), indent=1))
     elif a.cmd == "geometry":
         print(json.dumps(stages.geometry(w), indent=1))
     elif a.cmd == "voice":

@@ -47,7 +47,7 @@ def sources_block(sources: list[dict]) -> str:
     return "\n\n".join(out)
 
 
-def draft_messages(concept: str, title: str, family: str, sources: list[dict]) -> list[dict]:
+def draft_messages(concept: str, title: str, family: str, sources: list[dict], plan: dict | None = None) -> list[dict]:
     system = (
         RULES
         + f"\nManim geometry scenes available: {scenes_available()} (HashRing is only for hash-ring / consistent-hashing concepts).\n"
@@ -60,9 +60,28 @@ def draft_messages(concept: str, title: str, family: str, sources: list[dict]) -
     user = (
         f"Write the spec for concept id `{concept}`, title \"{title}\", family `{family}`.\n\n"
         f"Source passages (cite them in `sources`, draw the narration from them):\n\n{sources_block(sources)}\n\n"
-        "Return the JSON object only."
+        + constraints_block(plan)
+        + "Return the JSON object only."
     )
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def constraints_block(plan: dict | None) -> str:
+    """The plan stage's decisions as HARD CONSTRAINTS for the draft."""
+    if not plan:
+        return ""
+    lines = []
+    for slot in plan.get("tech_slots", []):
+        lines.append(f"- Tech slot options: the tech slot's `options` must be exactly {slot['options']} (a decision model rated them relevant); default is one of them.")
+    if not plan.get("tech_slots"):
+        lines.append("- Tech slot: use only widely known real tools for the concept.")
+    if plan.get("scenarios"):
+        lines.append(f"- Scenarios: include the scenario domains {plan['scenarios']} (plus general) and no other domains.")
+    for pr in plan.get("prerequisites", []):
+        lines.append(f"- Prerequisite: include one beat with `teaches`: \"{pr['slug']}\" and a one-sentence `recap` of {pr['name']}.")
+    scene = plan.get("manim_scene", "none")
+    lines.append("- Geometry: do NOT use a geometry beat." if scene == "none" else f"- Geometry: use exactly one geometry beat with scene {scene!r}.")
+    return "HARD CONSTRAINTS from the planning stage (the validator and reviewers check these):\n" + "\n".join(lines) + "\n\n"
 
 
 def repair_messages(base: list[dict], spec: dict, issues: list[dict]) -> list[dict]:

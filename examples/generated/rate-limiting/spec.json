@@ -525,11 +525,15 @@
           }
         ]
       },
-      "describe": "The refusal status, the Retry-After header and the RateLimit fields."
+      "describe": "The refusal status, the Retry-After header and the RateLimit fields.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
       "id": "retry-spread",
-      "priority": 3,
+      "priority": 2,
       "levels": [
         "core",
         "deep"
@@ -560,7 +564,7 @@
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "Rate limiting"

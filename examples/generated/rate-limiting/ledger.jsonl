@@ -1,2 +1,9 @@
 {"ts": "2026-11-30T16:52:22Z", "stage": "draft", "model": "anthropic/claude-sonnet-5.5", "tokens_in": 12220, "tokens_out": 10779, "cost_usd": 0.13223, "seconds": 73.92, "finish": "stop", "ok": true}
 {"ts": "2026-11-30T16:52:41Z", "stage": "factcheck", "model": "anthropic/claude-haiku-5.5", "tokens_in": 1575, "tokens_out": 2728, "cost_usd": 0.0015215, "seconds": 16.17, "finish": "stop", "ok": true}
+{"ts": "2026-11-30T17:04:23Z", "stage": "plan", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 1674, "tokens_out": 21, "cost_usd": 3.348e-05, "seconds": 1.29, "kind": "decision", "questions": 21, "ok": true}
+{"ts": "2026-11-30T17:04:29Z", "stage": "factcheck", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 2533, "tokens_out": 24, "cost_usd": 5.066e-05, "seconds": 1.36, "kind": "decision", "questions": 24, "ok": true}
+{"ts": "2026-11-30T17:04:31Z", "stage": "review", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 174, "tokens_out": 1, "cost_usd": 3.48e-06, "seconds": 1.06, "kind": "decision", "questions": 1, "ok": true}
+{"ts": "2026-11-30T17:04:32Z", "stage": "review", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 3001, "tokens_out": 24, "cost_usd": 6.002e-05, "seconds": 1.23, "kind": "decision", "questions": 24, "ok": true}
+{"ts": "2026-11-30T17:04:44Z", "stage": "factcheck", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 2307, "tokens_out": 21, "cost_usd": 4.614e-05, "seconds": 0.91, "kind": "decision", "questions": 21, "ok": true}
+{"ts": "2026-11-30T17:04:46Z", "stage": "review", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 174, "tokens_out": 1, "cost_usd": 3.48e-06, "seconds": 0.76, "kind": "decision", "questions": 1, "ok": true}
+{"ts": "2026-11-30T17:04:47Z", "stage": "review", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 3001, "tokens_out": 24, "cost_usd": 6.002e-05, "seconds": 1.2, "kind": "decision", "questions": 24, "ok": true}

@@ -26,7 +26,10 @@ DEFAULT_ENV_FILE = REPO.parent / "interval" / ".env"
 DEFAULTS = {
     "EXPLAINER_MODEL": "anthropic/claude-sonnet-5.5",  # $2/M in, $10/M out (2026-11-30 listing)
     "FACTCHECK_MODEL": "anthropic/claude-haiku-5.5",  # $0.10/M in, $0.50/M out
+    # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
+    "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
 }
+DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
 TIMEOUT_S = 300.0
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
 
@@ -191,3 +194,83 @@ def parse_json(text: str) -> dict:
         if i >= 0 and j > i:
             t = t[i : j + 1]
     return json.loads(t)
+
+
+@dataclass(frozen=True)
+class Decision:
+    """answers by question name: choice -> {"choice", "probabilities"}, score -> {"score"}, noul -> {"noul"}."""
+    answers: dict[str, dict]
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    model: str
+    seconds: float
+
+    def noul(self, name: str) -> float:
+        return float(self._get(name, "noul")["noul"])
+
+    def score(self, name: str) -> float:
+        return float(self._get(name, "score")["score"])
+
+    def choice(self, name: str) -> tuple[str, dict[str, float]]:
+        a = self._get(name, "choice")
+        return a["choice"], {k: float(v) for k, v in (a.get("probabilities") or {}).items()}
+
+    def _get(self, name: str, kind: str) -> dict:
+        a = self.answers.get(name)
+        if not a or a.get("type") != kind:
+            raise ModelError(f"decision has no {kind} answer for {name!r}")
+        return a
+
+
+def decide(
+    *,
+    ledger: Ledger,
+    stage: str,
+    state: dict,
+    questions: dict,
+    model: str | None = None,
+    retries: int = 3,
+    client: httpx.Client | None = None,
+) -> Decision:
+    """OpenRouter Decisions API (mirrors interval_jobs.adapters.openrouter_decisions): POST
+    {model, state, questions}; typed answers by question name and usage.cost. Logged to the ledger."""
+    key = load_api_key()
+    if not key:
+        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
+    full = model or model_for("DECISION_MODEL")
+    api_model = full.removeprefix("decisions:")
+    body = {"model": api_model, "state": state, "questions": questions}
+    http = client or httpx.Client(timeout=TIMEOUT_S)
+    last = ""
+    for attempt in range(retries + 1):
+        t0 = time.time()
+        try:
+            r = http.post(DECISIONS_URL, json=body, headers={"authorization": f"Bearer {key}"}, timeout=120.0)
+        except httpx.HTTPError as e:
+            last, r = type(e).__name__, None
+        if r is not None and r.status_code == 200:
+            try:
+                data = r.json()
+                u = data["usage"]
+                d = Decision(data["answers"], int(u["input_tokens"]), int(u["output_tokens"]), float(u["cost"]), api_model, round(time.time() - t0, 2))
+            except (KeyError, ValueError, TypeError) as e:
+                last = f"unexpected response ({type(e).__name__}): {r.text[:200]}"
+            else:
+                missing = [q for q in questions if q not in d.answers]
+                if missing:
+                    last = f"no answer for {missing[:3]}"
+                    ledger.record(stage=stage, model=api_model, tokens_in=d.input_tokens, tokens_out=d.output_tokens, cost_usd=d.cost_usd, seconds=d.seconds, ok=False, error=last)
+                    raise ModelError(f"{stage} decisions {api_model}: {last}")
+                ledger.record(stage=stage, model=api_model, tokens_in=d.input_tokens, tokens_out=d.output_tokens, cost_usd=d.cost_usd, seconds=d.seconds, kind="decision", questions=len(questions), ok=True)
+                return d
+        elif r is not None:
+            last = f"HTTP {r.status_code}: {r.text[:300]}"
+            if r.status_code not in RETRY_STATUS:
+                ledger.record(stage=stage, model=api_model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
+                hint = " (the endpoint rejected this model: is it a decision model? set DECISION_MODEL=decisions:<id>)" if r.status_code in (400, 404, 422) else ""
+                raise ModelError(f"{stage} decisions {api_model}: {last}{hint}")
+        if attempt < retries:
+            time.sleep(min(2**attempt * 2, 20))
+    ledger.record(stage=stage, model=api_model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
+    raise ModelError(f"{stage} decisions {api_model}: {last}")

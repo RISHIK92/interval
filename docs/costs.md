@@ -17,11 +17,27 @@ Run: `python -m interval_generate run --concept rate-limiting ...` -> status `re
 | render | Remotion, local CPU | | | not metered, see 4 |
 | **Total** | | 2 | | **$0.1338** |
 
+### 1b. Decision models per stage (measured, 2026-11-30) [M]
+
+Model for every decision stage: `decisions:perplexity/pplx-decider-v1.2` on OpenRouter's Decisions API (`DECISION_MODEL`, same default as Interval's tagging). Cost is the response's `usage.cost`, logged to the same ledger. Draft/repair stay on claude-sonnet-5.5; the old LLM factcheck (claude-haiku-5.5, `--factcheck=llm`) is no longer the default.
+
+| Stage | Model | Calls | Questions | Tokens in / out | Cost, `caching` run (fresh) | Cost, `rate-limiting` (re-run on existing spec) |
+|---|---|---|---|---|---|---|
+| plan | pplx-decider-v1.2 | 1 | 19-21 (about 13-15 tech, 5 scenario, 1 manim) | 1,440 / 19 | $0.000029 | $0.000033 |
+| factcheck (decisions) | pplx-decider-v1.2 | 1 | 17 (16 claims + overall) | 1,905 / 17 | $0.000038 | $0.000046 |
+| review: predict check | pplx-decider-v1.2 | 1 | 1 | 176 / 1 | $0.0000035 | $0.0000035 |
+| review: levels, priorities, rights | pplx-decider-v1.2 | 1 | 3 per beat (24) | 2,813 / 24 | $0.000056 | $0.000060 |
+| **Decision total** | | 4 | | | **$0.000127** | **$0.000143** |
+
+Output tokens are almost free; cost is the input (about $0.02 per M tokens). The whole decision layer costs about 0.1% of the draft call ($0.141 in the caching run) and replaces the $0.0015 haiku factcheck with about $0.00004 (a 35x cut). Draft prompts now carry the plan's constraints (about 100 more input tokens). Caching run total: $0.1412 (draft $0.1411 + decisions $0.0001). Render was skipped in that run (`--skip-render`).
+
+Caveat: the decision model is a stricter and less calibrated factchecker than haiku on the same narration (rate-limiting: mean 0.675 over 20 claims vs haiku 0.871 over 17), so more videos land in `needs_review`; the 0.7 / 0.8 thresholds are untuned.
+
 One run is a sample of one. The draft passed the validator on the first try, which will not always happen (section 2 prices repairs). The draft prompt is about 12k tokens because it carries the spec contract and two full few-shot examples; prompt caching (Sonnet cache read $0.10/M [L]) would cut about $0.02 off the input side of a batch, not modelled.
 
 ## 2. Modelled: LLM cost per video and per 250 launch concepts
 
-Token model: draft = 12.2k in / 10.8k out [M]. A repair round re-sends the prompt plus the previous spec plus the issues: about 23k in / 10.8k out [A, from the measured sizes]. Factcheck is the measured 1.6k / 2.7k on claude-haiku-5.5 in every row [M tokens, L price]. Token counts are held equal across tiers, which is wrong in detail (tokenizers differ, and weaker models need more repairs). Budget-tier quality is untested here.
+Token model: draft = 12.2k in / 10.8k out [M]. A repair round re-sends the prompt plus the previous spec plus the issues: about 23k in / 10.8k out [A, from the measured sizes]. Factcheck is now a decision call: the decision layer (plan + factcheck + review) is $0.00013 per video in every row [M], about $0.03 for 250 concepts; the old haiku factcheck ($0.0015, 1.6k / 2.7k tokens) is the `--factcheck=llm` fallback and is no longer in the table. Token counts are held equal across tiers, which is wrong in detail (tokenizers differ, and weaker models need more repairs). Budget-tier quality is untested here.
 
 | Tier (model, in / out per M) | First pass (0 repairs) | 1 repair | 3 repairs | 250 concepts: 0 / 1 / 3 repairs |
 |---|---|---|---|---|
@@ -67,8 +83,9 @@ Measured for the same run [M]: Remotion MP4 of 88.7 s of video, 98 CPU-seconds (
 
 | Item | Per concept | 250 concepts | Basis |
 |---|---|---|---|
-| LLM, first pass | $0.13 | $33 | M |
+| LLM, first pass (draft; decision stages add $0.00013) | $0.13 | $33 | M |
 | LLM, expected with about 1 repair | $0.29 | $72 | A (repair rate unknown) |
+| Decision models (plan + factcheck + review, pplx-decider-v1.2) | $0.00013 | $0.03 | M |
 | TTS, all variants (Aura-2) | $0.11 | $27 | M chars, L price |
 | Render | about $0.002 | about $0.5 | M CPU, A price |
-| **Total, expected** | **about $0.40** | **about $100** | |
+| **Total, expected** | **about $0.40** (unchanged at this precision: decisions add $0.00013 and replace the $0.0015 haiku factcheck) | **about $100** | |

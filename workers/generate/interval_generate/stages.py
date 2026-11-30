@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import resource
 import shutil
 import subprocess
@@ -13,12 +15,24 @@ from pathlib import Path
 from interval_video_spec import validate_explainer
 
 from . import prompts, voice
-from .gateway import REPO, Ledger, ModelError, complete, list_models, model_for, parse_json
+from .gateway import REPO, Ledger, ModelError, complete, decide, list_models, model_for, parse_json
 
 CORE = REPO / "packages/core"
 REMOTION = REPO / "packages/remotion"
 MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
+CLAIM_MIN = 0.7  # a narration claim below this needs review
+SLOT_MIN, PREREQ_MIN, RIGHTS_MAX, PREDICT_MIN = 0.6, 0.5, 0.5, 0.6
+APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
+INTERVAL_SEEDS = REPO.parent / "interval/workers/jobs/seeds"
+SCENARIO_DOMAINS = {
+    "ecommerce": "an online shop: carts, checkout, catalogue, orders",
+    "gaming": "online games: players, matches, leaderboards, game servers",
+    "fintech": "payments and banking: transfers, cards, ledgers, fraud checks",
+    "social": "a social network: feeds, posts, follows, messages",
+    "media": "streaming and publishing: video, audio, articles, CDNs",
+}
+_STOP = {"the", "a", "of", "and", "to", "in", "for", "is", "what", "how", "your", "with", "on", "it"}
 
 
 @dataclass
@@ -59,7 +73,7 @@ def _node(script: str, *args: str, timeout: int = 240) -> dict:
 
 # ---- a. draft -------------------------------------------------------------------------
 def draft(w: Work, sources: list[dict], max_calls_left: list[int]) -> dict:
-    msgs = prompts.draft_messages(w.concept, w.title, w.family, sources)
+    msgs = prompts.draft_messages(w.concept, w.title, w.family, sources, w.results.get("plan"))
     (w.root / "draft.prompt.json").write_text(json.dumps(msgs[1:], indent=1))
     schema = None
     if os.environ.get("EXPLAINER_STRUCTURED") == "1":
@@ -106,7 +120,7 @@ def repair(w: Work, base: list[dict], issues: list[dict], stage: str, left: list
 
 
 # ---- c. factcheck -----------------------------------------------------------------------
-def factcheck(w: Work, sources: list[dict]) -> dict:
+def factcheck_llm(w: Work, sources: list[dict]) -> dict:
     res = _node("resolve.ts", str(w.spec_path))
     narr = "\n".join(f"[{b['id']}] {b['narration']}" for b in res["beats"])
     user = f"Source passages:\n\n{prompts.sources_block(sources)}\n\nNarration by beat:\n{narr}\n\nJudge every claim. `source` is the index [n] that best supports it, or 0 if none."
@@ -117,6 +131,7 @@ def factcheck(w: Work, sources: list[dict]) -> dict:
     mean = sum(scores) / len(scores) if scores else 0.0
     weak = [x for x in data.get("claims", []) if x["score"] < 0.5]
     out = {
+        "mode": "llm",
         "model": c.model,
         "claims": len(scores),
         "mean_score": round(mean, 3),
@@ -127,6 +142,205 @@ def factcheck(w: Work, sources: list[dict]) -> dict:
         "detail": data.get("claims", []),
     }
     w.save(factcheck=out)
+    return out
+
+
+# ---- decision-model helpers ----------------------------------------------------------------
+def _tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in _STOP and len(t) > 1}
+
+
+def _seed(name: str) -> dict:
+    import yaml
+    f = INTERVAL_SEEDS / name
+    return yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _state(w: Work, sources: list[dict]) -> dict:
+    return {"concept": w.title or w.concept, "source_passages": prompts.sources_block(sources)[:12000]}
+
+
+def _noul_q(instructions: str, yes: str, no: str) -> dict:
+    return {"type": "noul", "instructions": instructions, "criteria": {"true": yes, "false": no}}
+
+
+def _fmt(v: float, fmt: str) -> str:
+    if fmt == "int": return f"{round(v):,}"
+    if fmt == "k": return f"{v / 1000:g}k" if v >= 1000 else f"{v:g}"
+    if fmt == "1dp": return f"{v:.1f}"
+    if fmt == "pct": return f"{v * 100:.0f}%"
+    return f"{v:g}"
+
+
+def _resolve_text(spec: dict, text: str) -> str:
+    """Substitute {=expr|fmt} with the base scenario's values (for showing text to a decision model)."""
+    env: dict = {"ceil": math.ceil, "floor": math.floor, "round": round, "min": min, "max": max}
+    env.update(spec.get("vars", {}))
+    for k, e in spec.get("derived", {}).items():
+        try: env[k] = eval(str(e), {"__builtins__": {}}, env)
+        except Exception: pass
+    def sub(m):
+        try: return _fmt(float(eval(m.group(1), {"__builtins__": {}}, env)), m.group(2) or "raw")
+        except Exception: return m.group(0)
+    text = re.sub(r"\{=([^|}]+)(?:\|(\w+))?\}", sub, text)
+    slots = {sl["id"]: sl.get("default", "") for sl in spec.get("slots", [])}
+    return re.sub(r"\{(\w+)\}", lambda m: str(slots.get(m.group(1), m.group(0))), text)
+
+
+# ---- a0. plan (decisions only) ------------------------------------------------------------
+def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict:
+    cand_text = " ".join([w.concept.replace("-", " "), w.title] + [s["title"] for s in sources])
+    want = _tokens(cand_text)
+    # tech candidates: shortlist ~25 by keyword overlap with the concept's words
+    techs = _seed("technologies.yaml").get("technologies", [])
+    def overlap(t):
+        return len(want & (_tokens(t["name"]) | _tokens(" ".join(c.replace("-", " ") for c in t.get("concepts", [])))))
+    ranked = sorted(techs, key=lambda t: -overlap(t))
+    short = [t for t in ranked if overlap(t) > 0][:25] or ranked[:25]
+    # prerequisite candidates: --prereqs, else the concept seed's prerequisites (and their parents)
+    concepts = {c["slug"]: c for c in _seed("concepts.yaml").get("concepts", [])}
+    cand: dict[str, str] = {}
+    if prereqs:
+        for p in prereqs:
+            slug, _, name = p.partition(":")
+            cand[slug.strip()] = name.strip() or concepts.get(slug.strip(), {}).get("name", slug.strip())
+    else:
+        for sl in concepts.get(w.concept, {}).get("prerequisites", []) or []:
+            for s2 in [sl] + (concepts.get(sl, {}).get("prerequisites", []) or []):
+                if s2 in concepts: cand[s2] = concepts[s2]["name"]
+    scenes = prompts.scenes_available()
+    scene_doc = {}
+    for n in scenes:
+        f = REPO / "workers/manim/interval_manim/scenes"
+        doc = next((m.group(1).strip().split("\n\n")[0].replace("\n", " ") for p in f.glob("*.py") if (m := re.match(r'"""(.*?)"""', p.read_text(), re.S)) and n.lower().replace("_", "") in p.stem.replace("_", "")), n)
+        scene_doc[n] = doc[:200]
+
+    q: dict[str, dict] = {}
+    for t in short:
+        q[f"tech:{t['slug']}"] = _noul_q(f"Would a developer learning {w.title or w.concept} realistically use {t['name']} to implement or apply it?", f"{t['name']} is commonly used to implement or apply {w.title or w.concept}", f"{t['name']} has little to do with {w.title or w.concept}")
+    for dom, desc in SCENARIO_DOMAINS.items():
+        q[f"scenario:{dom}"] = _noul_q(f"Is {w.title or w.concept} a natural, realistic problem in this domain: {desc}?", f"{w.title or w.concept} clearly arises in {dom} systems", f"{w.title or w.concept} rarely comes up in {dom} systems")
+    for slug, name in cand.items():
+        q[f"prereq:{slug}"] = _noul_q(f"Must a learner already understand {name} to follow an explainer about {w.title or w.concept}?", f"{name} is needed first; without it the explainer is hard to follow", f"{name} is not needed to follow the explainer")
+    q["manim"] = {"type": "choice", "instructions": f"Which animated geometry scene, if any, would clearly help explain {w.title or w.concept}?", "criteria": {**{n: d for n, d in scene_doc.items()}, "none": "No listed scene fits this concept; use an ordinary diagram."}}
+    d = decide(ledger=w.ledger, stage="plan", state=_state(w, sources), questions=q)
+    tech = {t["slug"]: (t["name"], d.noul(f"tech:{t['slug']}")) for t in short}
+    opts = [(n, round(p, 3)) for n, p in sorted(tech.values(), key=lambda x: -x[1]) if p > SLOT_MIN]
+    pre = [{"slug": s_, "name": n, "p": round(d.noul(f"prereq:{s_}"), 3)} for s_, n in cand.items()]
+    choice, probs = d.choice("manim")
+    out = {
+        "model": d.model,
+        "tech_slots": [{"options": [n for n, _ in opts[:8]], "probabilities": dict(opts[:8])}] if opts else [],
+        "tech_candidates": len(short),
+        "scenarios": [dom for dom in SCENARIO_DOMAINS if d.noul(f"scenario:{dom}") > SLOT_MIN],
+        "scenario_probabilities": {dom: round(d.noul(f"scenario:{dom}"), 3) for dom in SCENARIO_DOMAINS},
+        "prerequisites": [p for p in pre if p["p"] > PREREQ_MIN],
+        "prerequisite_candidates": pre,
+        "manim_scene": choice,
+        "manim_probabilities": {k: round(v, 3) for k, v in probs.items()},
+        "questions": len(q),
+        "cost_usd": d.cost_usd,
+    }
+    w.save(plan=out)
+    return out
+
+
+# ---- c'. factcheck by decisions ------------------------------------------------------------
+def _claims(w: Work) -> list[dict]:
+    res = _node("resolve.ts", str(w.spec_path))
+    out = []
+    for b in res["beats"]:
+        for i, sent in enumerate(x for x in re.split(r"(?<=[.!?])\s+", b["narration"].strip()) if len(x.split()) >= 5 and not x.rstrip().endswith("?") and not x.lower().startswith("pause")):
+            out.append({"id": f"{b['id']}#{i}", "beat": b["id"], "claim": sent})
+    return out
+
+
+_ACCURACY = ["Mostly unsupported or wrong", "Several claims unsupported", "Mostly supported with gaps", "Supported with minor gaps", "Fully supported by the passages"]
+
+
+def factcheck(w: Work, sources: list[dict], mode: str = "decisions") -> dict:
+    if mode == "llm":
+        return factcheck_llm(w, sources)
+    claims = _claims(w)
+    q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\" (figures in it are illustrative, judge only the statement)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
+    q["overall"] = {"type": "score", "instructions": "Overall, how accurate is this explainer narration against the source passages?\nNarration:\n" + "\n".join(c["claim"] for c in claims), "criteria": _ACCURACY}
+    d = decide(ledger=w.ledger, stage="factcheck", state=_state(w, sources), questions=q)
+    for c in claims: c["score"] = round(d.noul(c["id"]), 3)
+    scores = [c["score"] for c in claims]
+    mean = sum(scores) / len(scores) if scores else 0.0
+    weak = [c for c in claims if c["score"] < CLAIM_MIN]
+    out = {
+        "mode": "decisions", "model": d.model, "claims": len(claims), "mean_score": round(mean, 3),
+        "min_score": round(min(scores), 3) if scores else 0.0, "overall_accuracy": round(d.score("overall") / (len(_ACCURACY) - 1), 3),
+        "threshold": FACTCHECK_THRESHOLD, "claim_min": CLAIM_MIN, "passed": bool(scores) and mean >= FACTCHECK_THRESHOLD and not weak,
+        "weak_claims": weak, "detail": claims,
+    }
+    w.save(factcheck=out)
+    return out
+
+
+# ---- c''. review (decisions only) ------------------------------------------------------------
+LEVELS = {"intro": ["intro", "core", "deep"], "core": ["core", "deep"], "deep": ["deep"]}
+
+
+def review(w: Work, sources: list[dict]) -> dict:
+    spec = w.spec()
+    res = _node("resolve.ts", str(w.spec_path))
+    narr = {b["id"]: b["narration"] for b in res["beats"]}
+    reasons: list[str] = []
+    out: dict = {"model": None, "cost_usd": 0.0}
+    # predict check, blind: only the question and options
+    pb = next((b for b in spec["beats"] if b["visual"].get("kind") == "predict"), None)
+    if pb:
+        v = pb["visual"]
+        letters = "ABCDEFG"[: len(v["options"])]
+        state = {"concept": w.title or w.concept, "question": _resolve_text(spec, v["question"]), "options": {l: _resolve_text(spec, o) for l, o in zip(letters, v["options"])}}
+        qq = {"predict": {"type": "choice", "instructions": "Answer the question as a knowledgeable engineer would.", "criteria": {l: _resolve_text(spec, o) for l, o in zip(letters, v["options"])}}}
+        d = decide(ledger=w.ledger, stage="review", state=state, questions=qq)
+        pick, probs = d.choice("predict")
+        right = letters[v["answer"]]
+        top = max(probs.values()) if probs else 0.0
+        out["predict"] = {"beat": pb["id"], "picked": pick, "expected": right, "top_probability": round(top, 3), "probabilities": {k: round(x, 3) for k, x in probs.items()}}
+        out["cost_usd"] += d.cost_usd; out["model"] = d.model
+        if pick != right or top < PREDICT_MIN:
+            reasons.append(f"ambiguous predict: model picked {pick} (p={top:.2f}), spec answer is {right}")
+    # per beat: level, priority, rights
+    q: dict[str, dict] = {}
+    for b in spec["beats"]:
+        n = narr.get(b["id"], "")
+        q[f"level:{b['id']}"] = {"type": "choice", "instructions": f"For the beat \"{b['id']}\" narrating: \"{n}\"\nWhat is the lowest learner level this beat is needed for?", "criteria": {"intro": "Needed even by a complete beginner (the basic idea)", "core": "Needed by a typical working engineer, but a beginner can skip it", "deep": "Extra depth: only for learners who want the details"}}
+        q[f"priority:{b['id']}"] = {"type": "choice", "instructions": f"For the beat \"{b['id']}\" narrating: \"{n}\"\nHow important is it if the video must be shortened?", "criteria": {"1": "Essential: the explanation breaks without it", "2": "Useful: helps understanding but can be dropped", "3": "Optional: a nice extra, drop first"}}
+        q[f"rights:{b['id']}"] = _noul_q(f"Does this narration reproduce source wording closely? Narration: \"{n}\"", "It copies or nearly copies sentences or distinctive phrasing from the source passages", "It is in the author's own words")
+    d = decide(ledger=w.ledger, stage="review", state=_state(w, sources), questions=q)
+    out["cost_usd"] = round(out["cost_usd"] + d.cost_usd, 8); out["model"] = d.model
+    backup = json.loads(json.dumps(spec))
+    changes, rights = [], {}
+    for b in spec["beats"]:
+        if b["visual"].get("kind") == "predict" and False: continue
+        lv, lp = d.choice(f"level:{b['id']}"); pr, pp = d.choice(f"priority:{b['id']}")
+        old_l, old_p = b.get("levels") or ["intro", "core", "deep"], b.get("priority", 1)
+        if lp.get(lv, 0) >= APPLY_MIN and LEVELS[lv] != old_l:
+            changes.append({"beat": b["id"], "levels": [old_l, LEVELS[lv]], "p": round(lp[lv], 3)})
+            if lv == "intro": b.pop("levels", None)
+            else: b["levels"] = LEVELS[lv]
+        if pp.get(pr, 0) >= APPLY_MIN and b['visual'].get('kind') != 'predict' and int(pr) != old_p:
+            changes.append({"beat": b["id"], "priority": [old_p, int(pr)], "p": round(pp[pr], 3)})
+            b["priority"] = int(pr)
+        r = round(d.noul(f"rights:{b['id']}"), 3); rights[b["id"]] = r
+        if r > RIGHTS_MAX: reasons.append(f"ING-2 rights: beat {b['id']} reproduces source wording closely (p={r})")
+    out["rights"] = rights
+    if changes:
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        issues = _node("validate.ts", str(w.spec_path))["issues"]
+        if issues:
+            w.spec_path.write_text(json.dumps(backup, indent=2) + "\n")
+            out["reverted"] = {"reason": "validate.ts rejected the decided levels/priorities", "issues": issues[:5]}
+            reasons.append("review's level/priority changes were reverted: validation failed")
+            changes = []
+    out["spec_changes"] = changes
+    out["needs_review"] = bool(reasons)
+    out["reasons"] = reasons
+    w.save(review=out)
     return out
 
 
@@ -227,12 +441,24 @@ def manifest(w: Work) -> dict:
             prices[m] = {"usd_per_mtok_in": round(float(p.get("prompt", 0)) * 1e6, 4), "usd_per_mtok_out": round(float(p.get("completion", 0)) * 1e6, 4)}
     except Exception:
         pass
+    status, reasons = w.results.get("status", "unknown"), list(w.results.get("status_reasons", []))
+    fc, rv = w.results.get("factcheck"), w.results.get("review")
+    if status != "failed":
+        if fc and not fc.get("passed"):
+            status = "needs_review"
+            r_ = f"factcheck ({fc.get('mode', 'llm')}) mean {fc['mean_score']} (threshold {fc['threshold']}), {len(fc['weak_claims'])} weak claim(s)"
+            if r_ not in reasons: reasons.append(r_)
+        if rv and rv.get("needs_review"):
+            status = "needs_review"
+            reasons += [r_ for r_ in rv["reasons"] if r_ not in reasons]
     m = {
         "concept": w.concept,
         "title": w.title,
         "spec": str(w.spec_path.relative_to(REPO)),
-        "status": w.results.get("status", "unknown"),
-        "status_reasons": w.results.get("status_reasons", []),
+        "status": status,
+        "status_reasons": reasons,
+        "plan": w.results.get("plan"),
+        "review": w.results.get("review"),
         "models": models,
         "model_prices": prices,
         "cost_usd": {"by_stage": by_stage, "voice": w.results.get("voice", {}).get("cost_usd", 0.0), "render_compute": "not metered (local CPU)", "total": total},
@@ -250,12 +476,14 @@ def manifest(w: Work) -> dict:
 
 
 # ---- the whole thing -----------------------------------------------------------------------
-def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900) -> dict:
+def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900) -> dict:
     w = Work(concept, title, family)
     w.results = {}
     left = [max_draft_calls]
     reasons: list[str] = []
-    base = prompts.draft_messages(concept, title, family, sources)
+    print(f"[plan] {model_for('DECISION_MODEL')}", flush=True)
+    pl = plan(w, sources, prereqs)
+    base = prompts.draft_messages(concept, title, family, sources, pl)
     print(f"[draft] {model_for('EXPLAINER_MODEL')}", flush=True)
     draft(w, sources, left)
     rounds, issues, qa_res = 0, [], {}
@@ -289,10 +517,8 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         status = "needs_review"
         reasons.append(f"QA still has {len(qa_res['issues'])} overlap/offcanvas issue(s) after repair budget")
     if max_factcheck_calls > 0:
-        fc = factcheck(w, sources)
-        if not fc["passed"]:
-            status = "needs_review"
-            reasons.append(f"factcheck mean {fc['mean_score']} (threshold {fc['threshold']}), {len(fc['weak_claims'])} weak claim(s): ADR conflict 1, human review instead of auto-publish")
+        factcheck(w, sources, factcheck_mode)  # a failed check sets needs_review in manifest()
+        review(w, sources)
     else:
         status = "needs_review"
         reasons.append("factcheck skipped")

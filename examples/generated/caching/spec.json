@@ -1,0 +1,748 @@
+{
+  "version": 2,
+  "concept": "caching",
+  "title": "Caching",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "tech",
+      "kind": "tech",
+      "default": "Express",
+      "options": [
+        "TanStack Query and SWR",
+        "Express",
+        "Fastify",
+        "Flask",
+        "HTTP clients",
+        "Next.js",
+        "Hono and Koa",
+        "Gin"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "reqs": 10000,
+    "hit": 0.9,
+    "cacheMs": 5,
+    "originMs": 200,
+    "ttl": 60
+  },
+  "derived": {
+    "misses": "reqs*(1-hit)",
+    "avg": "hit*cacheMs+(1-hit)*originMs"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Busy page (illustrative)",
+      "vars": {},
+      "words": {
+        "item": "product page"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Shop catalogue (illustrative)",
+      "vars": {
+        "reqs": 40000,
+        "hit": 0.85,
+        "ttl": 300
+      },
+      "words": {
+        "item": "product page"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Live leaderboard (illustrative)",
+      "vars": {
+        "reqs": 60000,
+        "hit": 0.8,
+        "originMs": 150,
+        "ttl": 30
+      },
+      "words": {
+        "item": "leaderboard"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Exchange rates (illustrative)",
+      "vars": {
+        "reqs": 8000,
+        "hit": 0.7,
+        "originMs": 250,
+        "ttl": 5
+      },
+      "words": {
+        "item": "exchange rate"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Home feed (illustrative)",
+      "vars": {
+        "reqs": 90000,
+        "hit": 0.92,
+        "ttl": 30
+      },
+      "words": {
+        "item": "feed"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video thumbnails (illustrative)",
+      "vars": {
+        "reqs": 120000,
+        "hit": 0.95,
+        "originMs": 300,
+        "ttl": 600
+      },
+      "words": {
+        "item": "video thumbnail"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Same answer, again"
+      },
+      "narration": "{project} serves the same {w:item} to {=reqs|k} people every second. Why rebuild it from scratch every single time?",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Same {w:item}.",
+            "at": 2,
+            "size": "xl"
+          },
+          {
+            "text": "{=reqs|k} requests a second",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "Rebuilt every time?",
+            "at": 10,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 2
+      },
+      "describe": "Hook: the same content is requested over and over and rebuilt each time."
+    },
+    {
+      "id": "no-cache",
+      "priority": 1,
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Every trip to the origin"
+      },
+      "narration": "Without a cache, every request travels to the origin and the database. Each trip takes about {=originMs|int} milliseconds, and the origin's load grows with every extra user.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "No cache: everything hits the origin",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 1,
+                "row": 6
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 8,
+                "row": 6
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "database",
+              "at": {
+                "col": 16,
+                "row": 6
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "app"
+            },
+            {
+              "from": "app",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "app",
+              "db",
+              "c->app",
+              "app->db"
+            ],
+            "describe": "A user talks to an origin server backed by a database."
+          },
+          {
+            "at": 5,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c",
+                  "app",
+                  "db"
+                ],
+                "rate": "6"
+              }
+            ],
+            "describe": "Every request goes all the way to the database."
+          },
+          {
+            "at": 16,
+            "label": [
+              {
+                "id": "app",
+                "text": "{=originMs|int} ms each",
+                "color": "data"
+              }
+            ],
+            "describe": "Each trip is slow."
+          },
+          {
+            "at": 21,
+            "state": [
+              {
+                "id": "app",
+                "state": "hot"
+              }
+            ],
+            "meter": [
+              {
+                "id": "app",
+                "value": "1"
+              }
+            ],
+            "describe": "The origin runs hot as users pile up."
+          }
+        ]
+      },
+      "describe": "Without a cache every request reaches the origin and database, which gets overloaded."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "teaches": "latency",
+      "recap": "Latency is the time a request takes from being sent to being answered.",
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Average response time"
+      },
+      "narration": "A cache hit costs {=cacheMs|int} milliseconds, a miss costs {=originMs|int}. With a hit rate of {=hit|pct}, the average is {=avg|1dp} milliseconds instead of {=originMs|int}.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "illustrative numbers",
+            "at": 0,
+            "size": "s",
+            "color": "muted"
+          },
+          {
+            "text": "{=hit|pct} hits \u00d7 {=cacheMs|int} ms",
+            "at": 4,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "+ {=1-hit|pct} misses \u00d7 {=originMs|int} ms",
+            "at": 10,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "= {=avg|1dp} ms average",
+            "at": 19,
+            "size": "l",
+            "color": "go"
+          },
+          {
+            "text": "vs {=originMs|int} ms with no cache",
+            "at": 21,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "hit rate is the lever",
+          "at": 15,
+          "color": "family"
+        }
+      },
+      "describe": "Weighted average of hit and miss times shows how much a cache saves."
+    },
+    {
+      "id": "the-cache",
+      "priority": 1,
+      "emphasisFor": [
+        "cache-hit"
+      ],
+      "extra": "The share of requests answered from the cache is the hit rate. Raising it is the main way to cut load on the origin.",
+      "header": {
+        "tag": "04 \u00b7 the fix",
+        "title": "Caching with {tech}"
+      },
+      "narration": "Put a cache in front, for example with {tech}. A hit is answered right there. A miss goes on to the origin, and the answer is stored for next time.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A cache answers hits, misses go on",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 1,
+                "row": 6
+              }
+            },
+            {
+              "id": "cache",
+              "kind": "cache",
+              "label": "cache",
+              "at": {
+                "col": 7,
+                "row": 6
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 13,
+                "row": 6
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "database",
+              "at": {
+                "col": 19,
+                "row": 6
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "cache"
+            },
+            {
+              "from": "cache",
+              "to": "app"
+            },
+            {
+              "from": "app",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "cache",
+              "c->cache"
+            ],
+            "describe": "A cache sits right next to the user."
+          },
+          {
+            "at": 4,
+            "show": [
+              "app",
+              "db",
+              "cache->app",
+              "app->db"
+            ],
+            "describe": "Behind it sit the origin and the database."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "hit",
+                "path": [
+                  "c",
+                  "cache"
+                ],
+                "rate": "5",
+                "color": "go",
+                "until": 14
+              }
+            ],
+            "highlight": [
+              "cache"
+            ],
+            "meter": [
+              {
+                "id": "cache",
+                "value": "hit"
+              }
+            ],
+            "label": [
+              {
+                "id": "cache",
+                "text": "hit: {=cacheMs|int} ms",
+                "color": "go"
+              }
+            ],
+            "describe": "A hit is answered straight from the cache."
+          },
+          {
+            "at": 15,
+            "flows": [
+              {
+                "id": "miss",
+                "path": [
+                  "c",
+                  "cache",
+                  "app"
+                ],
+                "rate": "2",
+                "color": "data"
+              }
+            ],
+            "label": [
+              {
+                "id": "app",
+                "text": "miss: {=originMs|int} ms",
+                "color": "data"
+              }
+            ],
+            "describe": "A miss continues to the origin."
+          },
+          {
+            "at": 23,
+            "label": [
+              {
+                "id": "cache",
+                "text": "copy stored",
+                "color": "go"
+              }
+            ],
+            "describe": "The answer is stored in the cache for next time."
+          }
+        ]
+      },
+      "describe": "A cache in front of the origin answers hits quickly and stores answers from misses."
+    },
+    {
+      "id": "predict-ttl",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step, think. The copy of the {w:item} is now older than its time to live, which is {=ttl|int} seconds. What should the cache do with the next request?",
+      "visual": {
+        "kind": "predict",
+        "question": "The cached copy is older than its TTL. What does the cache do next?",
+        "options": [
+          "Serve the old copy forever",
+          "Treat it as stale and refresh it from the origin",
+          "Delete the data at the origin"
+        ],
+        "answer": 1,
+        "explain": "Past its TTL the copy is stale, so the cache refreshes it from the origin before serving it again.",
+        "concept": "ttl"
+      },
+      "describe": "Predict what a cache does with a copy older than its time to live."
+    },
+    {
+      "id": "ttl-stale",
+      "priority": 1,
+      "emphasisFor": [
+        "ttl"
+      ],
+      "extra": "A short TTL keeps data fresher but sends more traffic to the origin. A long TTL does the opposite.",
+      "header": {
+        "tag": "06 \u00b7 freshness",
+        "title": "Fresh, stale, revalidate"
+      },
+      "narration": "Within {=ttl|int} seconds the copy is fresh and served without asking the origin. After that it is stale, so the cache sends a conditional request. If nothing changed, the origin says Not Modified and the copy is reused.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A stale copy is revalidated",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 1,
+                "row": 6
+              }
+            },
+            {
+              "id": "cache",
+              "kind": "cache",
+              "label": "cache",
+              "at": {
+                "col": 8,
+                "row": 6
+              }
+            },
+            {
+              "id": "origin",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 16,
+                "row": 6
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "cache"
+            },
+            {
+              "from": "cache",
+              "to": "origin"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "cache",
+              "origin",
+              "c->cache",
+              "cache->origin"
+            ],
+            "state": [
+              {
+                "id": "cache",
+                "state": "ok"
+              }
+            ],
+            "flows": [
+              {
+                "id": "hit",
+                "path": [
+                  "c",
+                  "cache"
+                ],
+                "rate": "5",
+                "color": "go",
+                "until": 12
+              }
+            ],
+            "label": [
+              {
+                "id": "cache",
+                "text": "fresh",
+                "color": "go"
+              }
+            ],
+            "describe": "While the copy is fresh, the cache answers on its own."
+          },
+          {
+            "at": 13,
+            "state": [
+              {
+                "id": "cache",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "cache",
+                "text": "stale",
+                "color": "data"
+              }
+            ],
+            "describe": "After the time to live passes, the copy is stale."
+          },
+          {
+            "at": 21,
+            "flows": [
+              {
+                "id": "check",
+                "path": [
+                  "cache",
+                  "origin"
+                ],
+                "rate": "2",
+                "color": "control"
+              }
+            ],
+            "label": [
+              {
+                "id": "origin",
+                "text": "changed?",
+                "color": "muted"
+              }
+            ],
+            "describe": "The cache asks the origin whether anything changed."
+          },
+          {
+            "at": 31,
+            "stop": [
+              "check"
+            ],
+            "label": [
+              {
+                "id": "origin",
+                "text": "Not Modified",
+                "color": "go"
+              }
+            ],
+            "describe": "The origin replies that nothing changed."
+          },
+          {
+            "at": 34,
+            "state": [
+              {
+                "id": "cache",
+                "state": "ok"
+              }
+            ],
+            "label": [
+              {
+                "id": "cache",
+                "text": "fresh again",
+                "color": "go"
+              }
+            ],
+            "describe": "The cached copy is reused and fresh again."
+          }
+        ]
+      },
+      "describe": "A copy is fresh until its TTL, then revalidated with a conditional request.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "headers",
+      "priority": 3,
+      "levels": [
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 on the web",
+        "title": "Cache-Control"
+      },
+      "narration": "On the web, the Cache-Control header sets the rules. The max-age value says how many seconds a response stays fresh, like {=ttl|int} here. Fewer trips mean less load on the origin.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Cache-Control",
+            "body": "The header that sets the caching rules.",
+            "color": "control",
+            "at": 4
+          },
+          {
+            "title": "max-age",
+            "body": "Seconds a response stays fresh, here {=ttl|int}.",
+            "color": "data",
+            "at": 10
+          },
+          {
+            "title": "Origin load",
+            "body": "Only {=misses|k} of {=reqs|k} requests a second reach it.",
+            "color": "go",
+            "at": 25
+          }
+        ],
+        "footer": [
+          {
+            "text": "numbers are illustrative",
+            "at": 28,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Cache-Control and max-age control freshness and cut origin load."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Caching"
+      },
+      "narration": "Recap: keep a copy close by. A hit is fast, a miss goes to the origin. Copies expire after their time to live, so plan for staleness.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Keep a copy close by",
+            "at": 2
+          },
+          {
+            "text": "Hit is fast, miss goes to the origin",
+            "at": 6
+          },
+          {
+            "text": "Copies expire after their TTL",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Cloudflare Learning Center: What is caching?",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-caching/"
+    },
+    {
+      "title": "MDN Web Docs: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching"
+    }
+  ]
+}
