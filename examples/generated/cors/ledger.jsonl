@@ -1,0 +1,4 @@
+{"ts": "2026-11-30T19:21:02Z", "run": null, "stage": "sources-gate", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 5056, "tokens_out": 40, "cost_usd": 0.00010112, "seconds": 1.33, "kind": "decision", "questions": 40, "ok": true}
+{"ts": "2026-11-30T19:21:03Z", "run": null, "stage": "sources-sufficiency", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 1595, "tokens_out": 2, "cost_usd": 3.19e-05, "seconds": 0.85, "kind": "decision", "questions": 2, "ok": true}
+{"ts": "2026-11-30T19:21:05Z", "run": null, "stage": "sources-gate", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 2910, "tokens_out": 21, "cost_usd": 5.82e-05, "seconds": 1.19, "kind": "decision", "questions": 21, "ok": true}
+{"ts": "2026-11-30T19:21:07Z", "run": null, "stage": "sources-sufficiency", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 1257, "tokens_out": 2, "cost_usd": 2.514e-05, "seconds": 1.62, "kind": "decision", "questions": 2, "ok": true}

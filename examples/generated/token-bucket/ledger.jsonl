@@ -1,0 +1,2 @@
+{"ts": "2026-11-30T19:25:28Z", "run": null, "stage": "sources-gate", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 6736, "tokens_out": 40, "cost_usd": 0.00013472, "seconds": 1.31, "kind": "decision", "questions": 40, "ok": true}
+{"ts": "2026-11-30T19:25:29Z", "run": null, "stage": "sources-sufficiency", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 1421, "tokens_out": 2, "cost_usd": 2.842e-05, "seconds": 1.14, "kind": "decision", "questions": 2, "ok": true}

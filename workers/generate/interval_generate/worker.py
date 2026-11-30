@@ -222,6 +222,9 @@ def main(argv=None) -> int:
     y.add_argument("--max-usd", type=float, default=0.50); y.add_argument("--skip-render", action="store_true")
     y.add_argument("--concept", default=None, help="only this concept slug"); y.add_argument("--force", action="store_true", help="regenerate even if sources are unchanged")
     r = sub.add_parser("sources", help="resolve and print a concept's sources; no generation"); r.add_argument("slug")
+    r.add_argument("--no-search", action="store_true", help="free layers + gate + sufficiency only; never call the paid web search")
+    r.add_argument("--layers", default=None, help="comma list/order of free layers (default all; old behaviour: wikipedia-top1,allowlist)")
+    r.add_argument("--passages", action="store_true", help="also print the kept passages")
     sub.add_parser("status")
     a = ap.parse_args(argv)
     if a.cmd == "due":
@@ -237,10 +240,18 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "sources":
         from . import sources
-        c = next((c for c in tagged_concepts() if c["slug"] == a.slug), None)
+        try:
+            c = next((c for c in tagged_concepts() if c["slug"] == a.slug), None)
+        except Exception:  # database unreachable: fall back to the seed file
+            c = None
+        if not c:
+            m = sources.concept_meta(a.slug)
+            import yaml as _y
+            raw = next((x for x in _y.safe_load(sources.CONCEPTS_YAML.read_text())["concepts"] if x["slug"] == a.slug), None)
+            c = raw and {"slug": raw["slug"], "name": raw["name"], "topic": raw["topic"], "description": raw.get("description")}
         if not c:
             raise SystemExit(f"unknown concept {a.slug!r}")
-        print(sources.summary(sources.resolve(c)))
+        print(sources.summary(sources.resolve(c, search=not a.no_search, layers=a.layers.split(",") if a.layers else None), a.passages))
         print(f"further reading (links only): {[f['url'] for f in further_reading(a.slug)]}")
         return 0
     return daily(a.limit, a.dry_run, a.max_usd, a.skip_render, a.concept, a.force)

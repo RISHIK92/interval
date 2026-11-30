@@ -11,3 +11,4 @@ workers/manim/media/
 *.mp4
 .env
 state-patches/
+.claude/worktrees/
