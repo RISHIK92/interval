@@ -59,6 +59,8 @@ function main() {
       const bare = t.replace(/\{=[^}]*\}/g, "").replace(/\{[^}]*\}/g, "");
       const m = bare.match(/\d[\d,]*\.\d+|\d{2,}[\d,]*|\d+\s?(%|k\b|ms\b|s\b|x\b)/); // single digits in names ("Server 5", "L4", "N + 1") are fine
       if (m) add(where, `bare number "${m[0]}" in "${t}": write every figure as {=expr|fmt} from vars/derived`);
+      // A share spelled out after a placeholder ("{=hit|int}pct") renders as "85pct".
+      if (/\}\s*(pct|percent)\b/i.test(t)) add(where, `"${t}" spells out a percentage: keep the share as a fraction (0.85) and write {=share|pct}, which renders "85%"`);
     }
   });
 

@@ -27,10 +27,15 @@ export function measure(text: string, size: number, font: Font, weight: Weight =
 }
 
 // Greedy wrap on spaces; a word wider than the line is broken by characters.
+// The static tables and a browser's shaping disagree by a few percent (kerning, hinting):
+// a line measured at 898 of 900 px ran off a 1080-wide frame (owner, 2026-11-30). Lines
+// are fitted to this share of the box so that error can't push glyphs off the canvas.
+export const SAFE_WIDTH = 0.96;
+
 export function wrap(text: string, maxWidth: number, size: number, font: Font, weight: Weight = 400): string[] {
   const lines: string[] = [];
   let cur = "";
-  const fits = (s: string) => measure(s, size, font, weight) <= maxWidth;
+  const fits = (s: string) => measure(s, size, font, weight) <= maxWidth * SAFE_WIDTH;
   for (const raw of text.split(/\s+/).filter((w) => w.length > 0)) {
     let word = raw;
     const joined = cur === "" ? word : `${cur} ${word}`;

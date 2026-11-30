@@ -50,24 +50,24 @@
     "questions": 19,
     "cost_usd": 2.88e-05
   },
-  "repair_rounds": 0,
+  "repair_rounds": 3,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 384,
+    "frames": 264,
     "issues": []
   },
-  "video_seconds": 78.8,
+  "video_seconds": 73.5,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 16,
-    "mean_score": 0.594,
-    "min_score": 0.027,
-    "overall_accuracy": 0.519,
+    "claims": 19,
+    "mean_score": 0.651,
+    "min_score": 0.06,
+    "overall_accuracy": 0.558,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
@@ -75,178 +75,208 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "your app serves the same product page to 10k people every second.",
-        "score": 0.092
+        "claim": "your app keeps serving the same pages.",
+        "score": 0.695
       },
       {
-        "id": "no-cache#0",
-        "beat": "no-cache",
-        "claim": "Without a cache, every request travels to the origin and the database.",
-        "score": 0.352
-      },
-      {
-        "id": "no-cache#1",
-        "beat": "no-cache",
-        "claim": "Each trip takes about 200 milliseconds, and the origin's load grows with every extra user.",
-        "score": 0.286
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "100k requests a second, all hitting the origin, mostly asking for something you just sent.",
+        "score": 0.255
       },
       {
         "id": "the-math#0",
         "beat": "the-math",
-        "claim": "A cache hit costs 5 milliseconds, a miss costs 200.",
-        "score": 0.194
+        "claim": "Say 90% of 100k requests hit.",
+        "score": 0.338
       },
       {
         "id": "the-math#1",
         "beat": "the-math",
-        "claim": "With a hit rate of 90%, the average is 24.5 milliseconds instead of 200.",
-        "score": 0.101
+        "claim": "That is 90k hits and 10k misses, and only the misses reach the origin.",
+        "score": 0.693
       },
       {
-        "id": "the-cache#0",
-        "beat": "the-cache",
-        "claim": "Put a cache in front, for example with Express.",
-        "score": 0.027
+        "id": "flow#0",
+        "beat": "flow",
+        "claim": "Cached copies answer most requests as hits.",
+        "score": 0.671
       },
       {
         "id": "predict-ttl#0",
         "beat": "predict-ttl",
-        "claim": "Before the next step, think.",
-        "score": 0.029
+        "claim": "Suppose the product price changes on the origin.",
+        "score": 0.121
       },
       {
         "id": "predict-ttl#1",
         "beat": "predict-ttl",
-        "claim": "The copy of the product page is now older than its time to live, which is 60 seconds.",
-        "score": 0.561
+        "claim": "A viewer asks for the page again before anything expires.",
+        "score": 0.169
+      },
+      {
+        "id": "ttl#0",
+        "beat": "ttl",
+        "claim": "Each copy has a time to live near 60 seconds.",
+        "score": 0.61
+      },
+      {
+        "id": "time-saved#0",
+        "beat": "time-saved",
+        "claim": "An origin response takes about 200 milliseconds; a hit takes 5.",
+        "score": 0.111
+      },
+      {
+        "id": "time-saved#1",
+        "beat": "time-saved",
+        "claim": "Across 90k hits that removes 17.6k seconds of waiting every second.",
+        "score": 0.06
       }
     ],
     "detail": [
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "your app serves the same product page to 10k people every second.",
-        "score": 0.092
+        "claim": "your app keeps serving the same pages.",
+        "score": 0.695
       },
       {
-        "id": "no-cache#0",
-        "beat": "no-cache",
-        "claim": "Without a cache, every request travels to the origin and the database.",
-        "score": 0.352
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "100k requests a second, all hitting the origin, mostly asking for something you just sent.",
+        "score": 0.255
       },
       {
-        "id": "no-cache#1",
-        "beat": "no-cache",
-        "claim": "Each trip takes about 200 milliseconds, and the origin's load grows with every extra user.",
-        "score": 0.286
+        "id": "what-cache#0",
+        "beat": "what-cache",
+        "claim": "A cache stores copies of responses close by.",
+        "score": 0.81
+      },
+      {
+        "id": "what-cache#1",
+        "beat": "what-cache",
+        "claim": "A hit is when the copy is found.",
+        "score": 0.998
+      },
+      {
+        "id": "what-cache#2",
+        "beat": "what-cache",
+        "claim": "A miss means fetching from the origin, which is slower.",
+        "score": 0.999
       },
       {
         "id": "the-math#0",
         "beat": "the-math",
-        "claim": "A cache hit costs 5 milliseconds, a miss costs 200.",
-        "score": 0.194
+        "claim": "Say 90% of 100k requests hit.",
+        "score": 0.338
       },
       {
         "id": "the-math#1",
         "beat": "the-math",
-        "claim": "With a hit rate of 90%, the average is 24.5 milliseconds instead of 200.",
-        "score": 0.101
+        "claim": "That is 90k hits and 10k misses, and only the misses reach the origin.",
+        "score": 0.693
       },
       {
-        "id": "the-cache#0",
-        "beat": "the-cache",
-        "claim": "Put a cache in front, for example with Express.",
-        "score": 0.027
+        "id": "flow#0",
+        "beat": "flow",
+        "claim": "Cached copies answer most requests as hits.",
+        "score": 0.671
       },
       {
-        "id": "the-cache#1",
-        "beat": "the-cache",
-        "claim": "A hit is answered right there.",
-        "score": 0.998
-      },
-      {
-        "id": "the-cache#2",
-        "beat": "the-cache",
-        "claim": "A miss goes on to the origin, and the answer is stored for next time.",
-        "score": 0.949
+        "id": "flow#1",
+        "beat": "flow",
+        "claim": "The rest miss, so they go to the origin and get stored, ready for the next one.",
+        "score": 0.858
       },
       {
         "id": "predict-ttl#0",
         "beat": "predict-ttl",
-        "claim": "Before the next step, think.",
-        "score": 0.029
+        "claim": "Suppose the product price changes on the origin.",
+        "score": 0.121
       },
       {
         "id": "predict-ttl#1",
         "beat": "predict-ttl",
-        "claim": "The copy of the product page is now older than its time to live, which is 60 seconds.",
-        "score": 0.561
+        "claim": "A viewer asks for the page again before anything expires.",
+        "score": 0.169
       },
       {
-        "id": "ttl-stale#0",
-        "beat": "ttl-stale",
-        "claim": "Within 60 seconds the copy is fresh and served without asking the origin.",
-        "score": 0.933
+        "id": "ttl#0",
+        "beat": "ttl",
+        "claim": "Each copy has a time to live near 60 seconds.",
+        "score": 0.61
       },
       {
-        "id": "ttl-stale#1",
-        "beat": "ttl-stale",
-        "claim": "After that it is stale, so the cache sends a conditional request.",
+        "id": "ttl#1",
+        "beat": "ttl",
+        "claim": "While fresh it is reused without asking.",
         "score": 0.999
       },
       {
-        "id": "ttl-stale#2",
-        "beat": "ttl-stale",
-        "claim": "If nothing changed, the origin says Not Modified and the copy is reused.",
-        "score": 0.999
+        "id": "ttl#2",
+        "beat": "ttl",
+        "claim": "Once stale, it is refreshed first.",
+        "score": 0.998
+      },
+      {
+        "id": "time-saved#0",
+        "beat": "time-saved",
+        "claim": "An origin response takes about 200 milliseconds; a hit takes 5.",
+        "score": 0.111
+      },
+      {
+        "id": "time-saved#1",
+        "beat": "time-saved",
+        "claim": "Across 90k hits that removes 17.6k seconds of waiting every second.",
+        "score": 0.06
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: keep a copy close by.",
-        "score": 0.998
+        "claim": "Recap: store copies to answer hits fast.",
+        "score": 0.995
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "A hit is fast, a miss goes to the origin.",
+        "claim": "Misses go to the origin.",
         "score": 0.999
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Copies expire after their time to live, so plan for staleness.",
-        "score": 0.994
+        "claim": "And every copy is only fresh until its TTL runs out.",
+        "score": 0.998
       }
     ]
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 5.978e-05,
+    "cost_usd": 5.934e-05,
     "predict": {
       "beat": "predict-ttl",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.996,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
+        "A": 0.003,
+        "B": 0.996,
         "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.01,
-      "no-cache": 0.077,
-      "the-math": 0.025,
-      "the-cache": 0.032,
-      "predict-ttl": 0.069,
-      "ttl-stale": 0.466,
-      "headers": 0.097,
-      "recap": 0.067
+      "hook": 0.022,
+      "what-cache": 0.25,
+      "the-math": 0.013,
+      "flow": 0.075,
+      "predict-ttl": 0.017,
+      "ttl": 0.213,
+      "time-saved": 0.015,
+      "recap": 0.104
     },
     "spec_changes": [
       {
-        "beat": "ttl-stale",
+        "beat": "ttl",
         "levels": [
           [
             "intro",
@@ -258,15 +288,7 @@
             "deep"
           ]
         ],
-        "p": 0.756
-      },
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.713
+        "p": 0.733
       }
     ],
     "needs_review": false,
@@ -281,63 +303,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1052,
+    "characters": 987,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "3012a3cd5722aae6fcd5952a59840709ecbe6787790b34fad0d31c38a983624a",
-        "chars": 112,
-        "seconds_est": 7.4,
+        "key": "9b9a72de1ce426515ca9548248b4d7b7409caaf336039fa1c371837fbaf94da9",
+        "chars": 129,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "no-cache",
-        "key": "c28080f701e2deffa81723ae7c8aa748c7b08ffe24f2cdbc60a3443271abb592",
-        "chars": 161,
-        "seconds_est": 10.0,
+        "beat": "what-cache",
+        "key": "bc190367afd2133c1c023bfa1411cc43f5f952267d16e2675968f53340f7d49a",
+        "chars": 133,
+        "seconds_est": 9.6,
         "audio": null,
         "cached": false
       },
       {
         "beat": "the-math",
-        "key": "8251fd3dafca0c9d28076308333c67d6f0db39c63264a086d1224b350891c874",
-        "chars": 124,
+        "key": "958cd03459190ab5748db160f4d8361eb3038e4c4a57643852fcbad7253a1aeb",
+        "chars": 100,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "flow",
+        "key": "f854e60c511e9d2e4caa5d84225f88aca92322be6931cc695cd7b0b32795ad1d",
+        "chars": 123,
         "seconds_est": 8.9,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "the-cache",
-        "key": "d9946d9a08136427baa23dd28ec5ace164d33269fbfe53a848453c9dbfe679c3",
-        "chars": 148,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
         "beat": "predict-ttl",
-        "key": "6a6329edefae6dc372d2ed6d463a2c4537b2d15eefb54918ef162be943202896",
-        "chars": 162,
-        "seconds_est": 11.9,
+        "key": "a189a35b500df722de904922efdb96d64c41c8746465f5b7318cdb47c4ffba7e",
+        "chars": 132,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "ttl-stale",
-        "key": "a1c38d50accb4b43bd1aff47ce8b077f7b97d296df4a3db3d37ebf2fa7f49237",
-        "chars": 212,
-        "seconds_est": 14.1,
+        "beat": "ttl",
+        "key": "a3ba3e0b13e41200012317f805fe1b102970ff8200b6e2b3cbd9686d91f3fe4a",
+        "chars": 121,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "time-saved",
+        "key": "5b9ceea22fba1caa69fc6144e6de37cbcb599677622e78d421bc2936c28e3d7d",
+        "chars": 131,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "07749f253947ba193c08d0a0e163a36f9a6cd9bbddc96edc0aef0e33a68f0b09",
-        "chars": 133,
-        "seconds_est": 10.0,
+        "key": "0e7ddd801389fb3041148e9e205c1545129f5dcc38fdcbecc962aa090cec3d30",
+        "chars": 118,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       }
@@ -345,8 +375,13 @@
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
   },
   "render": {
-    "status": "skipped",
-    "reason": "--skip-render"
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/caching/caching.mp4",
+    "video_seconds": 73.5,
+    "wall_seconds": 88.3,
+    "cpu_seconds": 85.7,
+    "cpu_per_video_minute": 69.9,
+    "bytes": 2400323
   },
   "status": "ready",
   "status_reasons": []

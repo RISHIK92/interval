@@ -186,6 +186,7 @@ def complete(
     schema_name: str = "result",
     max_tokens: int = 16000,
     temperature: float | None = None,
+    json_mode: bool = False,
     retries: int = 3,
     client: httpx.Client | None = None,
 ) -> Completion:
@@ -197,6 +198,8 @@ def complete(
         body["temperature"] = temperature
     if schema is not None and (rt.provider == "azure" or supports_schema(rt.model)):
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": schema_name, "strict": True, "schema": schema}}
+    elif json_mode:
+        body["response_format"] = {"type": "json_object"}  # valid JSON, any shape
     http = client or httpx.Client(timeout=TIMEOUT_S)
     last = ""
     for attempt in range(retries + 1):
@@ -224,7 +227,7 @@ def complete(
                 cost = float(u.get("cost") or 0.0) if rt.provider == "openrouter" else azure_cost(tin, tout)
                 c = Completion(text, tin, tout, cost, model, round(time.time() - t0, 2))
                 ledger.record(stage=stage, provider=rt.provider, model=rt.model, tokens_in=tin, tokens_out=tout, cost_usd=cost,
-                              cost_source="provider" if rt.provider == "openrouter" else ("rate card" if cost else "unpriced"),
+                              cost_source="provider" if rt.provider == "openrouter" else ("rate card" if cost else "free (Foundry, owner 2026-11-30)"),
                               seconds=c.seconds, finish=data["choices"][0].get("finish_reason"), ok=True)
                 return c
         elif r is not None:

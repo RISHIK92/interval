@@ -78,11 +78,26 @@ def draft(w: Work, sources: list[dict], max_calls_left: list[int]) -> dict:
     schema = None
     if os.environ.get("EXPLAINER_STRUCTURED") == "1":
         schema = json.loads((CORE / "schema/explainer.schema.json").read_text())
-    max_calls_left[0] -= 1
-    c = complete(ledger=w.ledger, stage="draft", model=model_for("EXPLAINER_MODEL"), messages=msgs, schema=schema, schema_name="explainer", max_tokens=20000)
-    spec = parse_json(c.text)
-    w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
-    return spec
+    return _spec_call(w, msgs, "draft", max_calls_left, schema)
+
+
+def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: dict | None = None) -> dict:
+    """A call that must return a spec. Invalid JSON is a repair round, not a crash: the
+    parse error goes back to the model while calls are left (cheap models slip)."""
+    while True:
+        left[0] -= 1
+        c = complete(ledger=w.ledger, stage=stage, model=model_for("EXPLAINER_MODEL"), messages=msgs, schema=schema, schema_name="explainer", max_tokens=20000, json_mode=True)
+        try:
+            spec = parse_json(c.text)
+        except json.JSONDecodeError as e:
+            if left[0] <= 0:
+                raise ModelError(f"{stage}: invalid JSON and no calls left ({e})") from e
+            near = c.text[max(0, e.pos - 80) : e.pos + 40]
+            msgs = [*msgs, {"role": "assistant", "content": c.text}, {"role": "user", "content": f"That is not valid JSON: {e.msg} at character {e.pos}, near: {near!r}. Return the complete corrected spec as one JSON object, nothing else."}]
+            stage = "repair-json"
+            continue
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        return spec
 
 
 # ---- b. validate (+ c. qa) and repair ----------------------------------------------------
@@ -111,12 +126,7 @@ def qa(w: Work) -> dict:
 
 
 def repair(w: Work, base: list[dict], issues: list[dict], stage: str, left: list[int]) -> dict:
-    left[0] -= 1
-    msgs = prompts.repair_messages(base, w.spec(), issues)
-    c = complete(ledger=w.ledger, stage=stage, model=model_for("EXPLAINER_MODEL"), messages=msgs, max_tokens=20000)
-    spec = parse_json(c.text)
-    w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
-    return spec
+    return _spec_call(w, prompts.repair_messages(base, w.spec(), issues), stage, left)
 
 
 # ---- c. factcheck -----------------------------------------------------------------------
