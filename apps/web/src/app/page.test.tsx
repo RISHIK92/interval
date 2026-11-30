@@ -422,7 +422,10 @@ test("the deck is headed Up next for you, with a counter and arrows, and no tabs
   );
   const html = await render();
   expect(html).toMatch(/<h2[^>]*>Up next for you<\/h2>/);
-  expect(html).toMatch(/<span aria-live="polite"[^>]*>1 of 3<\/span>/);
+  // Not shown (owner, 2026-11-29), but announced.
+  expect(html).toMatch(
+    /<span aria-live="polite" class="sr-only">1 of 3<\/span>/,
+  );
   expect(html).toMatch(
     /<button type="button" aria-label="Previous card" disabled=""/,
   );

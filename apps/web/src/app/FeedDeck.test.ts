@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { flipAfterDrag, pose, wheelFlip } from "./FeedDeck";
+import { flipAfterDrag, pose, resumeAt, wheelFlip } from "./FeedDeck";
 
 // Owner's deck design (2026-11-29): the current card upright in front, its neighbours
 // fanned behind it, smaller, tilted and veiled; the rest out of sight.
@@ -67,4 +67,25 @@ test("a second swipe after a pause flips again; an up-and-down wheel never does"
   expect(swipe(0)).toBe(1);
   expect(swipe(800)).toBe(1);
   expect(wheelFlip(state, 5, 80, 2000)).toBe(0);
+});
+
+// Owner (2026-11-29): back from an article, the deck is where it was, not at the start.
+test("the deck resumes at the card it was on, by key, even if cards moved", () => {
+  const keys = ["path", "10", "review", "11", "12"];
+  expect(resumeAt(keys, JSON.stringify({ key: "11", index: 3 }))).toBe(3);
+  // The feed was recomputed: the same card, now elsewhere.
+  expect(
+    resumeAt(["path", "11", "10"], JSON.stringify({ key: "11", index: 3 })),
+  ).toBe(1);
+  // That card is gone: the same place, kept inside the deck.
+  expect(resumeAt(keys, JSON.stringify({ key: "99", index: 2 }))).toBe(2);
+  expect(resumeAt(["a", "b"], JSON.stringify({ key: "99", index: 7 }))).toBe(1);
+});
+
+test("with nothing saved, or something unreadable, the deck starts at the front", () => {
+  const keys = ["path", "10"];
+  expect(resumeAt(keys, null)).toBe(0);
+  expect(resumeAt(keys, "not json")).toBe(0);
+  expect(resumeAt(keys, JSON.stringify({ key: 3 }))).toBe(0);
+  expect(resumeAt([], JSON.stringify({ key: "10", index: 1 }))).toBe(0);
 });

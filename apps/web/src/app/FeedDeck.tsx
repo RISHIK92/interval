@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 export type DeckCard = {
@@ -104,6 +105,36 @@ const icon = (children: ReactNode, size = "size-[18px]") => (
   </svg>
 );
 
+// Owner (2026-11-29): back from an article, or on the site again later, the deck opens
+// at the card it was on, found by its key (the feed may have been recomputed since),
+// else at the same place. Kept in this browser only: a convenience, nothing more.
+const DECK_AT = "interval.deck";
+export function resumeAt(keys: string[], saved: string | null): number {
+  if (saved === null || keys.length === 0) return 0;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(saved);
+  } catch {
+    return 0;
+  }
+  if (typeof parsed !== "object" || parsed === null) return 0;
+  const { key, index } = parsed as { key?: unknown; index?: unknown };
+  if (typeof key !== "string") return 0;
+  const found = keys.indexOf(key);
+  if (found >= 0) return found;
+  return typeof index === "number" && Number.isInteger(index)
+    ? Math.max(0, Math.min(keys.length - 1, index))
+    : 0;
+}
+const readSaved = (): string | null => {
+  try {
+    return window.localStorage.getItem(DECK_AT);
+  } catch {
+    return null; // storage blocked: start at the front
+  }
+};
+const noSubscription = () => () => undefined;
+
 // ADR-0019's one card at a time, as the owner's deck (2026-11-29): the current card
 // upright in front, its neighbours fanned behind it. Flip with the arrows, a drag or
 // swipe, a sideways wheel, ← → (Home, End) on the focused deck, or a click on a
@@ -118,7 +149,18 @@ export function FeedDeck({
 }) {
   const count = cards.length;
   const stage = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
+  // Until the user flips, the saved card (none while rendering on the server, so the
+  // server's front card hydrates cleanly, then the saved one is shown).
+  const saved = useSyncExternalStore(noSubscription, readSaved, () => null);
+  const [flipped, setFlipped] = useState<number | null>(null);
+  const at = Math.min(
+    count - 1,
+    flipped ??
+      resumeAt(
+        cards.map((card) => card.key),
+        saved,
+      ),
+  );
   const [width, setWidth] = useState(700);
   const [drag, setDrag] = useState<{ dx: number } | null>(null);
   const start = useRef<{ x: number; id: number; moved: boolean } | null>(null);
@@ -126,7 +168,18 @@ export function FeedDeck({
   const wheel = useRef({ sum: 0, lockedUntil: 0 });
   const step = geometry(width);
   const go = (index: number) => {
-    setAt(Math.max(0, Math.min(count - 1, index)));
+    const to = Math.max(0, Math.min(count - 1, index));
+    setFlipped(to);
+    const card = cards[to];
+    if (card === undefined) return;
+    try {
+      window.localStorage.setItem(
+        DECK_AT,
+        JSON.stringify({ key: card.key, index: to }),
+      );
+    } catch {
+      // Storage blocked: the deck still flips, it just won't be remembered.
+    }
   };
   useEffect(() => {
     const element = stage.current;
@@ -163,7 +216,7 @@ export function FeedDeck({
     setTimeout(() => {
       justDragged.current = false;
     }, 0);
-    setAt(flipAfterDrag(at, drag?.dx ?? 0, step, count));
+    go(flipAfterDrag(at, drag?.dx ?? 0, step, count));
     setDrag(null);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -220,10 +273,8 @@ export function FeedDeck({
             Up next for you
           </h2>
           {count > 1 ? (
-            <span
-              aria-live="polite"
-              className="text-sm font-medium text-ink-muted tabular-nums"
-            >
+            // Owner (2026-11-29): not shown; screen readers still hear where they are.
+            <span aria-live="polite" className="sr-only">
               {at + 1} of {count}
             </span>
           ) : null}
