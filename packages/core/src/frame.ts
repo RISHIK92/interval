@@ -22,6 +22,29 @@ type Step = DiagramVisual["steps"][number];
 type Flow = NonNullable<Step["flows"]>[number];
 type BeatTiming = Timing["beats"][number];
 
+// A visual whose first element is anchored late would leave the screen blank under the
+// header; its first anchor is pulled forward to the beat start + LEAD_AT instead.
+type Lead = { at: number; t: number };
+export const LEAD_AFTER = 1.2; // s, the longest a visual may stay empty
+export const LEAD_AT = 0.3; // s after the beat start
+
+export function firstAnchor(v: Visual): number | undefined {
+  const ats: number[] =
+    v.kind === "diagram" ? v.steps.map((s) => s.at)
+    : v.kind === "hook" ? v.lines.map((l) => l.at)
+    : v.kind === "math" ? [...v.lines.map((l) => l.at), ...(v.callout ? [v.callout.at] : [])]
+    : v.kind === "cards" ? v.cards.map((c) => c.at)
+    : v.kind === "checklist" ? v.items.map((i) => i.at)
+    : [];
+  return ats.length ? Math.min(...ats) : undefined;
+}
+
+export function withLead(beat: ResolvedBeat, bt: BeatTiming): BeatTiming & { lead?: Lead } {
+  const at = firstAnchor(beat.visual);
+  if (at === undefined || rawWordTime(bt, at) - bt.start <= LEAD_AFTER) return bt;
+  return { ...bt, lead: { at, t: bt.start + LEAD_AT } };
+}
+
 type Ctx = {
   W: number;
   H: number;
@@ -48,7 +71,11 @@ function prog(c: Ctx, t0: number, dur: number): number {
 }
 
 // When a beat's word starts (absolute seconds); past the end: the last word.
-function wordTime(bt: BeatTiming, at: number): number {
+function wordTime(bt: BeatTiming & { lead?: Lead }, at: number): number {
+  if (bt.lead !== undefined && at === bt.lead.at) return bt.lead.t;
+  return rawWordTime(bt, at);
+}
+function rawWordTime(bt: BeatTiming, at: number): number {
   if (bt.words.length === 0) return bt.start;
   const w = bt.words[Math.min(at, bt.words.length - 1)];
   return w === undefined ? bt.start : w.start;
@@ -180,7 +207,7 @@ type DState = {
 };
 
 // The steps up to time t, cumulatively (as the diagrams timeline's frames()).
-export function diagramState(v: DiagramVisual, bt: BeatTiming, t: number): DState {
+export function diagramState(v: DiagramVisual, bt: BeatTiming & { lead?: Lead }, t: number): DState {
   const s: DState = { shown: new Map(), highlight: new Set(), state: new Map(), labels: new Map(), meters: new Map(), crosses: new Map(), at: new Map(), flows: [], pulses: [] };
   const end = bt.start + bt.duration;
   for (const step of v.steps) {
@@ -607,7 +634,7 @@ function captions(c: Ctx): Node[] {
   const chunk = words.slice(from, to);
   const maxW = c.W - 120 * c.sx;
   const f = fit(chunk.join(" "), maxW, 62, "sans", 700, 2, 36);
-  const t0 = wordTime(c.bt, from);
+  const t0 = rawWordTime(c.bt, from);
   const o = c.rm ? 1 : clamp01((c.t - t0) / 0.23);
   const lift = (1 - o) * 14;
   const out: Node[] = [];
@@ -647,7 +674,7 @@ export function frame(resolved: Resolved, timing: Timing, t: number, opts: Frame
   const bt = timing.beats[bi];
   const beat = bt === undefined ? undefined : resolved.beats.find((b) => b.id === bt.id);
   if (bt === undefined || beat === undefined) return list;
-  const c: Ctx = { W, H, t, pal, rm: resolved.reducedMotion, beat, bt, clips: opts.clips ?? {}, sx: W / 1080, sy: H / 1920 };
+  const c: Ctx = { W, H, t, pal, rm: resolved.reducedMotion, beat, bt: withLead(beat, bt), clips: opts.clips ?? {}, sx: W / 1080, sy: H / 1920 };
 
   const body: Node[] = [];
   let pause = false;

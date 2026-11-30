@@ -2,6 +2,7 @@ import type { Beat, Explainer, Learner } from "./spec";
 import type { Resolved, ResolvedBeat } from "./resolved";
 import { evalExpr, exprVars, fill, format, type FillCtx } from "./expr";
 import { estimateTiming } from "./timing";
+import { expandDiagram } from "./repeat";
 
 export type PersonalizeOpts = { wordsPerSecond?: number };
 
@@ -225,6 +226,7 @@ function fitLabel(label: string, max: number, ctx: FillCtx, defCtx: FillCtx): st
 
 function fillVisual(v: Beat["visual"], ctx: FillCtx, defCtx: FillCtx): Beat["visual"] {
   if (v.kind !== "diagram") return walk(v, ctx) as Beat["visual"];
+  v = expandDiagram(v, ctx.vars ?? {}); // repeated shapes -> ordinary shapes, arrows and step refs
   const { diagram, ...rest } = v;
   const steps = (walk({ ...rest }, ctx) as { steps: typeof v.steps }).steps;
   const d = diagram as unknown as {

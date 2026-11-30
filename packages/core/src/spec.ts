@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Diagram } from "@interval/diagrams";
+import { Diagram as LibDiagram } from "@interval/diagrams";
 
 // Explainer spec v2 (ADR-0062 draft). Extends TTS-5's timeline: a diagram beat holds the
 // shared library's grid Diagram, and its steps are anchored to words of the beat's own
@@ -76,6 +76,91 @@ const Step = z.strictObject({
   pulse: z.array(z.strictObject({ from: Id, to: z.array(Id).min(1), color: Role.default("control"), every: z.number().min(0.5).max(10) })).max(2).optional(), // health-check pings
   describe: z.string().min(1).max(200),
 });
+
+// ---- diagram: the shared library's grid diagram, plus repeated shapes ----
+// A shape with `repeat` is drawn count times (count is an Expr over vars/derived, so each
+// scenario draws its own number). `at` + `size` give the grid box the copies spread over,
+// along `dir`, shrinking evenly to fit. The copies are s1..sN (id + index) and `{i}` in
+// the label is the index. Arrows, steps and flows may name the group (every copy) or one
+// copy (s3; ignored when this scenario draws fewer). Above `max`, max-1 copies are drawn
+// plus a "+k more" marker (id s-more). personalize() expands all of this; frame() never sees it.
+export const MAX_REPEAT = 16;
+const KINDS = ["client", "service", "database", "cache", "queue", "group", "note"] as const;
+export const Repeat = z.strictObject({
+  count: Expr,
+  max: z.number().int().min(2).max(MAX_REPEAT),
+  dir: z.enum(["row", "column"]).default("row"),
+});
+export type Repeat = z.infer<typeof Repeat>;
+
+const GRID = { cols: 24, rows: 16 };
+const DEFAULT_SIZE: Record<(typeof KINDS)[number], { cols: number; rows: number }> = {
+  client: { cols: 2, rows: 2 }, service: { cols: 3, rows: 2 }, database: { cols: 2, rows: 2 }, cache: { cols: 3, rows: 2 },
+  queue: { cols: 3, rows: 2 }, group: { cols: 4, rows: 4 }, note: { cols: 3, rows: 2 },
+};
+
+const DShape = z
+  .strictObject({
+    id: Id,
+    kind: z.enum(KINDS),
+    label: z.string().min(1).max(40),
+    at: z.strictObject({ col: z.number().min(0).max(GRID.cols - 1), row: z.number().min(0).max(GRID.rows - 1) }),
+    // With `repeat`, size is the box the copies spread over (required there).
+    size: z.strictObject({ cols: z.number().min(1).max(GRID.cols), rows: z.number().min(1).max(GRID.rows) }).optional(),
+    repeat: Repeat.optional(),
+  })
+  .refine((s) => s.repeat === undefined || s.size !== undefined, { message: "a repeated shape needs a size: the box its copies spread over" })
+  .refine((s) => s.repeat === undefined || s.id.length <= 24, { message: "a repeated shape's id is at most 24 characters (copies add digits)" })
+  .refine((s) => { const z = s.size ?? DEFAULT_SIZE[s.kind]; return s.at.col + z.cols <= GRID.cols && s.at.row + z.rows <= GRID.rows; }, { message: "the shape runs off the grid" })
+  .refine((s) => s.repeat !== undefined || s.label.length <= (s.size ?? DEFAULT_SIZE[s.kind]).cols * 5, { message: "the label is longer than its shape is wide" });
+export type DiagramShape = z.infer<typeof DShape>;
+
+const boxOfShape = (s: DiagramShape) => ({ ...(s.size ?? DEFAULT_SIZE[s.kind]), ...s.at });
+// Every id a diagram can name: shapes, copies (id1..idMax) and "+k more" markers.
+export function diagramIds(shapes: DiagramShape[]): Set<string> {
+  const ids = new Set<string>();
+  for (const s of shapes) {
+    ids.add(s.id);
+    if (s.repeat) {
+      for (let i = 1; i <= s.repeat.max; i++) ids.add(`${s.id}${i}`);
+      ids.add(`${s.id}-more`);
+    }
+  }
+  return ids;
+}
+
+export const Diagram = z
+  .strictObject({
+    title: z.string().min(1).max(80),
+    shapes: z.array(DShape).min(1).max(24),
+    arrows: LibDiagram.shape.arrows,
+  })
+  .superRefine((d, ctx) => {
+    const seen = new Set<string>();
+    for (const s of d.shapes) {
+      if (seen.has(s.id)) ctx.addIssue({ code: "custom", message: `${s.id} is used twice` });
+      seen.add(s.id);
+    }
+    const ids = diagramIds(d.shapes);
+    const copies = d.shapes.reduce((n, s) => n + (s.repeat ? s.repeat.max + 2 : 1), 0);
+    if (copies !== ids.size) ctx.addIssue({ code: "custom", message: "a repeated shape's copy ids (id1, id2, ..., id-more) clash with another shape id; rename one" });
+    const solid = d.shapes.filter((s) => s.kind !== "group");
+    for (const [i, a] of solid.entries())
+      for (const b of solid.slice(i + 1)) {
+        const x = boxOfShape(a);
+        const y = boxOfShape(b);
+        if (x.col < y.col + y.cols && y.col < x.col + x.cols && x.row < y.row + y.rows && y.row < x.row + x.rows) ctx.addIssue({ code: "custom", message: `${a.id} and ${b.id} overlap` });
+      }
+    const pairs = new Set<string>();
+    for (const a of d.arrows) {
+      for (const end of [a.from, a.to]) if (!ids.has(end)) ctx.addIssue({ code: "custom", message: `no shape ${end}` });
+      if (a.from === a.to) ctx.addIssue({ code: "custom", message: `${a.from} points at itself` });
+      const pair = [a.from, a.to].sort().join(" ");
+      if (pairs.has(pair)) ctx.addIssue({ code: "custom", message: `${a.from} and ${a.to} are joined twice` });
+      pairs.add(pair);
+    }
+  });
+export type Diagram = z.infer<typeof Diagram>;
 
 const DiagramVisual = z.strictObject({ kind: z.literal("diagram"), diagram: Diagram, steps: z.array(Step).min(1).max(20) });
 

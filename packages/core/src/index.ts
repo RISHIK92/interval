@@ -9,3 +9,4 @@ export * from "./palette";
 export * from "./text";
 export * from "./sketch";
 export * from "./layout";
+export * from "./repeat";

@@ -407,57 +407,21 @@
               }
             },
             {
-              "id": "s1",
+              "id": "s",
               "kind": "service",
-              "label": "server 1",
+              "label": "server {i}",
               "at": {
                 "col": 0,
                 "row": 12
-              }
-            },
-            {
-              "id": "s2",
-              "kind": "service",
-              "label": "server 2",
-              "at": {
-                "col": 4,
-                "row": 12
-              }
-            },
-            {
-              "id": "s3",
-              "kind": "service",
-              "label": "server 3",
-              "at": {
-                "col": 8,
-                "row": 12
-              }
-            },
-            {
-              "id": "s4",
-              "kind": "service",
-              "label": "server 4",
-              "at": {
-                "col": 12,
-                "row": 12
-              }
-            },
-            {
-              "id": "s5",
-              "kind": "service",
-              "label": "server 5",
-              "at": {
-                "col": 16,
-                "row": 12
-              }
-            },
-            {
-              "id": "s6",
-              "kind": "service",
-              "label": "server 6",
-              "at": {
-                "col": 20,
-                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "servers",
+                "max": 12,
+                "dir": "row"
               }
             }
           ],
@@ -484,27 +448,7 @@
             },
             {
               "from": "lb",
-              "to": "s1"
-            },
-            {
-              "from": "lb",
-              "to": "s2"
-            },
-            {
-              "from": "lb",
-              "to": "s3"
-            },
-            {
-              "from": "lb",
-              "to": "s4"
-            },
-            {
-              "from": "lb",
-              "to": "s5"
-            },
-            {
-              "from": "lb",
-              "to": "s6"
+              "to": "s"
             }
           ]
         },
@@ -518,23 +462,13 @@
               "c4",
               "c5",
               "lb",
-              "s1",
-              "s2",
-              "s3",
-              "s4",
-              "s5",
-              "s6",
               "c1->lb",
               "c2->lb",
               "c3->lb",
               "c4->lb",
               "c5->lb",
-              "lb->s1",
-              "lb->s2",
-              "lb->s3",
-              "lb->s4",
-              "lb->s5",
-              "lb->s6"
+              "s",
+              "lb->s"
             ],
             "describe": "A load balancer appears in front of the servers."
           },
@@ -564,12 +498,7 @@
                 ],
                 "pick": "round-robin",
                 "targets": [
-                  "s1",
-                  "s2",
-                  "s3",
-                  "s4",
-                  "s5",
-                  "s6"
+                  "s"
                 ],
                 "rate": "12"
               }
@@ -580,53 +509,13 @@
             "at": 19,
             "state": [
               {
-                "id": "s1",
-                "state": "ok"
-              },
-              {
-                "id": "s2",
-                "state": "ok"
-              },
-              {
-                "id": "s3",
-                "state": "ok"
-              },
-              {
-                "id": "s4",
-                "state": "ok"
-              },
-              {
-                "id": "s5",
-                "state": "ok"
-              },
-              {
-                "id": "s6",
+                "id": "s",
                 "state": "ok"
               }
             ],
             "meter": [
               {
-                "id": "s1",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s2",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s3",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s4",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s5",
-                "value": "per/capacity"
-              },
-              {
-                "id": "s6",
+                "id": "s",
                 "value": "per/capacity"
               }
             ],
@@ -650,17 +539,17 @@
         "tag": "05 · predict",
         "title": "Your turn"
       },
-      "narration": "Before the next step, think. Server 5 is about to die. Where does request 7 go?",
+      "narration": "Before the next step, think. Server 3 is about to die. Where does request 7 go?",
       "visual": {
         "kind": "predict",
-        "question": "Server 5 dies. Where does request 7 go?",
+        "question": "Server 3 dies. Where does request 7 go?",
         "options": [
-          "To server 5, and it fails",
+          "To server 3, and it fails",
           "To another live server, since the dead one is skipped",
           "Back to the client to retry"
         ],
         "answer": 1,
-        "explain": "The balancer's health checks mark server 5 out, so round robin skips it.",
+        "explain": "The balancer's health checks mark server 3 out, so round robin skips it.",
         "concept": "failover"
       },
       "describe": "Predict how requests are routed once a server dies."
@@ -677,7 +566,7 @@
         "tag": "06 · failure",
         "title": "A server dies"
       },
-      "narration": "The {lb} health-checks every server. Server 5 crashes, so it is pulled from the pool. Now {=users|k} divided by {=servers-1|int} is {=perAfter|k} each. Still fits.",
+      "narration": "The {lb} health-checks every server. Server 3 crashes, so it is pulled from the pool. Now {=users|k} divided by {=servers-1|int} is {=perAfter|k} each. Still fits.",
       "visual": {
         "kind": "diagram",
         "diagram": {
@@ -697,84 +586,28 @@
               }
             },
             {
-              "id": "s1",
+              "id": "s",
               "kind": "service",
-              "label": "server 1",
+              "label": "server {i}",
               "at": {
                 "col": 0,
                 "row": 12
-              }
-            },
-            {
-              "id": "s2",
-              "kind": "service",
-              "label": "server 2",
-              "at": {
-                "col": 4,
-                "row": 12
-              }
-            },
-            {
-              "id": "s3",
-              "kind": "service",
-              "label": "server 3",
-              "at": {
-                "col": 8,
-                "row": 12
-              }
-            },
-            {
-              "id": "s4",
-              "kind": "service",
-              "label": "server 4",
-              "at": {
-                "col": 12,
-                "row": 12
-              }
-            },
-            {
-              "id": "s5",
-              "kind": "service",
-              "label": "server 5",
-              "at": {
-                "col": 16,
-                "row": 12
-              }
-            },
-            {
-              "id": "s6",
-              "kind": "service",
-              "label": "server 6",
-              "at": {
-                "col": 20,
-                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "servers",
+                "max": 12,
+                "dir": "row"
               }
             }
           ],
           "arrows": [
             {
               "from": "lb",
-              "to": "s1"
-            },
-            {
-              "from": "lb",
-              "to": "s2"
-            },
-            {
-              "from": "lb",
-              "to": "s3"
-            },
-            {
-              "from": "lb",
-              "to": "s4"
-            },
-            {
-              "from": "lb",
-              "to": "s5"
-            },
-            {
-              "from": "lb",
-              "to": "s6"
+              "to": "s"
             }
           ]
         },
@@ -783,46 +616,16 @@
             "at": 0,
             "show": [
               "lb",
-              "s1",
-              "s2",
-              "s3",
-              "s4",
-              "s5",
-              "s6",
-              "lb->s1",
-              "lb->s2",
-              "lb->s3",
-              "lb->s4",
-              "lb->s5",
-              "lb->s6"
+              "s",
+              "lb->s"
             ],
             "state": [
               {
-                "id": "s1",
-                "state": "ok"
-              },
-              {
-                "id": "s2",
-                "state": "ok"
-              },
-              {
-                "id": "s3",
-                "state": "ok"
-              },
-              {
-                "id": "s4",
-                "state": "ok"
-              },
-              {
-                "id": "s5",
-                "state": "ok"
-              },
-              {
-                "id": "s6",
+                "id": "s",
                 "state": "ok"
               }
             ],
-            "describe": "The balancer sits above six healthy servers."
+            "describe": "The balancer sits above healthy servers."
           },
           {
             "at": 4,
@@ -830,12 +633,7 @@
               {
                 "from": "lb",
                 "to": [
-                  "s1",
-                  "s2",
-                  "s3",
-                  "s4",
-                  "s5",
-                  "s6"
+                  "s"
                 ],
                 "color": "control",
                 "every": 2
@@ -847,16 +645,16 @@
             "at": 7,
             "state": [
               {
-                "id": "s5",
+                "id": "s3",
                 "state": "dead"
               }
             ],
-            "describe": "Server 5 crashes and stops answering."
+            "describe": "Server 3 crashes and stops answering."
           },
           {
             "at": 11,
             "cross": [
-              "s5"
+              "s3"
             ],
             "flows": [
               {
@@ -867,12 +665,7 @@
                 ],
                 "pick": "round-robin",
                 "targets": [
-                  "s1",
-                  "s2",
-                  "s3",
-                  "s4",
-                  "s5",
-                  "s6"
+                  "s"
                 ],
                 "from": [
                   "lb"
@@ -893,27 +686,15 @@
             ],
             "meter": [
               {
-                "id": "s1",
-                "value": "perAfter/capacity"
-              },
-              {
-                "id": "s2",
+                "id": "s",
                 "value": "perAfter/capacity"
               },
               {
                 "id": "s3",
-                "value": "perAfter/capacity"
-              },
-              {
-                "id": "s4",
-                "value": "perAfter/capacity"
-              },
-              {
-                "id": "s6",
-                "value": "perAfter/capacity"
+                "value": "0"
               }
             ],
-            "describe": "Five servers now take their share each, still within capacity."
+            "describe": "The remaining servers now take their share each, still within capacity."
           }
         ]
       },
