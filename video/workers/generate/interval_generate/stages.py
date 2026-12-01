@@ -1032,11 +1032,18 @@ def manifest(w: Work) -> dict:
         "video_seconds": w.results.get("video_seconds"),
     }
     old = w.root / "manifest.json"
-    if old.exists():  # a re-render or re-voice keeps what publish recorded (docs/publishing.md)
+    if old.exists():  # a re-render or re-voice keeps what publish and the owner recorded
         try:
-            m["published"] = json.loads(old.read_text()).get("published") or None
+            prev = json.loads(old.read_text())
         except ValueError:
-            pass
+            prev = {}
+        m["published"] = prev.get("published") or None
+        review = prev.get("review")
+        if review and m["status"] == "needs_review":
+            # The owner's decision on what the checks flagged stands (voice backfill had reset
+            # dns-resolution and idempotency-keys). A new failure (failed) is not overridden.
+            m["review"] = review
+            m["status"] = "ready" if review.get("decision") == "approved" else "rejected"
     if not m.get("published"):
         m.pop("published", None)
     old.write_text(json.dumps(m, indent=2) + "\n")
