@@ -112,6 +112,14 @@ def model_for(role: str) -> str:
     return (load_env_var(alias) if alias else None) or DEFAULTS[role]
 
 
+def _env_value(raw: str) -> str:
+    """As scripts/with-env.sh: one pair of quotes is removed; unquoted, ' #...' is a comment."""
+    v = raw.strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+        return v[1:-1]
+    return v.split(" #", 1)[0].rstrip()
+
+
 def load_env_var(name: str) -> str | None:
     """Put one named variable into this process's environment from the environment, this
     monorepo's .env; return it or None. Nothing else is read."""
@@ -123,7 +131,7 @@ def load_env_var(name: str) -> str | None:
         except OSError:
             continue
         m = re.search(rf"^\s*(?:export\s+)?{name}\s*=\s*(.*?)\s*$", text, re.M)
-        value = m.group(1).strip().strip("'\"") if m else ""
+        value = _env_value(m.group(1)) if m else ""
         if value:
             os.environ[name] = value
             return value

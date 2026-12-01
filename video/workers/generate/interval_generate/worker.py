@@ -150,7 +150,24 @@ def log(**kv) -> None:
 QUOTA_EXIT = 3  # a provider refused for money: the batch stops, nothing is marked failed
 
 
+CONFIG_EXIT = 2  # a setting is wrong: nothing was generated
+
+
+def check_settings() -> str | None:
+    """Settings that would only fail at the end of a video are checked before any work
+    (golden-4: an unparsed VIDEO_TTS_PROVIDER failed 12 videos after full generation)."""
+    from . import voice
+    name = voice.provider_name()
+    if name != "none" and name not in voice.PROVIDERS:
+        return f"VIDEO_TTS_PROVIDER={name!r} is not a registered provider ({', '.join(sorted(voice.PROVIDERS))}, or none)"
+    return None
+
+
 def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False) -> int:
+    bad = check_settings()
+    if bad:
+        log(event="config_error", error=bad)
+        return CONFIG_EXIT
     STATE_DIR.mkdir(exist_ok=True)
     # A whole-queue run holds daily.lock exclusively. A --concept run holds it shared plus a
     # per-concept lock, so different concepts (the eval harness) run side by side but never
