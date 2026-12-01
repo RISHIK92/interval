@@ -2,204 +2,13 @@
   "concept": "dead-letter-queues",
   "title": "Dead-letter queues",
   "spec": "examples/generated/dead-letter-queues/spec.json",
-  "status": "needs_review",
-  "status_reasons": [
-    "factcheck (decisions) mean 0.923 (threshold 0.8), 1 weak claim(s)"
-  ],
-  "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "tech_slots": [
-      {
-        "options": [
-          "Amazon SQS",
-          "Kafka",
-          "RabbitMQ",
-          "NATS",
-          "BullMQ",
-          "Celery"
-        ],
-        "probabilities": {
-          "Amazon SQS": 0.993,
-          "Kafka": 0.982,
-          "RabbitMQ": 0.97,
-          "NATS": 0.814,
-          "BullMQ": 0.76,
-          "Celery": 0.715
-        }
-      }
-    ],
-    "tech_candidates": 7,
-    "scenarios": [
-      "ecommerce",
-      "fintech",
-      "social",
-      "media"
-    ],
-    "scenario_probabilities": {
-      "ecommerce": 0.799,
-      "gaming": 0.339,
-      "fintech": 0.905,
-      "social": 0.813,
-      "media": 0.762
-    },
-    "prerequisites": [
-      {
-        "slug": "message-queues",
-        "name": "Message queues",
-        "p": 0.995
-      }
-    ],
-    "prerequisite_candidates": [
-      {
-        "slug": "message-queues",
-        "name": "Message queues",
-        "p": 0.995
-      }
-    ],
-    "manim_scene": "none",
-    "manim_probabilities": {
-      "HashRing": 0.003,
-      "none": 0.997
-    },
-    "questions": 14,
-    "cost_usd": 2.592e-05
-  },
+  "status": "ready",
+  "status_reasons": [],
+  "plan": null,
   "sources": {
-    "layers_tried": [
-      "allowlist",
-      "wikipedia",
-      "system-design-primer",
-      "mdn",
-      "rfc",
-      "stackexchange"
-    ],
-    "layers": {
-      "allowlist": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "wikipedia": {
-        "sources": 2,
-        "raw_passages": 6,
-        "candidates": 6,
-        "kept": 3,
-        "dropped": 3
-      },
-      "system-design-primer": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "mdn": {
-        "sources": 2,
-        "raw_passages": 18,
-        "candidates": 18,
-        "kept": 0,
-        "dropped": 18
-      },
-      "rfc": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "stackexchange": {
-        "sources": 2,
-        "raw_passages": 3,
-        "candidates": 3,
-        "kept": 3,
-        "dropped": 0
-      }
-    },
-    "gate": [
-      {
-        "layer": "free layers",
-        "candidates": 27,
-        "kept": 6,
-        "dropped": 21,
-        "cost_usd": 5.58e-05
-      }
-    ],
-    "search_ran": false,
-    "search_enabled": true,
-    "aliases": [
-      "dead letter queue",
-      "dead-letter queue",
-      "DLQ",
-      "poison message",
-      "poison messages"
-    ],
-    "candidates": [
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Dead_letter_queue",
-        "passages": 4
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Poison_message",
-        "passages": 2
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/letter-spacing",
-        "passages": 6
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/letter-spacing",
-        "passages": 12
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/70207838",
-        "passages": 2
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/41801286",
-        "passages": 1
-      }
-    ],
-    "sufficiency": {
-      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
-      "fallback": null,
-      "enough": 0.813,
-      "missing": "tradeoff",
-      "cost_usd": 1.118e-05
-    },
-    "search_would_run": false,
-    "kept_sources": [
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Dead_letter_queue",
-        "license": "CC BY-SA 4.0",
-        "passages": 3
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/70207838",
-        "license": "CC BY-SA 4.0",
-        "passages": 2
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/41801286",
-        "license": "CC BY-SA 3.0",
-        "passages": 1
-      }
-    ],
-    "kept_passages": 6,
-    "dropped_passages": 21,
-    "cost_usd": 6.7e-05,
-    "skip_reason": null
+    "skip_reason": null,
+    "cost_usd": 0.0,
+    "resumed": true
   },
   "further_reading": [
     {
@@ -215,7 +24,7 @@
   ],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 6.772e-05,
+    "cost_usd": 0.00018338,
     "predict": {
       "beat": "predict",
       "picked": "B",
@@ -224,23 +33,208 @@
       "probabilities": {
         "A": 0.001,
         "B": 0.999,
-        "C": 0.0,
-        "D": 0.001
+        "C": 0.0
       }
     },
     "rights": {
-      "hook": 0.071,
-      "the-problem": 0.406,
-      "the-math": 0.011,
-      "the-dlq": 0.03,
-      "predict": 0.012,
-      "consequence": 0.13,
-      "operations": 0.231,
-      "recap": 0.074
+      "hook": 0.02,
+      "problem": 0.024,
+      "dlq": 0.598,
+      "predict": 0.01,
+      "analyse": 0.738,
+      "handler": 0.806,
+      "clone": 0.109,
+      "recap": 0.716
+    },
+    "verbatim": {},
+    "diagrams": {
+      "dlq": {
+        "score": 0.796,
+        "problem": "none",
+        "problem_p": 0.875,
+        "claim": "A dead letter queue stores messages the system cannot or should not deliver. After 3 failed attempts the message broker moves the message there, and the main queue keeps flowing."
+      },
+      "analyse": {
+        "score": 0.839,
+        "problem": "none",
+        "problem_p": 0.953,
+        "claim": "A DLQ enables analysis of common fault patterns. A bad message can go to an invalid message channel, keeping application faults apart from delivery failures. Then redrive moves repaired messages back to the source queue."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.996
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.981
+      },
+      "dlq": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.993,
+        "c": 0.999
+      },
+      "analyse": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.977,
+        "c": 0.999
+      },
+      "handler": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
     },
     "spec_changes": [],
     "needs_review": false,
     "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 1,
+    "cost_usd": 1.8e-05,
+    "questions": [
+      {
+        "stem": "Why does a message broker move a failing message to a dead-letter queue after several retries?",
+        "beat": "dlq",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.994,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.003,
+            "B": 0.994,
+            "C": 0.002,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "After 3 failed attempts the message broker moves the message there, and the main queue keeps flowing."
+      },
+      {
+        "stem": "A DLQ holds 1k stuck messages. What happens to the main queue now?",
+        "beat": "predict",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.994,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.004,
+            "C": 0.994,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.989,
+        "problems": [],
+        "citation": "After 3 failed attempts the message broker moves the message there, and the main queue keeps flowing."
+      },
+      {
+        "stem": "A consumer finds a message invalid. Where should it forward it to keep faults separated?",
+        "beat": "analyse",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.984,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.004,
+            "B": 0.008,
+            "C": 0.984,
+            "D": 0.004
+          }
+        },
+        "concept_p": 0.979,
+        "problems": [],
+        "citation": "If a message consumer receives a message that it considers invalid, it can instead forward it an Invalid Message Channel, allowing a separation between application-level faults and delivery failures."
+      },
+      {
+        "stem": "After repairing messages in a DLQ, what operation moves them back to the source queue?",
+        "beat": "recap",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.995,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.995,
+            "B": 0.002,
+            "C": 0.001,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.762,
+        "problems": [],
+        "citation": "And redrive moves repaired messages back to the source queue."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 4,
+        "failed": []
+      }
+    ]
   },
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
@@ -253,146 +247,107 @@
     "claims-search": "perplexity/sonar",
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
-    "repair-rights": "DeepSeek-V4.1-Flash-1017"
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 2790,
-        "tokens_out": 27,
-        "cost_usd": 5.6e-05
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 559,
-        "tokens_out": 2,
-        "cost_usd": 1.1e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 1296,
-        "tokens_out": 14,
-        "cost_usd": 2.6e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 8822,
-        "tokens_out": 2649,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 2,
-        "tokens_in": 23849,
-        "tokens_out": 5350,
-        "cost_usd": 0.0
-      },
-      "repair-qa": {
-        "calls": 1,
-        "tokens_in": 11712,
-        "tokens_out": 2661,
-        "cost_usd": 0.0
-      },
       "factcheck": {
-        "calls": 4,
-        "tokens_in": 7767,
-        "tokens_out": 53,
-        "cost_usd": 0.000155
-      },
-      "claims-search": {
-        "calls": 5,
-        "tokens_in": 557,
-        "tokens_out": 597,
-        "cost_usd": 0.02616
-      },
-      "repair-claims": {
         "calls": 1,
-        "tokens_in": 11787,
-        "tokens_out": 2661,
-        "cost_usd": 0.0
+        "tokens_in": 3512,
+        "tokens_out": 29,
+        "cost_usd": 7e-05
       },
       "review": {
-        "calls": 4,
-        "tokens_in": 6736,
-        "tokens_out": 50,
-        "cost_usd": 0.000135
+        "calls": 2,
+        "tokens_in": 9169,
+        "tokens_out": 45,
+        "cost_usd": 0.000183
       },
-      "repair-rights": {
+      "quiz": {
         "calls": 1,
-        "tokens_in": 11854,
-        "tokens_out": 2716,
+        "tokens_in": 1284,
+        "tokens_out": 453,
         "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 1,
+        "tokens_in": 908,
+        "tokens_out": 8,
+        "cost_usd": 1.8e-05
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.026543
+    "total": 0.000271
   },
-  "repair_rounds": 3,
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 215,
+    "frames": 390,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
     "claims": 11,
-    "mean_score": 0.923,
-    "min_score": 0.219,
-    "overall_accuracy": 0.676,
+    "not_claims": 3,
+    "mean_score": 0.976,
+    "min_score": 0.867,
+    "overall_accuracy": 0.609,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "the-dlq#1",
-        "beat": "the-dlq",
-        "claim": "A RabbitMQ rule can divert a rejected one there, so the main lane stays clear.",
-        "worked_example": false,
-        "score": 0.219
-      }
-    ]
+    "passed": true,
+    "weak_claims": []
   },
   "geometry": {
     "beats": 0,
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1168,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/dead-letter-queues/dead-letter-queues.mp4",
-    "video_seconds": 83.9,
-    "wall_seconds": 95.5,
-    "cpu_seconds": 93.9,
-    "cpu_per_video_minute": 67.1,
-    "bytes": 2861970
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/dead-letter-queues.mp4",
+    "video_seconds": 71.8,
+    "wall_seconds": 98.9,
+    "cpu_seconds": 90.7,
+    "has_audio": false,
+    "cpu_per_video_minute": 75.8,
+    "bytes": 2513669
   },
-  "video_seconds": 83.9
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 71.8
 }

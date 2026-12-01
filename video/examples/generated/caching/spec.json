@@ -5,61 +5,59 @@
   "family": "backend",
   "slots": [
     {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
-      "id": "cache",
+      "id": "store",
       "kind": "tech",
       "default": "Redis",
       "options": [
         "Redis",
         "In-process caches",
-        "TanStack Query and SWR",
-        "Express",
-        "Fastify",
-        "Hono and Koa",
-        "Flask",
-        "HTTP clients"
+        "TanStack Query and SWR"
       ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
     }
   ],
   "vars": {
-    "requests": 100000,
+    "requests": 200000,
     "hitRate": 0.9,
-    "missMs": 120,
-    "hitMs": 2,
-    "freshWindow": 60
+    "originCap": 50000,
+    "cacheMs": 2,
+    "originMs": 45
   },
   "derived": {
     "hits": "round(requests*hitRate)",
     "misses": "requests-hits",
-    "hitCost": "hits*hitMs/1000",
-    "missCost": "misses*missMs/1000",
-    "origCost": "requests*missMs/1000",
-    "saved": "origCost-(hitCost+missCost)",
-    "needFrac": "1-hitRate",
-    "missShare": "misses/requests"
+    "originLoad": "requests*(1-hitRate)",
+    "saved": "requests*hits/requests",
+    "hitPct": "hits/requests",
+    "missPct": "misses/requests",
+    "avgCache": "hits/requests*cacheMs",
+    "avgMiss": "misses/requests*originMs",
+    "avgNow": "avgCache+avgMiss",
+    "avgBefore": "originMs",
+    "speedup": "avgBefore/avgNow",
+    "headroom": "originCap-originLoad"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Read-heavy API",
+      "label": "Read-heavy app",
       "vars": {},
       "words": {
-        "thing": "product page"
+        "thing": "page"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Black Friday catalogue",
+      "label": "Product pages",
       "vars": {
-        "requests": 250000,
-        "hitRate": 0.92,
-        "missMs": 150
+        "requests": 300000,
+        "hitRate": 0.92
       },
       "words": {
         "thing": "product page"
@@ -70,9 +68,9 @@
       "domain": "gaming",
       "label": "Leaderboard reads",
       "vars": {
-        "requests": 400000,
-        "hitRate": 0.95,
-        "missMs": 60
+        "requests": 500000,
+        "hitRate": 0.85,
+        "originCap": 200000
       },
       "words": {
         "thing": "leaderboard"
@@ -83,13 +81,12 @@
       "domain": "fintech",
       "label": "Account lookups",
       "vars": {
-        "requests": 60000,
+        "requests": 120000,
         "hitRate": 0.8,
-        "missMs": 90,
-        "freshWindow": 5
+        "originCap": 40000
       },
       "words": {
-        "thing": "account balance"
+        "thing": "account summary"
       }
     },
     {
@@ -97,9 +94,8 @@
       "domain": "social",
       "label": "Feed reads",
       "vars": {
-        "requests": 300000,
-        "hitRate": 0.85,
-        "missMs": 110
+        "requests": 400000,
+        "hitRate": 0.88
       },
       "words": {
         "thing": "feed"
@@ -110,9 +106,9 @@
       "domain": "media",
       "label": "Video metadata",
       "vars": {
-        "requests": 150000,
-        "hitRate": 0.88,
-        "missMs": 80
+        "requests": 250000,
+        "hitRate": 0.95,
+        "originCap": 30000
       },
       "words": {
         "thing": "video page"
@@ -125,142 +121,160 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "The same answer again"
+        "title": "Same answer, again"
       },
-      "narration": "Your {w:thing} is requested {=requests|k} times a second. Most of those requests ask for exactly the same data.",
+      "narration": "{project} gets {=requests|k} reads a second for the same {w:thing}. What if most of them could be served from a cache instead?",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{=requests|k} requests",
-            "at": 3,
-            "size": "xl",
+            "text": "{=requests|k} reads a second",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "the same {w:thing}",
+            "at": 4,
+            "size": "l",
             "color": "data"
           },
           {
-            "text": "per second, same data",
-            "at": 6,
-            "size": "l"
-          },
-          {
-            "text": "ask it once",
-            "at": 11,
-            "size": "l",
-            "color": "go"
+            "text": "served from a cache",
+            "at": 8,
+            "size": "m",
+            "color": "muted"
           }
         ],
-        "circle": 0
+        "circle": 1
       },
-      "describe": "Hook: a huge number of identical read requests."
+      "describe": "Hook: a large stream of identical reads asks to be served from a cache."
     },
     {
       "id": "hit-or-miss",
       "priority": 1,
-      "teaches": "cache-hit-ratio",
-      "recap": "A cache hit means the data was already in the cache; a miss means it had to be fetched from the slower store.",
+      "teaches": "cache",
+      "recap": "A cache stores data so future requests for it can be served faster.",
       "header": {
         "tag": "02 \u00b7 the idea",
         "title": "Hit or miss"
       },
-      "narration": "Think of the cache as a shortcut shelf. If the answer sits there, you have a hit and skip the slow store entirely. If not, that is a miss: fetch the data, then put a copy on the shelf.",
+      "narration": "A cache keeps data so later requests are served faster. A hit reads from the cache; a miss goes to the slower backing store, and the data is typically copied back in.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
             "title": "Cache hit",
-            "body": "The data is found in the cache. Reading it is faster than recomputing or reading the backing store.",
+            "body": "Data found in the cache; served by reading it.",
             "color": "go",
-            "at": 4
+            "at": 9
           },
           {
             "title": "Cache miss",
-            "body": "No entry is found, so the data is fetched from the slower store and typically copied into the cache.",
+            "body": "Not found, so the backing store is checked; the data is then copied in.",
             "color": "data",
-            "at": 14
-          },
-          {
-            "title": "Hit rate",
-            "body": "The share of accesses that are hits. The more requests served from the cache, the faster the system.",
-            "color": "family",
-            "at": 26
+            "at": 20
           }
         ]
       },
-      "describe": "Three cards defining hit, miss and hit rate."
+      "describe": "Two outcomes: a hit is served from the cache, a miss from the backing store."
     },
     {
       "id": "the-math",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "03 \u00b7 the math",
-        "title": "What a hit rate buys"
+        "title": "Hit rate"
       },
-      "narration": "Say {=hitRate|pct} of requests hit and each miss costs {=missMs|int} milliseconds. Hitting costs {=hitMs|int}. The saved time adds up fast.",
+      "narration": "Hit rate is the share of accesses that hit. Here {=hits|k} of {=requests|k} hit, so {=hitPct|pct}. Only {=misses|k} reach the origin.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "{=hits|k} hits \u00d7 {=hitMs|int} ms",
-            "at": 2,
+            "text": "hit rate = {=hits|k} \u00f7 {=requests|k}",
+            "at": 6,
             "size": "l",
             "font": "mono"
           },
           {
-            "text": "{=misses|k} misses \u00d7 {=missMs|int} ms",
-            "at": 8,
-            "size": "l",
-            "font": "mono"
+            "text": "= {=hitPct|pct}",
+            "at": 9,
+            "size": "xl",
+            "color": "go"
           },
           {
-            "text": "without cache: {=origCost|k} s",
+            "text": "misses: {=misses|k}",
             "at": 14,
             "size": "m",
-            "color": "muted"
-          },
-          {
-            "text": "with cache: {=saved|k} s saved",
-            "at": 17,
-            "size": "l",
-            "color": "go"
+            "color": "data"
           }
         ],
         "callout": {
-          "text": "hit rate {=hitRate|pct} \u00b7 illustrative",
-          "at": 19,
-          "color": "family"
+          "text": "illustrative numbers",
+          "at": 16,
+          "color": "muted"
         }
       },
-      "describe": "Worked arithmetic comparing cached and uncached request cost."
+      "describe": "Worked math: the hit rate divides hits by total accesses.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
-      "id": "in-front",
-      "priority": 2,
+      "id": "diagram",
+      "priority": 1,
+      "emphasisFor": [
+        "hit-rate"
+      ],
+      "extra": "With stale-while-revalidate the request still goes to the network after a hit, and the response refreshes the cache.",
       "header": {
-        "tag": "04 \u00b7 placement",
+        "tag": "04 \u00b7 the fix",
         "title": "A cache in front"
       },
-      "narration": "Put a {cache} between {project} and the database. Every read checks the cache first; only a miss reaches the database, which collapses repeated requests into one.",
+      "narration": "Put a {store} in front. Each read checks it first. Most are served from the cache; the misses load the origin, which now handles {=originLoad|k} instead of {=requests|k}.",
       "visual": {
         "kind": "diagram",
         "diagram": {
           "title": "Reads check the cache first",
           "shapes": [
             {
-              "id": "cl",
+              "id": "c",
               "kind": "client",
-              "label": "client",
+              "label": "client {i}",
               "at": {
                 "col": 0,
-                "row": 6
+                "row": 0
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "4",
+                "max": 6,
+                "dir": "row"
               }
             },
             {
               "id": "cache",
               "kind": "cache",
-              "label": "{cache}",
+              "label": "{store}",
               "at": {
-                "col": 7,
-                "row": 5
+                "col": 2,
+                "row": 7
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "origin",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 15,
+                "row": 7
               },
               "size": {
                 "cols": 5,
@@ -268,40 +282,32 @@
               }
             },
             {
-              "id": "app",
-              "kind": "service",
-              "label": "{project}",
-              "at": {
-                "col": 7,
-                "row": 0
-              }
-            },
-            {
               "id": "db",
               "kind": "database",
-              "label": "database",
+              "label": "store",
               "at": {
-                "col": 18,
-                "row": 5
+                "col": 15,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "cl",
-              "to": "app",
-              "label": "read"
-            },
-            {
-              "from": "app",
-              "to": "cache",
-              "label": "check"
+              "from": "c",
+              "to": "cache"
             },
             {
               "from": "cache",
-              "to": "db",
-              "style": "dashed",
-              "label": "on miss"
+              "to": "origin",
+              "label": "miss"
+            },
+            {
+              "from": "origin",
+              "to": "db"
             }
           ]
         },
@@ -309,63 +315,79 @@
           {
             "at": 0,
             "show": [
-              "cl",
-              "app",
-              "db",
-              "cl->app"
-            ],
-            "describe": "A client reads through the app to the database."
-          },
-          {
-            "at": 9,
-            "show": [
+              "c",
               "cache",
-              "app->cache",
-              "cache->db"
+              "c->cache"
             ],
-            "describe": "A cache sits between the app and the database."
+            "describe": "Clients send every read to the cache first."
           },
           {
-            "at": 16,
+            "at": 3,
+            "show": [
+              "origin",
+              "db",
+              "cache->origin",
+              "origin->db"
+            ],
+            "describe": "A miss continues to the origin and its data store."
+          },
+          {
+            "at": 8,
             "flows": [
               {
-                "id": "reads",
+                "id": "hit",
                 "path": [
-                  "cl",
-                  "app",
+                  "c",
                   "cache"
                 ],
-                "pick": "round-robin",
-                "targets": [
-                  "cache",
-                  "db"
+                "from": [
+                  "c"
                 ],
-                "rate": "10"
-              }
-            ],
-            "describe": "Reads hit the cache; only misses continue to the database."
-          },
-          {
-            "at": 24,
-            "highlight": [
-              "cache"
-            ],
-            "label": [
-              {
-                "id": "cache",
-                "text": "{=hitRate|pct} hit",
+                "rate": "10",
                 "color": "go"
               }
             ],
-            "describe": "The cache serves the majority of reads."
+            "highlight": [
+              "cache"
+            ],
+            "describe": "Hits are served by the cache and stop there."
+          },
+          {
+            "at": 14,
+            "flows": [
+              {
+                "id": "miss",
+                "path": [
+                  "c",
+                  "cache",
+                  "origin",
+                  "db"
+                ],
+                "from": [
+                  "c"
+                ],
+                "rate": "2",
+                "color": "data"
+              }
+            ],
+            "meter": [
+              {
+                "id": "origin",
+                "value": "originLoad/originCap"
+              }
+            ],
+            "label": [
+              {
+                "id": "origin",
+                "text": "{=originLoad|k}/s",
+                "color": "go"
+              }
+            ],
+            "describe": "Only misses reach the origin, so its load drops."
           }
         ]
       },
-      "describe": "A cache placed in front of the database absorbs most reads.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      "describe": "A cache in front of the origin absorbs most reads; only misses traverse to the origin."
     },
     {
       "id": "predict",
@@ -374,204 +396,94 @@
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "Pause and predict. A cache looks up a stored response, and it is not fresh. What happens now?",
+      "narration": "Predict before the reveal: if the origin was already near its limit, what does adding this cache do to the origin's load?",
       "visual": {
         "kind": "predict",
-        "question": "A cache looks up a stored response, and it is not fresh. What happens next?",
+        "question": "What happens to the origin's load with a {=hitPct|pct} hit rate?",
         "options": [
-          "It is served as if fresh, forever",
-          "It must be validated with the origin before reuse, or it is not reused",
-          "The cache deletes itself and the request fails"
+          "It stays the same",
+          "It drops to about {=missPct|pct} of the reads",
+          "It doubles"
         ],
         "answer": 1,
-        "explain": "A response is fresh only if it can be reused without validation; when it is not fresh it might still be reused after validation, if the origin can freshen it.",
-        "concept": "cache-validation"
+        "explain": "Only misses go to the origin, so its load falls to the miss share of traffic.",
+        "concept": "request collapse"
       },
-      "describe": "Predict what happens to a stored response that is not fresh."
+      "describe": "Predict how the origin's load changes once a cache absorbs hits."
     },
     {
-      "id": "freshness",
-      "priority": 1,
-      "emphasisFor": [
-        "cache-validation"
-      ],
-      "extra": "Without Cache-Control, HTTP may still store and reuse responses when certain conditions are met; this is called heuristic caching.",
+      "id": "latency",
+      "priority": 2,
       "header": {
-        "tag": "06 \u00b7 freshness",
-        "title": "Fresh, or revalidated"
+        "tag": "06 \u00b7 the payoff",
+        "title": "Latency and load"
       },
-      "narration": "A cache reuses a stored response without checking the origin while it is fresh. Once stale, it will need validating first. Then only {=misses|k} of {=requests|k} requests reach the origin.",
+      "narration": "The HTTP caching standard says a fresh response cuts both latency and network overhead. Reusing it across requests also lets the cache collapse requests into one. Here the average drops from {=avgBefore|1dp} to {=avgNow|1dp} milliseconds.",
       "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Fresh responses skip the origin",
-          "shapes": [
-            {
-              "id": "cl2",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 0,
-                "row": 6
-              }
-            },
-            {
-              "id": "ca2",
-              "kind": "cache",
-              "label": "{cache}",
-              "at": {
-                "col": 7,
-                "row": 5
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "or2",
-              "kind": "service",
-              "label": "origin",
-              "at": {
-                "col": 18,
-                "row": 5
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "cl2",
-              "to": "ca2",
-              "label": "request"
-            },
-            {
-              "from": "ca2",
-              "to": "or2",
-              "style": "dashed",
-              "label": "validate"
-            }
-          ]
-        },
-        "steps": [
+        "kind": "math",
+        "lines": [
           {
-            "at": 0,
-            "show": [
-              "cl2",
-              "ca2",
-              "or2",
-              "cl2->ca2",
-              "ca2->or2"
-            ],
-            "describe": "Requests arrive at the cache, which can reach the origin."
+            "text": "before: {=avgBefore|1dp} ms",
+            "at": 15,
+            "size": "l",
+            "font": "mono"
           },
           {
-            "at": 13,
-            "flows": [
-              {
-                "id": "miss",
-                "path": [
-                  "cl2",
-                  "ca2",
-                  "or2"
-                ],
-                "rate": "3"
-              }
-            ],
-            "label": [
-              {
-                "id": "ca2",
-                "text": "fresh",
-                "color": "go"
-              }
-            ],
-            "describe": "Fresh entries are reused without contacting the origin."
+            "text": "after: {=avgNow|1dp} ms",
+            "at": 18,
+            "size": "l",
+            "font": "mono",
+            "color": "go"
           },
           {
-            "at": 24,
-            "state": [
-              {
-                "id": "ca2",
-                "state": "hot"
-              }
-            ],
-            "label": [
-              {
-                "id": "ca2",
-                "text": "stale: validate",
-                "color": "data"
-              }
-            ],
-            "describe": "A stale entry is validated before it is reused."
-          },
-          {
-            "at": 29,
-            "label": [
-              {
-                "id": "or2",
-                "text": "{=misses|k} reaches",
-                "color": "muted"
-              }
-            ],
-            "meter": [
-              {
-                "id": "or2",
-                "value": "missShare"
-              }
-            ],
-            "describe": "Only misses reach the origin."
+            "text": "about {=speedup|1dp}\u00d7 faster",
+            "at": 21,
+            "size": "m",
+            "color": "data"
           }
-        ]
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 23,
+          "color": "muted"
+        }
       },
-      "describe": "Fresh entries are reused; stale ones are validated with the origin.",
+      "describe": "Blended latency falls once hits dominate.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "collapsing",
+      "id": "fresh",
       "priority": 2,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 side effect",
-        "title": "Collapsing requests"
+        "tag": "07 \u00b7 staying fresh",
+        "title": "Fresh, or validate"
       },
-      "narration": "There is a second benefit. When a miss triggers a fetch, the cache can fold every waiting request for that same data into one trip to the origin, which trims its load.",
+      "narration": "A stored response is fresh if it can be reused without checking the origin. When not fresh, it may still be reusable if validation freshens it.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Many requests",
-            "body": "Several clients ask for the same resource at nearly the same moment.",
-            "color": "data",
-            "at": 3
-          },
-          {
-            "title": "One forward request",
-            "body": "On a miss the cache combines them into a single request to the origin.",
+            "title": "Fresh",
+            "body": "Reused with no check, cutting latency and network overhead.",
             "color": "go",
-            "at": 12
+            "at": 11
           },
           {
-            "title": "The catch",
-            "body": "If the cached response cannot serve all of them, the rest are forwarded too and may wait longer.",
-            "color": "muted",
-            "at": 21
-          }
-        ],
-        "footer": [
-          {
-            "text": "RFC 9111: request collapsing",
-            "at": 26,
-            "size": "s",
-            "color": "muted"
+            "title": "Not fresh",
+            "body": "Validate with the origin, or reuse it if the origin is unavailable.",
+            "color": "data",
+            "at": 20
           }
         ]
       },
-      "describe": "Card sequence explaining request collapsing and its cost."
+      "describe": "Fresh responses are reused directly; stale ones are validated or reused when the origin is unavailable."
     },
     {
       "id": "recap",
@@ -580,25 +492,25 @@
         "tag": "recap",
         "title": "Caching"
       },
-      "narration": "Recap: a cache reuses earlier responses so requests are served faster. A hit reads the cache, a miss goes to the store. Fresh responses skip the origin; stale ones get validated.",
+      "narration": "Recap: a cache reuse makes future reads faster. Hit rate is the share of accesses that hit. And only misses reach the origin.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Hits are faster than recomputing or reading the store",
-            "at": 5
+            "text": "Hits are served from the cache",
+            "at": 0
           },
           {
-            "text": "Misses fetch from the slower store and copy back",
-            "at": 13
+            "text": "Hit rate = hits \u00f7 accesses",
+            "at": 8
           },
           {
-            "text": "Fresh is reused; stale needs validation",
-            "at": 22
+            "text": "Only misses reach the origin",
+            "at": 14
           }
         ]
       },
-      "describe": "Three takeaways about caching."
+      "describe": "Three takeaways."
     }
   ],
   "sources": [
@@ -611,16 +523,74 @@
       "url": "https://en.wikipedia.org/wiki/Cache_%28computing%29"
     },
     {
+      "title": "Wikipedia: Inline caching",
+      "url": "https://en.wikipedia.org/wiki/Inline_caching"
+    },
+    {
+      "title": "Wikipedia: Pageview",
+      "url": "https://en.wikipedia.org/wiki/Pageview"
+    },
+    {
+      "title": "MDN: Caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching"
+    },
+    {
       "title": "MDN: HTTP caching",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A cache serves most requests. What happens to the origin server's load as hit rate rises?",
+      "options": [
+        "Only misses reach it",
+        "It increases proportionally",
+        "It drops to zero",
+        "It stays the same"
+      ],
+      "correct": 0,
+      "explain": "The origin only handles cache misses; a higher hit rate means fewer requests reach it.",
+      "beat": "the-math",
+      "citation": "Only 20k reach the origin."
     },
     {
-      "title": "No-Caching antipattern - Azure Architecture Center",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/no-caching/"
+      "stem": "If an origin is already near its limit, adding a cache with a high hit rate will:",
+      "options": [
+        "Increase origin latency",
+        "Have no effect on load",
+        "Overload the origin further",
+        "Reduce the origin's load"
+      ],
+      "correct": 3,
+      "explain": "Caching offloads the origin by serving most requests from the cache, so origin load drops.",
+      "beat": "predict",
+      "citation": "the misses load the origin, which now handles 20k instead of 200k"
     },
     {
-      "title": "Redis cache-aside | Docs",
-      "url": "https://redis.io/docs/latest/develop/use-cases/cache-aside/"
+      "stem": "A database query is repeated often with same parameters. Caching results mainly helps by:",
+      "options": [
+        "Making the database faster",
+        "Avoiding repeated query execution",
+        "Increasing query complexity",
+        "Reducing network bandwidth"
+      ],
+      "correct": 1,
+      "explain": "Caching the query result means subsequent identical requests can be served from cache, skipping the database.",
+      "beat": "hit-or-miss",
+      "citation": "A cache keeps data so later requests are served faster."
+    },
+    {
+      "stem": "A cached response is 'fresh'. What does that let a cache do?",
+      "options": [
+        "Reuse it without checking origin",
+        "Store it for a single request",
+        "Reuse it only if origin is down",
+        "Serve it only after revalidation"
+      ],
+      "correct": 0,
+      "explain": "A fresh response can be reused directly without validation, cutting latency and network overhead on each reuse.",
+      "beat": "fresh",
+      "citation": "A cache considers a stored response \"fresh\", as defined in Section 4.2, if it can be reused without \"validation\" (checking with the origin server to see if the cached response remains valid for this request)."
     }
   ]
 }

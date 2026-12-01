@@ -46,8 +46,8 @@
         "sources": 2,
         "raw_passages": 24,
         "candidates": 13,
-        "kept": 8,
-        "dropped": 5
+        "kept": 6,
+        "dropped": 7
       },
       "rfc": {
         "sources": 3,
@@ -68,8 +68,8 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 22,
-        "dropped": 18,
+        "kept": 20,
+        "dropped": 20,
         "cost_usd": 0.00010546
       }
     ],
@@ -201,20 +201,21 @@
         "layer": "mdn",
         "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 3
+        "passages": 2
       },
       {
         "layer": "mdn",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 5
+        "passages": 4
       }
     ],
-    "kept_passages": 22,
-    "dropped_passages": 18,
+    "kept_passages": 20,
+    "dropped_passages": 20,
     "cost_usd": 0.000139,
     "skip_reason": null
   },
+  "resumed": false,
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
@@ -222,22 +223,12 @@
         "options": [
           "Redis",
           "In-process caches",
-          "TanStack Query and SWR",
-          "Express",
-          "Fastify",
-          "Hono and Koa",
-          "Flask",
-          "HTTP clients"
+          "TanStack Query and SWR"
         ],
         "probabilities": {
-          "Redis": 0.999,
-          "In-process caches": 0.998,
-          "TanStack Query and SWR": 0.991,
-          "Express": 0.927,
-          "Fastify": 0.916,
-          "Hono and Koa": 0.864,
-          "Flask": 0.86,
-          "HTTP clients": 0.834
+          "Redis": 0.995,
+          "In-process caches": 0.992,
+          "TanStack Query and SWR": 0.897
         }
       }
     ],
@@ -252,309 +243,513 @@
     "scenario_probabilities": {
       "ecommerce": 0.999,
       "gaming": 0.996,
-      "fintech": 0.949,
+      "fintech": 0.959,
       "social": 1.0,
-      "media": 0.998
+      "media": 0.999
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "HashRing": 0.066,
-      "none": 0.934
+      "BTreeSplit": 0.007,
+      "BackoffJitter": 0.055,
+      "HashRing": 0.023,
+      "LatencyDistribution": 0.046,
+      "QueueingCurve": 0.005,
+      "QuorumOverlap": 0.004,
+      "none": 0.86
     },
     "questions": 21,
-    "cost_usd": 6.94e-05
+    "cost_usd": 8.036e-05
   },
-  "repair_rounds": 2,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 282,
+    "frames": 486,
     "issues": []
   },
-  "video_seconds": 85.7,
+  "video_seconds": 83.5,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 15,
-    "mean_score": 0.949,
-    "min_score": 0.691,
-    "overall_accuracy": 0.846,
+    "claims": 11,
+    "not_claims": 1,
+    "mean_score": 0.978,
+    "min_score": 0.893,
+    "overall_accuracy": 0.647,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "predict#1",
-        "beat": "predict",
-        "claim": "A cache looks up a stored response, and it is not fresh.",
-        "worked_example": false,
-        "score": 0.691
-      }
-    ],
+    "passed": true,
+    "weak_claims": [],
     "detail": [
-      {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "Most of those requests ask for exactly the same data.",
-        "worked_example": false,
-        "score": 0.982
-      },
       {
         "id": "hit-or-miss#0",
         "beat": "hit-or-miss",
-        "claim": "Think of the cache as a shortcut shelf.",
-        "worked_example": false,
-        "score": 0.746
+        "claim": "A cache keeps data so later requests are served faster.",
+        "context": "",
+        "score": 0.996,
+        "general": 0.995
       },
       {
         "id": "hit-or-miss#1",
         "beat": "hit-or-miss",
-        "claim": "If the answer sits there, you have a hit and skip the slow store entirely.",
-        "worked_example": false,
-        "score": 0.992
+        "claim": "A hit reads from the cache; a miss goes to the slower backing store, and the data is typically copied back in.",
+        "context": "A cache keeps data so later requests are served faster.",
+        "score": 0.997,
+        "general": 0.998
       },
       {
-        "id": "hit-or-miss#2",
-        "beat": "hit-or-miss",
-        "claim": "If not, that is a miss: fetch the data, then put a copy on the shelf.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "the-math#2",
+        "id": "the-math#0",
         "beat": "the-math",
-        "claim": "The saved time adds up fast.",
-        "worked_example": false,
-        "score": 0.99
+        "claim": "Hit rate is the share of accesses that hit.",
+        "context": "",
+        "score": 0.997,
+        "general": 0.998
       },
       {
-        "id": "in-front#0",
-        "beat": "in-front",
-        "claim": "Put a Redis between your app and the database.",
-        "worked_example": false,
-        "score": 0.995
+        "id": "diagram#0",
+        "beat": "diagram",
+        "claim": "Put a Redis in front.",
+        "context": "",
+        "score": 0.074,
+        "general": 0.282
       },
       {
-        "id": "in-front#1",
-        "beat": "in-front",
-        "claim": "Every read checks the cache first; only a miss reaches the database, which collapses repeated requests into one.",
-        "worked_example": false,
-        "score": 0.99
+        "id": "diagram#1",
+        "beat": "diagram",
+        "claim": "Each read checks it first.",
+        "context": "Put a Redis in front.",
+        "score": 0.898,
+        "general": 0.928
       },
       {
-        "id": "predict#1",
-        "beat": "predict",
-        "claim": "A cache looks up a stored response, and it is not fresh.",
-        "worked_example": false,
-        "score": 0.691
+        "id": "latency#0",
+        "beat": "latency",
+        "claim": "The HTTP caching standard says a fresh response cuts both latency and network overhead.",
+        "context": "",
+        "score": 0.999,
+        "general": 0.999
       },
       {
-        "id": "freshness#0",
-        "beat": "freshness",
-        "claim": "A cache reuses a stored response without checking the origin while it is fresh.",
-        "worked_example": false,
-        "score": 0.998
+        "id": "latency#1",
+        "beat": "latency",
+        "claim": "Reusing it across requests also lets the cache collapse requests into one.",
+        "context": "The HTTP caching standard says a fresh response cuts both latency and network overhead.",
+        "score": 0.995,
+        "general": 0.997
       },
       {
-        "id": "freshness#1",
-        "beat": "freshness",
-        "claim": "Once stale, it will need validating first.",
-        "worked_example": false,
-        "score": 0.988
+        "id": "fresh#0",
+        "beat": "fresh",
+        "claim": "A stored response is fresh if it can be reused without checking the origin.",
+        "context": "",
+        "score": 0.997,
+        "general": 0.999
       },
       {
-        "id": "collapsing#0",
-        "beat": "collapsing",
-        "claim": "There is a second benefit.",
-        "worked_example": false,
-        "score": 0.873
-      },
-      {
-        "id": "collapsing#1",
-        "beat": "collapsing",
-        "claim": "When a miss triggers a fetch, the cache can fold every waiting request for that same data into one trip to the origin, which trims its load.",
-        "worked_example": false,
-        "score": 0.991
+        "id": "fresh#1",
+        "beat": "fresh",
+        "claim": "When not fresh, it may still be reusable if validation freshens it.",
+        "context": "A stored response is fresh if it can be reused without checking the origin.",
+        "score": 0.999,
+        "general": 0.998
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: a cache reuses earlier responses so requests are served faster.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "Recap: a cache reuse makes future reads faster.",
+        "context": "",
+        "score": 0.988,
+        "general": 0.983
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "A hit reads the cache, a miss goes to the store.",
-        "worked_example": false,
-        "score": 0.999
+        "claim": "Hit rate is the share of accesses that hit.",
+        "context": "Recap: a cache reuse makes future reads faster.",
+        "score": 0.999,
+        "general": 0.999
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Fresh responses skip the origin; stale ones get validated.",
-        "worked_example": false,
-        "score": 0.997
+        "claim": "And only misses reach the origin.",
+        "context": "Hit rate is the share of accesses that hit.",
+        "score": 0.893,
+        "general": 0.992
       }
     ]
   },
   "claim_grounding": {
-    "searched": 3,
+    "steps": [
+      "rewrote or cut 1 claim(s)"
+    ],
     "sources_added": [
-      "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/no-caching/",
-      "https://redis.io/docs/latest/develop/use-cases/cache-aside/"
-    ],
-    "log": [
-      {
-        "claim": "Most of those requests ask for exactly the same data.",
-        "cost_usd": 0.00523,
-        "supported": true,
-        "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/no-caching/",
-        "beat": "hook"
-      },
-      {
-        "claim": "Put a Redis between your app and the database.",
-        "cost_usd": 0.00523,
-        "supported": true,
-        "url": "https://redis.io/docs/latest/develop/use-cases/cache-aside/",
-        "beat": "in-front"
-      },
-      {
-        "claim": "The cached copy is stored, but it is no longer fresh.",
-        "cost_usd": 0.00524,
-        "supported": true,
-        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
-        "beat": "predict"
-      }
-    ],
-    "rewrite": "1 claim(s) rewritten or cut"
+      "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "https://en.wikipedia.org/wiki/Cache_%28computing%29",
+      "https://en.wikipedia.org/wiki/Inline_caching",
+      "https://en.wikipedia.org/wiki/Pageview",
+      "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    ]
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00010412,
+    "cost_usd": 0.00021196,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
       "top_probability": 0.999,
       "probabilities": {
-        "A": 0.001,
+        "A": 0.0,
         "B": 0.999,
-        "C": 0.001
+        "C": 0.0
       }
     },
     "rights": {
-      "hook": 0.042,
-      "hit-or-miss": 0.034,
-      "the-math": 0.015,
-      "in-front": 0.062,
-      "predict": 0.034,
-      "freshness": 0.368,
-      "collapsing": 0.144,
-      "recap": 0.122
+      "hook": 0.076,
+      "hit-or-miss": 0.621,
+      "the-math": 0.177,
+      "diagram": 0.03,
+      "predict": 0.016,
+      "latency": 0.663,
+      "fresh": 0.967,
+      "recap": 0.075
     },
-    "spec_changes": [],
+    "verbatim": {},
+    "diagrams": {
+      "diagram": {
+        "score": 0.742,
+        "problem": "none",
+        "problem_p": 0.894,
+        "claim": "Put a Redis in front. Each read checks it first. Most are served from the cache; the misses load the origin, which now handles 20k instead of 200k."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "hit-or-miss": {
+        "issues": [],
+        "a": 1.0
+      },
+      "the-math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "diagram": {
+        "issues": [],
+        "a": 0.942,
+        "b": 0.978,
+        "c": 0.988
+      },
+      "latency": {
+        "issues": [],
+        "a": 0.998
+      },
+      "fresh": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.718
+      },
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.782
+      },
+      {
+        "beat": "latency",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.84
+      },
+      {
+        "beat": "latency",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.796
+      }
+    ],
     "needs_review": false,
     "reasons": []
   },
-  "rights_paraphrased": [
-    "hit-or-miss",
-    "collapsing"
-  ],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 1.9e-05,
+    "questions": [
+      {
+        "stem": "A cache serves most requests. What happens to the origin server's load as hit rate rises?",
+        "beat": "the-math",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.994,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.994,
+            "B": 0.002,
+            "C": 0.002,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.98,
+        "problems": [],
+        "citation": "Only 20k reach the origin."
+      },
+      {
+        "stem": "If an origin is already near its limit, adding a cache with a high hit rate will:",
+        "beat": "predict",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.0,
+            "B": 0.001,
+            "C": 0.0,
+            "D": 0.998
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "the misses load the origin, which now handles 20k instead of 200k"
+      },
+      {
+        "stem": "A database query is repeated often with same parameters. Caching results mainly helps by:",
+        "beat": "hit-or-miss",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.997,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.997,
+            "C": 0.0,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "A cache keeps data so later requests are served faster."
+      },
+      {
+        "stem": "A cached response is 'fresh'. What does that let a cache do?",
+        "beat": "fresh",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.979,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.979,
+            "B": 0.018,
+            "C": 0.001,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.858,
+        "problems": [],
+        "citation": "A cache considers a stored response \"fresh\", as defined in Section 4.2, if it can be reused without \"validation\" (checking with the origin server to see if the cached response remains valid for this request)."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "A cached response is 'fresh'. What does that let a cache do?",
+            "beat": "fresh",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": false,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A cached response is 'fresh'. What does that let a cache do?",
+            "beat": "fresh",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": false,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
   "geometry": {
     "beats": 0,
     "clips": {},
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1164,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "204378dcf5148bf7a16a972fbab098da1787571cb4e0d50250585d9d01f92c53",
-        "chars": 105,
-        "seconds_est": 7.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "hit-or-miss",
-        "key": "20cb2a8fecc79a24a49e4950261143ec3ca81dbc97e29f23abe6aa7cbd75ae0c",
-        "chars": 184,
-        "seconds_est": 14.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-math",
-        "key": "5eb6b65a9e6aedf8a6880ecdca893f41cc74b4b55174b8f3876c4bd944589cff",
-        "chars": 107,
-        "seconds_est": 7.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "in-front",
-        "key": "c054ab56b15abac6601a1f862eda580bfbb746c25fe7d0343a163ce480a9969d",
-        "chars": 159,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "58aa4e2a89486bbdc3742df3df5dc4d5729548013a157bfc9ee85506351f6cc8",
-        "chars": 93,
-        "seconds_est": 6.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "freshness",
-        "key": "ba3efba9b618c79e00836ee8340a9ff6b8d8bfc3735d108ed81f011fac89cea3",
-        "chars": 171,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "collapsing",
-        "key": "c8410841d0df12bd974f57cdf1b53e38a4e324928b4cecdb6344a62ba523ab14",
-        "chars": 167,
-        "seconds_est": 11.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "b52091989bd4bac961156d1081c94a174cde8e5fcb27080122caf2615b0cea3f",
-        "chars": 178,
-        "seconds_est": 11.5,
-        "audio": null,
-        "cached": false
-      }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/caching/caching.mp4",
-    "video_seconds": 85.7,
-    "wall_seconds": 127.5,
-    "cpu_seconds": 104.1,
-    "cpu_per_video_minute": 72.9,
-    "bytes": 2531077
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/caching/caching.mp4",
+    "video_seconds": 83.5,
+    "wall_seconds": 186.9,
+    "cpu_seconds": 108.3,
+    "has_audio": false,
+    "cpu_per_video_minute": 77.8,
+    "bytes": 2454374
   },
   "status": "ready",
   "status_reasons": []

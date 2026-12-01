@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 import math
 import os
 import re
@@ -218,6 +219,15 @@ def normalize_spec(spec: dict) -> tuple[dict, list[str]]:
                     if isinstance(st.get(key), list):
                         st[key] = list(dict.fromkeys(renamed.get(x, x) for x in st[key]))
     return spec, changes
+
+
+def normalize_question(spec: dict, q: Any) -> None:
+    """A quiz question gets the same normalizer fixes as the spec ({keys} -> {=keys|int}) before
+    it is checked, so its length is measured on the text that is saved."""
+    mini = {k: spec.get(k) for k in ("vars", "derived", "slots", "scenarios")} | {"beats": [], "quiz": [{"stem": q.stem, "options": list(q.options), "explain": q.explain}]}
+    out, _ = normalize_spec(mini)
+    item = out["quiz"][0]
+    q.stem, q.options, q.explain = item["stem"], list(item["options"]), item["explain"]
 
 
 def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: dict | None = None) -> dict:
@@ -894,6 +904,7 @@ def quiz(w: Work, sources: list[dict] | None = None, rounds: int = QUIZ_ROUNDS) 
             break
         cost += c1
         for i, q in enumerate(new):
+            normalize_question(spec, q)  # checks must see the final text (dead-letter-queues)
             quizrules.shuffled(q, random.Random(f"{w.concept}:{rnd}:{i}"))
             quizrules.check_question(q, beats=ids, texts=texts)
         quizrules.check_set(kept, new, len(beats))

@@ -65,10 +65,10 @@
         "dropped": 4
       },
       "search": {
-        "sources": 4,
-        "raw_passages": 4,
-        "candidates": 4,
-        "kept": 4,
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
         "dropped": 0
       }
     },
@@ -82,10 +82,10 @@
       },
       {
         "layer": "search",
-        "candidates": 4,
-        "kept": 4,
+        "candidates": 0,
+        "kept": 0,
         "dropped": 0,
-        "cost_usd": 1.184e-05
+        "cost_usd": 0.0
       }
     ],
     "search_ran": true,
@@ -137,36 +137,8 @@
     },
     "search_would_run": true,
     "search": {
-      "model": "perplexity/sonar",
-      "missing": "tradeoff",
-      "cost_usd": 0.00555,
-      "citations": [
-        "https://docs.aws.amazon.com/apigateway/",
-        "https://docs.cloud.google.com/api-gateway/docs",
-        "https://www.ibm.com/think/topics/api-gateway",
-        "https://www.wiz.io/academy/api-security/api-gateway",
-        "https://choreolabs.com/api-management/learn/what-is-an-api-gateway/",
-        "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway",
-        "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
-        "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
-        "https://www.solo.io/topics/api-gateway",
-        "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
-        "https://aws.amazon.com/documentation-overview/api-gateway/",
-        "https://airbyte.com/agentic-data/what-is-an-api-gateway",
-        "https://www.mulesoft.com/api/security/what-is-api-gateway",
-        "https://www.paloaltonetworks.com/cyberpedia/what-is-api-gateway",
-        "https://quality.arc42.org/approaches/api-gateway"
-      ],
-      "urls_cited_not_returned": [
-        "https://docs.aws.amazon.com/apigateway/",
-        "https://docs.cloud.google.com/api-gateway/docs",
-        "https://www.ibm.com/think/topics/api-gateway",
-        "https://www.wiz.io/academy/api-security/api-gateway",
-        "https://choreolabs.com/api-management/learn/what-is-an-api-gateway/",
-        "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway",
-        "https://apisix.apache.org/learning-center/what-is-an-api-gateway/",
-        "https://www.solo.io/topics/api-gateway"
-      ]
+      "skipped": "search off (VIDEO_SEARCH_MODEL=none)",
+      "cost_usd": 0.0
     },
     "kept_sources": [
       {
@@ -174,37 +146,14 @@
         "url": "https://en.wikipedia.org/wiki/IBM_API_Management",
         "license": "CC BY-SA 4.0",
         "passages": 2
-      },
-      {
-        "layer": "search",
-        "url": "https://docs.microsoft.com/en-us/azure/architecture/microservices/design/gateway",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://quality.arc42.org/approaches/api-gateway",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://konghq.com/blog/learning-center/what-is-an-api-gateway",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://gateway.envoyproxy.io/latest/concepts/api-gateways/",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
       }
     ],
-    "kept_passages": 6,
+    "kept_passages": 2,
     "dropped_passages": 23,
-    "cost_usd": 0.00562,
+    "cost_usd": 5.8e-05,
     "skip_reason": null
   },
+  "resumed": false,
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
@@ -217,67 +166,88 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.978,
-      "gaming": 0.947,
-      "fintech": 0.996,
-      "social": 0.998,
-      "media": 0.981
+      "ecommerce": 0.849,
+      "gaming": 0.796,
+      "fintech": 0.921,
+      "social": 0.954,
+      "media": 0.857
     },
     "prerequisites": [
       {
         "slug": "reverse-proxy",
         "name": "Reverse proxies",
-        "p": 0.787
+        "p": 0.716
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.884
+        "p": 0.902
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "reverse-proxy",
         "name": "Reverse proxies",
-        "p": 0.787
+        "p": 0.716
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.884
+        "p": 0.902
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.008,
-      "BackoffJitter": 0.09,
-      "HashRing": 0.007,
-      "LatencyDistribution": 0.031,
-      "QueueingCurve": 0.2,
+      "BTreeSplit": 0.009,
+      "BackoffJitter": 0.118,
+      "HashRing": 0.012,
+      "LatencyDistribution": 0.027,
+      "QueueingCurve": 0.129,
       "QuorumOverlap": 0.004,
-      "none": 0.66
+      "none": 0.7
     },
     "questions": 25,
-    "cost_usd": 5.758e-05
+    "cost_usd": 4.914e-05
   },
-  "repair_rounds": 2,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 612,
+    "frames": 666,
     "issues": []
   },
-  "video_seconds": 82.8,
+  "video_seconds": 91.2,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 11,
-    "mean_score": 0.991,
-    "min_score": 0.961,
-    "overall_accuracy": 0.935,
+    "claims": 7,
+    "not_claims": 3,
+    "mean_score": 0.981,
+    "min_score": 0.956,
+    "overall_accuracy": 0.569,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -286,231 +256,358 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "Client apps need a way in.",
-        "worked_example": false,
-        "score": 0.977
+        "claim": "your app opens its partner APIs to partners.",
+        "context": "",
+        "score": 0.139,
+        "general": 0.163
       },
       {
-        "id": "problem#0",
-        "beat": "problem",
-        "claim": "TLS, auth checks, rate limits, routing, protocol translation and telemetry are cross-cutting.",
-        "worked_example": false,
-        "score": 0.997
+        "id": "one-by-one#0",
+        "beat": "one-by-one",
+        "claim": "An environment holds a management server and an API gateway.",
+        "context": "",
+        "score": 0.983,
+        "general": 0.985
       },
       {
-        "id": "saving#1",
-        "beat": "saving",
-        "claim": "Put one address in front and every client talks to one component.",
-        "worked_example": false,
-        "score": 0.99
+        "id": "one-by-one#1",
+        "beat": "one-by-one",
+        "claim": "Plans published to the environment can be invoked on the gateway, which is where rate limits and unknown users are handled.",
+        "context": "An environment holds a management server and an API gateway.",
+        "score": 0.987,
+        "general": 0.995
       },
       {
         "id": "gateway#0",
         "beat": "gateway",
-        "claim": "Clients call a single address.",
-        "worked_example": false,
-        "score": 0.982
+        "claim": "Put a API gateway in front of the services.",
+        "context": "",
+        "score": 0.172,
+        "general": 0.308
       },
       {
         "id": "gateway#1",
         "beat": "gateway",
-        "claim": "The API gateway then decides which service gets each call, and it absorbs the shared chores like TLS termination, sign-in checks and request throttling.",
-        "worked_example": false,
-        "score": 0.999
+        "claim": "Plans published to the environment are invoked on the gateway, which takes responsibility for rate limits, rejecting unknown users and scalability.",
+        "context": "Put a API gateway in front of the services.",
+        "score": 0.986,
+        "general": 0.996
       },
       {
-        "id": "predict#0",
-        "beat": "predict",
-        "claim": "Before the next step, think: the gateway fleet has no redundancy.",
-        "worked_example": false,
-        "score": 0.961
+        "id": "predict-spike#0",
+        "beat": "predict-spike",
+        "claim": "Before the next step: one registered app triples its traffic.",
+        "context": "",
+        "score": 0.04,
+        "general": 0.026
       },
       {
-        "id": "outage#0",
-        "beat": "outage",
-        "claim": "Every public request funnels through this one layer.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "observability#0",
+        "beat": "observability",
+        "claim": "Plans are published to an environment and shown in a developer portal, where owners customise branding.",
+        "context": "",
+        "score": 0.995,
+        "general": 0.998
       },
       {
-        "id": "outage#1",
-        "beat": "outage",
-        "claim": "Without spare gateway capacity, it becomes a chokepoint: the moment it drops, all of the services it fronts become unreachable.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "fix#0",
-        "beat": "fix",
-        "claim": "The answer is redundancy by design: run several API gateway nodes in active-active mode and scale them out horizontally.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "observability#1",
+        "beat": "observability",
+        "claim": "The gateway collects metrics on usage, successes and failures.",
+        "context": "Plans are published to an environment and shown in a developer portal, where owners customise branding.",
+        "score": 0.999,
+        "general": 0.999
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: a gateway is one entry point that handles TLS, auth, rate limits and routing.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "Recap: one gateway takes rate limits, rejects unknown users and handles scalability.",
+        "context": "",
+        "score": 0.956,
+        "general": 0.927
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "That centralization is convenient, but it concentrates risk, so run a scaled, redundant fleet.",
-        "worked_example": false,
-        "score": 0.997
+        "claim": "Plans reach the portal, and the gateway collects the metrics.",
+        "context": "Recap: one gateway takes rate limits, rejects unknown users and handles scalability.",
+        "score": 0.964,
+        "general": 0.888
       }
+    ]
+  },
+  "claim_grounding": {
+    "steps": [
+      "rewrote or cut 2 claim(s)"
+    ],
+    "sources_added": [
+      "https://en.wikipedia.org/wiki/IBM_API_Management"
     ]
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00021552,
+    "cost_usd": 0.00045748,
     "predict": {
-      "beat": "predict",
+      "beat": "predict-spike",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.995,
+      "top_probability": 0.994,
       "probabilities": {
         "A": 0.002,
-        "B": 0.995,
-        "C": 0.002
+        "B": 0.994,
+        "C": 0.004
       }
     },
     "rights": {
-      "hook": 0.088,
-      "problem": 0.337,
-      "saving": 0.021,
-      "gateway": 0.148,
-      "predict": 0.049,
-      "outage": 0.393,
-      "fix": 0.22,
-      "recap": 0.048
+      "hook": 0.033,
+      "one-by-one": 0.817,
+      "the-math": 0.007,
+      "gateway": 0.931,
+      "reject-limit": 0.042,
+      "predict-spike": 0.004,
+      "spike": 0.001,
+      "observability": 0.984,
+      "recap": 0.582
     },
+    "verbatim": {},
     "diagrams": {
+      "one-by-one": {
+        "score": 0.701,
+        "problem": "none",
+        "problem_p": 0.743,
+        "claim": "An environment holds a management server and an API gateway. Plans published to the environment can be invoked on the gateway, which is where rate limits and unknown users are handled."
+      },
       "gateway": {
-        "score": 0.858,
+        "score": 0.845,
         "problem": "none",
-        "problem_p": 0.962,
-        "claim": "Clients call a single address. The API gateway then decides which service gets each call, and it absorbs the shared chores like TLS termination, sign-in checks and request throttling."
+        "problem_p": 0.88,
+        "claim": "Put a API gateway in front of the services. Plans published to the environment are invoked on the gateway, which takes responsibility for rate limits, rejecting unknown users and scalability."
       },
-      "outage": {
-        "score": 0.631,
+      "reject-limit": {
+        "score": 0.789,
         "problem": "none",
-        "problem_p": 0.529,
-        "claim": "Every public request funnels through this one layer. Without spare gateway capacity, it becomes a chokepoint: the moment it drops, all of the services it fronts become unreachable."
+        "problem_p": 0.732,
+        "claim": "The gateway rejects unknown users, so those 12k requests a second stop there. Known apps then get 7.6k each against a cap of 8k."
       },
-      "fix": {
-        "score": 0.315,
-        "problem": "failure",
-        "problem_p": 0.518,
-        "claim": "The answer is redundancy by design: run several API gateway nodes in active-active mode and scale them out horizontally. Then 50k requests/s divide over 3 nodes, roughly 2 apiece."
+      "spike": {
+        "score": 0.86,
+        "problem": "none",
+        "problem_p": 0.912,
+        "claim": "The spike pushes that app to 22.8k a second. The plan's limit is 8k, so 14.8k a second are refused at the gateway, and the services behind never see them."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "one-by-one": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.969,
+        "c": 0.983
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.858
+      },
+      "gateway": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.999,
+        "c": 0.993
+      },
+      "reject-limit": {
+        "issues": [],
+        "a": 0.952,
+        "b": 0.999,
+        "c": 0.998
+      },
+      "spike": {
+        "issues": [],
+        "a": 0.895,
+        "b": 0.999,
+        "c": 0.995
+      },
+      "observability": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
       }
     },
     "spec_changes": [],
-    "needs_review": true,
-    "reasons": [
-      "diagram meaning: beat fix scored 0.315 (failure)"
+    "needs_review": false,
+    "reasons": []
+  },
+  "diagram_repaired": [
+    "one-by-one"
+  ],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 1,
+    "cost_usd": 1.9e-05,
+    "questions": [
+      {
+        "stem": "What does an API gateway take over from the services behind it?",
+        "beat": "gateway",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.919,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.919,
+            "B": 0.06,
+            "C": 0.005,
+            "D": 0.016
+          }
+        },
+        "concept_p": 0.875,
+        "problems": [],
+        "citation": "Plans published to an environment can be invoked on the API gateway, delegating to the API gateway responsibility for rate limits, rejecting unknown users and scalability."
+      },
+      {
+        "stem": "An app's plan caps it at 8k/s but it now sends 22.8k/s. Where are the extra 14.8k/s refused?",
+        "beat": "spike",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.987,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.987,
+            "B": 0.01,
+            "C": 0.002,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.835,
+        "problems": [],
+        "citation": "The plan's limit is 8k, so 14.8k a second are refused at the gateway, and the services behind never see them."
+      },
+      {
+        "stem": "A new service must shield its backends from traffic from unregistered clients. What enforces that?",
+        "beat": "reject-limit",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.991,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.003,
+            "B": 0.005,
+            "C": 0.991,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.974,
+        "problems": [],
+        "citation": "The gateway rejects unknown users, so those 12k requests a second stop there."
+      },
+      {
+        "stem": "Where do API business owners customise branding to promote their plans?",
+        "beat": "observability",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.998,
+            "C": 0.0,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.969,
+        "problems": [],
+        "citation": "API business owners can customize their developer portal with their branding to advertise, market, socialize and sell APIs."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 4,
+        "failed": []
+      }
     ]
   },
-  "rights_paraphrased": [
-    "gateway",
-    "outage",
-    "fix"
-  ],
-  "diagram_repaired": [
-    "fix"
-  ],
   "geometry": {
     "beats": 0,
     "clips": {},
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1259,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "735d6adf93d471d3fe9bfdb0a0212e9f51b6fc6f3b04e56b12f1bd3d03edb32a",
-        "chars": 121,
-        "seconds_est": 8.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "problem",
-        "key": "c50a13cecb7bc2627ea6999b8bbe0f3a39504ad4cf180f93733afe02acc0bd78",
-        "chars": 160,
-        "seconds_est": 8.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "saving",
-        "key": "39a3817ac25138d824eadd388265997ce1ac24ce58f33b6167e176efcbfe1720",
-        "chars": 144,
-        "seconds_est": 9.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "gateway",
-        "key": "da1a122a364745963bce3ebca1fbde3aea07ace803590be939771d572a5dc0b3",
-        "chars": 183,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "dcd553e51c919b656de06676b524e1e2b3c3a77a953062b1d09ca31b82119c65",
-        "chars": 113,
-        "seconds_est": 7.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "outage",
-        "key": "a4bb33287e04626f25271df80f4184c505c78721aede410584ca80130ecf851c",
-        "chars": 180,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "fix",
-        "key": "fa9937fb45716e7c51187d7b8e072f5d22c65f54b8a3797e8bfbbddeb145cbbe",
-        "chars": 179,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "897ecdff6e625c6674979fd8f701e1841660210eda34e59794955b5301f0bead",
-        "chars": 179,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/api-gateway/api-gateway.mp4",
-    "video_seconds": 82.8,
-    "wall_seconds": 96.3,
-    "cpu_seconds": 95.5,
-    "cpu_per_video_minute": 69.2,
-    "bytes": 3505869
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/api-gateway/api-gateway.mp4",
+    "video_seconds": 91.2,
+    "wall_seconds": 269.9,
+    "cpu_seconds": 122.9,
+    "has_audio": false,
+    "cpu_per_video_minute": 80.8,
+    "bytes": 3851712
   },
-  "status": "needs_review",
-  "status_reasons": [
-    "diagram meaning: beat fix still scored 0.315 (failure) after repair: The answer is redundancy by design: run several API gateway nodes in active-acti"
-  ]
+  "status": "ready",
+  "status_reasons": []
 }

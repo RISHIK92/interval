@@ -61,3 +61,15 @@ def test_slot_values_carry_no_article() -> None:
     assert out["slots"][0]["default"] == "lock"
     assert out["slots"][0]["options"] == ["mutex", "advisory lock", "redis lock"]
     assert changes
+
+
+def test_quiz_questions_are_normalized_before_their_length_is_checked() -> None:
+    # dead-letter-queues: a stem passed the 110-char check, then {keys} -> {=keys|int} made it
+    # longer and spec validation rejected the quiz. Checks must see the final text.
+    from interval_generate import quiz as quizrules
+    from interval_generate.stages import normalize_question
+    spec = {"vars": {"keys": 3}, "slots": [], "scenarios": [], "beats": []}
+    q = quizrules.Q(stem="x" * 100 + " {keys} y", options=["{keys}", "b", "c", "d"], correct=0, explain="e", beat="b", citation="c")
+    normalize_question(spec, q)
+    assert q.stem.endswith("{=keys|int} y") and q.options[0] == "{=keys|int}"
+    assert len(q.stem) > quizrules.STEM_MAX  # so the size check now catches it
