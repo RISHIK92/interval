@@ -4,7 +4,7 @@ import type { Role, Visual } from "./spec";
 import { arrowKey, centre, diagramBox, edgePoint, icon, iconArea, shapeBox, type Box, type Shape, type ShapeState } from "./layout";
 import { palette, type Palette } from "./palette";
 import { rArrow, rCross, rEllipse, rLine, rRect, rTick, seedOf, toNodes } from "./sketch";
-import { hopArrow, poolOf } from "./pool";
+import { collapseHops, hopArrow, poolOf } from "./pool";
 import { inflate, pick, rectsOverlap, roundRectPath, segHitsRect, textRect, trimSeg, wireCandidates, type Rect, type Seg } from "./place";
 import { fit, LETTER_SPACING, LINE_HEIGHT, measure, type Font, type Weight } from "./text";
 
@@ -537,14 +537,15 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
     for (const f of s.flows) {
       const life = HOP * (f.flow.path.length - 1);
       for (const d of flowDots(v, c.bt, f, c.t - life, c.t + 1e-9)) {
-        if (d.hops.some((id) => !s.shown.has(id) || !shapes.has(id))) continue;
-        // A dot rides a visible arrow, hop by hop, in the arrow's direction.
-        if (d.hops.slice(1).some((id, i) => { const ar = hopArrow(v.diagram.shapes, v.diagram.arrows, d.hops[i]!, id, false); return ar === undefined || !s.shown.has(arrowKey(ar)); })) continue;
+        const hops = collapseHops(v.diagram.shapes, d.hops);
+        if (hops.some((id) => !s.shown.has(id) || !shapes.has(id))) continue;
+        // A dot rides a visible arrow, hop by hop, either way along it (responses travel back).
+        if (hops.slice(1).some((id, i) => { const ar = hopArrow(v.diagram.shapes, v.diagram.arrows, hops[i]!, id, true); return ar === undefined || !s.shown.has(arrowKey(ar)); })) continue;
         const u = (c.t - d.spawn) / HOP;
-        const pos = alongHops(d.hops, u);
+        const pos = alongHops(hops, u);
         if (pos === undefined) continue;
         const hi = Math.floor(u);
-        motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, src: `dot:${d.hops[hi]}>${d.hops[hi + 1]}`, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
+        motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, src: `dot:${hops[hi]}>${hops[hi + 1]}`, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
       }
     }
     for (const pl of s.pulses) {

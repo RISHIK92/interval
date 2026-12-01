@@ -547,6 +547,12 @@ def claim_search(ledger: Ledger, concept: str, claim: str) -> tuple[list[dict], 
     return [{"title": str(it.get("title") or urlsplit(url).netloc)[:160], "url": url, "layer": "claim-search", "license": SEARCH_LICENSE, "passages": [text[:MAX_PARA_CHARS]]}], info
 
 
+def needs_search(enough: float, kept_sources: int) -> bool:
+    """Web search fills a gap: the passages aren't enough, or there are too few distinct
+    sources to ground a video at all (golden-1: tail-latency had 1 source judged enough)."""
+    return enough < ENOUGH_MIN or kept_sources < MIN_KEPT_SOURCES
+
+
 # ---- the resolver -----------------------------------------------------------------------------
 def _layer_fns(concept: dict) -> dict:
     return {
@@ -614,8 +620,8 @@ def resolve(concept: dict, *, search: bool = True, layers: list[str] | None = No
     rep["gate"].append({"layer": "free layers", **{k: v for k, v in g.items() if k not in ("scores", "by_layer")}})
     suff = sufficiency(ledger, concept, kept)
     rep["sufficiency"] = suff
-    rep["search_would_run"] = suff["enough"] < ENOUGH_MIN
-    if suff["enough"] < ENOUGH_MIN and search:
+    rep["search_would_run"] = needs_search(suff["enough"], len(kept))
+    if rep["search_would_run"] and search:
         rep["search_ran"] = True
         found, sinfo = web_search(ledger, concept, suff["missing"])
         have = {s_['url'].split('#')[0] for s_ in kept}

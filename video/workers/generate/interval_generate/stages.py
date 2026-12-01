@@ -111,12 +111,28 @@ def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: d
 
 
 # ---- b. validate (+ c. qa) and repair ----------------------------------------------------
+def set_citations(spec: dict, sources: list[dict]) -> tuple[dict, list[str]]:
+    """The spec cites exactly the sources the pipeline gave it, set here rather than left to
+    the drafting model (golden-1: an invented citation failed a whole video). Returns the
+    spec and the URLs the model had cited that weren't given."""
+    given = {s["url"] for s in sources}
+    cited = spec.get("sources") if isinstance(spec.get("sources"), list) else []
+    dropped = [c.get("url") if isinstance(c, dict) else str(c) for c in cited if not (isinstance(c, dict) and c.get("url") in given)]
+    spec["sources"] = [{"title": s["title"], "url": s["url"]} for s in sources]
+    return spec, dropped
+
+
 def validate(w: Work, sources: list[dict] | None = None) -> list[dict]:
     """Every problem the drafting model must fix, with messages it can act on. The zod
     rules (validate.ts) always run: they name the exact field. The JSON Schema check only
     adds what zod doesn't say, and its generic "not valid under any of the given schemas"
     (which dumps a whole beat) is dropped once zod has reported (smoke run, 2026-11-30)."""
     spec = w.spec()
+    if sources is not None and isinstance(spec, dict):
+        spec, dropped = set_citations(spec, sources)
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        if dropped:
+            w.results.setdefault("citations_dropped", []).extend(dropped)
     zod = _node("validate.ts", str(w.spec_path))["issues"]
     schema = [{"path": e.split(": ", 1)[0], "message": e.split(": ", 1)[-1]} for e in validate_explainer(spec)]
     if zod:
@@ -126,14 +142,6 @@ def validate(w: Work, sources: list[dict] | None = None) -> list[dict]:
             i["message"] = i["message"][:140] + " … " + i["message"][-140:]
     issues = zod + [i for i in schema if (i["path"], i["message"]) not in {(z["path"], z["message"]) for z in zod}]
     beats = [b for b in (spec.get("beats") or []) if isinstance(b, dict)] if isinstance(spec, dict) else []
-    if sources is not None and isinstance(spec, dict):
-        allowed = {s["url"] for s in sources}
-        for s in spec.get("sources") or []:
-            url = s.get("url") if isinstance(s, dict) else s
-            if url not in allowed:
-                issues.append({"path": "sources", "message": f"source {url} was not provided; cite only the given sources (as {{title, url}})"})
-        if not spec.get("sources"):
-            issues.append({"path": "sources", "message": "cite the provided sources"})
     cat = prompts.scene_catalog()
     for bi, b in enumerate(beats):
         v = b.get("visual") if isinstance(b.get("visual"), dict) else {}

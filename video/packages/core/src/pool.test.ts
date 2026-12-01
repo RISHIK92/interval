@@ -196,3 +196,28 @@ describe("qa.ts arrow clutter", () => {
     expect(pooled.issues.filter((i) => i.kind === "arrow-clutter")).toEqual([]);
   });
 });
+
+// golden-1 (2026-12-01): two drafts failed validation on hops the engine can draw.
+describe("hops the draft model writes naturally", () => {
+  const issuesOf = (spec: unknown): string => {
+    const f = join(mkdtempSync(join(tmpdir(), "val-hop-")), "s.json");
+    writeFileSync(f, JSON.stringify(spec));
+    const out = JSON.parse(execFileSync("npx", ["tsx", "scripts/validate.ts", f], { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" }).trim().split("\n").pop()!);
+    return out.issues.map((i: { message: string }) => i.message).join("\n");
+  };
+
+  it("lets a flow go to a pool and then to one of its members, with no pool->member arrow", () => {
+    const steps = [{ at: 0, show: ["users", "gw", "s", "users->gw-pool", "gw-pool->s"], flows: [{ id: "k", path: ["users", "gw-pool", "gw1"], pick: "round-robin", targets: ["gw"], rate: "8" }], describe: "d" }];
+    const q = build(poolShapes, poolArrows, steps);
+    expect(issuesOf(q.spec)).not.toMatch(/hop gw-pool -> gw\d/);
+    expect(dots(frame(q.res, q.timing, q.at(10)).nodes)).toBeGreaterThan(0);
+  });
+
+  it("lets a response flow ride its arrow backwards", () => {
+    const shapes = [{ id: "c", kind: "client", label: "c", at: { col: 2, row: 0 } }, { id: "gw", kind: "service", label: "gw", at: { col: 9, row: 8 } }];
+    const steps = [{ at: 0, show: ["c", "gw", "c->gw"], flows: [{ id: "resp", path: ["gw", "c"], rate: "6" }], describe: "d" }];
+    const q = build(shapes, [{ from: "c", to: "gw" }], steps);
+    expect(issuesOf(q.spec)).not.toMatch(/flow resp: hop gw -> c has no arrow/);
+    expect(dots(frame(q.res, q.timing, q.at(10)).nodes)).toBeGreaterThan(0);
+  });
+});

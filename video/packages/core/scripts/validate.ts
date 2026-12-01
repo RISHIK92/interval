@@ -99,7 +99,7 @@ function main() {
               }),
             );
           }
-          // Flows and pulses ride arrows: every hop needs an arrow (flows: in its direction; pings: either way)
+          // Flows and pulses ride arrows, in either direction (a response rides its request's arrow back)
           // that a step has shown by then. A dot with no arrow would float in empty space.
           for (const b of res.beats) {
             if (b.visual.kind !== "diagram") continue;
@@ -110,8 +110,8 @@ function main() {
               const where = `beats/${b.id}/visual/steps/${i}`;
               const visible = (x: { from: string; to: string }) => shown.has(`${x.from}->${x.to}`);
               for (const f of st.flows ?? [])
-                for (const [from, to] of flowPairs(f)) {
-                  const ar = hopArrow(shapes, arrows, from, to, false);
+                for (const [from, to] of flowPairs(f, shapes)) {
+                  const ar = hopArrow(shapes, arrows, from, to, true);
                   if (ar === undefined) add(`${where}/flows/${f.id}`, `flow ${f.id}: hop ${from} -> ${to} has no arrow ${from}->${to}; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)`);
                   else if (!visible(ar)) add(`${where}/flows/${f.id}`, `flow ${f.id}: hop ${from} -> ${to} runs on arrow ${ar.from}->${ar.to}, which no step has shown by then (show it at or before this step)`);
                 }
