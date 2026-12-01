@@ -105,6 +105,7 @@ def score_concept(slug: str, d: Path, why: str = "") -> dict:
         status = "failed"
         reasons.append(f"render {render.get('status', 'missing')}: {render.get('error') or render.get('reason') or ''}"[:200])
     fc, rv, qa, cr = m.get("factcheck") or {}, m.get("review") or {}, m.get("qa") or {}, m.get("critic") or {}
+    qz = m.get("quiz") or {}
     ck = m.get("checks") or {}  # programmatic findings (qa.ts, on-screen consistency), same kinds as the critic's
     diagrams = {b: v.get("score") for b, v in (rv.get("diagrams") or {}).items()}
     rows = _last_run_rows(d / "ledger.jsonl")
@@ -127,6 +128,7 @@ def score_concept(slug: str, d: Path, why: str = "") -> dict:
         video_seconds=m.get("video_seconds"),
         cost_usd=(m.get("cost_usd") or {}).get("total", 0.0),
         cost_by_stage=by_stage,
+        quiz={"status": qz.get("status", "missing"), "valid": qz.get("valid", 0), "rounds": qz.get("rounds")},
         unpriced_calls=unpriced,
         critic={"model": cr.get("model"), "frames": len(cr.get("frames") or []), "blockers": cr.get("blockers"), "minors": cr.get("minors"), "errors": len(cr.get("errors") or []) if cr else None,
                 "findings": [f"{x['severity']} {x['kind']} @{x['beat']} {x['t']}s: {x['explanation']}" for x in cr.get("findings", [])]} if cr else None,
@@ -160,6 +162,9 @@ def totals(rows: list[dict]) -> dict:
         if r["status"] != "ready":
             for x in r.get("reasons") or ["(no reason recorded)"]:
                 reasons[re.sub(r"\d+(\.\d+)?", "N", re.sub(r"beat [\w-]+", "beat X", x))[:110]] += 1
+    # a video whose quiz has fewer than 4 valid questions: its own reason, apart from the render checks
+    quiz_bad = [r["concept"] for r in rows if r["status"] != "failed" and (r.get("quiz") or {}).get("status") != "ok"]
+    quiz_why = Counter(re.sub(r"\d+", "N", x)[:90] for r in rows if r["status"] != "failed" for x in (r.get("reasons") or []) if x.startswith("quiz:"))
     bar = {
         "ready_pct": {"value": pct(len(ready)), "bar": f">= {BAR['ready_pct']}", "pass": pct(len(ready)) >= BAR["ready_pct"]},
         "factual_errors_in_ready": {"value": len(factual), "concepts": factual, "bar": "0", "pass": not factual},
@@ -176,6 +181,7 @@ def totals(rows: list[dict]) -> dict:
         "unpriced_model_calls": sum(r.get("unpriced_calls", 0) for r in rows),
         "ready_but_critic_did_not_run": unchecked,
         "top_failure_reasons": reasons.most_common(10),
+        "quiz_incomplete": {"count": len(quiz_bad), "concepts": quiz_bad, "reasons": quiz_why.most_common(5)},
     }
 
 
@@ -200,6 +206,8 @@ def markdown(card: dict) -> str:
     L += ["", f"Cost total ${t['cost_total']}; per stage: " + ", ".join(f"{k} ${v}" for k, v in t["cost_by_stage"].items()) + f". Model calls priced at 0 (Azure with no AZURE_PRICE_IN/OUT): {t['unpriced_model_calls']}.", ""]
     if t["ready_but_critic_did_not_run"]:
         L += [f"Ready but never frame-checked: {t['ready_but_critic_did_not_run']}", ""]
+    qi = t["quiz_incomplete"]
+    L += [f"Quiz (4 questions each): {qi['count']} of {t['concepts']} without 4 valid questions {qi['concepts'] or ''}" + "".join(f"; {n}x {r}" for r, n in qi["reasons"]), ""]
     L += ["## Top failure reasons", ""] + ([f"{n}x {r}" for r, n in t["top_failure_reasons"]] or ["none"]) + ["", "## Per concept", "",
           "| concept | status | factcheck mean/weak | diagram scores | QA issues | rights rw | repairs | video s | cost $ | wall s | critic B/m |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in card["concepts"]:

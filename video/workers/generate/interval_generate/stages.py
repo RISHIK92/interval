@@ -5,6 +5,7 @@ import json
 import math
 import os
 import re
+import random
 import resource
 import shutil
 import subprocess
@@ -14,7 +15,7 @@ from pathlib import Path
 
 from interval_video_spec import validate_explainer
 
-from . import gateway, prompts, screen, voice
+from . import gateway, prompts, quiz as quizrules, screen, voice
 from .gateway import REPO, Ledger, ModelError, complete, decide, list_models, model_for, parse_json
 
 CORE = REPO / "packages/core"
@@ -660,6 +661,131 @@ def render(w: Work, timeout: int = 900) -> dict:
     return out
 
 
+# ---- g0. quiz -----------------------------------------------------------------------------------
+QUIZ_ROUNDS = 3  # regeneration rounds after the first draft: at most 1 + 3 writer calls
+STATE_RUNS = REPO / "workers/generate/state/runs"
+
+
+def saved_sources(concept: str) -> list[dict]:
+    return json.loads((STATE_RUNS / concept / "sources.json").read_text())
+
+
+def _quiz_write(w: Work, spec: dict, beats: list[dict], sources: list[dict], n: int, kept: list, feedback: list[str], rnd: int) -> tuple[list, float]:
+    """One writer call (the drafting model: Azure, free and synchronous): n new questions, unjudged."""
+    names = {"variables": sorted({*spec.get("vars", {}), *spec.get("derived", {})}), "slots": [x["id"] for x in spec.get("slots", [])],
+             "scenario_words": sorted({k for sc in spec.get("scenarios", []) for k in sc.get("words", {})})}
+    msgs = [{"role": "system", "content": quizrules.system_prompt()},
+            {"role": "user", "content": quizrules.user_prompt(w.title or w.concept, beats, prompts.sources_block(sources), names, n, kept, feedback)}]
+    c = complete(ledger=w.ledger, stage="quiz", model=model_for("EXPLAINER_MODEL"), messages=msgs, max_tokens=4000, json_mode=True)
+    try:
+        qs = quizrules.parse_reply(parse_json(c.text))
+    except (ValueError, KeyError) as e:  # a malformed reply is a spent round, not a crash
+        raise ModelError(f"quiz round {rnd}: {e}") from e
+    return qs[:n], c.cost_usd
+
+
+def _quiz_judge(w: Work, spec: dict, qs: list) -> float:
+    """The decision model answers each question BLIND (stem and options only, as review()'s predict
+    check does) and says whether it tests the concept. Sets q.blind / q.concept_p and fails the check."""
+    letters = "ABCD"
+    state = {"concept": w.title or w.concept, "questions": {}}
+    ask: dict[str, dict] = {}
+    for i, q in enumerate(qs):
+        opts = {l: _resolve_text(spec, o) for l, o in zip(letters, q.options)}
+        stem = _resolve_text(spec, q.stem)
+        state["questions"][f"q{i}"] = {"question": stem, "options": opts}
+        ask[f"blind:{i}"] = {"type": "choice", "instructions": f"Answer question q{i} in STATE.questions as a knowledgeable engineer would, from the question and options alone.", "criteria": opts}
+        ask[f"concept:{i}"] = _noul_q(f"Question q{i} in STATE.questions (concept: {w.title or w.concept}).", f"It tests understanding of {w.title or w.concept} (why or how it works, or applying it), not a detail of any one video", "It asks about a detail, a number or a name that only someone who watched a particular video would know")
+    d = decide(ledger=w.ledger, stage="quiz-judge", state=state, questions=ask)
+    for i, q in enumerate(qs):
+        pick, probs = d.choice(f"blind:{i}")
+        p_key = probs.get(letters[q.correct], 0.0)
+        q.blind = {"p_key": round(p_key, 3), "picked": pick, "probabilities": {k: round(x, 3) for k, x in probs.items()}}
+        q.checks["blind"] = p_key >= quizrules.BLIND_MIN
+        if not q.checks["blind"]:
+            q.messages.append(f"a reader answering from the stem and options alone picked {pick} (p={probs.get(pick, 0):.2f}) and gave the keyed option {letters[q.correct]} only p={p_key:.2f}: the question is ambiguous or the key is wrong; make exactly one option clearly correct")
+        q.concept_p = round(d.noul(f"concept:{i}"), 3)
+        q.checks["concept"] = q.concept_p >= quizrules.CONCEPT_MIN
+        if not q.checks["concept"]:
+            q.messages.append(f"tests a detail of this video (p={q.concept_p:.2f} that it tests {w.title or w.concept}), not the concept: ask why or how it works, or apply it to a new situation")
+    return d.cost_usd
+
+
+def _quiz_record(q) -> dict:
+    return {"stem": q.stem, "beat": q.beat, "correct": q.correct, "checks": dict(q.checks), "blind": q.blind, "concept_p": q.concept_p, "problems": list(q.messages)}
+
+
+def quiz(w: Work, sources: list[dict] | None = None, rounds: int = QUIZ_ROUNDS) -> dict:
+    """4 multiple-choice questions on the concept, written by the drafting model and checked by code and
+    by the decision model; a failing question is regenerated (kept ones stay) for up to `rounds` rounds.
+    With 4 valid questions they go into spec.json as `quiz`; fewer are kept in run.json only (the schema
+    wants exactly 4) and the status is needs_review. Never raises for a model failure: the render goes on."""
+    spec = w.spec()
+    sources = saved_sources(w.concept) if sources is None else sources
+    res = _node("resolve.ts", str(w.spec_path))
+    beats = [{"id": b["id"], "narration": b["narration"]} for b in res["beats"]]
+    texts = [b["narration"] for b in beats] + [p for s in sources for p in s["passages"]]
+    ids = {b["id"] for b in beats}
+    kept: list = []
+    log: list[dict] = []
+    reasons: list[str] = []
+    cost = 0.0
+    feedback: list[str] = []
+    for rnd in range(rounds + 1):
+        need = quizrules.QUIZ_SIZE - len(kept)
+        if need <= 0:
+            break
+        try:
+            new, c1 = _quiz_write(w, spec, beats, sources, need, kept, feedback, rnd)
+        except (ModelError, KeyError) as e:
+            reasons.append(f"quiz: writer failed in round {rnd}: {str(e)[:160]}")
+            log.append({"round": rnd, "error": str(e)[:200]})
+            break
+        cost += c1
+        for i, q in enumerate(new):
+            quizrules.shuffled(q, random.Random(f"{w.concept}:{rnd}:{i}"))
+            quizrules.check_question(q, beats=ids, texts=texts)
+        quizrules.check_set(kept, new, len(beats))
+        judged = [q for q in new if q.ok()]
+        error = None
+        if judged:
+            try:
+                cost += _quiz_judge(w, spec, judged)
+            except ModelError as e:
+                error = str(e)[:160]
+                for q in judged:
+                    q.fail("blind", "not judged: the decision model was unavailable")
+        good = [q for q in new if q.ok()]
+        pool = [*kept, *good]
+        quizrules.check_positions(pool)
+        good = [q for q in good if q.ok()]
+        kept += good
+        feedback = [f'question "{q.stem[:50]}": {m}' for q in new if not q.ok() for m in q.messages]
+        log.append({"round": rnd, "written": len(new), "passed": len(good), "failed": [_quiz_record(q) for q in new if not q.ok()], **({"error": error} if error else {})})
+        if error:
+            reasons.append(f"quiz: decision model failed in round {rnd}: {error}")
+            break
+    status = "ok" if len(kept) == quizrules.QUIZ_SIZE else "needs_review"
+    if status != "ok":
+        reasons.append(f"quiz: {len(kept)} of {quizrules.QUIZ_SIZE} valid questions after {len(log)} round(s)")
+        reasons += sorted({f"quiz: {m[:110]}" for r in log for f in r.get("failed", []) for m in f["problems"]})[:6]
+    spec.pop("quiz", None)
+    if status == "ok":
+        spec["quiz"] = [q.spec_item() for q in kept]
+    w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+    if status == "ok":
+        issues = _node("validate.ts", str(w.spec_path))["issues"]
+        if issues:
+            spec.pop("quiz")
+            w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+            status = "needs_review"
+            reasons.append(f"quiz: spec validation rejected it: {issues[0]['message'][:120]}")
+    out = {"status": status, "reasons": reasons, "valid": len(kept), "rounds": len(log), "cost_usd": round(cost, 6),
+           "questions": [_quiz_record(q) | {"citation": q.citation} for q in kept], "rounds_log": log}
+    w.save(quiz=out)
+    return out
+
+
 # ---- h. manifest ------------------------------------------------------------------------
 def manifest(w: Work) -> dict:
     by_stage = w.ledger.by_stage()
@@ -685,6 +811,10 @@ def manifest(w: Work) -> dict:
         if rv and rv.get("needs_review"):
             status = "needs_review"
             reasons += [r_ for r_ in rv["reasons"] if r_ not in reasons]
+    qz = w.results.get("quiz")
+    if status != "failed" and qz and qz["status"] != "ok":  # the quiz never blocks a render, it only needs a human
+        status = "needs_review"
+        reasons += [r_ for r_ in qz["reasons"] if r_ not in reasons]
     m = {
         "concept": w.concept,
         "title": w.title,
@@ -695,6 +825,7 @@ def manifest(w: Work) -> dict:
         "sources": w.results.get("sources_report"),
         "further_reading": w.results.get("further_reading"),
         "review": w.results.get("review"),
+        "quiz": qz,
         "models": models,
         "model_prices": prices,
         "cost_usd": {"by_stage": by_stage, "voice": w.results.get("voice", {}).get("cost_usd", 0.0), "render_compute": "not metered (local CPU)", "total": total},
@@ -838,6 +969,16 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
     else:
         status = "needs_review"
         reasons.append("factcheck skipped")
+    try:  # after every spec edit (repair, rights, diagram), so the quiz checks the final narration
+        print(f"[quiz] {model_for('EXPLAINER_MODEL')}", flush=True)
+        qz = quiz(w, sources)
+        if qz["status"] != "ok":
+            status = "needs_review"
+            reasons += [r_ for r_ in qz["reasons"] if r_ not in reasons]
+    except (ModelError, RuntimeError, OSError, subprocess.TimeoutExpired) as e:  # the quiz never blocks a render
+        status = "needs_review"
+        reasons.append(f"quiz: stage failed: {str(e)[:160]}")
+        w.save(quiz={"status": "needs_review", "reasons": [reasons[-1]], "valid": 0, "rounds": 0, "cost_usd": 0.0, "questions": [], "rounds_log": []})
     try:
         geometry(w)
     except RuntimeError as e:

@@ -258,3 +258,38 @@ describe("examples", () => {
     expect(b.narration).not.toContain("{");
   });
 });
+
+describe("quiz", () => {
+  const item = { stem: "With {=users|int} users, how many {lb} servers?", options: ["{=servers} of them", "One", "Two", "None"], correct: 0, explain: "ceil({=users|int} / {=cap|int}) = {=servers}.", beat: "a", citation: "one two three" };
+  const quiz = [item, { ...item, beat: "b" }, { ...item, beat: "c" }, { ...item, beat: "d" }];
+  const s = spec([beat("a"), beat("b"), beat("c"), beat("d")], { quiz });
+
+  it("fills stems, options and explanations like narration and leaves the citation out", () => {
+    const r = personalize(s, learner({ domain: "ecommerce", tech: ["nginx"] }));
+    expect(r.quiz).toHaveLength(4);
+    expect(r.quiz![0]).toEqual({ stem: "With 50,000 users, how many nginx servers?", options: ["167 of them", "One", "Two", "None"], correct: 0, explain: "ceil(50,000 / 300) = 167.", beat: "a" });
+    expect(JSON.stringify(r.quiz)).not.toContain("citation");
+  });
+  it("has no quiz when the spec has none", () => {
+    expect(personalize(spec([beat("a")]), learner()).quiz).toBeUndefined();
+  });
+});
+
+describe("quiz schema", () => {
+  const base = { stem: "Why?", options: ["a", "b", "c", "d"], correct: 1, explain: "Because.", beat: "a", citation: "x y z" };
+  const parse = (quiz: unknown) => Explainer.safeParse({ ...spec([beat("a")]), quiz });
+  it("accepts exactly 4 items", () => {
+    expect(parse([base, base, base, base]).success).toBe(true);
+    expect(parse([base, base, base]).success).toBe(false);
+    expect(parse([base, base, base, base, base]).success).toBe(false);
+  });
+  it("bounds stem (110), options (50, exactly 4), correct (0-3), explain (200)", () => {
+    const bad = (o: object) => parse([{ ...base, ...o }, base, base, base]).success;
+    expect(bad({ stem: "x".repeat(111) })).toBe(false);
+    expect(bad({ stem: "x".repeat(110) })).toBe(true);
+    expect(bad({ options: ["a", "b", "c", "x".repeat(51)] })).toBe(false);
+    expect(bad({ options: ["a", "b", "c"] })).toBe(false);
+    expect(bad({ correct: 4 })).toBe(false);
+    expect(bad({ explain: "x".repeat(201) })).toBe(false);
+  });
+});

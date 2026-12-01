@@ -1193,6 +1193,59 @@
         ],
         "additionalProperties": false
       }
+    },
+    "quiz": {
+      "minItems": 4,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 110
+          },
+          "options": {
+            "minItems": 4,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            }
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "explain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "beat": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "stem",
+          "options",
+          "correct",
+          "explain",
+          "beat",
+          "citation"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

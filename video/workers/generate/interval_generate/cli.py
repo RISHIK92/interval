@@ -40,6 +40,8 @@ def main(argv=None) -> int:
     f = sub.add_parser("factcheck"); common(f, True); f.add_argument("--factcheck", choices=["decisions", "llm"], default="decisions")
     pl = sub.add_parser("plan", help="decision-model plan: tech slots, scenarios, prerequisites, Manim scene"); common(pl, True); pl.add_argument("--prereqs", default="")
     rv = sub.add_parser("review", help="decision-model review: predict check, levels/priorities, rights"); common(rv, True)
+    qz = sub.add_parser("quiz", help="4 multiple-choice questions on the concept, into the existing spec.json"); common(qz)
+    qz.add_argument("--sources", help="default: state/runs/<concept>/sources.json"); qz.add_argument("--rounds", type=int, default=stages.QUIZ_ROUNDS)
     g = sub.add_parser("geometry"); common(g)
     t = sub.add_parser("voice"); common(t); t.add_argument("--tts", choices=["stub", "deepgram", "sarvam"]); t.add_argument("--language", default="en")
     rd = sub.add_parser("render"); common(rd); rd.add_argument("--timeout", type=int, default=900)
@@ -65,6 +67,10 @@ def main(argv=None) -> int:
         print(json.dumps(stages.plan(w, _sources(a.sources), [p for p in a.prereqs.split(",") if p.strip()] or None), indent=1))
     elif a.cmd == "review":
         print(json.dumps(stages.review(w, _sources(a.sources)), indent=1))
+    elif a.cmd == "quiz":
+        res = stages.quiz(w, _sources(a.sources) if a.sources else None, a.rounds); stages.manifest(w)
+        print(json.dumps({k: v for k, v in res.items() if k != "rounds_log"}, indent=1))
+        return 0
     elif a.cmd == "geometry":
         print(json.dumps(stages.geometry(w), indent=1))
     elif a.cmd == "voice":

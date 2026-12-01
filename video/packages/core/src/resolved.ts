@@ -1,4 +1,4 @@
-import type { Beat, Explainer } from "./spec";
+import type { Beat, Explainer, QuizItem } from "./spec";
 import type { Node } from "./display";
 
 // What personalize() returns and frame() draws. Every Text field is already filled
@@ -12,6 +12,9 @@ export type ResolvedBeat = Beat & {
   words: string[]; // narration split into the words steps are anchored to
 };
 
+// A quiz question as a learner sees it: filled text, and no citation (Q-P2-12).
+export type ResolvedQuizItem = Omit<QuizItem, "citation">;
+
 export type Resolved = {
   concept: string;
   title: string;
@@ -22,6 +25,7 @@ export type Resolved = {
   language: string;
   beats: ResolvedBeat[];
   sources: Explainer["sources"];
+  quiz?: ResolvedQuizItem[];
 };
 
 // When each beat and word plays. From TTS word timestamps (TTS-3) when voiced,

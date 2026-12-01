@@ -232,6 +232,26 @@ export const Beat = z.strictObject({
 });
 export type Beat = z.infer<typeof Beat>;
 
+// The video's quiz (same shape as Interval's question bank, question.sql): exactly 4
+// multiple-choice questions, 4 options and 1 key each, testing the concept. `citation` is a
+// verbatim quote of a source passage or of the narration, for validation only; it is never
+// shown to a learner (Q-P2-12), so personalize() leaves it out. Stems, options and
+// explanations may use {slot}, {w:word} and {=expr|fmt} like narration.
+// Owner, 2026-12-01: short to moderate, unlike the article questions (500), so a stem fits
+// two short lines on a phone and an option is a phrase.
+export const QUIZ_SIZE = 4;
+export const QUIZ_STEM_MAX = 110;
+export const QUIZ_OPTION_MAX = 50;
+export const QuizItem = z.strictObject({
+  stem: z.string().min(1).max(QUIZ_STEM_MAX),
+  options: z.array(z.string().min(1).max(QUIZ_OPTION_MAX)).length(4),
+  correct: z.number().int().min(0).max(3),
+  explain: z.string().min(1).max(200), // shown after answering
+  beat: Id, // the beat this question checks
+  citation: z.string().min(1).max(300),
+});
+export type QuizItem = z.infer<typeof QuizItem>;
+
 export const Explainer = z.strictObject({
   version: z.literal(2),
   concept: z.string().min(1).max(80),
@@ -243,6 +263,7 @@ export const Explainer = z.strictObject({
   scenarios: z.array(Scenario).min(1).max(8),
   beats: z.array(Beat).min(1).max(16),
   sources: z.array(z.strictObject({ title: z.string(), url: z.url() })).max(8), // AI-3
+  quiz: z.array(QuizItem).length(QUIZ_SIZE).optional(),
 });
 export type Explainer = z.infer<typeof Explainer>;
 

@@ -77,6 +77,10 @@ function main() {
   if (!spec.scenarios.some((s) => s.domain === "general")) add("scenarios", "need a scenario with domain general (the default)");
   const ids = new Set(spec.beats.map((b) => b.id));
   if (ids.size !== spec.beats.length) add("beats", "duplicate beat ids");
+  (spec.quiz ?? []).forEach((q, i) => {
+    if (!ids.has(q.beat)) add(`quiz/${i}/beat`, `beat "${q.beat}" does not exist`);
+    if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== q.options.length) add(`quiz/${i}/options`, "options must be distinct");
+  });
 
   // Personalize every scenario x level: catches unknown variables, bad expressions, missing words/slots.
   if (issues.length === 0 || issues.every((i) => !i.message.includes("outside"))) {

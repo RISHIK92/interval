@@ -1,5 +1,5 @@
-import type { Beat, Explainer, Learner } from "./spec";
-import type { Resolved, ResolvedBeat } from "./resolved";
+import type { Beat, Explainer, Learner, QuizItem } from "./spec";
+import type { Resolved, ResolvedBeat, ResolvedQuizItem } from "./resolved";
 import { evalExpr, exprVars, fill, format, type FillCtx } from "./expr";
 import { estimateTiming } from "./timing";
 import { expandDiagram } from "./repeat";
@@ -143,6 +143,10 @@ export function personalize(spec: Explainer, learner: Learner, opts: Personalize
 
   return toResolved(beats, spec, scenario.id, learner);
 
+  function fillQuizItem({ citation: _citation, ...q }: QuizItem): ResolvedQuizItem {
+    return { ...q, stem: fill(q.stem, ctx), options: q.options.map((o) => fill(o, ctx)), explain: fill(q.explain, ctx) };
+  }
+
   function toResolved(bs: ResolvedBeat[], s: Explainer = spec, sc: string = scenario.id, l: Learner = learner): Resolved {
     return {
       concept: s.concept,
@@ -154,6 +158,7 @@ export function personalize(spec: Explainer, learner: Learner, opts: Personalize
       language: l.language,
       beats: bs,
       sources: s.sources,
+      ...(s.quiz === undefined ? {} : { quiz: s.quiz.map(fillQuizItem) }),
     };
   }
 }
