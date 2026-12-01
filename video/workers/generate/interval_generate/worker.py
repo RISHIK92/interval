@@ -306,7 +306,7 @@ def voice_existing(concepts: list[str], max_n: int | None, language: str = "en",
         log(event="tts_off", detail="VIDEO_TTS_PROVIDER is none: nothing to voice")
         return 0
     from . import voicing
-    st, done = state(), 0
+    st, done, failed = state(), 0, []
     for slug in concepts:
         if max_n is not None and done >= max_n:
             break
@@ -316,14 +316,24 @@ def voice_existing(concepts: list[str], max_n: int | None, language: str = "en",
             continue
         t0 = time.time()
         gateway.new_run()
-        out = stages.voice_stage(w, language=language)
+        try:
+            out = stages.voice_stage(w, language=language)
+        except Exception as e:  # one video must not stop the batch; the exit code reports it
+            failed.append(slug)
+            log(concept=slug, status="voice_failed", error=f"{type(e).__name__}: {str(e)[:200]}")
+            continue
         if out.get("skipped"):
             return 0  # tts_quota_reached was logged by the stage; the rest would be refused too
         if out["spent_now_usd"] == 0 and w.results.get("render", {}).get("has_audio") and voicing.voiced_hash(slug) == out["text_hash"]:
             log(concept=slug, status="unchanged", voice="already voiced", cost_usd=0)
             continue
         if not skip_render:
-            stages.render(w)
+            try:
+                stages.render(w)
+            except Exception as e:
+                failed.append(slug)
+                log(concept=slug, status="render_failed", error=f"{type(e).__name__}: {str(e)[:200]}")
+                continue
         m = stages.manifest(w)
         secs = round(time.time() - t0, 1)
         ts = now().isoformat()
@@ -332,7 +342,9 @@ def voice_existing(concepts: list[str], max_n: int | None, language: str = "en",
         st.commit()
         log(concept=slug, status="voiced", provider=out["provider"], voice=out["voice"], characters=out["characters"], audio_seconds=out["audio_seconds"], stt_seconds=out["stt_seconds"], cost_usd=out["cost_usd"], spent_now_usd=out["spent_now_usd"], video_seconds=m.get("video_seconds"), mp4=(m.get("render") or {}).get("mp4"))
         done += 1
-    return 0
+    if failed:
+        log(event="voice_batch_failures", concepts=failed)
+    return 1 if failed else 0
 
 
 def main(argv=None) -> int:

@@ -711,7 +711,7 @@ def _num(v):
 
 def _clip_paths(w: Work, require: bool) -> dict[str, str]:
     d = w.results.get("geometry", {}).get("clips", {})
-    return {k: v for k, v in d.items() if Path(v).exists()}
+    return {k: str(resolve_path(w, v)) for k, v in d.items() if resolve_path(w, v).exists()}
 
 
 def geometry(w: Work) -> dict:
@@ -778,6 +778,26 @@ def voice_stage(w: Work, provider: str | None = None, language: str = "en", alig
     return out
 
 
+def resolve_path(w: Any, p: str) -> Path:
+    """A file a run recorded: as recorded, else relative to the video's folder, else the same
+    path under this checkout (run records held absolute paths into a folder that later moved;
+    the voice backfill crashed on one)."""
+    path = Path(p)
+    if path.exists():
+        return path
+    if not path.is_absolute() and (w.root / path).exists():
+        return w.root / path
+    parts = path.parts
+    if "generated" in parts and len(parts) > parts.index("generated") + 2:
+        rest = Path(*parts[parts.index("generated") + 2 :])  # .../generated/<concept>/<rest>
+        for cand in (w.root / rest, REPO / "examples/generated" / Path(*parts[parts.index("generated") + 1 :])):
+            if cand.exists():
+                return cand
+    if (w.root / "assets" / path.name).exists():
+        return w.root / "assets" / path.name
+    return path
+
+
 # ---- g. render --------------------------------------------------------------------------
 def render(w: Work, timeout: int = 900) -> dict:
     public = REMOTION / "public/specs/generated"
@@ -786,7 +806,7 @@ def render(w: Work, timeout: int = 900) -> dict:
     clip_paths = {}
     for k, p in w.results.get("geometry", {}).get("clips", {}).items():
         dst = public / f"{w.concept}.{Path(p).name}"
-        shutil.copyfile(p, dst)
+        shutil.copyfile(resolve_path(w, p), dst)
         clip_paths[k] = f"specs/generated/{dst.name}"
     props = {"specPath": f"specs/generated/{w.concept}.json", "learner": {"level": "core"}, "clipPaths": clip_paths}
     v = w.results.get("voice") or {}
@@ -796,7 +816,7 @@ def render(w: Work, timeout: int = 900) -> dict:
         props["audio"] = {}
         for it in v["beats"]:
             dst = public / f"{w.concept}.{it['beat']}.{it['ext']}"
-            shutil.copyfile(it["audio"], dst)
+            shutil.copyfile(resolve_path(w, it["audio"]), dst)
             props["audio"][it["beat"]] = f"specs/generated/{dst.name}"
     props_file = w.root / "props.json"
     props_file.write_text(json.dumps(props, indent=2) + "\n")
