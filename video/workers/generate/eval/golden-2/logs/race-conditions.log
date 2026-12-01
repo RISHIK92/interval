@@ -1,0 +1,16 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5533 out=40 cost_usd=0.00011066
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1492 out=2 cost_usd=2.984e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2420 out=12 cost_usd=4.84e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11870 out=2715 cost_usd=0.0
+[validate/qa] round 0: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14699 out=2763 cost_usd=0.0
+[validate/qa] round 1: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2591 out=11 cost_usd=5.182e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=181 out=1 cost_usd=3.62e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=10892 out=46 cost_usd=0.00021784
+[diagram] repairing shared-state-diagram, hook, lost-update
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15185 out=2897 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14833 out=2897 cost_usd=0.0
+{"concept": "race-conditions", "status": "needs_review", "cost_usd": 0.000463, "seconds": 477.0, "manifest": "examples/generated/race-conditions/manifest.json", "error": null}

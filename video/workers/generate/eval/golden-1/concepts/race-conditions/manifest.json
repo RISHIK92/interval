@@ -1,0 +1,573 @@
+{
+  "concept": "race-conditions",
+  "title": "Race conditions",
+  "spec": "examples/generated/race-conditions/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 2 overlap/offcanvas issue(s) after repair budget",
+    "rights paraphrase reverted: the rewritten spec failed validation/QA",
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "on-screen consistency: beat check-then-act c scored 0.509: ",
+    "factcheck (decisions) mean 0.91 (threshold 0.8), 2 weak claim(s)",
+    "ING-2 rights: beat what-it-is reproduces source wording closely (p=0.614)",
+    "ING-2 rights: beat heisenbug reproduces source wording closely (p=0.742)",
+    "ING-2 rights: beat mutual-exclusion reproduces source wording closely (p=0.785)",
+    "ING-2 rights: beat atomic reproduces source wording closely (p=0.993)",
+    "on-screen consistency: beat check-then-act c scored 0.509"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 5,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.992,
+      "gaming": 0.988,
+      "fintech": 0.999,
+      "social": 0.97,
+      "media": 0.63
+    },
+    "prerequisites": [
+      {
+        "slug": "concurrency-vs-parallelism",
+        "name": "Concurrency and parallelism",
+        "p": 0.976
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "concurrency-vs-parallelism",
+        "name": "Concurrency and parallelism",
+        "p": 0.976
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.034,
+      "BackoffJitter": 0.072,
+      "HashRing": 0.003,
+      "LatencyDistribution": 0.003,
+      "QueueingCurve": 0.005,
+      "QuorumOverlap": 0.046,
+      "none": 0.837
+    },
+    "questions": 12,
+    "cost_usd": 4.84e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 23,
+        "kept": 23,
+        "dropped": 0
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 11,
+        "kept": 0,
+        "dropped": 11
+      },
+      "rfc": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 16,
+        "dropped": 24,
+        "cost_usd": 0.00011066
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "race condition",
+      "data race",
+      "data races",
+      "TOCTOU",
+      "check-then-act"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Race_condition",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/CSSContainerRule/conditions",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5407.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/34550",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/196110",
+        "passages": 2
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.962,
+      "missing": "none",
+      "cost_usd": 2.984e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Race_condition",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5407.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/34550",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      }
+    ],
+    "kept_passages": 16,
+    "dropped_passages": 24,
+    "cost_usd": 0.00014,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00026414,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.181,
+      "what-it-is": 0.614,
+      "the-math": 0.115,
+      "check-then-act": 0.473,
+      "predict": 0.016,
+      "heisenbug": 0.742,
+      "mutual-exclusion": 0.785,
+      "atomic": 0.993,
+      "recap": 0.104
+    },
+    "diagrams": {
+      "check-then-act": {
+        "score": 0.647,
+        "problem": "none",
+        "problem_p": 0.58,
+        "claim": "The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer."
+      },
+      "mutual-exclusion": {
+        "score": 0.866,
+        "problem": "none",
+        "problem_p": 0.959,
+        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a lock around the shared data so only one thread is inside at a time, and the final value is 102 as expected."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.841
+      },
+      "what-it-is": {
+        "issues": [],
+        "a": 0.999
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.984
+      },
+      "check-then-act": {
+        "issues": [
+          {
+            "path": "beats/check-then-act/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.509,
+            "fact": null,
+            "message": "on-screen consistency (score 0.509): a count drawn does not match the count stated in a label or in the narration. Narration: \"The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.694,
+        "b": 0.985,
+        "c": 0.509,
+        "fact": null
+      },
+      "heisenbug": {
+        "issues": [],
+        "a": 0.999
+      },
+      "mutual-exclusion": {
+        "issues": [],
+        "a": 0.904,
+        "b": 0.988,
+        "c": 0.661
+      },
+      "atomic": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "check-then-act",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.753
+      },
+      {
+        "beat": "heisenbug",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.769
+      },
+      {
+        "beat": "mutual-exclusion",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.792
+      },
+      {
+        "beat": "atomic",
+        "priority": [
+          3,
+          2
+        ],
+        "p": 0.746
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat what-it-is reproduces source wording closely (p=0.614)",
+      "ING-2 rights: beat heisenbug reproduces source wording closely (p=0.742)",
+      "ING-2 rights: beat mutual-exclusion reproduces source wording closely (p=0.785)",
+      "ING-2 rights: beat atomic reproduces source wording closely (p=0.993)",
+      "on-screen consistency: beat check-then-act c scored 0.509"
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5533,
+        "tokens_out": 40,
+        "cost_usd": 0.000111
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1492,
+        "tokens_out": 2,
+        "cost_usd": 3e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2420,
+        "tokens_out": 12,
+        "cost_usd": 4.8e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 11870,
+        "tokens_out": 2821,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 45067,
+        "tokens_out": 8438,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 2,
+        "tokens_in": 6450,
+        "tokens_out": 34,
+        "cost_usd": 0.000129
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 334,
+        "tokens_out": 350,
+        "cost_usd": 0.01568
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 14932,
+        "tokens_out": 2900,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 13207,
+        "tokens_out": 52,
+        "cost_usd": 0.000265
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 30062,
+        "tokens_out": 5904,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29766,
+        "tokens_out": 5758,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.016263
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 612,
+    "issues": [
+      {
+        "beat": "check-then-act",
+        "t": 35.38,
+        "scenario": "ecommerce",
+        "level": "intro",
+        "kind": "line-through-text",
+        "message": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it"
+      },
+      {
+        "beat": "mutual-exclusion",
+        "t": 68.65,
+        "scenario": "ecommerce",
+        "level": "intro",
+        "kind": "line-through-text",
+        "message": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it"
+      }
+    ]
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 16,
+    "mean_score": 0.91,
+    "min_score": 0.241,
+    "overall_accuracy": 0.729,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app, during a quick burst of traffic.",
+        "worked_example": false,
+        "score": 0.518
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step, guess.",
+        "worked_example": false,
+        "score": 0.241
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1440,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
+    "video_seconds": 99,
+    "wall_seconds": 153.3,
+    "cpu_seconds": 118.7,
+    "cpu_per_video_minute": 71.9,
+    "bytes": 3015252
+  },
+  "critic": null,
+  "checks": {
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "collision",
+        "beat": "check-then-act",
+        "t": 35.38,
+        "explanation": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it",
+        "source": "qa:line-through-text"
+      },
+      {
+        "severity": "blocker",
+        "kind": "collision",
+        "beat": "mutual-exclusion",
+        "t": 68.65,
+        "explanation": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it",
+        "source": "qa:line-through-text"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "check-then-act",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.509): a count drawn does not match the count stated in a label or in the narration. Narration: \"The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer.\". Change the drawn labels, values o",
+        "source": "screen"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 99
+}

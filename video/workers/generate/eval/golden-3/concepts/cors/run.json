@@ -1,0 +1,763 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 10,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 17,
+        "kept": 5,
+        "dropped": 12
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 21,
+        "candidates": 8,
+        "kept": 3,
+        "dropped": 5
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 11,
+        "candidates": 3,
+        "kept": 2,
+        "dropped": 1
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 16,
+        "dropped": 24,
+        "cost_usd": 0.0
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "cross-origin resource sharing",
+      "cross origin resource sharing",
+      "preflight request",
+      "Access-Control-Allow-Origin",
+      "same-origin policy"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cross-origin_resource_sharing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Same-origin_policy",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/CORS",
+        "passages": 9
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors",
+        "passages": 12
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/20035319",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/10636765",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
+      "fallback": null,
+      "enough": 0.85,
+      "missing": "none",
+      "cost_usd": 0.0
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Cross-origin_resource_sharing",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Same-origin_policy",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/CORS",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/10636765",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      }
+    ],
+    "kept_passages": 16,
+    "dropped_passages": 24,
+    "cost_usd": 0,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "azure-emulated:azure:",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.85,
+      "gaming": 0.6,
+      "fintech": 0.8,
+      "social": 0.8,
+      "media": 0.9
+    },
+    "prerequisites": [
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.8
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.8
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.02,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.02,
+      "none": 0.88
+    },
+    "questions": 10,
+    "cost_usd": 0.0
+  },
+  "normalized": [
+    "beat allow-headers: merged arrow api->page into page->api"
+  ],
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 435,
+    "issues": []
+  },
+  "video_seconds": 99.7,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "azure-emulated:azure:",
+    "claims": 15,
+    "mean_score": 0.893,
+    "min_score": 0.8,
+    "overall_accuracy": 1.0,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app loads from dashboard.example, then calls an API on another origin.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "The request goes out, the data comes back, and the browser still refuses to hand it to your script.",
+        "context": "your app loads from dashboard.example, then calls an API on another origin.",
+        "score": 0.85
+      },
+      {
+        "id": "same-origin#0",
+        "beat": "same-origin",
+        "claim": "Browsers restrict cross-origin requests made from scripts: fetch and XMLHttpRequest follow the same-origin policy.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "same-origin#1",
+        "beat": "same-origin",
+        "claim": "An origin is a scheme, a domain and a port, so a different domain or port counts as another origin.",
+        "context": "Browsers restrict cross-origin requests made from scripts: fetch and XMLHttpRequest follow the same-origin policy.",
+        "score": 0.9
+      },
+      {
+        "id": "preflight#0",
+        "beat": "preflight",
+        "claim": "CORS is an HTTP-header mechanism.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "preflight#1",
+        "beat": "preflight",
+        "claim": "For methods that can have side-effects, the browser first sends an OPTIONS request, asking the server which methods and headers it will permit.",
+        "context": "CORS is an HTTP-header mechanism.",
+        "score": 0.9
+      },
+      {
+        "id": "allow-headers#0",
+        "beat": "allow-headers",
+        "claim": "The API replies with Access-Control-Allow-Origin set to the requesting origin, plus Access-Control-Allow-Methods listing the valid methods.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "allow-headers#1",
+        "beat": "allow-headers",
+        "claim": "The external service sets that header, not the page's own server.",
+        "context": "The API replies with Access-Control-Allow-Origin set to the requesting origin, plus Access-Control-Allow-Methods listing the valid methods.",
+        "score": 0.9
+      },
+      {
+        "id": "the-math#0",
+        "beat": "the-math",
+        "claim": "Each preflighted call is two requests.",
+        "context": "",
+        "score": 0.8
+      },
+      {
+        "id": "simple-requests#0",
+        "beat": "simple-requests",
+        "claim": "Some requests look like a form submission, which HTML forms could already send anywhere.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "simple-requests#1",
+        "beat": "simple-requests",
+        "claim": "Those are not preflighted, but the server still opts in with Access-Control-Allow-Origin before the script may read the response.",
+        "context": "Some requests look like a form submission, which HTML forms could already send anywhere.",
+        "score": 0.85
+      },
+      {
+        "id": "other-sources#0",
+        "beat": "other-sources",
+        "claim": "CORS safely bypasses the same-origin policy for Ajax requests.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "other-sources#1",
+        "beat": "other-sources",
+        "claim": "A server can list specific origins, or use a wildcard to allow any site, and browsers enforce the header result.",
+        "context": "CORS safely bypasses the same-origin policy for Ajax requests.",
+        "score": 0.9
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: scripts follow the same-origin policy.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "CORS is an HTTP-header mechanism: the API sets Access-Control-Allow-Origin, side-effecting methods get a preflight, and the header is needed again on the real response.",
+        "context": "Recap: scripts follow the same-origin policy.",
+        "score": 0.9
+      }
+    ]
+  },
+  "review": {
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.9,
+      "probabilities": {
+        "A": 0.05,
+        "B": 0.9,
+        "C": 0.05
+      }
+    },
+    "rights": {
+      "hook": 0.1,
+      "same-origin": 0.35,
+      "preflight": 0.4,
+      "allow-headers": 0.45,
+      "predict": 0.05,
+      "the-math": 0.05,
+      "simple-requests": 0.3,
+      "other-sources": 0.35,
+      "recap": 0.3
+    },
+    "verbatim": {},
+    "diagrams": {
+      "preflight": {
+        "score": 0.85,
+        "problem": "none",
+        "problem_p": 0.85,
+        "claim": "CORS is an HTTP-header mechanism. For methods that can have side-effects, the browser first sends an OPTIONS request, asking the server which methods and headers it will permit."
+      },
+      "allow-headers": {
+        "score": 0.8,
+        "problem": "none",
+        "problem_p": 0.8,
+        "claim": "The API replies with Access-Control-Allow-Origin set to the requesting origin, plus Access-Control-Allow-Methods listing the valid methods. The external service sets that header, not the page's own server."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.9
+      },
+      "same-origin": {
+        "issues": [],
+        "a": 0.9
+      },
+      "preflight": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "allow-headers": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.9
+      },
+      "simple-requests": {
+        "issues": [],
+        "a": 0.9
+      },
+      "other-sources": {
+        "issues": [],
+        "a": 0.9
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.9
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "preflight",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      },
+      {
+        "beat": "allow-headers",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.75
+      },
+      {
+        "beat": "predict",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      },
+      {
+        "beat": "the-math",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.73
+      },
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          3
+        ],
+        "p": 0.7
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A script on store.example fetches data from api.example. Which pair counts as a different origin?",
+        "beat": "same-origin",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "An origin is a scheme, a domain and a port, so a different domain or port counts as another origin."
+      },
+      {
+        "stem": "Why does the browser send an OPTIONS request before a cross-origin DELETE?",
+        "beat": "preflight",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.94,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.02,
+            "C": 0.94,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "For methods that can have side-effects, the browser first sends an OPTIONS request, asking the server which methods and headers it will permit."
+      },
+      {
+        "stem": "A preflight to api.example succeeds. What must the actual response still include?",
+        "beat": "allow-headers",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.94,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.94,
+            "C": 0.02,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "a non-simple request whose preflight is successful is treated the same as a simple request (i.e., the server must still send Access-Control-Allow-Origin again for the actual response)."
+      },
+      {
+        "stem": "A page on shop.example embeds a cross-origin image tag. Which access result applies?",
+        "beat": "other-sources",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.9,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.9,
+            "B": 0.05,
+            "C": 0.02,
+            "D": 0.03
+          }
+        },
+        "concept_p": 0.93,
+        "problems": [],
+        "citation": "A web page may freely embed cross-origin images, stylesheets, scripts, iframes, and videos. Certain \"cross-domain\" HTTP requests, notably Ajax requests, are forbidden by default by the same-origin security policy."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 3,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "A preflight to api.example succeeds. What must the actual response still include?",
+            "beat": "predict",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 33 chars and the longest other is 21: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 2,
+        "failed": []
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1490,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "b76e59e254f549048c06cfa9e44cf55d4cd255ca5b13b78adb2547883353314a",
+        "chars": 175,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "same-origin",
+        "key": "5a27f8b677a0198b185ad3a926cfc50b86e4fd0d55d56c5f0471c0ff99713a8a",
+        "chars": 214,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "preflight",
+        "key": "59c2c7f78d5eca9711c06227cd2133d4957cd9a1a798238ce0014c1bc41180b7",
+        "chars": 177,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "allow-headers",
+        "key": "26b81f1de4a5c04857cffd12270ac60bf8977a5647f0aa53db0633332bf00eea",
+        "chars": 205,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "dc308e18a405c4067dcb9ac68b6557a9b43f2141f6bdca5a6ff6adf2d6eec975",
+        "chars": 112,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "simple-requests",
+        "key": "5aeb90658cbfd596394b4c2f9a687e14cf3d43f1c49fc44ed58f2ef7b24c6fd5",
+        "chars": 218,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "other-sources",
+        "key": "6e9d0ce5c92983c5658e28bd488e2b2ac2ccad6379fbbf0b53a61b7c0ee1bfb2",
+        "chars": 175,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "89f66043c6cf12adac1503a1e4876e4483cae327793f424dfe41c8f5feb5b933",
+        "chars": 214,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/cors/cors.mp4",
+    "video_seconds": 90.9,
+    "wall_seconds": 451.8,
+    "cpu_seconds": 118.4,
+    "cpu_per_video_minute": 78.2,
+    "bytes": 2596440
+  },
+  "status": "ready",
+  "status_reasons": []
+}

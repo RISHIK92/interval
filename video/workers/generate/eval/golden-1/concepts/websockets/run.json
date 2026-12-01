@@ -1,0 +1,626 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 20,
+        "kept": 12,
+        "dropped": 8
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 14,
+        "candidates": 13,
+        "kept": 7,
+        "dropped": 6
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 1,
+        "raw_passages": 2,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 4,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 16,
+        "candidates": 6,
+        "kept": 4,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00015826
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "WebSocket",
+      "web socket",
+      "web sockets"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc6455.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/WebSocket",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/FastAPI",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Comparison_of_WebSocket_implementations",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9220.html",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8441.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8323.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/5326159",
+        "passages": 8
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/12855533",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.99,
+      "missing": "none",
+      "cost_usd": 3.37e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc6455.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/WebSocket",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/FastAPI",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/5326159",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000192,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "FastAPI",
+          "Starlette and Uvicorn",
+          "Gin",
+          "NestJS"
+        ],
+        "probabilities": {
+          "FastAPI": 0.869,
+          "Starlette and Uvicorn": 0.861,
+          "Gin": 0.814,
+          "NestJS": 0.811
+        }
+      }
+    ],
+    "tech_candidates": 23,
+    "scenarios": [
+      "gaming",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.346,
+      "gaming": 1.0,
+      "fintech": 0.489,
+      "social": 0.999,
+      "media": 0.938
+    },
+    "prerequisites": [
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.813
+      },
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.869
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.813
+      },
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.869
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.008,
+      "BackoffJitter": 0.085,
+      "HashRing": 0.006,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.019,
+      "QuorumOverlap": 0.003,
+      "none": 0.871
+    },
+    "questions": 31,
+    "cost_usd": 0.0001072
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 408,
+    "issues": []
+  },
+  "video_seconds": 99,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.908,
+    "min_score": 0.065,
+    "overall_accuracy": 0.609,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "tradeoffs#0",
+        "beat": "tradeoffs",
+        "claim": "WebSocket requires a new WebSocket server to handle the protocol, and SSE has features WebSocket lacks by design, such as automatic reconnection.",
+        "worked_example": false,
+        "score": 0.065
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app needs a chat that updates the moment something happens.",
+        "worked_example": false,
+        "score": 0.909
+      },
+      {
+        "id": "polling-problem#1",
+        "beat": "polling-problem",
+        "claim": "The server also keeps a fresh TCP connection for every exchange it needs.",
+        "worked_example": false,
+        "score": 0.878
+      },
+      {
+        "id": "single-connection#0",
+        "beat": "single-connection",
+        "claim": "Think of a WebSocket as a single pipe between two machines that carries traffic both ways.",
+        "worked_example": false,
+        "score": 0.989
+      },
+      {
+        "id": "single-connection#1",
+        "beat": "single-connection",
+        "claim": "Once the handshake finishes, either side can keep writing while that pipe stays up.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "handshake#0",
+        "beat": "handshake",
+        "claim": "Opening a socket begins with a normal HTTP request that carries an upgrade instruction.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "the-push#0",
+        "beat": "the-push",
+        "claim": "Now the server can push content without the client asking.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "tradeoffs#0",
+        "beat": "tradeoffs",
+        "claim": "WebSocket requires a new WebSocket server to handle the protocol, and SSE has features WebSocket lacks by design, such as automatic reconnection.",
+        "worked_example": false,
+        "score": 0.065
+      },
+      {
+        "id": "tradeoffs#1",
+        "beat": "tradeoffs",
+        "claim": "WebSocket does not support backpressure either.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "capacity#0",
+        "beat": "capacity",
+        "claim": "Picture events landing quicker than the code can consume them.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "capacity#1",
+        "beat": "capacity",
+        "claim": "Memory fills with the waiting queue, or the processor pins at full load.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: WebSocket is a two-way channel over one TCP connection.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "A handshake upgrades HTTP, then both sides send freely.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "It has no backpressure, so watch fast messages.",
+        "worked_example": false,
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://web.dev/articles/eventsource-basics?hl=en"
+    ],
+    "log": [
+      {
+        "claim": "Before the next step, think.",
+        "cost_usd": 0.00519,
+        "supported": false,
+        "beat": "predict"
+      },
+      {
+        "claim": "WebSocket needs its own server handling the protocol, and SSE has features it lacks such as automatic reconnection.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://web.dev/articles/eventsource-basics?hl=en",
+        "beat": "tradeoffs"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0003125,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.044,
+      "polling-problem": 0.395,
+      "single-connection": 0.101,
+      "handshake": 0.37,
+      "predict": 0.13,
+      "the-push": 0.046,
+      "tradeoffs": 0.034,
+      "capacity": 0.101,
+      "recap": 0.003
+    },
+    "diagrams": {
+      "single-connection": {
+        "score": 0.817,
+        "problem": "none",
+        "problem_p": 0.949,
+        "claim": "Think of a WebSocket as a single pipe between two machines that carries traffic both ways. Once the handshake finishes, either side can keep writing while that pipe stays up."
+      },
+      "handshake": {
+        "score": 0.609,
+        "problem": "none",
+        "problem_p": 0.643,
+        "claim": "Opening a socket begins with a normal HTTP request that carries an upgrade instruction. The reply is 101 Switching Protocols, and from that point the two sides exchange messages."
+      },
+      "the-push": {
+        "score": 0.715,
+        "problem": "none",
+        "problem_p": 0.697,
+        "claim": "Now the server can push content without the client asking. Both sides send on the same connection, so 50k clients need 50k open connections, not 25k requests a second."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "polling-problem": {
+        "issues": [],
+        "a": 0.989
+      },
+      "single-connection": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.997,
+        "c": 0.997
+      },
+      "handshake": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.788,
+        "c": 0.998
+      },
+      "the-push": {
+        "issues": [
+          {
+            "path": "beats/the-push/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.59,
+            "fact": "status label under u1 (\"client 1\"): \"50k open\"",
+            "message": "on-screen consistency (score 0.59): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: status label under u1 (\"client 1\"): \"50k open\". Narration: \"Now the server can push content without the client asking. Both sides send on the same connection, so 50k clients need 50k open connections, not 25k requests a second.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.628,
+        "b": 0.96,
+        "c": 0.59,
+        "fact": "status label under u1 (\"client 1\"): \"50k open\""
+      },
+      "tradeoffs": {
+        "issues": [],
+        "a": 0.891
+      },
+      "capacity": {
+        "issues": [],
+        "a": 0.723
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "tradeoffs",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.706
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "on-screen consistency: beat the-push c scored 0.59 (status label under u1 (\"client 1\"): \"50k open\")"
+    ]
+  },
+  "rights_paraphrased": [
+    "single-connection",
+    "handshake",
+    "capacity"
+  ],
+  "citations_dropped": [
+    "https://web.dev/articles/eventsource-basics"
+  ],
+  "diagram_repaired": [
+    "single-connection",
+    "handshake",
+    "the-push"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1477,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "261699479901b638695d772858c31f45c7e364499beb049e350afed10bda409c",
+        "chars": 148,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "polling-problem",
+        "key": "4fe9a78bd3356cf340bef839c820b938b4a4803a6108bca1d376a8f1678bd209",
+        "chars": 149,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "single-connection",
+        "key": "8192e828480faac278665ff1ca7eaec42431662aa054f349addb8c725fa081b3",
+        "chars": 174,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "handshake",
+        "key": "d71b2f750973243a2e81bb305cd8c424640e050659522cc84e611b9f4555c0c6",
+        "chars": 178,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "0ae4f0b73ea557be4aa4914708fad3c7c42d9413cf0e907a99c970b9d0e675b8",
+        "chars": 111,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-push",
+        "key": "4de4e840ad5fa1ffdd16e898e045f4f921f39a22bb8bc0cbc63459dd6c32ed92",
+        "chars": 167,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "tradeoffs",
+        "key": "e10c950384ceda0248e1d5e215c31a61fe32a0cd57b678632b98920728c39b2f",
+        "chars": 193,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "capacity",
+        "key": "28407156815a6742ab89d650d86d74f1473fc4c1776deabf166f6b6928a1313c",
+        "chars": 191,
+        "seconds_est": 13.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "e0753ea5dbc5b0e43552e6279aba65962a8966d1c1df77233085ea19eb08951f",
+        "chars": 166,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/websockets/websockets.mp4",
+    "video_seconds": 99,
+    "wall_seconds": 218.9,
+    "cpu_seconds": 126.8,
+    "cpu_per_video_minute": 76.8,
+    "bytes": 3248983
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "on-screen consistency: beat the-push c still scored 0.59 after repair: status label under u1 (\"client 1\"): \"50k open\""
+  ]
+}

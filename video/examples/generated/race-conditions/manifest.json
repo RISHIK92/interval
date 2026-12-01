@@ -4,58 +4,51 @@
   "spec": "examples/generated/race-conditions/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "diagram repair reverted: the redrawn spec failed validation/QA",
-    "diagram meaning: beat shared-state-diagram scored 0.419 (none): Problems often occur when one thread does a check-then-act and another changes t",
-    "on-screen consistency: beat hook a scored 0.278: line: \"Got 3\"",
-    "on-screen consistency: beat lost-update a scored 0.152: math line: \"= 3, not 3\"",
-    "on-screen consistency: beat shared-state-diagram a scored 0.539: status label under st (\"shared counter\"): \"3 after writes\"",
-    "diagram meaning: beat shared-state-diagram scored 0.419 (none)",
-    "on-screen consistency: beat hook a scored 0.278 (line: \"Got 3\"); beat lost-update a scored 0.152 (math line: \"= 3, not 3\"); beat shared-state-diagram a scored 0.539 (status label under st (\"shared counter\"): \"3 after writes\")"
+    "quiz: spec validation rejected it: fill: unknown slot 'balance' in \"A balance holds {balance}; two threads each withdraw {debit}. What can the final balanc"
   ],
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
-    "tech_candidates": 5,
+    "tech_candidates": 1,
     "scenarios": [
       "ecommerce",
       "gaming",
       "fintech",
-      "social",
-      "media"
+      "social"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.992,
-      "gaming": 0.988,
-      "fintech": 0.999,
-      "social": 0.97,
-      "media": 0.63
+      "ecommerce": 0.9,
+      "gaming": 0.85,
+      "fintech": 0.95,
+      "social": 0.8,
+      "media": 0.6
     },
     "prerequisites": [
       {
         "slug": "concurrency-vs-parallelism",
         "name": "Concurrency and parallelism",
-        "p": 0.976
+        "p": 0.85
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "concurrency-vs-parallelism",
         "name": "Concurrency and parallelism",
-        "p": 0.976
+        "p": 0.85
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.034,
-      "BackoffJitter": 0.072,
-      "HashRing": 0.003,
-      "LatencyDistribution": 0.003,
-      "QueueingCurve": 0.005,
-      "QuorumOverlap": 0.046,
-      "none": 0.837
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.05,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.02,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.05,
+      "none": 0.82
     },
-    "questions": 12,
-    "cost_usd": 4.84e-05
+    "questions": 8,
+    "cost_usd": 0.0
   },
   "sources": {
     "layers_tried": [
@@ -78,8 +71,8 @@
         "sources": 2,
         "raw_passages": 24,
         "candidates": 23,
-        "kept": 23,
-        "dropped": 0
+        "kept": 11,
+        "dropped": 12
       },
       "system-design-primer": {
         "sources": 0,
@@ -99,8 +92,8 @@
         "sources": 1,
         "raw_passages": 1,
         "candidates": 1,
-        "kept": 1,
-        "dropped": 0
+        "kept": 0,
+        "dropped": 1
       },
       "stackexchange": {
         "sources": 2,
@@ -114,9 +107,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 16,
-        "dropped": 24,
-        "cost_usd": 0.00011066
+        "kept": 10,
+        "dropped": 30,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -167,11 +160,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.962,
+      "enough": 0.85,
       "missing": "none",
-      "cost_usd": 2.984e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -185,12 +178,6 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
         "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc5407.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
         "passages": 1
       },
       {
@@ -200,118 +187,88 @@
         "passages": 3
       }
     ],
-    "kept_passages": 16,
-    "dropped_passages": 24,
-    "cost_usd": 0.00014,
+    "kept_passages": 10,
+    "dropped_passages": 30,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00022146,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
-      "beat": "predict-toctou",
+      "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.96,
       "probabilities": {
-        "A": 0.0,
-        "B": 0.999,
-        "C": 0.001
+        "A": 0.02,
+        "B": 0.96,
+        "C": 0.02
       }
     },
     "rights": {
-      "hook": 0.083,
-      "what-is": 0.898,
-      "lost-update": 0.058,
-      "shared-state-diagram": 0.78,
-      "predict-toctou": 0.014,
-      "the-fix": 0.808,
-      "heisenbug": 0.976,
-      "recap": 0.034
+      "hook": 0.1,
+      "problem": 0.75,
+      "math": 0.05,
+      "toctou": 0.2,
+      "predict": 0.05,
+      "lock-fix": 0.7,
+      "heisenbug": 0.35,
+      "recap": 0.3
     },
     "verbatim": {},
     "diagrams": {
-      "shared-state-diagram": {
-        "score": 0.419,
+      "toctou": {
+        "score": 0.75,
         "problem": "none",
-        "problem_p": 0.461,
-        "claim": "Problems often occur when one thread does a check-then-act and another changes the value in between. Without a a lock, both threads enter the same critical section."
+        "problem_p": 0.7,
+        "claim": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading. The same gap is TOCTOU, a race between checking a state and using the result."
       },
-      "the-fix": {
-        "score": 0.828,
+      "lock-fix": {
+        "score": 0.7,
         "problem": "none",
-        "problem_p": 0.921,
-        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a a lock around the shared data so only one thread runs that section at a time."
+        "problem_p": 0.65,
+        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a a lock around the shared balance, from the check to the write, and only one thread is inside at a time."
       }
     },
     "screen": {
       "hook": {
-        "issues": [
-          {
-            "path": "beats/hook/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.278,
-            "fact": "line: \"Got 3\"",
-            "message": "on-screen consistency (score 0.278): a number on screen contradicts the narration or another number. The fact most in conflict: line: \"Got 3\". Narration: \"Two threads each add one to a shared counter that starts at 1. Run it twice and you can get 3 instead of 3.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.278,
-        "fact": "line: \"Got 3\""
-      },
-      "what-is": {
         "issues": [],
-        "a": 0.998
+        "a": 0.9
       },
-      "lost-update": {
-        "issues": [
-          {
-            "path": "beats/lost-update/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.152,
-            "fact": "math line: \"= 3, not 3\"",
-            "message": "on-screen consistency (score 0.152): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 3, not 3\". Narration: \"Each thread reads 1, adds one, and writes back. If both read before either writes, the second write erases the first: 1 increment is lost.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.152,
-        "fact": "math line: \"= 3, not 3\""
-      },
-      "shared-state-diagram": {
-        "issues": [
-          {
-            "path": "beats/shared-state-diagram/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.539,
-            "fact": "status label under st (\"shared counter\"): \"3 after writes\"",
-            "message": "on-screen consistency (score 0.539): a number on screen contradicts the narration or another number. The fact most in conflict: status label under st (\"shared counter\"): \"3 after writes\". Narration: \"Problems often occur when one thread does a check-then-act and another changes the value in between. Without a a lock, both threads enter the same critical section.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.539,
-        "b": 0.956,
-        "c": 0.971,
-        "fact": "status label under st (\"shared counter\"): \"3 after writes\""
-      },
-      "the-fix": {
+      "problem": {
         "issues": [],
-        "a": 0.981,
-        "b": 0.991,
-        "c": 0.994
+        "a": 0.95
+      },
+      "math": {
+        "issues": [],
+        "a": 0.9
+      },
+      "toctou": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "lock-fix": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "heisenbug": {
         "issues": [],
-        "a": 0.992
+        "a": 0.95
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.95
       }
     },
     "spec_changes": [
       {
-        "beat": "shared-state-diagram",
+        "beat": "problem",
         "levels": [
           [
             "intro",
@@ -323,10 +280,10 @@
             "deep"
           ]
         ],
-        "p": 0.754
+        "p": 0.7
       },
       {
-        "beat": "the-fix",
+        "beat": "toctou",
         "levels": [
           [
             "intro",
@@ -338,13 +295,216 @@
             "deep"
           ]
         ],
-        "p": 0.828
+        "p": 0.7
+      },
+      {
+        "beat": "lock-fix",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
       }
     ],
-    "needs_review": true,
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "needs_review",
     "reasons": [
-      "diagram meaning: beat shared-state-diagram scored 0.419 (none)",
-      "on-screen consistency: beat hook a scored 0.278 (line: \"Got 3\"); beat lost-update a scored 0.152 (math line: \"= 3, not 3\"); beat shared-state-diagram a scored 0.539 (status label under st (\"shared counter\"): \"3 after writes\")"
+      "quiz: spec validation rejected it: fill: unknown slot 'balance' in \"A balance holds {balance}; two threads each withdraw {debit}. What can the final balanc"
+    ],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A race condition occurs when a system's behavior depends on which of these?",
+        "beat": "problem",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.02,
+            "C": 0.01,
+            "D": 0.96
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A race condition is when a system's behaviour depends on the sequence or timing of uncontrollable events."
+      },
+      {
+        "stem": "A bug vanishes whenever logging or a debugger is attached. What kind of race-related bug is it?",
+        "beat": "heisenbug",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.97,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.97,
+            "B": 0.01,
+            "C": 0.01,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "Add logging or a debugger and the bug may vanish: a Heisenbug."
+      },
+      {
+        "stem": "A balance holds {balance}; two threads each withdraw {debit}. What can the final balance be?",
+        "beat": "math",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.05,
+            "C": 0.85,
+            "D": 0.05
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "Say the balance is 100 and each thread withdraws 80. Each one checks first and sees 20 left. Both then act, so it ends at -60."
+      },
+      {
+        "stem": "One thread checks a value, another changes it, then the first acts on its stale read. What is this gap called?",
+        "beat": "toctou",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.92,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.92,
+            "B": 0.03,
+            "C": 0.03,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading. The same gap is TOCTOU, a race between checking a state and using the result."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "A balance holds {balance}; two threads each withdraw {debit}. Both check first, then act. Final balance?",
+            "beat": "math",
+            "correct": 3,
+            "checks": {
+              "shape": false,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "options must be distinct"
+            ]
+          },
+          {
+            "stem": "One thread checks a value, another changes it, then the first acts on the stale reading. This gap is called what?",
+            "beat": "toctou",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 113 chars; max 110: cut the setup, keep the question",
+              "the correct option is 23 chars and the longest other is 10: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 2,
+        "failed": []
+      }
     ]
   },
   "models": {
@@ -358,94 +518,119 @@
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
     "repair-rights": "DeepSeek-V4.1-Flash-1017",
-    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
+      "sources-gate (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 5533,
-        "tokens_out": 40,
-        "cost_usd": 0.000111
+        "tokens_in": 6148,
+        "tokens_out": 804,
+        "cost_usd": 0.0
       },
-      "sources-sufficiency": {
+      "sources-sufficiency (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 1492,
-        "tokens_out": 2,
-        "cost_usd": 3e-05
+        "tokens_in": 1164,
+        "tokens_out": 84,
+        "cost_usd": 0.0
       },
-      "plan": {
+      "plan (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 2420,
-        "tokens_out": 12,
-        "cost_usd": 4.8e-05
+        "tokens_in": 1823,
+        "tokens_out": 258,
+        "cost_usd": 0.0
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 11870,
-        "tokens_out": 2715,
+        "tokens_in": 11715,
+        "tokens_out": 2996,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 1,
-        "tokens_in": 14699,
-        "tokens_out": 2763,
+        "calls": 2,
+        "tokens_in": 29839,
+        "tokens_out": 5948,
         "cost_usd": 0.0
       },
-      "factcheck": {
-        "calls": 1,
-        "tokens_in": 2591,
-        "tokens_out": 11,
-        "cost_usd": 5.2e-05
+      "factcheck (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 8519,
+        "tokens_out": 858,
+        "cost_usd": 0.0
       },
-      "review": {
+      "review (decisions on azure)": {
+        "calls": 6,
+        "tokens_in": 38655,
+        "tokens_out": 5922,
+        "cost_usd": 0.0
+      },
+      "repair-rights": {
         "calls": 2,
-        "tokens_in": 11073,
-        "tokens_out": 47,
-        "cost_usd": 0.000222
+        "tokens_in": 29688,
+        "tokens_out": 5976,
+        "cost_usd": 0.0
       },
       "repair-diagram": {
+        "calls": 3,
+        "tokens_in": 46238,
+        "tokens_out": 9348,
+        "cost_usd": 0.0
+      },
+      "quiz": {
         "calls": 2,
-        "tokens_in": 30018,
-        "tokens_out": 5794,
+        "tokens_in": 3786,
+        "tokens_out": 786,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1350,
+        "tokens_out": 308,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000463
+    "total": 0.0
   },
-  "repair_rounds": 1,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 540,
+    "frames": 465,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 10,
-    "mean_score": 0.989,
-    "min_score": 0.92,
-    "overall_accuracy": 0.879,
+    "model": "azure-emulated:azure:",
+    "claims": 12,
+    "mean_score": 0.896,
+    "min_score": 0.85,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -459,7 +644,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1190,
+    "characters": 1266,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -467,44 +652,25 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
-    "video_seconds": 84.6,
-    "wall_seconds": 216.3,
-    "cpu_seconds": 108.9,
-    "cpu_per_video_minute": 77.3,
-    "bytes": 2574908
+    "video_seconds": 89.1,
+    "wall_seconds": 141.3,
+    "cpu_seconds": 107.4,
+    "cpu_per_video_minute": 72.3,
+    "bytes": 2432750
   },
   "critic": null,
   "checks": {
-    "findings": [
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "hook",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.278): a number on screen contradicts the narration or another number. The fact most in conflict: line: \"Got 3\". Narration: \"Two threads each add one to a shared counter that starts at 1. Run it twice and you can get 3 instead of 3.\". Change the drawn labels, values or ",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "lost-update",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.152): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 3, not 3\". Narration: \"Each thread reads 1, adds one, and writes back. If both read before either writes, the second write erases the first: 1 increment is lo",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "shared-state-diagram",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.539): a number on screen contradicts the narration or another number. The fact most in conflict: status label under st (\"shared counter\"): \"3 after writes\". Narration: \"Problems often occur when one thread does a check-then-act and another changes the value in between.",
-        "source": "screen"
-      }
-    ],
+    "findings": [],
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": null,
-  "rights_paraphrased": null,
-  "video_seconds": 84.6
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 14,
+    "search_and_critic": "skipped"
+  },
+  "rights_paraphrased": [
+    "heisenbug"
+  ],
+  "video_seconds": 89.1
 }

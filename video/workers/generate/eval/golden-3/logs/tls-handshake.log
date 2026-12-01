@@ -1,0 +1,35 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=7849 out=804 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=816 out=85 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=4273 out=783 cost_usd=0.0
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11524 out=2342 cost_usd=0.0
+[validate/qa] round 0: 12 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14101 out=2278 cost_usd=0.0
+[validate/qa] round 1: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14058 out=2289 cost_usd=0.0
+[validate/qa] round 2: 3 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=14059 out=2289 cost_usd=0.0
+[validate/qa] round 3: 1 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=13941 out=2289 cost_usd=0.0
+[validate/qa] round 4: 1 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=13941 out=2325 cost_usd=0.0
+[validate/qa] round 5: 1 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2413 out=264 cost_usd=0.0
+[claims] searching 1 weak claim(s)
+[claims] rewriting/cutting 1 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=13960 out=2322 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=13938 out=2322 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=13938 out=2290 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=13942 out=2326 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=324 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=10260 out=1703 cost_usd=0.0
+[diagram] repairing handshake
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14075 out=2407 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14029 out=2414 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14078 out=2471 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14058 out=2471 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1572 out=476 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1150 out=304 cost_usd=0.0
+{"concept": "tls-handshake", "status": "needs_review", "cost_usd": 0.0, "seconds": 1096.1, "manifest": "examples/generated/tls-handshake/manifest.json", "error": null}

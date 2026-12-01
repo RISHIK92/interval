@@ -1,0 +1,273 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 5,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 5,
+        "raw_passages": 11,
+        "candidates": 11,
+        "kept": 0,
+        "dropped": 11
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 19,
+        "candidates": 17,
+        "kept": 0,
+        "dropped": 17
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 5,
+        "dropped": 35,
+        "cost_usd": 0.00011534
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 9.66e-06
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "trace context",
+      "trace propagation",
+      "trace ID",
+      "traceparent",
+      "Jaeger",
+      "Zipkin"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Tracing_%28software%29",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dynatrace",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JobRunr",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Jerry_Zipkin",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Distributed_Denial_of_Service",
+        "passages": 7
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Drawing_graphics",
+        "passages": 12
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.124,
+      "missing": "tradeoff",
+      "cost_usd": 1.128e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00542,
+      "citations": [
+        "https://www.w3.org/TR/trace-context/",
+        "https://www.w3.org/TR/trace-context/all/",
+        "https://www.w3.org/groups/wg/distributed-tracing/publications/",
+        "https://www.w3.org/2025/08/distributed-tracing-wg.html",
+        "https://cloud.google.com/trace/docs/trace-context",
+        "https://opentelemetry.io/docs/concepts/context-propagation/",
+        "https://www.w3.org/groups/wg/distributed-tracing/feed/",
+        "https://www.w3.org/TR/2023/CR-trace-context-2-20230418/",
+        "https://w3c.github.io/trace-context//",
+        "https://www.w3.org/news/2022/first-public-working-draft-trace-context-level-2/",
+        "https://www.w3.org/TR/trace-context-protocols-registry/",
+        "https://docs.dapr.io/operations/observability/tracing/tracing-overview/",
+        "https://www.w3.org/news/2018/first-public-working-draft-trace-context/",
+        "https://www.w3.org/news/2019/w3c-invites-implementations-of-trace-context/",
+        "https://www.w3.org/blog/2019/trace-context-enters-proposed-recommendation/"
+      ],
+      "urls_cited_not_returned": [
+        "https://www.w3.org/TR/trace-context/all/",
+        "https://www.w3.org/groups/wg/distributed-tracing/publications/",
+        "https://www.w3.org/2025/08/distributed-tracing-wg.html",
+        "https://www.w3.org/groups/wg/distributed-tracing/feed/",
+        "https://w3c.github.io/trace-context//",
+        "https://www.w3.org/news/2022/first-public-working-draft-trace-context-level-2/",
+        "https://www.w3.org/TR/trace-context-protocols-registry/",
+        "https://docs.dapr.io/operations/observability/tracing/tracing-overview/"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+        "license": "CC BY 4.0 (OpenTelemetry docs)",
+        "passages": 5
+      },
+      {
+        "layer": "search",
+        "url": "https://www.w3.org/TR/trace-context/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://www.w3.org/TR/2023/CR-trace-context-2-20230418/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://opentelemetry.io/docs/concepts/context-propagation/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://cloud.google.com/trace/docs/trace-context",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 9,
+    "dropped_passages": 35,
+    "cost_usd": 0.005556,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "OpenTelemetry"
+        ],
+        "probabilities": {
+          "OpenTelemetry": 0.927
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.997,
+      "gaming": 0.857,
+      "fintech": 0.997,
+      "social": 0.995,
+      "media": 0.95
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [
+      {
+        "slug": "observability",
+        "name": "Observability",
+        "p": 0.43
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.005,
+      "BackoffJitter": 0.022,
+      "HashRing": 0.005,
+      "LatencyDistribution": 0.07,
+      "QueueingCurve": 0.005,
+      "QuorumOverlap": 0.003,
+      "none": 0.889
+    },
+    "questions": 11,
+    "cost_usd": 3.32e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "sources",
+        "message": "source https://cloud.google.com/trace/docs/trace-context/ was not provided; cite only the given sources (as {title, url})"
+      }
+    ]
+  },
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "qa": null
+}

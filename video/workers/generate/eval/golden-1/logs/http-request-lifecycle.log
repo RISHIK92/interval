@@ -1,3 +1,26 @@
-ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3630 out=564 cost_usd=0.0
-ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=552 out=85 cost_usd=0.0
-{"concept": "http-request-lifecycle", "status": "skipped", "reason": "1 relevant source(s) < 2", "cost_usd": 0, "seconds": 5.0}
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=3154 out=28 cost_usd=6.308e-05
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=731 out=2 cost_usd=1.462e-05
+ai: call stage=sources-search model=perplexity/sonar in=107 out=370 cost_usd=0.00548
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=517 out=4 cost_usd=1.034e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2696 out=19 cost_usd=5.392e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11422 out=4405 cost_usd=0.0
+[validate/qa] round 0: 23 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15030 out=3016 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14602 out=3005 cost_usd=0.0
+[validate/qa] round 2: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14815 out=3037 cost_usd=0.0
+[validate/qa] round 3: 8 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2362 out=14 cost_usd=4.724e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=108 out=138 cost_usd=0.00525
+ai: call stage=claims-search model=perplexity/sonar in=112 out=85 cost_usd=0.0052
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2575 out=14 cost_usd=5.15e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=178 out=1 cost_usd=3.56e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11092 out=46 cost_usd=0.00022184
+[rights] paraphrasing stages, failure
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14733 out=3160 cost_usd=0.0
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14808 out=3129 cost_usd=0.0
+{"concept": "http-request-lifecycle", "status": "needs_review", "cost_usd": 0.016396, "seconds": 293.3, "manifest": "examples/generated/http-request-lifecycle/manifest.json", "error": null}

@@ -1,0 +1,30 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5533 out=40 cost_usd=0.00011066
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1492 out=2 cost_usd=2.984e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2420 out=12 cost_usd=4.84e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11870 out=2821 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14819 out=2812 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14788 out=2812 cost_usd=0.0
+[validate/qa] round 2: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15460 out=2814 cost_usd=0.0
+[validate/qa] round 3: 2 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3159 out=17 cost_usd=6.318e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=110 out=88 cost_usd=0.0052
+ai: call stage=claims-search model=perplexity/sonar in=117 out=136 cost_usd=0.00525
+ai: call stage=claims-search model=perplexity/sonar in=107 out=126 cost_usd=0.00523
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3291 out=17 cost_usd=6.582e-05
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14932 out=2900 cost_usd=0.0
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=179 out=1 cost_usd=3.58e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13028 out=51 cost_usd=0.00026056
+[rights] paraphrasing what-it-is, heisenbug, mutual-exclusion, atomic
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15124 out=2958 cost_usd=0.0
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14938 out=2946 cost_usd=0.0
+[diagram] repairing check-then-act
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14925 out=2898 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14841 out=2860 cost_usd=0.0
+{"concept": "race-conditions", "status": "needs_review", "cost_usd": 0.016263, "seconds": 328.0, "manifest": "examples/generated/race-conditions/manifest.json", "error": null}

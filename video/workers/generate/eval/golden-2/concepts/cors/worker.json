@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 620.0,
+ "log": {
+  "concept": "cors",
+  "status": "needs_review",
+  "cost_usd": 0.006063,
+  "seconds": 617.9,
+  "manifest": "examples/generated/cors/manifest.json",
+  "error": null
+ }
+}

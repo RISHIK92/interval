@@ -1,5 +1,12 @@
 {
- "returncode": -15,
- "wall_seconds": 47.1,
- "log": null
+ "returncode": 0,
+ "wall_seconds": 317.0,
+ "log": {
+  "concept": "quorums",
+  "status": "needs_review",
+  "cost_usd": 0.006258,
+  "seconds": 316.6,
+  "manifest": "examples/generated/quorums/manifest.json",
+  "error": null
+ }
 }

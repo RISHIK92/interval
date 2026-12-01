@@ -20,8 +20,8 @@
         "sources": 1,
         "raw_passages": 12,
         "candidates": 12,
-        "kept": 6,
-        "dropped": 6
+        "kept": 5,
+        "dropped": 7
       },
       "wikipedia": {
         "sources": 4,
@@ -63,9 +63,9 @@
       {
         "layer": "free layers",
         "candidates": 38,
-        "kept": 13,
-        "dropped": 25,
-        "cost_usd": 0.00011536
+        "kept": 12,
+        "dropped": 26,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -126,11 +126,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.984,
+      "enough": 0.85,
       "missing": "none",
-      "cost_usd": 2.46e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -138,7 +138,7 @@
         "layer": "allowlist",
         "url": "https://redis.io/docs/latest/commands/incr/",
         "license": "Redis docs: CC BY-SA 4.0 (see redis.io/docs)",
-        "passages": 6
+        "passages": 5
       },
       {
         "layer": "wikipedia",
@@ -165,20 +165,20 @@
         "passages": 1
       }
     ],
-    "kept_passages": 13,
-    "dropped_passages": 25,
-    "cost_usd": 0.00014,
+    "kept_passages": 12,
+    "dropped_passages": 26,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [
       {
         "options": [
           "Rate-limiting libraries"
         ],
         "probabilities": {
-          "Rate-limiting libraries": 0.967
+          "Rate-limiting libraries": 0.9
         }
       }
     ],
@@ -191,64 +191,33 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.991,
-      "gaming": 0.992,
-      "fintech": 0.999,
-      "social": 1.0,
-      "media": 0.998
+      "ecommerce": 0.85,
+      "gaming": 0.85,
+      "fintech": 0.9,
+      "social": 0.9,
+      "media": 0.85
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "BackoffJitter",
     "manim_probabilities": {
-      "BTreeSplit": 0.01,
-      "BackoffJitter": 0.52,
-      "HashRing": 0.004,
-      "LatencyDistribution": 0.008,
-      "QueueingCurve": 0.285,
-      "QuorumOverlap": 0.003,
-      "none": 0.17
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.55,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.05,
+      "QueueingCurve": 0.2,
+      "QuorumOverlap": 0.01,
+      "none": 0.15
     },
     "questions": 15,
-    "cost_usd": 4.926e-05
+    "cost_usd": 0.0
   },
   "layout_solver": [
     {
       "round": 0,
       "stage": "draft",
-      "changes": [
-        {
-          "beat": "counter-diagram",
-          "strategy": "line-through-text",
-          "shape": "c",
-          "reason": "an arrow ran through text near c; moved c from col 0, row 0 to col 0, row 1"
-        },
-        {
-          "beat": "fairness",
-          "strategy": "crowded",
-          "shape": "t",
-          "reason": "too many copies of t for its box; lowered repeat.max from 8 to 3 (the \"+k more\" marker covers the rest)"
-        },
-        {
-          "beat": "fairness",
-          "strategy": "crowded",
-          "shape": "t",
-          "reason": "copies of t were too dense for readable labels; switched to dir column and resized its box to 20x3 at col 0, row 0"
-        },
-        {
-          "beat": "fairness",
-          "strategy": "crowded",
-          "shape": "t",
-          "reason": "too many copies of t for its box; lowered repeat.max from 3 to 2 (the \"+k more\" marker covers the rest)"
-        }
-      ],
-      "unsolved": [
-        {
-          "beat": "fairness",
-          "kind": "unreadable",
-          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        }
-      ]
+      "changes": [],
+      "unsolved": []
     },
     {
       "round": 1,
@@ -256,302 +225,876 @@
       "changes": [],
       "unsolved": [
         {
-          "beat": "fairness",
+          "beat": "counter",
+          "kind": "line-through-text",
+          "message": "arrow c-pool->store runs through the label of shape c-pool; move shape c-pool one column away from it"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d76\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
           "kind": "unreadable",
-          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+          "message": "text \"storefront\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"8\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d78\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"game client\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d75\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d77\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"mobile app\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 6\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
         }
       ]
     },
     {
       "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "counter",
+          "kind": "line-through-text",
+          "message": "arrow c-pool->store runs through the label of shape c-pool; move shape c-pool one column away from it"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d76\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"storefront\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"8\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d78\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"game client\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d75\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "cut-off",
+          "message": "the label of shape c-pool (\"callers \u00d77\") is 168px wide but its box is 137px; shorten the label or give the shape more columns"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"mobile app\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 6\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"gamer 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"gamer 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"gamer 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"gamer 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"gamer 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"merchant 7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "counter",
+          "kind": "unreadable",
+          "message": "text \"player 6\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 4,
       "stage": "repair-qa",
       "changes": [],
       "unsolved": []
     },
     {
-      "round": 3,
-      "stage": "repair-rights",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 4,
-      "stage": "repair-rights",
-      "changes": [],
-      "unsolved": []
-    },
-    {
       "round": 5,
-      "stage": "repair-diagram",
-      "changes": [
-        {
-          "beat": "fairness",
-          "strategy": "crowded",
-          "shape": "t",
-          "reason": "too many copies of t for its box; lowered repeat.max from 5 to 3 (the \"+k more\" marker covers the rest)"
-        },
-        {
-          "beat": "fairness",
-          "strategy": "crowded",
-          "shape": "t",
-          "reason": "too many copies of t for its box; lowered repeat.max from 3 to 2 (the \"+k more\" marker covers the rest)"
-        }
-      ],
-      "unsolved": [
-        {
-          "beat": "fairness",
-          "kind": "unreadable",
-          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        }
-      ]
-    },
-    {
-      "round": 6,
-      "stage": "repair-diagram",
+      "stage": "repair-claims",
       "changes": [],
-      "unsolved": [
-        {
-          "beat": "fairness",
-          "kind": "unreadable",
-          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        }
-      ]
+      "unsolved": []
     }
   ],
-  "repair_rounds": 2,
+  "repair_rounds": 4,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 522,
+    "frames": 486,
     "issues": []
   },
-  "video_seconds": 89.8,
+  "video_seconds": 72,
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 11,
-    "mean_score": 0.993,
-    "min_score": 0.983,
-    "overall_accuracy": 0.86,
+    "model": "azure-emulated:azure:",
+    "claims": 14,
+    "mean_score": 0.775,
+    "min_score": 0.5,
+    "overall_accuracy": 0.75,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": [],
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "A traffic spike hits your app, and every client calls the public API.",
+        "context": "",
+        "score": 0.55
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Counters get shared between them, and the numbers grow.",
+        "context": "A traffic spike hits your app, and every client calls the public API.",
+        "score": 0.5
+      },
+      {
+        "id": "counter#0",
+        "beat": "counter",
+        "claim": "The Rate-limiting libraries use INCR on a per-address key.",
+        "context": "",
+        "score": 0.6
+      },
+      {
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "A client is told it sends requests too frequently, yet it changes nothing.",
+        "context": "Now think ahead.",
+        "score": 0.5
+      }
+    ],
     "detail": [
       {
-        "id": "why#0",
-        "beat": "why",
-        "claim": "Think of rate limiting as a ceiling on how many operations happen inside a stretch of time.",
-        "worked_example": false,
-        "score": 0.997
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "A traffic spike hits your app, and every client calls the public API.",
+        "context": "",
+        "score": 0.55
       },
       {
-        "id": "why#1",
-        "beat": "why",
-        "claim": "The usual motive is keeping the system from being overloaded and degraded, but the same ceiling blunts a DoS attack and makes web scraping harder.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Counters get shared between them, and the numbers grow.",
+        "context": "A traffic spike hits your app, and every client calls the public API.",
+        "score": 0.5
       },
       {
-        "id": "math#0",
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "Rate limiting controls how many operations can happen in a given time.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "Without it, the server overloads and performance degrades.",
+        "context": "Rate limiting controls how many operations can happen in a given time.",
+        "score": 0.85
+      },
+      {
+        "id": "math#1",
         "beat": "math",
-        "claim": "The classic pattern is a special counter.",
-        "worked_example": false,
-        "score": 0.991
+        "claim": "Keep a counter in a shared store and increment it on each call.",
+        "context": "Set a budget: at most N requests per N second per address.",
+        "score": 0.85
       },
       {
-        "id": "counter-diagram#0",
-        "beat": "counter-diagram",
-        "claim": "Each address gets a key.",
-        "worked_example": false,
-        "score": 0.992
+        "id": "counter#0",
+        "beat": "counter",
+        "claim": "The Rate-limiting libraries use INCR on a per-address key.",
+        "context": "",
+        "score": 0.6
       },
       {
-        "id": "predict#0",
+        "id": "predict#1",
         "beat": "predict",
-        "claim": "A client keeps hammering and the service keeps refusing.",
-        "worked_example": false,
-        "score": 0.988
+        "claim": "A client is told it sends requests too frequently, yet it changes nothing.",
+        "context": "Now think ahead.",
+        "score": 0.5
       },
       {
         "id": "backoff#0",
         "beat": "backoff",
-        "claim": "So the client backs off.",
-        "worked_example": false,
-        "score": 0.995
+        "claim": "With exponential backoff the client cuts its rate by a set factor each refusal, until it reaches an acceptable equilibrium.",
+        "context": "",
+        "score": 0.9
       },
       {
-        "id": "fairness#0",
-        "beat": "fairness",
-        "claim": "In a data center the limiter controls each tenant's share of resources, per the service level agreement.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "backoff#1",
+        "beat": "backoff",
+        "claim": "Rate limits arrive without prior notice.",
+        "context": "With exponential backoff the client cuts its rate by a set factor each refusal, until it reaches an acceptable equilibrium.",
+        "score": 0.8
+      },
+      {
+        "id": "tradeoff#0",
+        "beat": "tradeoff",
+        "claim": "Data centers weigh two metrics: resource footprint and precision.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "tradeoff#1",
+        "beat": "tradeoff",
+        "claim": "Higher precision needs more resources dedicated to the limiters.",
+        "context": "Data centers weigh two metrics: resource footprint and precision.",
+        "score": 0.9
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: cap operations per time window.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "Recap: count operations per window per address.",
+        "context": "",
+        "score": 0.85
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "Keep one counter per address.",
-        "worked_example": false,
-        "score": 0.989
+        "claim": "Refuse the calls over the budget.",
+        "context": "Recap: count operations per window per address.",
+        "score": 0.85
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Clients back off with growing waits when refused.",
-        "worked_example": false,
-        "score": 0.983
-      },
-      {
-        "id": "recap#3",
-        "beat": "recap",
-        "claim": "And shares can be split fairly between tenants.",
-        "worked_example": false,
-        "score": 0.994
+        "claim": "And let backoff bring clients back to equilibrium.",
+        "context": "Refuse the calls over the budget.",
+        "score": 0.85
       }
     ]
   },
   "claim_grounding": {
-    "searched": 1,
-    "sources_added": [
-      "https://docs.nginx.com/nginx-gateway-fabric/traffic-management/rate-limit"
-    ],
+    "searched": 3,
+    "sources_added": [],
     "log": [
       {
-        "claim": "Each address gets a key.",
-        "cost_usd": 0.00519,
-        "supported": true,
-        "url": "https://docs.nginx.com/nginx-gateway-fabric/traffic-management/rate-limit",
-        "beat": "counter-diagram"
+        "claim": "Every client calls the same API at once.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "hook"
+      },
+      {
+        "claim": "The server must decide who gets through.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "hook"
+      },
+      {
+        "claim": "The refused client keeps retrying at the same speed.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "predict"
       }
-    ]
+    ],
+    "rewrite": "3 claim(s) rewritten or cut"
   },
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00024086,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.995,
+      "top_probability": 0.9,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.995,
-        "C": 0.004
+        "A": 0.05,
+        "B": 0.9,
+        "C": 0.05
       }
     },
     "rights": {
-      "hook": 0.026,
-      "why": 0.233,
-      "math": 0.221,
-      "counter-diagram": 0.156,
-      "predict": 0.023,
-      "backoff": 0.021,
-      "fairness": 0.316,
-      "recap": 0.018
+      "hook": 0.15,
+      "problem": 0.55,
+      "math": 0.2,
+      "counter": 0.6,
+      "predict": 0.3,
+      "backoff": 0.65,
+      "tradeoff": 0.6,
+      "recap": 0.2
     },
     "verbatim": {},
     "diagrams": {
-      "counter-diagram": {
-        "score": 0.548,
+      "counter": {
+        "score": 0.6,
         "problem": "none",
-        "problem_p": 0.568,
-        "claim": "Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through."
-      },
-      "fairness": {
-        "score": 0.77,
-        "problem": "none",
-        "problem_p": 0.886,
-        "claim": "In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split 100 units between 4 tenants and each gets 25."
+        "problem_p": 0.6,
+        "claim": "The Rate-limiting libraries use INCR on a per-address key. If the counter goes over 10, the call is refused as too many requests per second."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.998
+        "a": 0.85
       },
-      "why": {
+      "problem": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       },
       "math": {
         "issues": [],
-        "a": 0.998
+        "a": 0.9
       },
-      "counter-diagram": {
-        "issues": [
-          {
-            "path": "beats/counter-diagram/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.424,
-            "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive",
-            "message": "on-screen consistency (score 0.424): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/counter-diagram/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.244,
-            "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive",
-            "message": "on-screen consistency (score 0.244): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.424,
-        "b": 0.989,
-        "c": 0.244,
-        "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive"
+      "counter": {
+        "issues": [],
+        "a": 0.85,
+        "b": 0.85,
+        "c": 0.9
       },
-      "fairness": {
-        "issues": [
-          {
-            "path": "beats/fairness/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.32,
-            "fact": "count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive",
-            "message": "on-screen consistency (score 0.32): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive. Narration: \"In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split 100 units between 4 tenants and each gets 25.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.764,
-        "b": 0.994,
-        "c": 0.32,
-        "fact": "count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive"
+      "tradeoff": {
+        "issues": [],
+        "a": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
     "spec_changes": [
       {
         "beat": "math",
-        "priority": [
-          1,
-          2
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
         ],
-        "p": 0.719
+        "p": 0.7
+      },
+      {
+        "beat": "counter",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.75
+      },
+      {
+        "beat": "tradeoff",
+        "levels": [
+          [
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.73
       }
     ],
-    "needs_review": true,
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "needs_review",
     "reasons": [
-      "diagram meaning: beat counter-diagram scored 0.548 (none)",
-      "on-screen consistency: beat counter-diagram a scored 0.424 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat counter-diagram c scored 0.244 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat fairness c scored 0.32 (count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive)"
+      "quiz: spec validation rejected it: fill: unknown slot 'allowed' in \"A limiter allows {allowed} requests per {window} s per address. What happens on call {="
+    ],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "Why does a rate limiter keep its request counter in a shared store like Redis?",
+        "beat": "hook",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.02,
+            "C": 0.01,
+            "D": 0.96
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Counters get shared between them, and the numbers grow."
+      },
+      {
+        "stem": "A client keeps sending too fast and ignores refusals. With exponential backoff, what happens?",
+        "beat": "backoff",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.03,
+            "C": 0.02,
+            "D": 0.93
+          }
+        },
+        "concept_p": 0.93,
+        "problems": [],
+        "citation": "the client reduces its rate by some predetermined factor until the client's request rate reaches an acceptable equilibrium"
+      },
+      {
+        "stem": "A limiter allows {allowed} requests per {window} s per address. What happens on call {=allowed+1|int}?",
+        "beat": "counter",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.01,
+            "C": 0.95,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "If the counter goes over 10, the call is refused as too many requests per second."
+      },
+      {
+        "stem": "Why use exponential backoff rather than a fixed rate limit for clients?",
+        "beat": "predict",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.03,
+            "C": 0.85,
+            "D": 0.07
+          }
+        },
+        "concept_p": 0.85,
+        "problems": [],
+        "citation": "A benefit of utilising an exponential backoff algorithm over a fixed rate limit is that rate limits through exponential backoff can be achieved dynamically without providing any prior information to the client."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "A limiter allows {allowed} requests per {window} second per address. On the {=allowed+1} call in the window, what happens?",
+            "beat": "counter",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 122 chars; max 110: cut the setup, keep the question"
+            ]
+          },
+          {
+            "stem": "A new payment API needs to throttle tenants without warning them of limits in advance. Why is exponential backoff preferred?",
+            "beat": "backoff",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": false,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 124 chars; max 110: cut the setup, keep the question",
+              "beat \"backoff\" is already checked by another question: each question must check a different beat (this video has 7)"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 2,
+        "failed": []
+      }
     ]
   },
-  "rights_paraphrased": [
-    "fairness",
-    "why"
-  ],
   "geometry": {
     "beats": 1,
     "clips": {
@@ -564,71 +1107,63 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1245,
+    "characters": 935,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "5af230b4684b22a0c387e462165e606ef557e022046d385392cfcf516e1665ef",
-        "chars": 123,
-        "seconds_est": 8.9,
+        "key": "d146fd9123f3034ec60dcc3cfc78ff84e9b479e250689acd561c44eb15d8f18a",
+        "chars": 125,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "why",
-        "key": "4d71ed5f6444c4e7f9e4c22f175b57d2c0224d273db07ffb3400dc48effc9850",
-        "chars": 238,
-        "seconds_est": 15.6,
+        "beat": "problem",
+        "key": "72472d55b64aaa52e1c518de30a96f5e0db58dbba8fba18cc0d19463b9419253",
+        "chars": 129,
+        "seconds_est": 7.4,
         "audio": null,
         "cached": false
       },
       {
         "beat": "math",
-        "key": "3489cdcd7bd8c44b0a773ab8870398083a6ce4cc00e9a342f31d978ce726defd",
-        "chars": 163,
-        "seconds_est": 11.5,
+        "key": "3a23df992ffe830529588348a96819c48d021b99f1e512e9a57fd32dd87dd610",
+        "chars": 123,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "counter-diagram",
-        "key": "e1cdf83db644b02c9c2b4724832c713aac5ad4d2736386fbba3431722b53604f",
-        "chars": 165,
-        "seconds_est": 12.6,
+        "beat": "counter",
+        "key": "38d47567333f1e1f0994de4fdbac9f679d9579369592c022f383c84005ef73e6",
+        "chars": 140,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       },
       {
         "beat": "predict",
-        "key": "8e49083434670ca8a8490b6b5761338a4c6c02f1348962e4a088a0132a9d2d68",
-        "chars": 105,
-        "seconds_est": 6.7,
+        "key": "32f8d6a7c648b1698ea32a633723ce7554de56704d5639620e2183d51a5a0cee",
+        "chars": 122,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
         "beat": "backoff",
-        "key": "5ed14680eddc5fb121b7b4b7b3d903599fe97766cfb2faea952f8900c1379b02",
-        "chars": 129,
-        "seconds_est": 8.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "fairness",
-        "key": "34f4726ae8d9a1ea7f5bf353ca0fa607c9f2792c2f2062b024be60e0000b3e01",
-        "chars": 156,
-        "seconds_est": 10.0,
+        "key": "1730a334da1fa59eb95e76ffdfe30f7b690216f96de9f57b4eb19d3214a33bcb",
+        "chars": 164,
+        "seconds_est": 9.6,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "736f6fe3bc8d1b6ec6c2eeaa07272c3bc2344fae0475650126afd7a9ac6fe680",
-        "chars": 166,
-        "seconds_est": 10.0,
+        "key": "48acb14d54530fe8f0b1243d638e4f5ba4d5ebb1ee2c0fdd1543ccf0ba2967ce",
+        "chars": 132,
+        "seconds_est": 7.8,
         "audio": null,
         "cached": false
       }
@@ -638,18 +1173,14 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/rate-limiting.mp4",
-    "video_seconds": 89.8,
-    "wall_seconds": 376.0,
-    "cpu_seconds": 115.8,
-    "cpu_per_video_minute": 77.4,
-    "bytes": 2975702
+    "video_seconds": 65.1,
+    "wall_seconds": 381.3,
+    "cpu_seconds": 87.8,
+    "cpu_per_video_minute": 80.9,
+    "bytes": 2230081
   },
   "status": "needs_review",
   "status_reasons": [
-    "diagram repair reverted: the redrawn spec failed validation/QA",
-    "diagram meaning: beat counter-diagram scored 0.548 (none): Each address gets a key. The server runs INCR on that key and sets an expiry of ",
-    "on-screen consistency: beat counter-diagram a scored 0.424: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
-    "on-screen consistency: beat counter-diagram c scored 0.244: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
-    "on-screen consistency: beat fairness c scored 0.32: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive"
+    "quiz: spec validation rejected it: fill: unknown slot 'allowed' in \"A limiter allows {allowed} requests per {window} s per address. What happens on call {="
   ]
 }

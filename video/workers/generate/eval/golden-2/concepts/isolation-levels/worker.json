@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 296.0,
+ "log": {
+  "concept": "isolation-levels",
+  "status": "needs_review",
+  "cost_usd": 0.011104,
+  "seconds": 295.5,
+  "manifest": "examples/generated/isolation-levels/manifest.json",
+  "error": null
+ }
+}

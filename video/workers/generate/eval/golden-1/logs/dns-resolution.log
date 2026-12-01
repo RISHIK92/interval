@@ -1,0 +1,31 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=7601 out=40 cost_usd=0.00015202
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1690 out=2 cost_usd=3.38e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3745 out=13 cost_usd=7.49e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13755 out=2583 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16442 out=2629 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16447 out=2629 cost_usd=0.0
+[validate/qa] round 2: 6 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16710 out=2633 cost_usd=0.0
+[validate/qa] round 3: 8 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4027 out=13 cost_usd=8.054e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=120 out=129 cost_usd=0.00525
+ai: call stage=claims-search model=perplexity/sonar in=116 out=108 cost_usd=0.00522
+ai: call stage=claims-search model=perplexity/sonar in=116 out=130 cost_usd=0.00525
+[claims] rewriting/cutting 4 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=16721 out=2661 cost_usd=0.0
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=187 out=1 cost_usd=3.74e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=14823 out=50 cost_usd=0.00029646
+[rights] paraphrasing cache, reverse
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=16576 out=2652 cost_usd=0.0
+[diagram] repairing walk, prefetch
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=17042 out=2640 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16889 out=2639 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4027 out=13 cost_usd=8.054e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=187 out=1 cost_usd=3.74e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=14734 out=50 cost_usd=0.00029468
+{"concept": "dns-resolution", "status": "needs_review", "cost_usd": 0.016742, "seconds": 245.7, "manifest": "examples/generated/dns-resolution/manifest.json", "error": null}

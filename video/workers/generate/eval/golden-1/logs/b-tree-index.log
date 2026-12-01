@@ -1,9 +1,23 @@
-ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=7040 out=804 cost_usd=0.0
-ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1833 out=84 cost_usd=0.0
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=6434 out=40 cost_usd=0.00012868
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1681 out=2 cost_usd=3.362e-05
 [plan] decisions:perplexity/pplx-decider-v1.2
-ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3263 out=345 cost_usd=0.0
-[draft] azure:
-ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12493 out=2377 cost_usd=0.0
-[validate/qa] round 0: 19 issues
-ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15457 out=2424 cost_usd=0.0
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3264 out=12 cost_usd=6.528e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12803 out=1849 cost_usd=0.0
+[validate/qa] round 0: 10 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14993 out=1857 cost_usd=0.0
 [validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14791 out=1870 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3686 out=14 cost_usd=7.372e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=113 out=138 cost_usd=0.00525
+ai: call stage=claims-search model=perplexity/sonar in=108 out=104 cost_usd=0.00521
+ai: call stage=claims-search model=perplexity/sonar in=108 out=105 cost_usd=0.00521
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3921 out=14 cost_usd=7.842e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=186 out=1 cost_usd=3.72e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=8899 out=40 cost_usd=0.00017798
+[diagram] repairing walk
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14972 out=2105 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14992 out=2105 cost_usd=0.0
+{"concept": "b-tree-index", "status": "needs_review", "cost_usd": 0.016232, "seconds": 173.4, "manifest": "examples/generated/b-tree-index/manifest.json", "error": null}

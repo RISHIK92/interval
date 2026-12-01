@@ -1,0 +1,730 @@
+{
+  "concept": "distributed-tracing",
+  "title": "Distributed tracing",
+  "spec": "examples/generated/distributed-tracing/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "OpenTelemetry"
+        ],
+        "probabilities": {
+          "OpenTelemetry": 0.949
+        }
+      }
+    ],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.994,
+      "gaming": 0.802,
+      "fintech": 0.995,
+      "social": 0.995,
+      "media": 0.955
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [
+      {
+        "slug": "observability",
+        "name": "Observability",
+        "p": 0.362
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.005,
+      "BackoffJitter": 0.027,
+      "HashRing": 0.007,
+      "LatencyDistribution": 0.082,
+      "QueueingCurve": 0.006,
+      "QuorumOverlap": 0.003,
+      "none": 0.869
+    },
+    "questions": 10,
+    "cost_usd": 3.002e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 5,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 5,
+        "raw_passages": 11,
+        "candidates": 11,
+        "kept": 0,
+        "dropped": 11
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 19,
+        "candidates": 17,
+        "kept": 0,
+        "dropped": 17
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 3,
+        "dropped": 1
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 5,
+        "dropped": 35,
+        "cost_usd": 0.00011534
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 3,
+        "dropped": 1,
+        "cost_usd": 9.98e-06
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "trace context",
+      "trace propagation",
+      "trace ID",
+      "traceparent",
+      "Jaeger",
+      "Zipkin"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Tracing_%28software%29",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dynatrace",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JobRunr",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Jerry_Zipkin",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Distributed_Denial_of_Service",
+        "passages": 7
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Drawing_graphics",
+        "passages": 12
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.124,
+      "missing": "tradeoff",
+      "cost_usd": 1.128e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00545,
+      "citations": [
+        "https://clickhouse.com/resources/engineering/what-is-distributed-tracing",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
+        "https://www.w3.org/TR/trace-context/",
+        "https://last9.io/blog/distributed-tracing-with-opentelemetry/",
+        "https://icpe2026.spec.org/preprint/Benchmarking_the_Overhead_of_Distributed_Tracing_Agents_2.pdf",
+        "https://uptimerobot.com/knowledge-hub/observability/distributed-tracing-guide/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
+        "https://www.diva-portal.org/smash/get/diva2:1867119/FULLTEXT01.pdf",
+        "https://sreschool.com/blog/distributed-tracing/",
+        "https://dev.to/wantsvibes/distributed-tracing-at-scale-context-propagation-sampling-and-cardinality-5hd3",
+        "https://www.stackbook.io/patterns/distributed-tracing",
+        "https://www.w3.org/TR/trace-context-2/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/observability/resources/how-to-operationalize-distributed-tracing-for-your-microservices-environment.html&_bt=519290978105&_bg=122224929296&p=3",
+        "https://signoz.io/blog/opentelemetry-tracing/",
+        "https://dl.acm.org/doi/abs/10.1145/3680256.3721316"
+      ],
+      "urls_cited_not_returned": [
+        "https://last9.io/blog/distributed-tracing-with-opentelemetry/",
+        "https://icpe2026.spec.org/preprint/Benchmarking_the_Overhead_of_Distributed_Tracing_Agents_2.pdf",
+        "https://uptimerobot.com/knowledge-hub/observability/distributed-tracing-guide/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
+        "https://www.diva-portal.org/smash/get/diva2:1867119/FULLTEXT01.pdf",
+        "https://sreschool.com/blog/distributed-tracing/",
+        "https://dev.to/wantsvibes/distributed-tracing-at-scale-context-propagation-sampling-and-cardinality-5hd3",
+        "https://www.stackbook.io/patterns/distributed-tracing"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+        "license": "CC BY 4.0 (OpenTelemetry docs)",
+        "passages": 5
+      },
+      {
+        "layer": "search",
+        "url": "https://www.w3.org/TR/trace-context/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://clickhouse.com/resources/engineering/what-is-distributed-tracing",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 8,
+    "dropped_passages": 36,
+    "cost_usd": 0.005587,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
+    "predict": {
+      "beat": "predict-overhead",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.97,
+      "probabilities": {
+        "A": 0.01,
+        "B": 0.97,
+        "C": 0.02
+      }
+    },
+    "rights": {
+      "hook": 0.15,
+      "spans": 0.55,
+      "the-math": 0.05,
+      "propagation": 0.5,
+      "predict-overhead": 0.1,
+      "overhead": 0.6,
+      "span-kinds": 0.05,
+      "sampling": 0.45,
+      "recap": 0.1
+    },
+    "verbatim": {},
+    "diagrams": {
+      "propagation": {
+        "score": 0.75,
+        "problem": "none",
+        "problem_p": 0.7,
+        "claim": "Context propagation is the core concept. Each service makes its span, then passes the span context in headers to the next service. That is how spans are linked end to end."
+      },
+      "sampling": {
+        "score": 0.7,
+        "problem": "none",
+        "problem_p": 0.65,
+        "claim": "Sampling is the primary way to control that cost: keep 12 of the 18 spans. And do not blindly sample every incoming trace, which can inflate overhead and cost."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.95
+      },
+      "spans": {
+        "issues": [],
+        "a": 0.95
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.9
+      },
+      "propagation": {
+        "issues": [],
+        "a": 0.95,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "overhead": {
+        "issues": [],
+        "a": 0.95
+      },
+      "sampling": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.95
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "In distributed tracing, what is the primary mechanism that links spans from different services into one trace?",
+        "beat": "propagation",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.03,
+            "C": 0.85,
+            "D": 0.1
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Context Propagation is the core concept that enables Distributed Tracing. With Context Propagation, Spans can be correlated with each other and assembled into a trace, regardless of where Spans are generated."
+      },
+      {
+        "stem": "What is a trace in distributed tracing?",
+        "beat": "spans",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.03,
+            "C": 0.1,
+            "D": 0.85
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "One way to think of Traces is that they\u2019re a collection of structured logs with context, correlation, hierarchy, and more baked in. However, these \u201cstructured logs\u201d can come from different processes, services, VMs, data centers, and so on."
+      },
+      {
+        "stem": "Eagerly marking every incoming trace as sampled can inflate overhead. What guards against this?",
+        "beat": "sampling",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.9,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.9,
+            "C": 0.02,
+            "D": 0.03
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "do not blindly sample every incoming trace, which can inflate overhead and cost."
+      },
+      {
+        "stem": "Where does most of distributed tracing's overhead come from?",
+        "beat": "overhead",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.03,
+            "B": 0.02,
+            "C": 0.02,
+            "D": 0.93
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "the main overhead comes from in-process span creation, header propagation, and export"
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "In a system with {pathHops} services, each generating {spansPerService} spans per request, what is the total number of spans in one trace?",
+            "beat": "the-math",
+            "correct": 0,
+            "checks": {
+              "shape": false,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "options must be distinct",
+              "stem is 138 chars; max 110: cut the setup, keep the question"
+            ]
+          },
+          {
+            "stem": "A service receives every incoming trace with the sampled flag set and continues sampling them. What risk does this pose?",
+            "beat": "sampling",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 120 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 1,
+        "failed": [
+          {
+            "stem": "With {pathHops} services each making {spansPerService} spans, how many spans are in one trace?",
+            "beat": "the-math",
+            "correct": 2,
+            "checks": {
+              "shape": false,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "options must be distinct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
+  "models": {
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-search": "perplexity/sonar",
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5767,
+        "tokens_out": 40,
+        "cost_usd": 0.000115
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 564,
+        "tokens_out": 2,
+        "cost_usd": 1.1e-05
+      },
+      "sources-search": {
+        "calls": 1,
+        "tokens_in": 103,
+        "tokens_out": 343,
+        "cost_usd": 0.00545
+      },
+      "sources-gate-search": {
+        "calls": 1,
+        "tokens_in": 499,
+        "tokens_out": 4,
+        "cost_usd": 1e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 1501,
+        "tokens_out": 10,
+        "cost_usd": 3e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 11482,
+        "tokens_out": 3129,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 29444,
+        "tokens_out": 6455,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 8355,
+        "tokens_out": 990,
+        "cost_usd": 0.0
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 14921,
+        "tokens_out": 3296,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 25201,
+        "tokens_out": 4226,
+        "cost_usd": 0.0
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 14947,
+        "tokens_out": 3323,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 3,
+        "tokens_in": 4976,
+        "tokens_out": 1000,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 1565,
+        "tokens_out": 312,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.005616
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 594,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "azure-emulated:azure:",
+    "claims": 14,
+    "mean_score": 0.896,
+    "min_score": 0.85,
+    "overall_accuracy": 1.0,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1201,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/distributed-tracing/distributed-tracing.mp4",
+    "video_seconds": 81.3,
+    "wall_seconds": 157.5,
+    "cpu_seconds": 102.2,
+    "cpu_per_video_minute": 75.4,
+    "bytes": 2799647
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 10,
+    "search_and_critic": "skipped"
+  },
+  "rights_paraphrased": [
+    "span-kinds"
+  ],
+  "video_seconds": 81.3
+}

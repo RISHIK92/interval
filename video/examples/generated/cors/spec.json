@@ -10,93 +10,93 @@
       "default": "your app"
     },
     {
-      "id": "server",
+      "id": "browser",
       "kind": "tech",
-      "default": "api server",
+      "default": "browser",
       "options": [
-        "nginx",
+        "chrome",
+        "firefox",
+        "safari",
+        "edge"
+      ]
+    },
+    {
+      "id": "framework",
+      "kind": "tech",
+      "default": "server",
+      "options": [
         "express",
-        "envoy",
-        "haproxy",
+        "nginx",
+        "fastapi",
         "django",
-        "rails"
+        "gin"
       ]
     }
   ],
   "vars": {
-    "requests": 40,
-    "simple": 24,
-    "preflight": 16,
-    "blocked": 10,
-    "allowed": 30,
-    "wildcard": 0,
-    "httpsPort": 443,
-    "devPort": 3000
+    "apiCalls": 1200,
+    "preflights": 1,
+    "simpleAllowed": 1
   },
   "derived": {
-    "sent": "simple+preflight",
-    "refused": "sent-allowed",
-    "pctAllowed": "allowed/sent",
-    "pctBlocked": "blocked/sent",
-    "maybe": "simple"
+    "extra": "apiCalls*preflights",
+    "total": "apiCalls+extra",
+    "share": "extra/total"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Embeddable widget",
+      "label": "Web app talking to an API",
       "vars": {},
       "words": {
-        "page": "dashboard",
-        "api": "widget API"
+        "site": "dashboard.example"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Storefront calling payments",
+      "label": "Storefront to payment API",
       "vars": {
-        "requests": 60,
-        "simple": 36,
-        "preflight": 24,
-        "blocked": 15,
-        "allowed": 45
+        "apiCalls": 2400
       },
       "words": {
-        "page": "storefront",
-        "api": "payments API"
+        "site": "shop.example"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Bank app to account API",
+      "vars": {
+        "apiCalls": 900,
+        "preflights": 2
+      },
+      "words": {
+        "site": "bank.example"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Feed calling media service",
+      "label": "Feed app to media API",
       "vars": {
-        "requests": 50,
-        "simple": 30,
-        "preflight": 20,
-        "blocked": 12,
-        "allowed": 38
+        "apiCalls": 3000
       },
       "words": {
-        "page": "feed",
-        "api": "media API"
+        "site": "feed.example"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Player calling stream API",
+      "label": "Player to streaming API",
       "vars": {
-        "requests": 70,
-        "simple": 42,
-        "preflight": 28,
-        "blocked": 20,
-        "allowed": 50
+        "apiCalls": 5000,
+        "preflights": 1
       },
       "words": {
-        "page": "player",
-        "api": "stream API"
+        "site": "player.example"
       }
     }
   ],
@@ -106,284 +106,83 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "A blocked request"
+        "title": "Blocked by the browser"
       },
-      "narration": "Your {w:page} on one origin calls the {w:api} on another. The request goes out and comes back, yet the browser refuses to read the response.",
+      "narration": "{project} loads from {w:site}, then calls an API on another origin. The request goes out, the data comes back, and the browser still refuses to hand it to your script.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Request sent.",
+            "text": "Same code, other origin.",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "Response refused.",
-            "at": 5,
-            "size": "xl",
+            "text": "Browser blocks the reading.",
+            "at": 7,
+            "size": "l",
             "color": "data"
-          },
-          {
-            "text": "by the browser",
-            "at": 8,
-            "size": "m",
-            "color": "muted"
           }
         ],
-        "circle": 5
+        "circle": 0
       },
-      "describe": "Hook: a cross-origin request completes but the browser blocks the response."
+      "describe": "Hook: a page calls an API on another origin and the browser blocks the response."
     },
     {
       "id": "same-origin",
       "priority": 1,
       "teaches": "http-request-lifecycle",
-      "recap": "A request travels from browser to server and back as an HTTP message with a method, headers and a status.",
+      "recap": "An HTTP request leaves the browser, reaches the server, and its response comes back to the page that asked for it.",
       "header": {
         "tag": "02 \u00b7 the rule",
         "title": "Same-origin policy"
       },
-      "narration": "Browsers restrict cross-origin requests started from scripts: fetch and XMLHttpRequest follow the same-origin policy. An origin is a scheme, a domain and a port.",
+      "narration": "Browsers restrict cross-origin requests made from scripts: fetch and XMLHttpRequest follow the same-origin policy. An origin is a scheme, a domain and a port, so a different domain or port counts as another origin.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Scheme",
-            "body": "http or https",
+            "title": "Origin",
+            "body": "Scheme, domain and port together.",
             "color": "data",
-            "at": 2
+            "at": 6
           },
           {
-            "title": "Domain",
-            "body": "example.com",
-            "color": "data",
-            "at": 8
+            "title": "Same-origin policy",
+            "body": "Scripts may only read their own origin.",
+            "color": "ink",
+            "at": 16
           },
           {
-            "title": "Port",
-            "body": "{=devPort|int} or {=httpsPort|int}",
-            "color": "data",
-            "at": 14
-          }
-        ],
-        "footer": [
-          {
-            "text": "Same-origin policy: scripts read only their own origin",
-            "at": 18,
-            "size": "m",
-            "color": "muted"
+            "title": "CORS",
+            "body": "HTTP headers that let a server opt in.",
+            "color": "go",
+            "at": 27
           }
         ]
       },
-      "describe": "The three parts of an origin that the same-origin policy compares."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "How many are refused"
-      },
-      "narration": "Say the {w:page} sends {=sent|int} cross-origin requests and the server allows {=allowed|int}. That leaves {=refused|int} blocked: about {=pctBlocked|pct} of them.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=sent|int} requests sent",
-            "at": 3,
-            "size": "l"
-          },
-          {
-            "text": "\u2212 {=allowed|int} allowed",
-            "at": 7,
-            "size": "l"
-          },
-          {
-            "text": "= {=refused|int} blocked",
-            "at": 10,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=pctBlocked|pct} of the total",
-            "at": 13,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "callout": {
-          "text": "blocked means unread by the script",
-          "at": 16,
-          "color": "family"
-        }
-      },
-      "describe": "Subtracting allowed responses from sent requests gives the blocked count."
-    },
-    {
-      "id": "acao",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the mechanism",
-        "title": "One allow-origin header"
-      },
-      "narration": "The server opts a response in with an Access-Control-Allow-Origin header naming the page's origin. That header is set by the {w:api} server, not the page's own server.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Access-Control-Allow-Origin opens the response",
-          "shapes": [
-            {
-              "id": "browser",
-              "kind": "client",
-              "label": "browser",
-              "at": {
-                "col": 1,
-                "row": 2
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
-              }
-            },
-            {
-              "id": "page",
-              "kind": "service",
-              "label": "the page",
-              "at": {
-                "col": 7,
-                "row": 2
-              },
-              "size": {
-                "cols": 4,
-                "rows": 2
-              }
-            },
-            {
-              "id": "api",
-              "kind": "service",
-              "label": "the API",
-              "at": {
-                "col": 7,
-                "row": 11
-              },
-              "size": {
-                "cols": 9,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "browser",
-              "to": "page",
-              "label": "serves page"
-            },
-            {
-              "from": "page",
-              "to": "api",
-              "label": "fetch"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "browser",
-              "page",
-              "browser->page"
-            ],
-            "describe": "The browser loads the page from its own origin."
-          },
-          {
-            "at": 6,
-            "show": [
-              "api",
-              "page->api"
-            ],
-            "describe": "A script on the page calls the API on another origin."
-          },
-          {
-            "at": 13,
-            "label": [
-              {
-                "id": "api",
-                "text": "ACAO: page origin",
-                "color": "go"
-              }
-            ],
-            "highlight": [
-              "api"
-            ],
-            "describe": "The API answers with Access-Control-Allow-Origin for that origin."
-          },
-          {
-            "at": 19,
-            "describe": "Without that header the script may not read the response."
-          }
-        ]
-      },
-      "describe": "The API server grants one origin permission with one response header."
-    },
-    {
-      "id": "predict-preflight",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "A request the passages call non-simple may cause side-effects on server data. Before the reveal: must the browser preflight it?",
-      "visual": {
-        "kind": "predict",
-        "question": "A non-simple cross-origin request may cause side-effects on server data. What does the browser do first?",
-        "options": [
-          "Sends the request immediately",
-          "Sends an OPTIONS preflight request, then the request if approved",
-          "Blocks the request without asking the server"
-        ],
-        "answer": 1,
-        "explain": "Methods that can cause side-effects are preflighted: the browser solicits supported methods with OPTIONS, then sends the actual request once the server approves.",
-        "concept": "preflight"
-      },
-      "describe": "Predict that a non-simple cross-origin request is preflighted with OPTIONS."
+      "describe": "Cards defining origin, the same-origin policy, and what CORS adds."
     },
     {
       "id": "preflight",
       "priority": 1,
-      "emphasisFor": [
-        "preflight"
-      ],
-      "extra": "The preflight is a separate OPTIONS request that announces the method and headers of the request that will follow.",
       "header": {
-        "tag": "06 \u00b7 preflight",
-        "title": "Ask before sending"
+        "tag": "03 \u00b7 the mechanism",
+        "title": "The preflight"
       },
-      "narration": "The browser sends an OPTIONS preflight announcing the method and headers it will use. Only on approval does it send the actual request, and the real response must carry the allow-origin header again.",
+      "narration": "CORS is an HTTP-header mechanism. For methods that can have side-effects, the browser first sends an OPTIONS request, asking the server which methods and headers it will permit.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Preflight with method and headers, then the actual request",
+          "title": "Preflight before the real request",
           "shapes": [
             {
               "id": "page",
               "kind": "client",
-              "label": "the page",
+              "label": "{w:site}",
               "at": {
                 "col": 1,
-                "row": 1
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "opt",
-              "kind": "note",
-              "label": "OPTIONS preflight",
-              "at": {
-                "col": 9,
-                "row": 7
+                "row": 2
               },
               "size": {
                 "cols": 6,
@@ -393,13 +192,13 @@
             {
               "id": "api",
               "kind": "service",
-              "label": "the API",
+              "label": "api.example",
               "at": {
-                "col": 1,
-                "row": 12
+                "col": 14,
+                "row": 2
               },
               "size": {
-                "cols": 13,
+                "cols": 7,
                 "rows": 2
               }
             }
@@ -407,18 +206,97 @@
           "arrows": [
             {
               "from": "page",
-              "to": "opt",
-              "label": "method + headers"
+              "to": "api",
+              "label": "OPTIONS"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "page",
+              "api"
+            ],
+            "describe": "A page on one origin and an API on another."
+          },
+          {
+            "at": 12,
+            "show": [
+              "page->api"
+            ],
+            "label": [
+              {
+                "id": "api",
+                "text": "asks methods",
+                "color": "muted"
+              }
+            ],
+            "flows": [
+              {
+                "id": "pre",
+                "path": [
+                  "page",
+                  "api"
+                ],
+                "rate": "2"
+              }
+            ],
+            "describe": "The browser sends an OPTIONS preflight asking for the allowed method and headers."
+          }
+        ]
+      },
+      "describe": "The browser sends an OPTIONS preflight before a side-effecting cross-origin request.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "allow-headers",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the answer",
+        "title": "Allow-Origin"
+      },
+      "narration": "The API replies with Access-Control-Allow-Origin set to the requesting origin, plus Access-Control-Allow-Methods listing the valid methods. The external service sets that header, not the page's own server.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "The API opts in the page's origin",
+          "shapes": [
+            {
+              "id": "page",
+              "kind": "client",
+              "label": "{w:site}",
+              "at": {
+                "col": 1,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
             },
             {
-              "from": "opt",
-              "to": "api",
-              "label": "approval"
-            },
+              "id": "api",
+              "kind": "service",
+              "label": "api.example",
+              "at": {
+                "col": 14,
+                "row": 2
+              },
+              "size": {
+                "cols": 7,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
             {
               "from": "page",
               "to": "api",
-              "label": "actual request"
+              "label": "GET"
             }
           ]
         },
@@ -428,150 +306,211 @@
             "show": [
               "page",
               "api",
-              "opt"
-            ],
-            "describe": "The page script wants to send a cross-origin request to the API."
-          },
-          {
-            "at": 4,
-            "show": [
-              "page->opt",
-              "opt->api"
-            ],
-            "flows": [
-              {
-                "id": "pre",
-                "path": [
-                  "page",
-                  "opt",
-                  "api"
-                ],
-                "rate": "1.5"
-              }
-            ],
-            "highlight": [
-              "api"
-            ],
-            "describe": "The browser sends an OPTIONS preflight announcing the method and headers it will use."
-          },
-          {
-            "at": 23,
-            "stop": [
-              "pre"
-            ],
-            "show": [
               "page->api"
             ],
-            "flows": [
-              {
-                "id": "real",
-                "path": [
-                  "page",
-                  "api"
-                ],
-                "rate": "3"
-              }
-            ],
             "label": [
               {
                 "id": "api",
-                "text": "approved: real request",
-                "color": "data"
-              }
-            ],
-            "highlight": [
-              "page"
-            ],
-            "describe": "Only on approval does the browser send the actual request."
-          },
-          {
-            "at": 31,
-            "label": [
-              {
-                "id": "api",
-                "text": "response: ACAO again",
+                "text": "ACAO: {w:site}",
                 "color": "go"
               }
             ],
+            "describe": "The API answers with Access-Control-Allow-Origin for that origin."
+          },
+          {
+            "at": 12,
             "state": [
               {
                 "id": "api",
                 "state": "ok"
               }
             ],
-            "describe": "The real response must carry the allow-origin header again."
+            "label": [
+              {
+                "id": "api",
+                "text": "methods OK",
+                "color": "go"
+              }
+            ],
+            "describe": "Access-Control-Allow-Methods confirms POST and GET are valid."
           }
         ]
       },
-      "describe": "The browser preflights with OPTIONS, then sends the actual request on approval, and the real response carries ACAO again.",
+      "describe": "The API returns Allow-Origin and Allow-Methods so the browser permits the read.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "wildcard",
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now predict. The preflight succeeds. Does the browser skip the CORS headers on the actual response that follows?",
+      "visual": {
+        "kind": "predict",
+        "question": "The preflight passed. What happens on the real request?",
+        "options": [
+          "Nothing more is needed",
+          "The server must send Access-Control-Allow-Origin again",
+          "The browser drops the earlier preflight"
+        ],
+        "answer": 1,
+        "explain": "A non-simple request with a successful preflight is then handled like a simple request, and the server still sends Allow-Origin on the real response.",
+        "concept": "preflight"
+      },
+      "describe": "Predict whether Allow-Origin is needed again after a successful preflight.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "the-math",
+      "priority": 3,
+      "header": {
+        "tag": "06 \u00b7 the cost",
+        "title": "Extra round trips"
+      },
+      "narration": "Each preflighted call is two requests. With {=apiCalls|k} API calls and {=preflights|int} preflight each, that is {=extra|k} extra requests, about {=share|pct} more traffic.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=apiCalls|k} API calls",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 {=preflights|int} preflight",
+            "at": 7,
+            "size": "l"
+          },
+          {
+            "text": "= {=extra|k} extra requests",
+            "at": 11,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "of {=total|k} total",
+            "at": 17,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "about {=share|pct} more traffic",
+          "at": 19,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: preflights add extra round trips to the call count.",
+      "levels": [
+        "deep"
+      ]
+    },
+    {
+      "id": "simple-requests",
       "priority": 2,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 the choice",
-        "title": "Wildcard, one origin, credentials"
+        "tag": "07 \u00b7 no preflight",
+        "title": "Form-like requests"
       },
-      "narration": "A server can restrict access to one requesting origin, or answer with a wildcard that lets any domain read it. Some responses need credentials such as cookies, and the server says whether those are sent.",
+      "narration": "Some requests look like a form submission, which HTML forms could already send anywhere. Those are not preflighted, but the server still opts in with Access-Control-Allow-Origin before the script may read the response.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "One origin",
-            "body": "Access-Control-Allow-Origin names one origin.",
-            "color": "go",
-            "at": 2
-          },
-          {
-            "title": "Wildcard",
-            "body": "Access-Control-Allow-Origin with a star lets any site read it.",
+            "title": "Simple request",
+            "body": "Looks like a form. No preflight.",
             "color": "data",
-            "at": 10
+            "at": 9
           },
           {
-            "title": "Credentials",
-            "body": "Cookies and HTTP authentication are opt-in.",
-            "color": "control",
-            "at": 22
+            "title": "Still opt-in",
+            "body": "Allow-Origin still needed to read it.",
+            "color": "go",
+            "at": 20
           }
         ]
       },
-      "describe": "Listing one origin, using a wildcard, and deciding about credentials."
+      "describe": "Simple requests skip the preflight but still need Allow-Origin to be readable."
+    },
+    {
+      "id": "other-sources",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 wider",
+        "title": "Relaxing the policy"
+      },
+      "narration": "CORS safely bypasses the same-origin policy for Ajax requests. A server can list specific origins, or use a wildcard to allow any site, and browsers enforce the header result.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "List origins",
+            "body": "Explicitly name who may read.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Wildcard",
+            "body": "Any site may request it.",
+            "color": "control",
+            "at": 10
+          },
+          {
+            "title": "Result",
+            "body": "Browsers allow or block by header.",
+            "color": "go",
+            "at": 17
+          }
+        ]
+      },
+      "describe": "Servers can name origins or use a wildcard; browsers enforce the outcome."
     },
     {
       "id": "recap",
-      "priority": 2,
+      "priority": 1,
       "header": {
         "tag": "recap",
         "title": "CORS"
       },
-      "narration": "Recap: scripts follow the same-origin policy. The server opts in with Access-Control-Allow-Origin. Non-simple requests get an OPTIONS preflight first.",
+      "narration": "Recap: scripts follow the same-origin policy. CORS is an HTTP-header mechanism: the API sets Access-Control-Allow-Origin, side-effecting methods get a preflight, and the header is needed again on the real response.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Scripts obey the same-origin policy",
-            "at": 2
+            "text": "Scripts follow the same-origin policy",
+            "at": 3
           },
           {
-            "text": "Server opts in with ACAO",
-            "at": 6
+            "text": "The API opts in with Allow-Origin",
+            "at": 11
           },
           {
-            "text": "Non-simple requests preflight with OPTIONS",
-            "at": 12
+            "text": "Side-effecting methods get a preflight",
+            "at": 19
+          },
+          {
+            "text": "Allow-Origin again on the real response",
+            "at": 29
           }
         ]
       },
-      "describe": "Three takeaways about CORS."
+      "describe": "Four takeaways on how CORS works."
     }
   ],
   "sources": [
@@ -598,6 +537,60 @@
     {
       "title": "Stack Exchange: How does the 'Access-Control-Allow-Origin' header work?",
       "url": "https://stackoverflow.com/a/10636765"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A script on store.example fetches data from api.example. Which pair counts as a different origin?",
+      "options": [
+        "Different query parameters",
+        "Different domain or port",
+        "Different file path only",
+        "Different cookie values"
+      ],
+      "correct": 1,
+      "explain": "An origin is scheme + domain + port, so a different domain or port is a cross-origin request.",
+      "beat": "same-origin",
+      "citation": "An origin is a scheme, a domain and a port, so a different domain or port counts as another origin."
+    },
+    {
+      "stem": "Why does the browser send an OPTIONS request before a cross-origin DELETE?",
+      "options": [
+        "To cache the response body first",
+        "To compress the payload headers",
+        "To ask which methods the server permits",
+        "To authenticate the user's session"
+      ],
+      "correct": 2,
+      "explain": "Side-effecting methods trigger a preflight: OPTIONS asks the server which methods and headers it will allow.",
+      "beat": "preflight",
+      "citation": "For methods that can have side-effects, the browser first sends an OPTIONS request, asking the server which methods and headers it will permit."
+    },
+    {
+      "stem": "A preflight to api.example succeeds. What must the actual response still include?",
+      "options": [
+        "An Origin header naming the server",
+        "Access-Control-Allow-Origin for the origin",
+        "A wildcard Allow-Methods listing",
+        "A fresh OPTIONS request for the method"
+      ],
+      "correct": 1,
+      "explain": "A successful preflight does not exempt the real response; the server must still return Access-Control-Allow-Origin so the script may read it.",
+      "beat": "allow-headers",
+      "citation": "a non-simple request whose preflight is successful is treated the same as a simple request (i.e., the server must still send Access-Control-Allow-Origin again for the actual response)."
+    },
+    {
+      "stem": "A page on shop.example embeds a cross-origin image tag. Which access result applies?",
+      "options": [
+        "Allowed without any CORS headers",
+        "Refused by the same-origin policy",
+        "Blocked until a preflight is sent",
+        "Needs an Allow-Origin response header"
+      ],
+      "correct": 0,
+      "explain": "CORS governs script-initiated requests like fetch and Ajax; plain embeds such as images and stylesheets are freely allowed cross-origin.",
+      "beat": "other-sources",
+      "citation": "A web page may freely embed cross-origin images, stylesheets, scripts, iframes, and videos. Certain \"cross-domain\" HTTP requests, notably Ajax requests, are forbidden by default by the same-origin security policy."
     }
   ]
 }

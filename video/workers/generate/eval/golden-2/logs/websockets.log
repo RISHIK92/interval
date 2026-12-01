@@ -1,0 +1,18 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=7913 out=40 cost_usd=0.00015826
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1685 out=2 cost_usd=3.37e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=5360 out=31 cost_usd=0.0001072
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13769 out=2144 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16043 out=2160 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15979 out=2144 cost_usd=0.0
+[validate/qa] round 2: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16094 out=2171 cost_usd=0.0
+[validate/qa] round 3: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16013 out=1485 cost_usd=0.0
+[validate/qa] round 4: 10 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15617 out=1452 cost_usd=0.0
+[validate/qa] round 5: 2 issues
+{"concept": "websockets", "status": "failed", "cost_usd": 0.000299, "seconds": 113.0, "manifest": "examples/generated/websockets/manifest.json", "error": "spec still invalid after repair budget"}

@@ -21,8 +21,8 @@
         "sources": 4,
         "raw_passages": 23,
         "candidates": 23,
-        "kept": 13,
-        "dropped": 10
+        "kept": 9,
+        "dropped": 14
       },
       "system-design-primer": {
         "sources": 0,
@@ -35,8 +35,8 @@
         "sources": 2,
         "raw_passages": 23,
         "candidates": 5,
-        "kept": 4,
-        "dropped": 1
+        "kept": 2,
+        "dropped": 3
       },
       "rfc": {
         "sources": 0,
@@ -49,17 +49,17 @@
         "sources": 2,
         "raw_passages": 14,
         "candidates": 3,
-        "kept": 2,
-        "dropped": 1
+        "kept": 1,
+        "dropped": 2
       }
     },
     "gate": [
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 18,
-        "dropped": 22,
-        "cost_usd": 9.874e-05
+        "kept": 14,
+        "dropped": 26,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -119,11 +119,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.885,
+      "enough": 0.85,
       "missing": "tradeoff",
-      "cost_usd": 3.204e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -143,34 +143,34 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Code_injection",
         "license": "CC BY-SA 4.0",
-        "passages": 2
+        "passages": 1
       },
       {
         "layer": "mdn",
         "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 2
+        "passages": 1
       },
       {
         "layer": "mdn",
         "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 2
+        "passages": 1
       },
       {
         "layer": "stackexchange",
         "url": "https://stackoverflow.com/a/60496",
         "license": "CC BY-SA 4.0",
-        "passages": 2
+        "passages": 1
       }
     ],
-    "kept_passages": 18,
-    "dropped_passages": 22,
-    "cost_usd": 0.000131,
+    "kept_passages": 14,
+    "dropped_passages": 26,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
     "tech_candidates": 3,
     "scenarios": [
@@ -181,39 +181,43 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.985,
-      "gaming": 0.898,
-      "fintech": 0.992,
-      "social": 0.995,
-      "media": 0.906
+      "ecommerce": 0.95,
+      "gaming": 0.7,
+      "fintech": 0.95,
+      "social": 0.9,
+      "media": 0.7
     },
     "prerequisites": [
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.544
+        "p": 0.55
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.544
+        "p": 0.55
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.003,
-      "BackoffJitter": 0.002,
-      "HashRing": 0.001,
-      "LatencyDistribution": 0.0,
-      "QueueingCurve": 0.0,
-      "QuorumOverlap": 0.0,
-      "none": 0.993
+      "BTreeSplit": 0.05,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.02,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.02,
+      "none": 0.85
     },
     "questions": 10,
-    "cost_usd": 4.936e-05
+    "cost_usd": 0.0
   },
+  "normalized": [
+    "{thing} -> {w:thing}",
+    "{thing} -> {w:thing}"
+  ],
   "layout_solver": [
     {
       "round": 0,
@@ -224,13 +228,68 @@
     {
       "round": 1,
       "stage": "repair",
-      "changes": [],
-      "unsolved": [],
-      "error": "solve.ts failed: packages/core/src/personalize.ts:223:18)\n    at <anonymous> (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:238:12)\n    at Array.map (<anonymous>)\n    at fillVisual (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:236:27)\n"
+      "changes": [
+        {
+          "beat": "the-attack",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "the-attack",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "the-attack",
+          "strategy": "label",
+          "shape": "u",
+          "reason": "label of u needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "fix",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "fix",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "fix",
+          "strategy": "label",
+          "shape": "u",
+          "reason": "label of u needs 3 columns to stay readable (20px); widened from 2"
+        }
+      ],
+      "unsolved": []
     },
     {
       "round": 2,
       "stage": "repair",
+      "changes": [
+        {
+          "beat": "the-attack",
+          "strategy": "line-through-text",
+          "shape": "q",
+          "reason": "an arrow ran through text near q; moved q from col 9, row 6 to col 10, row 6"
+        },
+        {
+          "beat": "fix",
+          "strategy": "line-through-text",
+          "shape": "q",
+          "reason": "an arrow ran through text near q; moved q from col 8, row 6 to col 10, row 6"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
       "changes": [],
       "unsolved": []
     }
@@ -242,17 +301,17 @@
   },
   "qa": {
     "ok": true,
-    "frames": 702,
+    "frames": 594,
     "issues": []
   },
-  "video_seconds": 105.1,
+  "video_seconds": 103.4,
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 15,
-    "mean_score": 0.989,
-    "min_score": 0.934,
-    "overall_accuracy": 0.892,
+    "model": "azure-emulated:azure:",
+    "claims": 14,
+    "mean_score": 0.914,
+    "min_score": 0.85,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -261,256 +320,434 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "your app looks up records in its database by gluing whatever a user typed into the query string.",
-        "worked_example": false,
-        "score": 0.972
-      },
-      {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "One input field is all an attacker needs.",
-        "worked_example": false,
-        "score": 0.979
+        "claim": "Web apps can fail to validate user input, and hackers can pass SQL commands through the app for the your database to execute, so a review page can return rows nobody asked for.",
+        "context": "",
+        "score": 0.9
       },
       {
         "id": "data-vs-command#0",
         "beat": "data-vs-command",
-        "claim": "A SQL statement mixes data with commands.",
-        "worked_example": false,
-        "score": 0.996
+        "claim": "A SQL statement holds both data and commands.",
+        "context": "",
+        "score": 0.95
       },
       {
         "id": "data-vs-command#1",
         "beat": "data-vs-command",
-        "claim": "In the statement select star from person where name equals susan, the value susan is data and the rest is command.",
-        "worked_example": false,
-        "score": 0.934
+        "claim": "In select star from person where name equals susan, susan is data and the where clause is a command.",
+        "context": "A SQL statement holds both data and commands.",
+        "score": 0.9
       },
       {
-        "id": "concatenation#0",
-        "beat": "concatenation",
-        "claim": "Concatenating the name parameter into the query lets an attacker enter SQL code, and the application takes that code and runs it on the database.",
-        "worked_example": false,
-        "score": 0.987
+        "id": "data-vs-command#2",
+        "beat": "data-vs-command",
+        "claim": "SQL injection is letting attacker data become that command.",
+        "context": "In select star from person where name equals susan, susan is data and the where clause is a command.",
+        "score": 0.9
+      },
+      {
+        "id": "the-attack#0",
+        "beat": "the-attack",
+        "claim": "Here the query is built by gluing the input onto the SQL string.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "the-attack#1",
+        "beat": "the-attack",
+        "claim": "The payload becomes part of the syntax, the where clause stops filtering, and the database returns far more rows than intended.",
+        "context": "Here the query is built by gluing the input onto the SQL string.",
+        "score": 0.85
       },
       {
         "id": "impact#0",
         "beat": "impact",
-        "claim": "Depending on privileges, an attacker can read data, modify or delete it, or recover files.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "Depending on database features and privileges, a successful injection can read data, insert, update or delete it, run administration operations, or read files from the database's file system.",
+        "context": "",
+        "score": 0.95
       },
       {
-        "id": "mechanism#0",
-        "beat": "mechanism",
-        "claim": "Here the web app sends its query to the database.",
-        "worked_example": false,
-        "score": 0.994
+        "id": "second-order#0",
+        "beat": "second-order",
+        "claim": "One more twist: second-order injection.",
+        "context": "",
+        "score": 0.9
       },
       {
-        "id": "mechanism#1",
-        "beat": "mechanism",
-        "claim": "The input arrives as part of the SQL, so the database parser treats it as code, not as a value.",
-        "worked_example": false,
-        "score": 0.993
+        "id": "second-order#1",
+        "beat": "second-order",
+        "claim": "The app guards the input safely when it stores it, then another part builds a query from that stored data without the same guard.",
+        "context": "One more twist: second-order injection.",
+        "score": 0.9
       },
       {
         "id": "fix#0",
         "beat": "fix",
-        "claim": "The fix is to define the SQL structure separately and bind the values through the database driver.",
-        "worked_example": false,
-        "score": 0.996
+        "claim": "Instead, define the SQL structure separately from its values and bind the values through the database API as parameters.",
+        "context": "",
+        "score": 0.95
       },
       {
         "id": "fix#1",
         "beat": "fix",
-        "claim": "The statement is parsed first, so data stays data.",
-        "worked_example": false,
-        "score": 0.993
-      },
-      {
-        "id": "consequence#0",
-        "beat": "consequence",
-        "claim": "Separating the data from SQL means data is never read as commands, so a malicious value cannot change the query logic.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "consequence#1",
-        "beat": "consequence",
-        "claim": "Stored procedures and input validation are other mitigations.",
-        "worked_example": false,
-        "score": 1.0
-      },
-      {
-        "id": "depth#1",
-        "beat": "depth",
-        "claim": "The risk stays because legacy code still concatenates untrusted input, which is what the fix prevents.",
-        "worked_example": false,
-        "score": 0.992
+        "claim": "The statement is parsed before the parameters arrive, so data stays data.",
+        "context": "Instead, define the SQL structure separately from its values and bind the values through the database API as parameters.",
+        "score": 0.9
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: untrusted data must never become SQL syntax.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "Recap: injection happens when untrusted data joins the SQL.",
+        "context": "",
+        "score": 0.95
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "Define the structure separately and bind the values.",
-        "worked_example": false,
-        "score": 0.997
+        "claim": "The impact runs from reading data to admin operations.",
+        "context": "Recap: injection happens when untrusted data joins the SQL.",
+        "score": 0.9
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "The fix is to separate, then bind.",
+        "context": "The impact runs from reading data to admin operations.",
+        "score": 0.95
       }
     ]
   },
   "claim_grounding": {
-    "searched": 1,
-    "sources_added": [
-      "https://community.owasp.org/attacks/SQL_Injection"
-    ],
+    "searched": 2,
+    "sources_added": [],
     "log": [
       {
-        "claim": "Here the web app sends its query to the database.",
-        "cost_usd": 0.0052,
-        "supported": true,
-        "url": "https://community.owasp.org/attacks/SQL_Injection",
-        "beat": "mechanism"
+        "claim": "your app has a review page.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "hook"
+      },
+      {
+        "claim": "Someone types 1=1 into its search box, and the your database answers with rows nobody asked for.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "hook"
       }
-    ]
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00025658,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.97,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.0
+        "A": 0.02,
+        "B": 0.97,
+        "C": 0.01
       }
     },
     "rights": {
-      "hook": 0.131,
-      "data-vs-command": 0.663,
-      "concatenation": 0.729,
-      "impact": 0.357,
-      "mechanism": 0.204,
-      "predict": 0.045,
-      "fix": 0.759,
-      "consequence": 0.537,
-      "depth": 0.712,
-      "recap": 0.832
+      "hook": 0.55,
+      "data-vs-command": 0.6,
+      "concat-math": 0.1,
+      "the-attack": 0.3,
+      "predict": 0.05,
+      "impact": 0.75,
+      "second-order": 0.35,
+      "fix": 0.7,
+      "recap": 0.2
     },
     "verbatim": {},
     "diagrams": {
-      "mechanism": {
-        "score": 0.681,
+      "the-attack": {
+        "score": 0.75,
         "problem": "none",
-        "problem_p": 0.779,
-        "claim": "Here the web app sends its query to the database. The input arrives as part of the SQL, so the database parser treats it as code, not as a value."
+        "problem_p": 0.7,
+        "claim": "Here the query is built by gluing the input onto the SQL string. The payload becomes part of the syntax, the where clause stops filtering, and the database returns far more rows than intended."
       },
       "fix": {
-        "score": 0.831,
+        "score": 0.7,
         "problem": "none",
-        "problem_p": 0.879,
-        "claim": "The fix is to define the SQL structure separately and bind the values through the database driver. The statement is parsed first, so data stays data."
+        "problem_p": 0.65,
+        "claim": "Instead, define the SQL structure separately from its values and bind the values through the database API as parameters. The statement is parsed before the parameters arrive, so data stays data."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.995
+        "a": 0.85
       },
       "data-vs-command": {
         "issues": [],
-        "a": 0.99
+        "a": 0.9
       },
-      "concatenation": {
+      "concat-math": {
         "issues": [],
-        "a": 1.0
+        "a": 0.85
+      },
+      "the-attack": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "impact": {
         "issues": [],
-        "a": 0.997
+        "a": 0.9
       },
-      "mechanism": {
+      "second-order": {
         "issues": [],
-        "a": 1.0,
-        "b": 0.998,
-        "c": 0.999
+        "a": 0.9
       },
       "fix": {
         "issues": [],
-        "a": 1.0,
-        "b": 0.999,
-        "c": 0.999
-      },
-      "consequence": {
-        "issues": [],
-        "a": 1.0
-      },
-      "depth": {
-        "issues": [],
-        "a": 1.0
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
-    "spec_changes": [
-      {
-        "beat": "impact",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.797
-      },
-      {
-        "beat": "consequence",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.807
-      },
-      {
-        "beat": "depth",
-        "levels": [
-          [
-            "core",
-            "deep"
-          ],
-          [
-            "deep"
-          ]
-        ],
-        "p": 0.886
-      },
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.724
-      }
-    ],
+    "spec_changes": [],
     "needs_review": false,
     "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "In SQL, what distinguishes data from commands in the query?",
+        "beat": "data-vs-command",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.92,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.92,
+            "B": 0.02,
+            "C": 0.03,
+            "D": 0.03
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "SQL statements consist of both data used by the SQL statement and commands that control how the SQL statement is executed."
+      },
+      {
+        "stem": "If a filter condition always evaluates to true, which rows return?",
+        "beat": "predict",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.91,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.05,
+            "C": 0.91,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "If the filter condition always evaluates to true, which users' rows come back?"
+      },
+      {
+        "stem": "An app concatenates input into a SQL query. What happens to the WHERE clause?",
+        "beat": "the-attack",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.85,
+            "B": 0.03,
+            "C": 0.1,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.88,
+        "problems": [],
+        "citation": "The payload becomes part of the syntax, the where clause stops filtering"
+      },
+      {
+        "stem": "An app safely stores user input, but later uses it unsafely in a query. What is this?",
+        "beat": "second-order",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.75,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.05,
+            "C": 0.15,
+            "D": 0.75
+          }
+        },
+        "concept_p": 0.85,
+        "problems": [],
+        "citation": "Second-order SQL injection occurs when an application only guards its SQL against immediate user input, but has a less strict policy when dealing with data already stored in the system."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "In SQL, what distinguishes data from commands in a statement?",
+            "beat": "data-vs-command",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 62 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 1 is 51 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 3 is 52 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "An app concatenates user input into a SQL query. An attacker submits input that makes the WHERE clause always true. What is the result?",
+            "beat": "predict",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 135 chars; max 110: cut the setup, keep the question",
+              "option 0 is 63 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "What is the primary defense against SQL injection?",
+            "beat": "fix",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 61 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "An app safely stores user input, but later uses that stored data in a query without protection. What is this called?",
+            "beat": "second-order",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 116 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 4,
+        "passed": 4,
+        "failed": []
+      }
+    ]
   },
   "geometry": {
     "beats": 0,
@@ -521,79 +758,79 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1328,
+    "characters": 1518,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "e7c30149be0b8a79d1d71ae821a29537e508e496a24b3806034dd0c743a64c14",
-        "chars": 138,
-        "seconds_est": 9.6,
+        "key": "67f81f9edc7b7b945df3094f0d49efa7054f3846cacf83ff92c1e3313fc9c94e",
+        "chars": 176,
+        "seconds_est": 12.2,
         "audio": null,
         "cached": false
       },
       {
         "beat": "data-vs-command",
-        "key": "f91a596e0f8c5f316f006daa9e7462d2d2698cbfe3cb23da26c3cb09ba1c77d8",
-        "chars": 156,
-        "seconds_est": 10.4,
+        "key": "4497b4e026e7a8faecb3d5ec9821bfb8523d963d7cbe87825e62c02a3b06f087",
+        "chars": 206,
+        "seconds_est": 13.3,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "concatenation",
-        "key": "42d0e4988f68e1e57c7f6d1c5a6f8524066d1e16765ac08a02f8dd9f25427254",
-        "chars": 145,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "impact",
-        "key": "70a0481bf0d7e2d5247576d3c7391cec3783d7ce97999421b7e0c4d4e1b2b2df",
-        "chars": 156,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "mechanism",
-        "key": "99df9303e5e2b0b89386715857efcba8183f7bd6fd0488df9d78022b9ab14096",
-        "chars": 145,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "a4fecd0ba6229c3aca9df9cc7f8003adfa5cb58e5ad2ae090432c26f7184b15e",
-        "chars": 138,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "fix",
-        "key": "aff2727e61193d548fbe8aeb756c487f0524c395e6f13471d9655a850584fab1",
-        "chars": 149,
-        "seconds_est": 9.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "consequence",
-        "key": "cce8a92e4094f9c79ee2f7169e8e39bb415dbd0001ca3bd0df7fe8520c9c1fa4",
-        "chars": 180,
+        "beat": "concat-math",
+        "key": "c0e1463fb27c423acd82894129ded657f015b8c3bfd2ae99940f23438fb4263e",
+        "chars": 139,
         "seconds_est": 10.7,
         "audio": null,
         "cached": false
       },
       {
+        "beat": "the-attack",
+        "key": "7ca7dff66ed9a0b98316dc96264e6003bda65ce95e5c5b0f5f444c407125ea58",
+        "chars": 192,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "21868df6dfcd961f715ef0cc8263e6ff0c541adcf04f3c473b35eabfddf45304",
+        "chars": 102,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "impact",
+        "key": "48c1da1a9ae4d64a6dd728396f644b4834ff7b0a36249e3b407759bc7a3e8fa2",
+        "chars": 191,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "second-order",
+        "key": "717e8b742775d10edcae706d024716062b24217564953b5b40e4032b3e1778a1",
+        "chars": 169,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "fix",
+        "key": "79cd5c5cd3f06f69101d1e5c86c9c6866198d9ced85e0bf9bedbf7fc22ca1c52",
+        "chars": 194,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
         "beat": "recap",
-        "key": "a4ca8fa6c264c47535503907f4fed1a40b1876a7d1e28d7da1dbec82adffbcc4",
-        "chars": 121,
-        "seconds_est": 7.0,
+        "key": "00436cfc8808d0c582afc57df8ec238d5c32f3c725956384d271b4946f672895",
+        "chars": 149,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       }
@@ -603,11 +840,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/sql-injection.mp4",
-    "video_seconds": 94.1,
-    "wall_seconds": 411.0,
-    "cpu_seconds": 123.3,
-    "cpu_per_video_minute": 78.6,
-    "bytes": 3214276
+    "video_seconds": 103.4,
+    "wall_seconds": 271.0,
+    "cpu_seconds": 128.8,
+    "cpu_per_video_minute": 74.8,
+    "bytes": 3268842
   },
   "status": "ready",
   "status_reasons": []

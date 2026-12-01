@@ -1,0 +1,601 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 3,
+        "raw_passages": 36,
+        "candidates": 22,
+        "kept": 16,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 25,
+        "candidates": 15,
+        "kept": 13,
+        "dropped": 2
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 26,
+        "dropped": 14,
+        "cost_usd": 0.00010686
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "Cache-Control",
+      "ETag",
+      "ETags",
+      "If-None-Match",
+      "Last-Modified",
+      "stale-while-revalidate"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Web_cache",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "passages": 9
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.95,
+      "missing": "tradeoff",
+      "cost_usd": 3.426e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Web_cache",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 26,
+    "dropped_passages": 14,
+    "cost_usd": 0.000141,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.893,
+      "gaming": 0.194,
+      "fintech": 0.06,
+      "social": 0.857,
+      "media": 0.999
+    },
+    "prerequisites": [
+      {
+        "slug": "caching",
+        "name": "Caching",
+        "p": 0.816
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.944
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "caching",
+        "name": "Caching",
+        "p": 0.816
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.944
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.006,
+      "BackoffJitter": 0.029,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.005,
+      "QueueingCurve": 0.002,
+      "QuorumOverlap": 0.002,
+      "none": 0.952
+    },
+    "questions": 23,
+    "cost_usd": 8.882e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: video/packages/core/src/personalize.ts:16:102)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at <anonymous> (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:19:51)\n    at Array.map (<anonymous>)\n  "
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: video/packages/core/src/personalize.ts:16:102)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at <anonymous> (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:19:51)\n    at Array.map (<anonymous>)\n  "
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "lifecycle",
+          "strategy": "label",
+          "shape": "browser",
+          "reason": "label of browser needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "validate",
+          "strategy": "label",
+          "shape": "browser",
+          "reason": "label of browser needs 3 columns to stay readable (20px); widened from 2"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 408,
+    "issues": []
+  },
+  "video_seconds": 88.6,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 10,
+    "mean_score": 0.988,
+    "min_score": 0.947,
+    "overall_accuracy": 0.86,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "HTTP is designed to cache as much as possible.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Even with no Cache-Control header, responses get stored and reused if certain conditions are met.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "lifecycle#0",
+        "beat": "lifecycle",
+        "claim": "Some proxies implement caching to cut traffic out of the network, and that is controlled by HTTP headers.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "lifecycle#1",
+        "beat": "lifecycle",
+        "claim": "The cache stores the response, and whether it can answer without the origin depends on freshness.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "freshness#0",
+        "beat": "freshness",
+        "claim": "Freshness lets a response be used without re-checking the origin.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "freshness#1",
+        "beat": "freshness",
+        "claim": "Cache-Control max-age says how many seconds it is fresh.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "validate#0",
+        "beat": "validate",
+        "claim": "A stale copy is validated.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Picture the origin editing the file, so the tag it holds no longer fits the copy in the cache.",
+        "worked_example": false,
+        "score": 0.951
+      },
+      {
+        "id": "headers#0",
+        "beat": "headers",
+        "claim": "no-cache does not mean do not store: it tells caches to validate with the origin before using the copy.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "headers#1",
+        "beat": "headers",
+        "claim": "no-store is the directive that prevents storing.",
+        "worked_example": false,
+        "score": 0.947
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://developers.cloudflare.com/cache/guides/invalidate-cache/"
+    ],
+    "log": [
+      {
+        "claim": "Your your app sits behind a CDN.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "lifecycle"
+      },
+      {
+        "claim": "Suppose the origin changed the file but the cache still holds the old ETag.",
+        "cost_usd": 0.00523,
+        "supported": true,
+        "url": "https://developers.cloudflare.com/cache/guides/invalidate-cache/",
+        "beat": "predict"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00027158,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.899,
+      "lifecycle": 0.709,
+      "freshness": 0.787,
+      "cursor-of-seconds": 0.039,
+      "validate": 0.488,
+      "predict": 0.019,
+      "savings": 0.015,
+      "headers": 0.264,
+      "recap": 0.019
+    },
+    "verbatim": {},
+    "diagrams": {
+      "lifecycle": {
+        "score": 0.781,
+        "problem": "none",
+        "problem_p": 0.867,
+        "claim": "Some proxies implement caching to cut traffic out of the network, and that is controlled by HTTP headers. The cache stores the response, and whether it can answer without the origin depends on freshness."
+      },
+      "validate": {
+        "score": 0.772,
+        "problem": "none",
+        "problem_p": 0.747,
+        "claim": "A stale copy is validated. The client sends its ETag as If-None-Match, and if nothing changed the origin answers 304 Not Modified."
+      },
+      "savings": {
+        "score": 0.791,
+        "problem": "none",
+        "problem_p": 0.729,
+        "claim": "Without validation the origin sends 60 full bodies a day. With ETags it sends 4,018 short validations instead, saving -3,958 full transfers."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.964
+      },
+      "lifecycle": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.978,
+        "c": 0.998
+      },
+      "freshness": {
+        "issues": [],
+        "a": 1.0
+      },
+      "cursor-of-seconds": {
+        "issues": [],
+        "a": 0.994
+      },
+      "validate": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.996,
+        "c": 0.998
+      },
+      "savings": {
+        "issues": [],
+        "a": 0.924,
+        "b": 0.992,
+        "c": 0.953
+      },
+      "headers": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "predict"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1329,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "f2cb0e23d3d765d75590b35c71d7bf98608c8e0603d28e222fc7985c3fd857a1",
+        "chars": 144,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "lifecycle",
+        "key": "8644c8bcfb1e230969ebfc7bc042017eaf7cfeb9d46f8a6f16230839acc792f0",
+        "chars": 203,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "freshness",
+        "key": "a74171b1c923e38847937b2d6cf69ea5cff266d6eb5c66c6d5fc38d850c6da14",
+        "chars": 151,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "cursor-of-seconds",
+        "key": "a7b7b51e476cef6a92c3a191adc81b05693ca114dc6a344d91acdffce49aebdc",
+        "chars": 133,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "validate",
+        "key": "58b0bc592d554b9db2846796eeea41e15b8f2d7779331f66379233d95d9a9302",
+        "chars": 130,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "32555e4af7e59ed8af45311448afa4fd54127c8716bf5a60b39e0414fb20c6dc",
+        "chars": 133,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "savings",
+        "key": "bb384ed9b72ee556ef6234bb81005ca5fd6ef8fc35319d3cc021be2372d5e0bb",
+        "chars": 140,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "headers",
+        "key": "6cf3d927cf139028d21988d8e17c9638442342a1869cf33ece39ad87d9461c2f",
+        "chars": 152,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "ae74fef5415ca714c40f6973b680cce22cd1c84d7ad04a09e214b94f66746818",
+        "chars": 143,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-caching-headers/http-caching-headers.mp4",
+    "video_seconds": 88.6,
+    "wall_seconds": 398.7,
+    "cpu_seconds": 118.8,
+    "cpu_per_video_minute": 80.5,
+    "bytes": 2740487
+  },
+  "status": "ready",
+  "status_reasons": []
+}

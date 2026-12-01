@@ -1,0 +1,32 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5713 out=40 cost_usd=0.00011426
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1587 out=2 cost_usd=3.174e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3372 out=14 cost_usd=6.744e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12662 out=2712 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15525 out=2748 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15521 out=2752 cost_usd=0.0
+[validate/qa] round 2: 7 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=15858 out=2780 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4312 out=21 cost_usd=8.624e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=111 out=111 cost_usd=0.00522
+ai: call stage=claims-search model=perplexity/sonar in=113 out=137 cost_usd=0.00525
+ai: call stage=claims-search model=perplexity/sonar in=108 out=108 cost_usd=0.00522
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4551 out=21 cost_usd=9.102e-05
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15729 out=2874 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4559 out=21 cost_usd=9.118e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=165 out=1 cost_usd=3.3e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13919 out=55 cost_usd=0.00027838
+[rights] paraphrasing read-committed, repeatable, cost
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15854 out=2951 cost_usd=0.0
+[diagram] repairing read-committed, serializable, the-math
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16347 out=2990 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4559 out=21 cost_usd=9.118e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=165 out=1 cost_usd=3.3e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13820 out=55 cost_usd=0.0002764
+{"concept": "isolation-levels", "status": "failed", "cost_usd": 0.0, "seconds": 318.9, "manifest": null, "error": "RuntimeError: resolve.ts failed: karuturi/interval/video/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)\n    at resolveDirectorySync (file:///Users/rishikchowdarykaruturi/interval/video/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)\n    at resolveTsPathsSync (file:///Users/rishikchowdarykaruturi/interv"}

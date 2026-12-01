@@ -1,0 +1,29 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5899 out=40 cost_usd=0.00011798
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1424 out=2 cost_usd=2.848e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2240 out=11 cost_usd=4.48e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11856 out=2937 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15041 out=2971 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14876 out=2944 cost_usd=0.0
+[validate/qa] round 2: 2 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=14990 out=2974 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3034 out=17 cost_usd=6.068e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=106 out=112 cost_usd=0.00522
+ai: call stage=claims-search model=perplexity/sonar in=108 out=90 cost_usd=0.0052
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14996 out=2941 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2776 out=14 cost_usd=5.552e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=169 out=1 cost_usd=3.38e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13388 out=50 cost_usd=0.00026776
+[rights] paraphrasing what-is, diagram-deadlock, resolution, consistent-order
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15171 out=3035 cost_usd=0.0
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15015 out=2991 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2958 out=15 cost_usd=5.916e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=169 out=1 cost_usd=3.38e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13244 out=48 cost_usd=0.00026488
+{"concept": "deadlocks", "status": "ready", "cost_usd": 0.011326, "seconds": 340.6, "manifest": "examples/generated/deadlocks/manifest.json", "error": null}

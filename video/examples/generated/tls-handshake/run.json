@@ -15,15 +15,15 @@
         "sources": 1,
         "raw_passages": 12,
         "candidates": 12,
-        "kept": 9,
-        "dropped": 3
+        "kept": 1,
+        "dropped": 11
       },
       "wikipedia": {
         "sources": 4,
         "raw_passages": 23,
         "candidates": 20,
-        "kept": 7,
-        "dropped": 13
+        "kept": 3,
+        "dropped": 17
       },
       "system-design-primer": {
         "sources": 0,
@@ -36,8 +36,8 @@
         "sources": 2,
         "raw_passages": 18,
         "candidates": 6,
-        "kept": 2,
-        "dropped": 4
+        "kept": 0,
+        "dropped": 6
       },
       "rfc": {
         "sources": 3,
@@ -54,10 +54,10 @@
         "dropped": 1
       },
       "search": {
-        "sources": 4,
-        "raw_passages": 4,
-        "candidates": 4,
-        "kept": 4,
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
         "dropped": 0
       }
     },
@@ -65,16 +65,16 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 15,
-        "dropped": 25,
-        "cost_usd": 0.0001717
+        "kept": 4,
+        "dropped": 36,
+        "cost_usd": 0.0
       },
       {
         "layer": "search",
-        "candidates": 4,
-        "kept": 4,
+        "candidates": 0,
+        "kept": 0,
         "dropped": 0,
-        "cost_usd": 1.05e-05
+        "cost_usd": 0.0
       }
     ],
     "search_ran": true,
@@ -138,121 +138,54 @@
       },
       {
         "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/30302235",
-        "passages": 3
+        "url": "https://softwareengineering.stackexchange.com/a/376767",
+        "passages": 7
       },
       {
         "layer": "stackexchange",
-        "url": "https://softwareengineering.stackexchange.com/a/376767",
-        "passages": 7
+        "url": "https://stackoverflow.com/a/30302235",
+        "passages": 3
       }
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.485,
+      "enough": 0.25,
       "missing": "tradeoff",
-      "cost_usd": 3.572e-05
+      "cost_usd": 0.0
     },
     "search_would_run": true,
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.0055,
-      "citations": [
-        "https://www.rfc-editor.org/info/rfc9846/",
-        "https://datatracker.ietf.org/doc/html/rfc4346",
-        "https://www.rfc-editor.org/rfc/rfc2246.html",
-        "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
-        "https://www.rfc-editor.org/rfc/rfc8446.txt",
-        "https://www.rfc-editor.org/rfc/rfc9001.xml",
-        "https://www.rfc-editor.org/rfc/rfc5246.html",
-        "https://datatracker.ietf.org/doc/html/rfc5246",
-        "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
-        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
-        "https://www.rfc-editor.org/rfc/rfc9846.xml",
-        "https://www.rfc-editor.org/info/rfc2246/",
-        "https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/tls.html",
-        "https://github.com/halfrost/Halfrost-Field/blob/master/contents-en/Protocol/TLS_1.3_Handshake_Protocol.md",
-        "https://datatracker.ietf.org/doc/html/rfc8446"
-      ],
-      "urls_cited_not_returned": [
-        "https://www.rfc-editor.org/info/rfc9846/",
-        "https://datatracker.ietf.org/doc/html/rfc4346",
-        "https://www.rfc-editor.org/rfc/rfc8446.txt",
-        "https://www.rfc-editor.org/rfc/rfc9001.xml",
-        "https://www.rfc-editor.org/rfc/rfc5246.html",
-        "https://datatracker.ietf.org/doc/html/rfc5246",
-        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
-        "https://www.rfc-editor.org/rfc/rfc9846.xml"
-      ]
+      "cost_usd": 0.0,
+      "citations": [],
+      "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2"
     },
     "kept_sources": [
       {
         "layer": "allowlist",
         "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
         "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 6
+        "passages": 1
       },
       {
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
         "license": "CC BY-SA 4.0",
-        "passages": 5
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
-        "license": "CC BY-SA 4.0",
-        "passages": 1
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
-        "license": "CC BY-SA 4.0",
-        "passages": 1
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
-        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 2
-      },
-      {
-        "layer": "search",
-        "url": "https://datatracker.ietf.org/doc/html/rfc8446",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://www.rfc-editor.org/rfc/rfc2246.html",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
+        "passages": 3
       }
     ],
-    "kept_passages": 19,
-    "dropped_passages": 25,
-    "cost_usd": 0.005718,
+    "kept_passages": 4,
+    "dropped_passages": 36,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
-    "tech_candidates": 1,
+    "tech_candidates": 25,
     "scenarios": [
       "ecommerce",
       "fintech",
@@ -260,39 +193,47 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.634,
-      "gaming": 0.433,
-      "fintech": 0.947,
-      "social": 0.641,
-      "media": 0.918
+      "ecommerce": 0.9,
+      "gaming": 0.6,
+      "fintech": 0.95,
+      "social": 0.85,
+      "media": 0.85
     },
     "prerequisites": [
       {
         "slug": "tcp-connection",
         "name": "TCP connections",
-        "p": 0.846
+        "p": 0.85
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "tcp-connection",
         "name": "TCP connections",
-        "p": 0.846
+        "p": 0.85
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.005,
-      "BackoffJitter": 0.032,
-      "HashRing": 0.003,
-      "LatencyDistribution": 0.014,
-      "QueueingCurve": 0.002,
-      "QuorumOverlap": 0.003,
-      "none": 0.942
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.02,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.02,
+      "none": 0.88
     },
-    "questions": 8,
-    "cost_usd": 6.688e-05
+    "questions": 32,
+    "cost_usd": 0.0
   },
+  "normalized": [
+    "{traffic} -> {w:traffic}",
+    "{traffic} -> {w:traffic}",
+    "{traffic} -> {w:traffic}",
+    "beat handshake: merged arrow sv->cl into cl->sv",
+    "beat handshake: merged arrow sv->cl into cl->sv",
+    "beat handshake: merged arrow cl->sv into cl->sv"
+  ],
   "layout_solver": [
     {
       "round": 0,
@@ -309,65 +250,142 @@
     {
       "round": 2,
       "stage": "repair",
-      "changes": [],
+      "changes": [
+        {
+          "beat": "handshake",
+          "strategy": "line-through-text",
+          "shape": "cert",
+          "reason": "an arrow ran through text near cert; moved cert from col 17, row 6 to col 16, row 6"
+        }
+      ],
       "unsolved": []
     },
     {
       "round": 3,
-      "stage": "repair-claims",
+      "stage": "repair-qa",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 4,
-      "stage": "repair-claims",
+      "stage": "repair-qa",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 5,
-      "stage": "repair-diagram",
+      "stage": "repair-qa",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 6,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 7,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 8,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 9,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 10,
       "stage": "repair-diagram",
       "changes": [
         {
-          "beat": "message-flow",
+          "beat": "handshake",
           "strategy": "label",
-          "shape": "ct",
-          "reason": "label of ct needs 4 columns to stay readable (20px); widened from 3"
-        },
-        {
-          "beat": "message-flow",
-          "strategy": "label",
-          "shape": "cv",
-          "reason": "label of cv needs 4 columns to stay readable (20px); widened from 3"
+          "shape": "sig",
+          "reason": "label \"CertificateVerify\" is 17 chars but 3 columns hold 15; widened sig to 4 columns"
         }
       ],
       "unsolved": []
+    },
+    {
+      "round": 11,
+      "stage": "repair-diagram",
+      "changes": [
+        {
+          "beat": "handshake",
+          "strategy": "line-through-text",
+          "shape": "ck",
+          "reason": "an arrow ran through text near ck; moved ck from col 1, row 6 to col 3, row 6"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "handshake",
+          "kind": "line-through-text",
+          "message": "the outline of shape sig runs through the label of shape cert; move shape cert one column away from it"
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "handshake",
+          "kind": "line-through-text",
+          "message": "the outline of shape sig runs through the label of shape cert; move shape cert one column away from it"
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "handshake",
+          "kind": "line-through-text",
+          "message": "the outline of shape sig runs through the label of shape cert; move shape cert one column away from it"
+        }
+      ]
     }
   ],
-  "repair_rounds": 2,
+  "repair_rounds": 5,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": true,
-    "frames": 315,
-    "issues": []
+    "ok": false,
+    "frames": 435,
+    "issues": [
+      {
+        "beat": "handshake",
+        "t": 46.09,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"cipher suites\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      }
+    ]
   },
-  "video_seconds": 51.5,
+  "video_seconds": 89.8,
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 7,
-    "mean_score": 0.843,
-    "min_score": 0.015,
-    "overall_accuracy": 0.546,
+    "model": "azure-emulated:azure:",
+    "claims": 11,
+    "mean_score": 0.818,
+    "min_score": 0.1,
+    "overall_accuracy": 0.75,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
@@ -375,60 +393,88 @@
       {
         "id": "predict#0",
         "beat": "predict",
-        "claim": "No common parameters can be negotiated.",
-        "worked_example": false,
-        "score": 0.015
+        "claim": "Before the next step: the client finds the certificate is signed by a certificate authority it does not trust.",
+        "context": "",
+        "score": 0.1
       }
     ],
     "detail": [
       {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "Every time your app opens a connection, a handshake runs first.",
-        "worked_example": false,
-        "score": 0.974
-      },
-      {
         "id": "hook#1",
         "beat": "hook",
-        "claim": "No data flows until both sides agree on keys.",
-        "worked_example": false,
-        "score": 0.96
+        "claim": "Before any of it is encrypted, the client and web server must run a handshake.",
+        "context": "your app serves N clients over API calls.",
+        "score": 0.9
       },
       {
-        "id": "what-it-does#0",
-        "beat": "what-it-does",
-        "claim": "The handshake authenticates both parties, negotiates cipher modes and parameters, and establishes shared keying material for the session.",
-        "worked_example": false,
-        "score": 0.988
+        "id": "the-goal#0",
+        "beat": "the-goal",
+        "claim": "The client presents a list of supported cipher suites.",
+        "context": "",
+        "score": 0.95
       },
       {
-        "id": "message-flow#0",
-        "beat": "message-flow",
-        "claim": "The client sends ClientHello with a list of supported cipher suites.",
-        "worked_example": false,
-        "score": 0.994
+        "id": "the-goal#1",
+        "beat": "the-goal",
+        "claim": "Both sides must agree on an encryption key and a cipher before data flows, using an asymmetric cipher in the handshake.",
+        "context": "The client presents a list of supported cipher suites.",
+        "score": 0.9
       },
       {
-        "id": "message-flow#1",
-        "beat": "message-flow",
-        "claim": "The web server answers ServerHello, then its Certificate and a CertificateVerify signature.",
-        "worked_example": false,
-        "score": 0.97
+        "id": "handshake#0",
+        "beat": "handshake",
+        "claim": "The client sends a list of cipher suites.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "handshake#1",
+        "beat": "handshake",
+        "claim": "The server answers with its certificate and a signature over the handshake.",
+        "context": "The client sends a list of cipher suites.",
+        "score": 0.85
+      },
+      {
+        "id": "handshake#2",
+        "beat": "handshake",
+        "claim": "The client checks it and sends Finished, a MAC over everything so far.",
+        "context": "The server answers with its certificate and a signature over the handshake.",
+        "score": 0.8
       },
       {
         "id": "predict#0",
         "beat": "predict",
-        "claim": "No common parameters can be negotiated.",
-        "worked_example": false,
-        "score": 0.015
+        "claim": "Before the next step: the client finds the certificate is signed by a certificate authority it does not trust.",
+        "context": "",
+        "score": 0.1
       },
       {
-        "id": "resumption#0",
-        "beat": "resumption",
-        "claim": "After the first handshake the server can send a PSK identity.",
-        "worked_example": false,
-        "score": 0.998
+        "id": "auth-messages#0",
+        "beat": "auth-messages",
+        "claim": "CertificateVerify is a signature over the entire handshake.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "auth-messages#1",
+        "beat": "auth-messages",
+        "claim": "Finished is a MAC over it too: key confirmation, binding the endpoint's identity to the exchanged keys.",
+        "context": "CertificateVerify is a signature over the entire handshake.",
+        "score": 0.9
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: agree a cipher list, exchange a certificate and signature, send Finished.",
+        "context": "",
+        "score": 0.85
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Then the symmetric session key protects API calls.",
+        "context": "Recap: agree a cipher list, exchange a certificate and signature, send Finished.",
+        "score": 0.85
       }
     ]
   },
@@ -437,76 +483,270 @@
     "sources_added": [],
     "log": [
       {
-        "claim": "Think about it before the next step.",
-        "cost_usd": 0.00522,
-        "supported": false,
+        "claim": "Before the next step: the client finds the certificate is signed by a certificate authority it does not trust.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
         "beat": "predict"
       }
     ],
-    "rewrite": "1 claim(s) rewritten or cut"
+    "rewrite": "reverted: the rewritten spec failed validation/QA"
   },
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00017372,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.96,
       "probabilities": {
-        "A": 0.0,
-        "B": 0.999,
-        "C": 0.001
+        "A": 0.02,
+        "B": 0.96,
+        "C": 0.02
       }
     },
     "rights": {
-      "hook": 0.084,
-      "what-it-does": 0.201,
-      "message-flow": 0.372,
-      "math": 0.019,
-      "predict": 0.032,
-      "resumption": 0.317
+      "hook": 0.1,
+      "the-goal": 0.35,
+      "the-math": 0.05,
+      "handshake": 0.3,
+      "predict": 0.05,
+      "auth-messages": 0.55,
+      "early-data": 0.45,
+      "recap": 0.1
     },
     "verbatim": {},
     "diagrams": {
-      "message-flow": {
-        "score": 0.677,
+      "handshake": {
+        "score": 0.55,
         "problem": "none",
-        "problem_p": 0.688,
-        "claim": "The client sends ClientHello with a list of supported cipher suites. The web server answers ServerHello, then its Certificate and a CertificateVerify signature."
+        "problem_p": 0.55,
+        "claim": "The client sends a list of cipher suites. The server answers with its certificate and a signature over the handshake. The client checks it and sends Finished, a MAC over everything so far."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "what-it-does": {
+      "the-goal": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "message-flow": {
+      "the-math": {
         "issues": [],
-        "a": 0.998,
-        "b": 0.972,
-        "c": 0.998
+        "a": 0.85
       },
-      "math": {
+      "handshake": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
-      "resumption": {
+      "auth-messages": {
         "issues": [],
-        "a": 0.977
+        "a": 0.9
+      },
+      "early-data": {
+        "issues": [],
+        "a": 0.9
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.9
       }
     },
-    "spec_changes": [],
-    "needs_review": false,
-    "reasons": []
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      },
+      {
+        "beat": "handshake",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      },
+      {
+        "beat": "early-data",
+        "levels": [
+          [
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat handshake scored 0.55 (none)"
+    ]
   },
-  "diagram_repaired": [
-    "message-flow"
-  ],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 1,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "What does the client send first in a TLS handshake?",
+        "beat": "handshake",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.97,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.97,
+            "B": 0.01,
+            "C": 0.01,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "The client presents a list of supported cipher suites."
+      },
+      {
+        "stem": "During TLS, which key type encrypts the actual API traffic?",
+        "beat": "the-goal",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.95,
+            "B": 0.02,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "the symmetric session key protects API calls."
+      },
+      {
+        "stem": "If a client does not trust the certificate authority that signed the server's certificate, what happens?",
+        "beat": "predict",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.01,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "the client finds the certificate is signed by a certificate authority it does not trust. What happens to the encrypted connection?"
+      },
+      {
+        "stem": "Why does the Finished message include a MAC over the handshake?",
+        "beat": "auth-messages",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.02,
+            "C": 0.01,
+            "D": 0.95
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "Finished is a MAC over it too: key confirmation, binding the endpoint's identity to the exchanged keys."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 4,
+        "failed": []
+      }
+    ]
+  },
   "geometry": {
     "beats": 0,
     "clips": {},
@@ -516,55 +756,63 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 748,
+    "characters": 1123,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "363fa0d504629b91f4c3f9fa0629e7daa59207a112fdf54f38ac52a3981837e6",
-        "chars": 109,
-        "seconds_est": 7.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "what-it-does",
-        "key": "4e34acfc5c963687ede158893d3449a52892abb6366d6e4fb4e649f43737db1a",
-        "chars": 137,
-        "seconds_est": 6.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "message-flow",
-        "key": "fa75012215f3e59c898261dfaa90039287857a35e5112f1cfc5b0d2212f62795",
-        "chars": 160,
+        "key": "1aa36e24559165d166ff640f46dfba0005b6a834eb07f2c3a3ae838058206876",
+        "chars": 122,
         "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "math",
-        "key": "92cea496ec5220b3d5f8b59db5785399e70e4a1d8090996bf8d363242f7930ba",
-        "chars": 107,
-        "seconds_est": 8.5,
+        "beat": "the-goal",
+        "key": "b450aa75ed8b2f3ae3a024c2d93495f4c985e378b4261899c5faa0f930b34343",
+        "chars": 174,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "bd3fbd6d3fdf5bb67f76febccc7886364674d5dee3151a45ebf448a204ece396",
+        "chars": 193,
+        "seconds_est": 13.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "handshake",
+        "key": "dd3f074a9f73162b487caac680e167ec7eb5df470b3435c16758d7b0fdaf02dd",
+        "chars": 188,
+        "seconds_est": 12.2,
         "audio": null,
         "cached": false
       },
       {
         "beat": "predict",
-        "key": "204896d149f1fad8484f114db54a75ce643a8c8a7f7f3048c4ad1fcc13a1e866",
-        "chars": 96,
-        "seconds_est": 5.6,
+        "key": "39be85e5bda033da5c9c4fb8f59be396b0147493f384c364586e86f98ff2d94b",
+        "chars": 152,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "resumption",
-        "key": "4f2d5cbfcc6512239a1396b4dbd33d822d3b846b675679864824e6b4329a14eb",
-        "chars": 139,
-        "seconds_est": 9.6,
+        "beat": "auth-messages",
+        "key": "b0f0e10a56b6a9feaa970ff0173556ad3255013e5cc8ea1d80e5a59419d6cd86",
+        "chars": 163,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "5ef7b79739a8a9c41e4585ef3ca73c119b1c04832c7428c05e4077a5a28c1d60",
+        "chars": 131,
+        "seconds_est": 7.4,
         "audio": null,
         "cached": false
       }
@@ -574,12 +822,16 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
-    "video_seconds": 51.5,
-    "wall_seconds": 298.0,
-    "cpu_seconds": 73.0,
-    "cpu_per_video_minute": 85.1,
-    "bytes": 1774822
+    "video_seconds": 77,
+    "wall_seconds": 341.0,
+    "cpu_seconds": 104.5,
+    "cpu_per_video_minute": 81.4,
+    "bytes": 2610546
   },
-  "status": "ready",
-  "status_reasons": []
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 1 overlap/offcanvas issue(s) after repair budget",
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat handshake scored 0.55 (none): The client sends a list of cipher suites. The server answers with its certificat"
+  ]
 }

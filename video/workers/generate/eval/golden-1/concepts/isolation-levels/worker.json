@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 319.5,
+ "log": {
+  "concept": "isolation-levels",
+  "status": "failed",
+  "cost_usd": 0.0,
+  "seconds": 318.9,
+  "manifest": null,
+  "error": "RuntimeError: resolve.ts failed: karuturi/interval/video/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)\n    at resolveDirectorySync (file:///Users/rishikchowdarykaruturi/interval/video/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)\n    at resolveTsPathsSync (file:///Users/rishikchowdarykaruturi/interv"
+ }
+}

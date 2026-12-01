@@ -12,110 +12,99 @@
     {
       "id": "monitor",
       "kind": "tech",
-      "default": "Cloud Monitoring",
+      "default": "monitoring",
       "options": [
         "prometheus",
         "grafana",
         "datadog",
-        "cloud-monitoring",
-        "new-relic"
+        "cloudwatch",
+        "sentry"
       ]
     }
   ],
   "vars": {
-    "total": 1000000,
-    "sloPct": 99.9,
-    "window": 28,
-    "monthly": 100,
-    "slowPct": 4,
-    "median": 80,
+    "requests": 1000000,
+    "successes": 999500,
+    "median_ms": 80,
     "spread": 0.4,
-    "slowMult": 6
+    "slow_pct": 4,
+    "slow_mult": 6,
+    "target": 0.999
   },
   "derived": {
-    "budgetFrac": "1-sloPct/100",
-    "budgetReq": "round(total*budgetFrac)",
-    "goodReq": "total-budgetReq",
-    "downMin": "round(monthly*60*budgetFrac)",
-    "dayDown": "downMin/window",
-    "burnShare": "budgetReq/total"
+    "slis": "successes/requests",
+    "budget": "1-target",
+    "bad": "requests-successes",
+    "allowed": "requests*budget"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "A typical web service",
+      "label": "A web API",
       "vars": {},
       "words": {
-        "what": "response",
-        "thing": "API"
+        "service": "API"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Checkout API",
+      "label": "Checkout service",
       "vars": {
-        "total": 4000000,
-        "sloPct": 99.95
+        "requests": 2000000,
+        "successes": 1998600
       },
       "words": {
-        "what": "order",
-        "thing": "checkout"
+        "service": "checkout"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Game session service",
+      "label": "Matchmaking",
       "vars": {
-        "total": 2000000,
-        "sloPct": 99.9,
-        "slowPct": 8
+        "requests": 500000,
+        "successes": 499250
       },
       "words": {
-        "what": "session",
-        "thing": "matchmaking"
+        "service": "matchmaker"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payments API",
+      "label": "Payments",
       "vars": {
-        "total": 1200000,
-        "sloPct": 99.99
+        "requests": 3000000,
+        "successes": 2999500
       },
       "words": {
-        "what": "payment",
-        "thing": "ledger"
+        "service": "payments"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Feed service",
+      "label": "Feed",
       "vars": {
-        "total": 5000000,
-        "sloPct": 99.9
+        "requests": 8000000,
+        "successes": 7998400
       },
       "words": {
-        "what": "feed",
-        "thing": "timeline"
+        "service": "feed"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Video delivery",
+      "label": "Video start",
       "vars": {
-        "total": 3000000,
-        "sloPct": 99.95,
-        "median": 120
+        "requests": 1500000,
+        "successes": 1498200
       },
       "words": {
-        "what": "stream",
-        "thing": "player"
+        "service": "player"
       }
     }
   ],
@@ -125,168 +114,171 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "A promise in numbers"
+        "title": "How often can you fail?"
       },
-      "narration": "{project} promises users {=sloPct|1dp} good {w:what} calls. An SLO is a target value for a service level, measured by an SLI.",
+      "narration": "Your {w:service} serves {=requests|k} requests over four weeks. What is the most failure you can afford? SLOs are targets for how often you can fail and still keep users from being meaningfully upset.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{=sloPct|1dp}",
-            "at": 4,
-            "size": "xl",
-            "color": "data"
+            "text": "{=requests|k} requests",
+            "at": 0,
+            "size": "xl"
           },
           {
-            "text": "of {w:what} calls good",
-            "at": 6,
+            "text": "four weeks",
+            "at": 4,
             "size": "m",
             "color": "muted"
           },
           {
-            "text": "A target, measured",
-            "at": 13,
-            "size": "l"
+            "text": "how much failure is allowed?",
+            "at": 7,
+            "size": "l",
+            "color": "data"
           }
         ],
-        "circle": 1
+        "circle": 2
       },
-      "describe": "Hook: the service promises a numeric share of good requests."
+      "describe": "Hook: a volume of requests and the question of how much failure is tolerable."
     },
     {
       "id": "sli",
       "priority": 1,
       "teaches": "availability-and-nines",
-      "recap": "Availability is the share of requests that succeed, and each nine adds one more digit of reliability.",
+      "recap": "Availability is the share of requests that succeed, and each extra nine cuts the allowed failure by ten.",
       "header": {
-        "tag": "02 \u00b7 SLI",
-        "title": "Measure what users feel"
+        "tag": "02 \u00b7 the indicator",
+        "title": "The SLI"
       },
-      "narration": "An SLI is just a measurement: for a simple web service, successful responses divided by valid requests. SLOs are built from user-facing measurements, not internal machine metrics.",
+      "narration": "Start with the measurement. An availability SLI is the ratio of successful responses to total valid requests: {=successes|int} over {=requests|int} is {=slis|pct}.",
       "visual": {
         "kind": "math",
         "lines": [
           {
             "text": "SLI = total_success / total_valid",
-            "at": 0,
+            "at": 2,
             "size": "l",
             "font": "mono"
           },
           {
-            "text": "{=total|k} valid requests",
-            "at": 7,
-            "size": "m",
-            "color": "muted"
+            "text": "{=successes|int} / {=requests|int}",
+            "at": 9,
+            "size": "l"
           },
           {
-            "text": "ratio, not a machine gauge",
-            "at": 17,
-            "size": "m",
-            "color": "data"
+            "text": "= {=slis|pct}",
+            "at": 15,
+            "size": "xl",
+            "color": "go"
           }
         ],
         "callout": {
-          "text": "measure what users feel",
-          "at": 19,
-          "color": "family"
+          "text": "that is the measurement",
+          "at": 17,
+          "color": "data"
         }
       },
-      "describe": "An SLI is a ratio of good responses to valid requests."
+      "describe": "The SLI as a ratio of successes to valid requests."
     },
     {
-      "id": "slo-target",
+      "id": "slo",
       "priority": 1,
       "header": {
-        "tag": "03 \u00b7 SLO",
-        "title": "The target"
+        "tag": "03 \u00b7 the target",
+        "title": "The SLO"
       },
-      "narration": "An SLO is a target value for that SLI, measured over a period. Here, {=sloPct|1dp} of {=total|k} attempts over a {=window|int}-day window: about {=goodReq|k} good and {=budgetReq|k} allowed to fail.",
+      "narration": "Now set the target. An SLO is a target value for that indicator over a duration such as four weeks. Say {=requests|int} requests may include no more than {=bad|int} failures.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "SLO: {=sloPct|1dp} over {=window|int} days",
-            "at": 2,
+            "text": "SLO = {=target|pct} over four weeks",
+            "at": 3,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "allowed failures = {=requests|int} \u00d7 {=budget|raw}",
+            "at": 11,
             "size": "l"
           },
           {
-            "text": "good: {=goodReq|k}",
-            "at": 13,
-            "size": "m",
-            "color": "go"
-          },
-          {
-            "text": "allowed: {=budgetReq|k}",
+            "text": "= {=bad|int} requests",
             "at": 17,
-            "size": "m",
-            "color": "data"
+            "size": "xl",
+            "color": "family"
           }
         ],
         "callout": {
-          "text": "a concrete, checkable target",
+          "text": "targets you can fail and still not upset users",
           "at": 19,
-          "color": "family"
+          "color": "muted"
         }
       },
-      "describe": "The SLO turns an SLI ratio into a target number of allowed failures."
+      "describe": "The SLO sets a four-week target and it defines how many failures are allowed."
     },
     {
       "id": "budget",
       "priority": 1,
       "header": {
-        "tag": "04 \u00b7 budget",
+        "tag": "04 \u00b7 the budget",
         "title": "The error budget"
       },
-      "narration": "The error budget is simply one minus the SLO. That {=budgetFrac|pct} slice of attempts is the tolerated failure margin: {=budgetReq|k} failures, roughly {=downMin|int} minutes of downtime in a {=monthly|int}-minute month.",
+      "narration": "The error budget is what is left: {=budget|raw} of traffic, or {=allowed|int} requests here. It is the tolerable amount of errors in the period.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "The SLO leaves a failure slice",
+          "title": "The budget is the room left under the target",
           "shapes": [
             {
-              "id": "good",
+              "id": "ok",
               "kind": "service",
-              "label": "good {=goodReq|k}",
+              "label": "good replies",
               "at": {
-                "col": 0,
+                "col": 2,
                 "row": 2
               },
               "size": {
-                "cols": 14,
-                "rows": 4
+                "cols": 9,
+                "rows": 3
               }
             },
             {
               "id": "bad",
-              "kind": "service",
-              "label": "budget {=budgetReq|k}",
+              "kind": "note",
+              "label": "error budget",
               "at": {
-                "col": 16,
+                "col": 13,
                 "row": 2
               },
               "size": {
-                "cols": 6,
-                "rows": 4
+                "cols": 9,
+                "rows": 3
               }
             },
             {
-              "id": "slo",
-              "kind": "note",
-              "label": "SLO {=sloPct|1dp}",
+              "id": "mon",
+              "kind": "service",
+              "label": "{monitor}",
               "at": {
-                "col": 0,
-                "row": 9
+                "col": 9,
+                "row": 11
               },
               "size": {
-                "cols": 10,
+                "cols": 6,
                 "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "good",
-              "to": "slo"
+              "from": "mon",
+              "to": "ok"
+            },
+            {
+              "from": "mon",
+              "to": "bad"
             }
           ]
         },
@@ -294,160 +286,186 @@
           {
             "at": 0,
             "show": [
-              "good",
+              "ok",
               "bad",
-              "slo",
-              "good->slo"
+              "mon",
+              "mon->ok",
+              "mon->bad"
             ],
-            "describe": "Most requests are good; a small slice is the error budget."
+            "describe": "A monitor measures good replies and the error budget."
           },
           {
-            "at": 6,
+            "at": 9,
             "meter": [
               {
-                "id": "bad",
-                "value": "1-sloPct/100"
-              }
-            ],
-            "state": [
+                "id": "ok",
+                "value": "slis"
+              },
               {
                 "id": "bad",
-                "state": "hot"
+                "value": "budget"
               }
             ],
             "label": [
               {
                 "id": "bad",
-                "text": "tolerated {=budgetFrac|pct}",
+                "text": "{=budget|raw}",
                 "color": "data"
               }
             ],
-            "describe": "The budget is the tolerated slice, one minus the SLO."
-          },
-          {
-            "at": 20,
-            "label": [
-              {
-                "id": "bad",
-                "text": "~{=downMin|int} min",
-                "color": "muted"
-              }
-            ],
-            "describe": "The slice translates into allowed downtime per month."
+            "describe": "The budget is the small allowed slice of traffic."
           }
         ]
       },
-      "describe": "A bar of good requests beside the tolerated error budget slice."
+      "describe": "The error budget as the small share of traffic that may fail."
     },
     {
-      "id": "predict-burn",
-      "priority": 2,
+      "id": "burn-predict",
+      "priority": 1,
       "header": {
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "Suppose {w:thing} starts faring badly and the budget is consumed far too fast. What should the team do next?",
+      "narration": "The error budget is calculated from the SLO. Before the next step: what does a negative error budget mean for the service?",
       "visual": {
         "kind": "predict",
-        "question": "The budget is burning too fast. What next?",
+        "question": "What does a negative error budget mean?",
         "options": [
-          "Ship the next big change anyway",
-          "Slow down changes and focus on reliability work",
-          "Raise the SLO so nothing is broken"
+          "The service consumed more than its allotted error budget",
+          "The SLO has been raised for the next period",
+          "Nothing at all, because the SLI is above the SLO"
         ],
-        "answer": 1,
-        "explain": "An error budget is a policy tool: consume it too quickly and teams slow changes and work on reliability.",
-        "concept": "error-budget-policy"
+        "answer": 0,
+        "explain": "A negative error budget indicates the service consumed more than the allotted error budget, so its reliability dropped below the agreed SLO.",
+        "concept": "error-budget"
       },
-      "describe": "Predict the policy response to fast budget burn."
+      "describe": "Predict the meaning of a negative error budget.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
       "id": "tail",
       "priority": 1,
       "header": {
-        "tag": "06 \u00b7 latency",
-        "title": "Averages hide pain"
+        "tag": "06 \u00b7 lateness",
+        "title": "Slow is also bad"
       },
-      "narration": "SLOs are user-centric: for latency, what users feel is the slow tail. Here the median is {=median|int} ms, yet {=slowPct|pct} of calls are {=slowMult|int} times slower.",
+      "narration": "Response time is one of the measurable characteristics an SLO can cover. The indicator can also be the ratio of successful responses to valid requests, which counts the failures.",
       "visual": {
         "kind": "geometry",
         "scene": "LatencyDistribution",
         "params": {
-          "median_ms": "{=median}",
-          "spread": 0.4,
-          "slow_pct": "{=slowPct}",
-          "slow_mult": "{=slowMult}"
+          "median_ms": "{=median_ms}",
+          "spread": "{=spread}",
+          "slow_pct": "{=slow_pct}",
+          "slow_mult": "{=slow_mult}"
         }
       },
-      "describe": "A latency distribution with a long slow tail."
+      "describe": "A latency distribution with a median and a slow tail.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
-      "id": "policy",
+      "id": "alerts",
       "priority": 2,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 policy",
-        "title": "Spend the budget"
+        "tag": "07 \u00b7 alerts",
+        "title": "Alert on the breach"
       },
-      "narration": "The trade-off: teams spend the budget on change while staying within the target. Over-spend it and the service no longer meets its reliability objective: {=dayDown|1dp} minutes a day on average.",
+      "narration": "Set up an alert that fires the moment your SLO is breached. A budget that has gone negative also tells you reliability fell short of the target. This one is {=budget|raw}.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Within budget",
-            "body": "Spend it on change.",
-            "color": "go",
-            "at": 5
-          },
-          {
-            "title": "Too fast",
-            "body": "Slow changes, fix reliability.",
+            "title": "SLI",
+            "body": "A measured ratio, such as {=slis|pct}.",
             "color": "data",
-            "at": 12
+            "at": 3
           },
           {
-            "title": "Over budget",
-            "body": "Objective no longer met.",
+            "title": "SLO",
+            "body": "A target for it over a period, such as four weeks.",
+            "color": "go",
+            "at": 8
+          },
+          {
+            "title": "Budget",
+            "body": "What is left to fail: {=budget|raw} here.",
             "color": "control",
-            "at": 20
+            "at": 14
           }
         ]
       },
-      "describe": "How budget use steers release speed and reliability work."
+      "describe": "Three cards: indicator, objective and budget, plus the alert when the SLO is breached."
+    },
+    {
+      "id": "agreement",
+      "priority": 3,
+      "levels": [
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 in the contract",
+        "title": "SLO inside an SLA"
+      },
+      "narration": "An SLO is a key element of a service-level agreement. The SLA is the whole contract; the SLOs are its measurable parts, such as availability and response time.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "SLA",
+            "body": "The entire agreement: service, support, costs, responsibilities.",
+            "color": "muted",
+            "at": 4
+          },
+          {
+            "title": "SLO",
+            "body": "Specific measurable pieces of it, like availability.",
+            "color": "data",
+            "at": 12
+          }
+        ]
+      },
+      "describe": "The SLO sits inside the wider service-level agreement."
     },
     {
       "id": "recap",
-      "priority": 2,
+      "priority": 1,
       "header": {
         "tag": "recap",
-        "title": "SLIs, SLOs, budgets"
+        "title": "SLIs, SLOs and error budgets"
       },
-      "narration": "Recap: an SLI measures, the SLO is the target, and the error budget is one minus the SLO. Spend it on change; slow down when it burns.",
+      "narration": "Recap: the SLI measures, the SLO sets the target, and the error budget is the failure you can spend. Watch the budget, and alert when it is breached.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "SLI: a user-facing measurement",
-            "at": 1
+            "text": "SLI: a measured ratio",
+            "at": 2
           },
           {
-            "text": "SLO: the target for that SLI",
-            "at": 9
+            "text": "SLO: a target over a period",
+            "at": 6
           },
           {
-            "text": "Budget = 1 \u2212 SLO",
-            "at": 15
+            "text": "Error budget: the allowed failures",
+            "at": 11
           },
           {
-            "text": "Burn fast \u2192 slow down",
-            "at": 19
+            "text": "Alert when the SLO is breached",
+            "at": 16
           }
         ]
       },
-      "describe": "Four takeaways on SLIs, SLOs and error budgets."
+      "describe": "Four takeaways."
     }
   ],
   "sources": [
@@ -458,80 +476,60 @@
     {
       "title": "Stack Exchange: Negative error budget even when Service Level Indicator(SLI) is greater than Service Level Objective(SLO)",
       "url": "https://stackoverflow.com/a/76356762"
-    },
-    {
-      "title": "Google SRE: Production Services Best Practices",
-      "url": "https://sre.google/sre-book/service-best-practices/"
-    },
-    {
-      "title": "Error Budget Policy for Service Reliability",
-      "url": "https://sre.google/workbook/error-budget-policy/"
-    },
-    {
-      "title": "Concepts in service monitoring | Google Cloud Observability",
-      "url": "https://cloud.google.com/monitoring/service-monitoring/"
-    },
-    {
-      "title": "with Better IT Operations - services.google.com",
-      "url": "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf"
-    },
-    {
-      "title": "Chapter 2 - Implementing SLOs",
-      "url": "https://sre.google/workbook/implementing-slos/"
     }
   ],
   "quiz": [
     {
-      "stem": "A web service has an SLO of 99.9% over 1M requests. What is its error budget?",
+      "stem": "With an SLI of 999,500 successes out of 1,000,000 requests, what is the SLI value as a percentage?",
       "options": [
-        "1000 failed requests",
-        "999,000 failed requests",
-        "0.1 failed requests",
-        "99.9 failed requests"
+        "99.9%",
+        "99.95%",
+        "99.99%",
+        "99.5%"
       ],
-      "correct": 0,
-      "explain": "The error budget is 1 minus the SLO, so 0.1% of 1M requests is 1000 failures.",
-      "beat": "slo-target",
-      "citation": "The error budget is simply one minus the SLO. That 0.1% slice of attempts is the tolerated failure margin: 1k failures"
-    },
-    {
-      "stem": "A team's error budget is being consumed far too quickly. What should they do?",
-      "options": [
-        "Slow down changes and prioritize reliability",
-        "Increase the SLO target",
-        "Add more internal machine metrics",
-        "Ignore the budget and keep releasing"
-      ],
-      "correct": 0,
-      "explain": "When the budget burns too fast, teams should slow down changes and focus on reliability work.",
-      "beat": "predict-burn",
-      "citation": "when the budget is being consumed too quickly, teams should slow down changes and focus on reliability work"
-    },
-    {
-      "stem": "For a user-facing latency SLO, which measurement matters most?",
-      "options": [
-        "The slow tail of requests",
-        "Internal CPU usage",
-        "The average latency",
-        "The median latency"
-      ],
-      "correct": 0,
-      "explain": "SLOs are user-centric: the slow tail affects user experience more than the median.",
-      "beat": "tail",
-      "citation": "SLOs are user-centric: for latency, what users feel is the slow tail."
-    },
-    {
-      "stem": "A team proposes an SLO built from average CPU load and queue depth. Why is this a poor SLO?",
-      "options": [
-        "CPU load is too costly to measure",
-        "Averages hide nothing useful",
-        "These are internal machine metrics",
-        "Queue depth changes too slowly"
-      ],
-      "correct": 2,
-      "explain": "SLOs must be built from user-facing measurements like success ratio, not internal machine metrics such as CPU load.",
+      "correct": 1,
+      "explain": "The SLI is the ratio of successful responses to total valid requests: 999,500 / 1,000,000 = 99.95%.",
       "beat": "sli",
-      "citation": "SLOs are built from user-facing measurements, not internal machine metrics."
+      "citation": "999,500 over 1,000,000 is 100%."
+    },
+    {
+      "stem": "A service's error budget is negative. What does this indicate?",
+      "options": [
+        "Reliability fell short of the SLO",
+        "The SLO was too loose",
+        "The budget is unused",
+        "The SLI is above the SLO"
+      ],
+      "correct": 0,
+      "explain": "A negative error budget means the service consumed more than its allowed errors, so reliability fell short of the SLO target.",
+      "beat": "alerts",
+      "citation": "A budget that has gone negative also tells you reliability fell short of the target."
+    },
+    {
+      "stem": "An SLO such as 99.9% availability is defined as a target over what?",
+      "options": [
+        "A prescribed duration like four weeks",
+        "A billing invoice cycle",
+        "A deployment release window",
+        "A single request's response"
+      ],
+      "correct": 0,
+      "explain": "An SLO is a target value for an indicator over a duration; four weeks is the example period.",
+      "beat": "slo",
+      "citation": "An SLO is a target value for that indicator over a duration such as four weeks."
+    },
+    {
+      "stem": "With a 99.9% SLO over 1M requests, the error budget is 0.1% of traffic. That equals how many requests?",
+      "options": [
+        "1,000 requests",
+        "100 requests",
+        "10,000 requests",
+        "10 requests"
+      ],
+      "correct": 0,
+      "explain": "The error budget is the leftover allowance: 0.1% of 1,000,000 is 1,000 requests.",
+      "beat": "budget",
+      "citation": "The error budget is what is left: 0.001 of traffic, or 1,000 requests here."
     }
   ]
 }

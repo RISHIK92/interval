@@ -1,0 +1,580 @@
+{
+  "concept": "quorums",
+  "title": "Quorums",
+  "spec": "examples/generated/quorums/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [],
+    "scenario_probabilities": {
+      "ecommerce": 0.172,
+      "gaming": 0.189,
+      "fintech": 0.498,
+      "social": 0.24,
+      "media": 0.165
+    },
+    "prerequisites": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "manim_scene": "QuorumOverlap",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.996,
+      "none": 0.001
+    },
+    "questions": 11,
+    "cost_usd": 4.31e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 34,
+        "kept": 14,
+        "dropped": 20
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 6,
+        "kept": 4,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011166
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "quorum",
+      "quorum read",
+      "quorum write",
+      "majority quorum",
+      "R + W > N"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Seventy_%28LDS_Church%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "passages": 10
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.983,
+      "missing": "none",
+      "cost_usd": 2.614e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "license": "CC BY-SA 3.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "further_reading": [
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    }
+  ],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00013128,
+    "predict": {
+      "beat": "predict-shared",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.991,
+      "probabilities": {
+        "A": 0.008,
+        "B": 0.991,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.394,
+      "without-quorum": 0.351,
+      "the-math": 0.393,
+      "overlap": 0.554,
+      "predict-shared": 0.046,
+      "tuning": 0.413,
+      "cap": 0.867,
+      "recap": 0.097
+    },
+    "verbatim": {},
+    "diagrams": {},
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.997
+      },
+      "without-quorum": {
+        "issues": [],
+        "a": 0.999
+      },
+      "the-math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "tuning": {
+        "issues": [],
+        "a": 1.0
+      },
+      "cap": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "tuning",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.802
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 2.1e-05,
+    "questions": [
+      {
+        "stem": "In a 5-node replicated store, what is a quorum?",
+        "beat": "hook",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.979,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.019,
+            "C": 0.001,
+            "D": 0.979
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "A quorum is the minimum number of votes a distributed operation must get before it may run."
+      },
+      {
+        "stem": "A write reaches 3 of 5 nodes, and a later read queries 3 nodes. Why can it see the new value?",
+        "beat": "the-math",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.996,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.996,
+            "C": 0.001,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "There are R+W stickers but only N nodes, so at least one node must have both stickers."
+      },
+      {
+        "stem": "A 9-node system writes to 5 nodes and reads from 4. Does the read overlap the write?",
+        "beat": "overlap",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.0,
+            "B": 0.001,
+            "C": 0.0,
+            "D": 0.998
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "There are R+W stickers but only N nodes, so at least one node must have both stickers."
+      },
+      {
+        "stem": "Why can't a quorum protocol guarantee progress when a network partition occurs?",
+        "beat": "cap",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.936,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.013,
+            "B": 0.043,
+            "C": 0.008,
+            "D": 0.936
+          }
+        },
+        "concept_p": 0.994,
+        "problems": [],
+        "citation": "ie when a partition occurs the QP activates to try to decide what to do, but can fall into a loop with no progress being made"
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "Why can't a quorum protocol guarantee progress during a partition?",
+            "beat": "cap",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": false,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
+  "models": {
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "repair-json": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5583,
+        "tokens_out": 40,
+        "cost_usd": 0.000112
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1307,
+        "tokens_out": 2,
+        "cost_usd": 2.6e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2155,
+        "tokens_out": 11,
+        "cost_usd": 4.3e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12114,
+        "tokens_out": 2399,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 1,
+        "tokens_in": 14682,
+        "tokens_out": 2407,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 1,
+        "tokens_in": 2258,
+        "tokens_out": 9,
+        "cost_usd": 4.5e-05
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 6564,
+        "tokens_out": 37,
+        "cost_usd": 0.000132
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 4265,
+        "tokens_out": 672,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 1045,
+        "tokens_out": 8,
+        "cost_usd": 2.1e-05
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000379
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 276,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 8,
+    "mean_score": 0.957,
+    "min_score": 0.759,
+    "overall_accuracy": 0.792,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1039,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
+    "video_seconds": 80.7,
+    "wall_seconds": 137.7,
+    "cpu_seconds": 101.4,
+    "cpu_per_video_minute": 75.4,
+    "bytes": 2244961
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 90.9
+}

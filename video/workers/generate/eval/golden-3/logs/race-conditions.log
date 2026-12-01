@@ -1,0 +1,33 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=6148 out=804 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1164 out=84 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1823 out=258 cost_usd=0.0
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11715 out=2996 cost_usd=0.0
+[validate/qa] round 0: 8 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15020 out=2974 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14819 out=2974 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2867 out=286 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=319 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=13215 out=1946 cost_usd=0.0
+[rights] paraphrasing heisenbug
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14829 out=3019 cost_usd=0.0
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14859 out=2957 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2826 out=286 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=319 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=13130 out=1945 cost_usd=0.0
+[diagram] repairing toctou, lock-fix, hook, problem, math, heisenbug, recap
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16316 out=3108 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15012 out=3134 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14910 out=3106 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2826 out=286 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=319 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=11353 out=1890 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1805 out=485 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=663 out=154 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1981 out=301 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=687 out=154 cost_usd=0.0
+{"concept": "race-conditions", "status": "needs_review", "cost_usd": 0.0, "seconds": 533.4, "manifest": "examples/generated/race-conditions/manifest.json", "error": null}

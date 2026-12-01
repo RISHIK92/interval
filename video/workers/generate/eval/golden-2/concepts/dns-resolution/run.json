@@ -1,0 +1,652 @@
+{
+  "further_reading": [
+    {
+      "title": "Probing DNS at Cloudflare",
+      "url": "https://blog.cloudflare.com/probing-dns-at-cloudflare/",
+      "id": 31562
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 7,
+        "kept": 5,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 26,
+        "kept": 16,
+        "dropped": 10
+      },
+      "system-design-primer": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 23,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 10,
+        "candidates": 2,
+        "kept": 1,
+        "dropped": 1
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00015202
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "DNS",
+      "DNS resolver",
+      "DNS lookup",
+      "name resolution"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
+        "passages": 12
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-dns",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "passages": 11
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc4697.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc4183.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6854896",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/19115149",
+        "passages": 4
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.97,
+      "missing": "tradeoff",
+      "cost_usd": 3.38e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000186,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 7,
+    "scenarios": [
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.121,
+      "gaming": 0.225,
+      "fintech": 0.07,
+      "social": 0.092,
+      "media": 0.695
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.063,
+      "BackoffJitter": 0.042,
+      "HashRing": 0.036,
+      "LatencyDistribution": 0.013,
+      "QueueingCurve": 0.004,
+      "QuorumOverlap": 0.006,
+      "none": 0.835
+    },
+    "questions": 13,
+    "cost_usd": 7.49e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "mechanism",
+          "strategy": "label",
+          "shape": "root",
+          "reason": "label of root needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "mechanism",
+          "strategy": "label",
+          "shape": "tld",
+          "reason": "label of tld needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "latency",
+          "strategy": "label",
+          "shape": "a",
+          "reason": "label of a needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "latency",
+          "strategy": "label",
+          "shape": "b",
+          "reason": "label of b needs 3 columns to stay readable (20px); widened from 2"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 192,
+    "issues": []
+  },
+  "video_seconds": 72.7,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 15,
+    "mean_score": 0.648,
+    "min_score": 0.004,
+    "overall_accuracy": 0.501,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "latency#0",
+        "beat": "latency",
+        "claim": "A browser must resolve a third party domain to an IP before requesting it.",
+        "worked_example": false,
+        "score": 0.158
+      },
+      {
+        "id": "latency#1",
+        "beat": "latency",
+        "claim": "DNS resolution can add significant latency, and many third parties can reduce loading performance.",
+        "worked_example": false,
+        "score": 0.014
+      },
+      {
+        "id": "depth#0",
+        "beat": "depth",
+        "claim": "DNS prefetching lets browsers proactively resolve names for links and for items referenced by the document.",
+        "worked_example": false,
+        "score": 0.004
+      },
+      {
+        "id": "depth#1",
+        "beat": "depth",
+        "claim": "DoH does remote DNS resolution via HTTPS, aiming to prevent eavesdropping and manipulation of DNS data.",
+        "worked_example": false,
+        "score": 0.007
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And the cross-origin domain must be resolved before the request.",
+        "worked_example": false,
+        "score": 0.097
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Before your app can fetch anything from a api domain, that name must become an IP address.",
+        "worked_example": false,
+        "score": 0.945
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "DNS is the phone book that does it.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "Every resolution could start at the root, but that would place a large traffic burden on the root servers.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "So resolvers cache answers, with a TTL saying how long they stay valid.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "mechanism#0",
+        "beat": "mechanism",
+        "claim": "A resolver asks a root server, which delegates with pointers.",
+        "worked_example": false,
+        "score": 0.875
+      },
+      {
+        "id": "mechanism#1",
+        "beat": "mechanism",
+        "claim": "The .com name server points at the authoritative server, whose zone holds the address record.",
+        "worked_example": false,
+        "score": 0.827
+      },
+      {
+        "id": "mechanism#2",
+        "beat": "mechanism",
+        "claim": "The resolver passes the answer back.",
+        "worked_example": false,
+        "score": 0.812
+      },
+      {
+        "id": "predict-cache#0",
+        "beat": "predict-cache",
+        "claim": "Resolvers keep answers around to take the pressure off the root servers.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "latency#0",
+        "beat": "latency",
+        "claim": "A browser must resolve a third party domain to an IP before requesting it.",
+        "worked_example": false,
+        "score": 0.158
+      },
+      {
+        "id": "latency#1",
+        "beat": "latency",
+        "claim": "DNS resolution can add significant latency, and many third parties can reduce loading performance.",
+        "worked_example": false,
+        "score": 0.014
+      },
+      {
+        "id": "depth#0",
+        "beat": "depth",
+        "claim": "DNS prefetching lets browsers proactively resolve names for links and for items referenced by the document.",
+        "worked_example": false,
+        "score": 0.004
+      },
+      {
+        "id": "depth#1",
+        "beat": "depth",
+        "claim": "DoH does remote DNS resolution via HTTPS, aiming to prevent eavesdropping and manipulation of DNS data.",
+        "worked_example": false,
+        "score": 0.007
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: names resolve to addresses via name servers.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Caching with a TTL keeps the root out of most requests.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And the cross-origin domain must be resolved before the request.",
+        "worked_example": false,
+        "score": 0.097
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 3,
+    "sources_added": [
+      "https://www.rfc-editor.org/info/rfc9520/",
+      "https://www.rfc-editor.org/rfc/rfc1035.html"
+    ],
+    "log": [
+      {
+        "claim": "The next user asks for the same name.",
+        "cost_usd": 0.00523,
+        "supported": true,
+        "url": "https://www.rfc-editor.org/info/rfc9520/",
+        "beat": "predict-cache"
+      },
+      {
+        "claim": "Predict what the resolver does with its cached answer.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://www.rfc-editor.org/rfc/rfc1035.html",
+        "beat": "predict-cache"
+      },
+      {
+        "claim": "The cross-origin domain must be resolved before the browser can issue the request.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "beat": "latency"
+      }
+    ],
+    "rewrite": "7 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00023376,
+    "predict": {
+      "beat": "predict-cache",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.994,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.994,
+        "C": 0.004
+      }
+    },
+    "rights": {
+      "hook": 0.262,
+      "problem": 0.775,
+      "math": 0.163,
+      "mechanism": 0.229,
+      "predict-cache": 0.047,
+      "latency": 0.018,
+      "depth": 0.075,
+      "recap": 0.184
+    },
+    "verbatim": {},
+    "diagrams": {
+      "mechanism": {
+        "score": 0.744,
+        "problem": "none",
+        "problem_p": 0.721,
+        "claim": "A resolver asks a root server, which delegates with pointers. The .com name server points at the authoritative server, whose zone holds the address record. The resolver passes the answer back."
+      },
+      "latency": {
+        "score": 0.621,
+        "problem": "none",
+        "problem_p": 0.485,
+        "claim": "A browser must resolve a third party domain to an IP before requesting it. DNS resolution can add significant latency, and many third parties can reduce loading performance."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.921
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.985
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 0.997,
+        "b": 0.859,
+        "c": 0.986
+      },
+      "latency": {
+        "issues": [],
+        "a": 0.963,
+        "b": 0.968,
+        "c": 0.861
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "math",
+        "priority": [
+          1,
+          3
+        ],
+        "p": 0.774
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "predict-cache"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1044,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "659927f45b91af436807d978748a76505d411f931da9cd8ecf6e41cd64f63a50",
+        "chars": 126,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "problem",
+        "key": "a44547c213efafbbba575e4828b2dc0c2e6aada7f4b7916de6e5f5089258db56",
+        "chars": 178,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "mechanism",
+        "key": "d79c1ac19028057836615bdc855a47309052f7144f0785d9d272a77af7322704",
+        "chars": 192,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-cache",
+        "key": "55b096c787ffd38b335572299a034c8ee004a04dd1658e3cd7ad28a35ef7a731",
+        "chars": 203,
+        "seconds_est": 13.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "latency",
+        "key": "378d0015e61f3d090fbe4bfb45a40df26ccefa0fe70b7fb602f6a4ffc1a593d2",
+        "chars": 173,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "57416dca16267503183d9b37955a88b589a146ac0804b4f3e803de398223b1f7",
+        "chars": 172,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/dns-resolution.mp4",
+    "video_seconds": 72.7,
+    "wall_seconds": 377.3,
+    "cpu_seconds": 99.2,
+    "cpu_per_video_minute": 81.9,
+    "bytes": 2177497
+  },
+  "status": "ready",
+  "status_reasons": []
+}

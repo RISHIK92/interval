@@ -1,0 +1,773 @@
+{
+  "version": 2,
+  "concept": "dns-resolution",
+  "title": "DNS resolution",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "resolver",
+      "kind": "tech",
+      "default": "resolver",
+      "options": [
+        "dnsmasq",
+        "unbound",
+        "bind9",
+        "coredns",
+        "systemd-resolved"
+      ]
+    }
+  ],
+  "vars": {
+    "hosts": 4,
+    "queries": 12,
+    "ttl": 300,
+    "cached": 10,
+    "latency": 40
+  },
+  "derived": {
+    "uncached": "queries-cached",
+    "hitRate": "cached/queries",
+    "cached_ms": "latency",
+    "uncached_ms": "latency*3",
+    "saved": "cached*latency*2",
+    "queriesPerHost": "queries/hosts"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Busy web backend",
+      "vars": {},
+      "words": {
+        "thing": "asset"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Storefront asset CDN",
+      "vars": {
+        "hosts": 3,
+        "queries": 20,
+        "ttl": 60,
+        "cached": 14,
+        "latency": 35
+      },
+      "words": {
+        "thing": "product image"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Game client asset host",
+      "vars": {
+        "hosts": 6,
+        "queries": 16,
+        "ttl": 120,
+        "cached": 9,
+        "latency": 25
+      },
+      "words": {
+        "thing": "game asset"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payments API host",
+      "vars": {
+        "hosts": 2,
+        "queries": 8,
+        "ttl": 900,
+        "cached": 7,
+        "latency": 60
+      },
+      "words": {
+        "thing": "payment endpoint"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed media host",
+      "vars": {
+        "hosts": 5,
+        "queries": 24,
+        "ttl": 180,
+        "cached": 20,
+        "latency": 30
+      },
+      "words": {
+        "thing": "feed image"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video delivery host",
+      "vars": {
+        "hosts": 4,
+        "queries": 18,
+        "ttl": 240,
+        "cached": 15,
+        "latency": 45
+      },
+      "words": {
+        "thing": "video segment"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "A hostname before a request"
+      },
+      "narration": "When a browser requests a {w:thing} from a third-party server, that domain name must be resolved to an IP address before the request can be issued.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "A name, not a number",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "www.example.com",
+            "at": 4,
+            "size": "l",
+            "color": "data",
+            "font": "mono"
+          },
+          {
+            "text": "down to an IP address",
+            "at": 7,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a hostname shown before any request can go out."
+    },
+    {
+      "id": "components",
+      "priority": 1,
+      "header": {
+        "tag": "02 \u00b7 the parts",
+        "title": "Three components"
+      },
+      "narration": "The DNS is built from three main pieces: a tree of names carrying resource records, the name servers that hold data for parts of that tree, and the resolvers that pull information out for callers.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Name space",
+            "body": "A tree of names and resource records.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Name servers",
+            "body": "Hold data; an authority for a zone.",
+            "color": "go",
+            "at": 14
+          },
+          {
+            "title": "Resolvers",
+            "body": "Extract information for callers.",
+            "color": "control",
+            "at": 24
+          }
+        ]
+      },
+      "describe": "The three components of the DNS named by RFC 1034.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "resolve",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the walk",
+        "title": "Resolver to name server"
+      },
+      "narration": "The client side is called a DNS resolver. It initiates and sequences the queries that lead to a full resolution, asking a name server and caching the answer it gets back.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A resolver asks a name server",
+          "shapes": [
+            {
+              "id": "c1",
+              "kind": "client",
+              "label": "app",
+              "at": {
+                "col": 2,
+                "row": 0
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 5,
+                "row": 0
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "r",
+              "kind": "service",
+              "label": "{resolver}",
+              "at": {
+                "col": 9,
+                "row": 5
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "ns",
+              "kind": "service",
+              "label": "name server",
+              "at": {
+                "col": 9,
+                "row": 11
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c1",
+              "to": "r"
+            },
+            {
+              "from": "c2",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "ns"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c1",
+              "c2",
+              "r",
+              "c1->r",
+              "c2->r"
+            ],
+            "describe": "Clients hand their lookups to the resolver."
+          },
+          {
+            "at": 9,
+            "show": [
+              "ns",
+              "r->ns"
+            ],
+            "describe": "The resolver queries a name server for the name."
+          },
+          {
+            "at": 16,
+            "flows": [
+              {
+                "id": "q",
+                "path": [
+                  "r",
+                  "ns"
+                ],
+                "from": [
+                  "r"
+                ],
+                "rate": "2"
+              }
+            ],
+            "highlight": [
+              "r"
+            ],
+            "describe": "The resolver sequences the query and waits for the answer."
+          }
+        ]
+      },
+      "describe": "A resolver takes client lookups and queries a name server."
+    },
+    {
+      "id": "delegation",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 authority",
+        "title": "Zones and glue"
+      },
+      "narration": "A name server is an authority for parts of the name space, called zones. When a zone delegates to a name server inside itself, the parent adds glue records, which lets the resolver complete the query.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Delegation with glue",
+          "shapes": [
+            {
+              "id": "root",
+              "kind": "service",
+              "label": "root",
+              "at": {
+                "col": 1,
+                "row": 0
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tld",
+              "kind": "service",
+              "label": "org tld",
+              "at": {
+                "col": 9,
+                "row": 5
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "auth",
+              "kind": "service",
+              "label": "authority",
+              "at": {
+                "col": 17,
+                "row": 11
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "glue",
+              "kind": "note",
+              "label": "glue A record",
+              "at": {
+                "col": 1,
+                "row": 11
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "root",
+              "to": "tld"
+            },
+            {
+              "from": "tld",
+              "to": "auth"
+            },
+            {
+              "from": "glue",
+              "to": "auth",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "root",
+              "tld",
+              "auth",
+              "root->tld",
+              "tld->auth"
+            ],
+            "describe": "Each level points down to the next authority."
+          },
+          {
+            "at": 9,
+            "show": [
+              "glue",
+              "glue->auth"
+            ],
+            "describe": "Glue carries the address of the delegated server."
+          },
+          {
+            "at": 24,
+            "highlight": [
+              "auth"
+            ],
+            "describe": "The resolver follows the chain to the authority."
+          }
+        ]
+      },
+      "describe": "Zones delegate downward, and glue breaks the circular dependency."
+    },
+    {
+      "id": "predict-cache",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "One popular way to cut the query load on DNS servers is to keep resolved names in a cache, either on the local machine or on a resolver host in between. What does a resolver do when it already has a matching cached answer?",
+      "visual": {
+        "kind": "predict",
+        "question": "A lookup matches a cached answer. What happens?",
+        "options": [
+          "It queries the authority again",
+          "It answers from its cache",
+          "It returns an error"
+        ],
+        "answer": 1,
+        "explain": "Caching keeps results locally or on an intermediary resolver host, and each result comes with a TTL that says how long it stays valid.",
+        "concept": "dns-caching"
+      },
+      "describe": "Predict what a resolver does when it has a cached answer.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "cache",
+      "priority": 1,
+      "emphasisFor": [
+        "dns-caching"
+      ],
+      "extra": "Authoritative data is always used in preference to cached data when both are present.",
+      "header": {
+        "tag": "06 \u00b7 caching",
+        "title": "TTL says how long"
+      },
+      "narration": "Caching reduces the query load on DNS servers. Each result comes with a time to live, set by the administrator of the authoritative server, from a few seconds up to weeks.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Cached vs uncached answers",
+          "shapes": [
+            {
+              "id": "r",
+              "kind": "service",
+              "label": "{resolver}",
+              "at": {
+                "col": 1,
+                "row": 0
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "cache",
+              "kind": "cache",
+              "label": "cache",
+              "at": {
+                "col": 9,
+                "row": 0
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "ns",
+              "kind": "service",
+              "label": "authority",
+              "at": {
+                "col": 17,
+                "row": 0
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "q",
+              "kind": "client",
+              "label": "lookup",
+              "at": {
+                "col": 9,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "r",
+              "to": "cache"
+            },
+            {
+              "from": "cache",
+              "to": "ns"
+            },
+            {
+              "from": "q",
+              "to": "cache"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "r",
+              "cache",
+              "ns",
+              "q",
+              "r->cache",
+              "cache->ns",
+              "q->cache"
+            ],
+            "describe": "The resolver has a cache in front of the authority."
+          },
+          {
+            "at": 8,
+            "flows": [
+              {
+                "id": "hit",
+                "path": [
+                  "r",
+                  "cache"
+                ],
+                "from": [
+                  "r"
+                ],
+                "rate": "3"
+              }
+            ],
+            "highlight": [
+              "cache"
+            ],
+            "describe": "A fresh record is answered from the cache."
+          },
+          {
+            "at": 24,
+            "label": [
+              {
+                "id": "cache",
+                "text": "TTL {=ttl|int}s",
+                "color": "go"
+              }
+            ],
+            "describe": "The TTL, set by the administrator, bounds how long the answer is reused."
+          }
+        ]
+      },
+      "describe": "Caching shortens answers until the TTL expires.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "latency-math",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 the cost",
+        "title": "Caching saves time"
+      },
+      "narration": "Each lookup costs about {=latency|int} ms here; an uncached one about {=uncached_ms|int} ms. Of {=queries|int} lookups, {=cached|int} hit the cache, saving roughly {=saved|int} ms.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=queries|int} lookups",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "{=cached|int} cached \u00d7 {=latency|int} ms",
+            "at": 9,
+            "size": "m"
+          },
+          {
+            "text": "{=uncached|int} uncached \u00d7 {=uncached_ms|int} ms",
+            "at": 13,
+            "size": "m",
+            "color": "data"
+          },
+          {
+            "text": "hit rate {=hitRate|pct}",
+            "at": 18,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 20,
+          "color": "muted"
+        }
+      },
+      "describe": "Worked math: hit rate and the time caching saves, with illustrative numbers."
+    },
+    {
+      "id": "reverse",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 reverse",
+        "title": "Address to name"
+      },
+      "narration": "A reverse DNS lookup flips the usual direction: instead of turning a name into an address, it asks which name belongs to an address. PTR records carry this data, and the Internet's reverse database has its root in the arpa top-level domain.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Forward",
+            "body": "Name to IP address, a type A query.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Reverse",
+            "body": "IP address to name, a type PTR query.",
+            "color": "go",
+            "at": 20
+          }
+        ],
+        "footer": [
+          {
+            "text": "rooted in arpa",
+            "at": 24,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Reverse lookup goes from address back to name with PTR records."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "DNS resolution"
+      },
+      "narration": "Recap: resolvers sequence the queries, name servers are authorities for zones, and TTL decides how long a cached answer lasts.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Resolvers sequence the queries",
+            "at": 2
+          },
+          {
+            "text": "Name servers are authorities for zones",
+            "at": 6
+          },
+          {
+            "text": "TTL bounds cached answers",
+            "at": 11
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 1034: Domain names, concepts",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+    },
+    {
+      "title": "Wikipedia: Domain Name System",
+      "url": "https://en.wikipedia.org/wiki/Domain_Name_System"
+    },
+    {
+      "title": "Wikipedia: Reverse DNS lookup",
+      "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup"
+    },
+    {
+      "title": "MDN: Using dns-prefetch",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "In DNS, what is the role of a resolver?",
+      "options": [
+        "Holds authoritative data for zones",
+        "Defines the domain name tree structure",
+        "Sequences queries and caches answers",
+        "Stores glue records for delegations"
+      ],
+      "correct": 2,
+      "explain": "Resolvers initiate and sequence queries to resolve a name, and they cache the answers they receive.",
+      "beat": "resolve",
+      "citation": "The client side is called a DNS resolver. It initiates and sequences the queries that lead to a full resolution, asking a name server and caching the answer it gets back."
+    },
+    {
+      "stem": "A zone delegates to a name server inside itself. Why are glue records added?",
+      "options": [
+        "To break circular dependency",
+        "To raise the record TTL",
+        "To sign the zone data",
+        "To compress query names"
+      ],
+      "correct": 0,
+      "explain": "Resolving the in-zone server would require resolving the zone first; glue's address records break that loop so the query can finish.",
+      "beat": "delegation",
+      "citation": "As ns1 is contained in example.org, this requires resolving example.org first, which presents a circular dependency. To break the dependency, the name server for the top level domain org includes glue"
+    },
+    {
+      "stem": "A DNS query returns a record with a TTL of 3600 seconds. Who decided that value?",
+      "options": [
+        "The browser vendor",
+        "The authoritative server's admin",
+        "The client's local resolver",
+        "The root name server"
+      ],
+      "correct": 1,
+      "explain": "TTL comes from the administrator of the authoritative DNS server, and says how long the answer stays valid before it must be discarded or refreshed.",
+      "beat": "cache",
+      "citation": "This TTL is determined by the administrator of the authoritative DNS server and can range from a few seconds to several days or even weeks."
+    },
+    {
+      "stem": "A tool resolves 20 hosts, each needing 3 cached lookups at 40 ms. About how long do all lookups take?",
+      "options": [
+        "240 ms",
+        "2400 ms",
+        "800 ms",
+        "7200 ms"
+      ],
+      "correct": 1,
+      "explain": "20 hosts \u00d7 3 lookups = 60 lookups, all cache hits at 40 ms each, so 60 \u00d7 40 = 2400 ms total.",
+      "beat": "latency-math",
+      "citation": "Each lookup costs about 40 ms here; an uncached one about 120 ms. Of 12 lookups, 10 hit the cache, saving roughly 800 ms."
+    }
+  ]
+}

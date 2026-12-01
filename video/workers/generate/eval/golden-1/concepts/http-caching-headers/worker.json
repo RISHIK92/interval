@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 76.7,
+ "log": {
+  "concept": "http-caching-headers",
+  "status": "failed",
+  "cost_usd": 0.0,
+  "seconds": 76.1,
+  "manifest": null,
+  "error": "RuntimeError: resolve.ts failed: f8\")));\n                       ^\n\nZodError: [\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"sources\"\n    ],\n    \"message\": \"Too big: expected array to have <=8 items\"\n  }\n]\n    at <anonymous> (/Users/rishikchowdaryk"
+ }
+}

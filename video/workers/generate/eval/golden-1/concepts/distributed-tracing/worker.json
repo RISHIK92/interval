@@ -1,11 +1,12 @@
 {
  "returncode": 0,
- "wall_seconds": 8.4,
+ "wall_seconds": 56.9,
  "log": {
   "concept": "distributed-tracing",
-  "status": "skipped",
-  "reason": "1 relevant source(s) < 2",
-  "cost_usd": 0,
-  "seconds": 8.1
+  "status": "failed",
+  "cost_usd": 0.005589,
+  "seconds": 56.1,
+  "manifest": "examples/generated/distributed-tracing/manifest.json",
+  "error": "spec still invalid after repair budget"
  }
 }

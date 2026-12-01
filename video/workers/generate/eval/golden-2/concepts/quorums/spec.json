@@ -1,0 +1,516 @@
+{
+  "version": 2,
+  "concept": "quorums",
+  "title": "Quorums",
+  "family": "distributed-systems",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "replicated store",
+      "options": [
+        "cassandra",
+        "dynamodb",
+        "etcd",
+        "mongodb",
+        "cockroachdb"
+      ]
+    }
+  ],
+  "vars": {
+    "n": 5,
+    "r": 3,
+    "w": 3,
+    "rk": 1,
+    "wk": 1
+  },
+  "derived": {
+    "overlap": "r+w-n",
+    "rw": "r+w",
+    "full": "n+n",
+    "minN": "r+w-1",
+    "missPct": "overlap/r"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Five replicas, 3 and 3",
+      "vars": {},
+      "words": {
+        "thing": "record",
+        "op": "write"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Cassandra order cart",
+      "vars": {
+        "n": 5,
+        "r": 2,
+        "w": 2
+      },
+      "words": {
+        "thing": "cart",
+        "op": "update"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Player profile store",
+      "vars": {
+        "n": 7,
+        "r": 4,
+        "w": 4
+      },
+      "words": {
+        "thing": "profile",
+        "op": "save"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Ledger balance",
+      "vars": {
+        "n": 5,
+        "r": 3,
+        "w": 3
+      },
+      "words": {
+        "thing": "balance",
+        "op": "post"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "A write on one side"
+      },
+      "narration": "A {=n|int}-node cluster stores your {w:thing}. The {w:op} reaches half the nodes and the next read asks a different half. Does the reader see the new value?",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Write here.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Read there.",
+            "at": 3,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "Did it arrive?",
+            "at": 6,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a write lands on some nodes, a read asks others."
+    },
+    {
+      "id": "problem",
+      "priority": 1,
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Partitions split the vote"
+      },
+      "narration": "In a partition, sites cannot reach each other. A transaction must have the same fate at every site, so a quorum-based technique lets it run only if a majority of sites vote to execute it.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "N = {=n|int} nodes",
+            "at": 3,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "write \u2192 W \u2265 {=w|int}",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "read \u2192 R \u2265 {=r|int}",
+            "at": 14,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "same fate at every site",
+          "at": 24,
+          "color": "family"
+        }
+      },
+      "describe": "Quorums as the majority vote that keeps outcomes consistent."
+    },
+    {
+      "id": "pw",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the rule",
+        "title": "R + W > N"
+      },
+      "narration": "There are {=n|int} nodes. A write contacts at least W, a read at least R. That is {=rw|int} stickers for {=n|int} nodes, so at least one node has both and returns the latest write.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "R + W > N",
+            "at": 0,
+            "size": "xl",
+            "font": "mono",
+            "color": "family"
+          },
+          {
+            "text": "{=r|int} + {=w|int} = {=rw|int} > {=n|int}",
+            "at": 8,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "one node sees both",
+            "at": 19,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "R + W must exceed N",
+          "at": 26,
+          "color": "data"
+        }
+      },
+      "describe": "The sticker argument: R plus W exceeds N, so read and write overlap."
+    },
+    {
+      "id": "overlap",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "Read set meets write set"
+      },
+      "narration": "Draw the {=n|int} replicas. A write stickers W of them, a read stickers R. The sets overlap by {=overlap|int} nodes, shown lit, and each of those can hand the latest value back.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "QuorumOverlap",
+        "params": {
+          "n": "{=n}",
+          "r": "{=r}",
+          "w": "{=w}"
+        }
+      },
+      "describe": "Overlap of read and write quorums on N replicas."
+    },
+    {
+      "id": "predict-overlap",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "If you raise R to {=rw|int}, the read and write sets still overlap by at least {=w|int} nodes on {=n|int} nodes.",
+      "visual": {
+        "kind": "predict",
+        "question": "R = {=rw|int} and W = {=w|int} on {=n|int} nodes. What happens?",
+        "options": [
+          "Read and write sets may never overlap",
+          "They overlap by at least {=w|int} nodes",
+          "Writes stop working"
+        ],
+        "answer": 1,
+        "explain": "{=rw|int} + {=w|int} = {=rw+w|int} over {=n|int} nodes; the overlap is at least {=w|int}.",
+        "concept": "read-write-quorum-overlap"
+      },
+      "describe": "Predict what happens when the read quorum exceeds N.",
+      "levels": [
+        "deep"
+      ]
+    },
+    {
+      "id": "limits",
+      "priority": 2,
+      "emphasisFor": [
+        "quorum-limits"
+      ],
+      "extra": "When a partition occurs the quorum protocol activates, but it can loop with no progress, so the system does not run normally or exits early and sacrifices consistency or availability.",
+      "header": {
+        "tag": "06 \u00b7 the limit",
+        "title": "No free progress"
+      },
+      "narration": "It is not free. When a partition occurs the protocol activates but can loop with no progress, so the system exits early and sacrifices consistency or availability.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Overlap",
+            "body": "At least one node has both stickers.",
+            "color": "go",
+            "at": 5
+          },
+          {
+            "title": "No progress",
+            "body": "A partition can stall the vote.",
+            "color": "data",
+            "at": 11
+          },
+          {
+            "title": "Trade-off",
+            "body": "Exit early: lose consistency or availability.",
+            "color": "family",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Quorums overlap, but a partition can stop progress and force a trade-off."
+    },
+    {
+      "id": "choose",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "teaches": "replication",
+      "recap": "Replication keeps copies of the same data on several nodes, so one node failing does not lose it.",
+      "header": {
+        "tag": "07 \u00b7 choosing",
+        "title": "Picking R and W"
+      },
+      "narration": "Replication puts the value on {=n|int} nodes. With R {=r|int} and W {=w|int} you overlap by {=overlap|int}. Push W to {=n|int} and a read from all nodes only ever needs R of {=r|int}.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One replica set, read by a client",
+          "shapes": [
+            {
+              "id": "cl",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 0,
+                "row": 7
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 0,
+                "row": 3
+              }
+            },
+            {
+              "id": "n",
+              "kind": "database",
+              "label": "node {i}",
+              "at": {
+                "col": 8,
+                "row": 0
+              },
+              "size": {
+                "cols": 16,
+                "rows": 15
+              },
+              "repeat": {
+                "count": "n",
+                "max": 2,
+                "dir": "row",
+                "pool": "replicas \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "cl",
+              "to": "n-pool"
+            },
+            {
+              "from": "c2",
+              "to": "n-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "cl",
+              "c2",
+              "n",
+              "cl->n-pool",
+              "c2->n-pool"
+            ],
+            "describe": "Two clients in front of a replica set that stands for all {=n|int} nodes."
+          },
+          {
+            "at": 3,
+            "flows": [
+              {
+                "id": "wr",
+                "path": [
+                  "cl",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "6",
+                "color": "data"
+              }
+            ],
+            "label": [
+              {
+                "id": "n-pool",
+                "text": "W = {=w|int} of {=n|int}",
+                "color": "data"
+              }
+            ],
+            "describe": "A write stickers the pool with W of {=n|int} nodes."
+          },
+          {
+            "at": 12,
+            "flows": [
+              {
+                "id": "rd",
+                "path": [
+                  "c2",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "6",
+                "color": "go"
+              }
+            ],
+            "label": [
+              {
+                "id": "n-pool",
+                "text": "R = {=r|int}, W = {=w|int}"
+              }
+            ],
+            "highlight": [
+              "n-pool"
+            ],
+            "describe": "All nodes are read candidates, so the read meets the write in at least {=overlap|int} node."
+          },
+          {
+            "at": 19,
+            "label": [
+              {
+                "id": "n-pool",
+                "text": "W = {=n|int}, R = {=r|int}"
+              }
+            ],
+            "state": [
+              {
+                "id": "n1",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "n1"
+            ],
+            "flows": [
+              {
+                "id": "wr",
+                "path": [
+                  "cl",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "4",
+                "color": "data"
+              },
+              {
+                "id": "rd",
+                "path": [
+                  "c2",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "4",
+                "color": "go"
+              }
+            ],
+            "describe": "Pushing W to {=n|int} still needs only R of {=r|int}; a dead node is skipped and traffic reaches the survivors."
+          }
+        ]
+      },
+      "describe": "A replica set reached by every client; writes to W and reads from R overlap in at least one node, and a dead node is skipped."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Quorums"
+      },
+      "narration": "Recap: a quorum is a minimum number of votes. Keep R plus W above N so read and write always share a node. A partition can still stop the vote.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "A quorum is a minimum vote count",
+            "at": 2
+          },
+          {
+            "text": "R + W > N gives one shared node",
+            "at": 9
+          },
+          {
+            "text": "A partition can stall the vote",
+            "at": 17
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Quorum",
+      "url": "https://en.wikipedia.org/wiki/Quorum"
+    },
+    {
+      "title": "Wikipedia: Quorum (distributed computing)",
+      "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29"
+    },
+    {
+      "title": "Stack Exchange: What are the implications of R + W > N for Cassandra clusters?",
+      "url": "https://stackoverflow.com/a/7823201"
+    },
+    {
+      "title": "Stack Exchange: Does quorum protocols circumvent fundamental limitations posed by the CAP theorem?",
+      "url": "https://softwareengineering.stackexchange.com/a/455824"
+    }
+  ]
+}

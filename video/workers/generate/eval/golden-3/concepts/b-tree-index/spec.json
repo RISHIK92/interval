@@ -1,0 +1,675 @@
+{
+  "version": 2,
+  "concept": "b-tree-index",
+  "title": "B-tree indexes",
+  "family": "databases",
+  "slots": [
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "PostgreSQL",
+      "options": [
+        "PostgreSQL",
+        "MySQL",
+        "SQLite"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "rows": 2000000,
+    "fanout": 200
+  },
+  "derived": {
+    "level1": "rows/fanout",
+    "level2": "level1/fanout",
+    "level3": "level2/fanout",
+    "orderFanout": "fanout*fanout",
+    "heightbc": "min(rows,31)",
+    "reads": "3",
+    "leafShare": "0.99"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Customer records",
+      "vars": {},
+      "words": {
+        "thing": "customer records"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Order history",
+      "vars": {
+        "rows": 3000000
+      },
+      "words": {
+        "thing": "old orders"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Player profiles",
+      "vars": {
+        "rows": 5000000
+      },
+      "words": {
+        "thing": "player profiles"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Ledger rows",
+      "vars": {
+        "rows": 8000000
+      },
+      "words": {
+        "thing": "ledger rows"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Post table",
+      "vars": {
+        "rows": 10000000
+      },
+      "words": {
+        "thing": "posts"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Watch history",
+      "vars": {
+        "rows": 4000000
+      },
+      "words": {
+        "thing": "watch views"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Finding one row"
+      },
+      "narration": "Your {project} table holds {=rows|int} {w:thing}. A query looking for one range must not read them all, so {db} looks it up in a B-tree index.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{=rows|k} rows",
+            "at": 5,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "find a range, skip the scan",
+            "at": 9,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 0
+      },
+      "describe": "Hook: millions of rows must be found through an index, not a full scan."
+    },
+    {
+      "id": "what-index",
+      "priority": 1,
+      "teaches": "indexes",
+      "recap": "An index is a separate sorted structure that points at table rows, so a lookup reads a few pages instead of every row.",
+      "header": {
+        "tag": "02 \u00b7 the shape",
+        "title": "Blocks and pages"
+      },
+      "narration": "A B-tree index breaks the table into fixed-size pages. Internal pages hold keys and addresses of other pages, the root is the start, and most pages are leaves pointing at table rows.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Root page",
+            "body": "Where a search begins.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Internal page",
+            "body": "Keys plus addresses of child pages.",
+            "color": "ink",
+            "at": 11
+          },
+          {
+            "title": "Leaf page",
+            "body": "Refers to specific table rows.",
+            "color": "go",
+            "at": 20
+          }
+        ],
+        "footer": [
+          {
+            "text": "one page is the starting point",
+            "at": 24,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "The three page kinds of a B-tree index."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Short trees"
+      },
+      "narration": "Each node has many children, so the tree stays short: a binary tree over {=rows|k} keys needs about {=heightbc|int} levels, but a B-tree with fanout {=fanout|int} needs only {=reads|int} page reads.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "binary tree: ~{=heightbc|int} levels",
+            "at": 14,
+            "size": "l",
+            "color": "muted"
+          },
+          {
+            "text": "B-tree fanout {=fanout|int}:",
+            "at": 20,
+            "size": "l"
+          },
+          {
+            "text": "{=fanout|int} \u00d7 {=fanout|int} \u00d7 {=fanout|int} = {=orderFanout|k} per 3 levels",
+            "at": 23,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "= {=reads|int} reads",
+            "at": 29,
+            "size": "xl",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "fewer, cheaper page reads",
+          "at": 30,
+          "color": "data"
+        }
+      },
+      "describe": "Fanout makes the tree short: about three page reads instead of many levels.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "lookup",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the walk",
+        "title": "Root to leaf"
+      },
+      "narration": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf. Searching that leaf finds the row.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One branch from root to leaf",
+          "shapes": [
+            {
+              "id": "root",
+              "kind": "note",
+              "label": "root page",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "mid",
+              "kind": "note",
+              "label": "internal page",
+              "at": {
+                "col": 0,
+                "row": 5
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "leaf",
+              "kind": "database",
+              "label": "leaf page",
+              "at": {
+                "col": 0,
+                "row": 10
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "other",
+              "kind": "note",
+              "label": "other children",
+              "at": {
+                "col": 14,
+                "row": 5
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tbl",
+              "kind": "database",
+              "label": "table rows",
+              "at": {
+                "col": 14,
+                "row": 10
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "root",
+              "to": "mid"
+            },
+            {
+              "from": "mid",
+              "to": "leaf"
+            },
+            {
+              "from": "root",
+              "to": "other",
+              "style": "dashed"
+            },
+            {
+              "from": "leaf",
+              "to": "tbl"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "root",
+              "mid",
+              "leaf",
+              "other",
+              "tbl",
+              "root->mid",
+              "mid->leaf",
+              "root->other",
+              "leaf->tbl"
+            ],
+            "describe": "The index tree: a root page, internal pages and leaf pages over the table."
+          },
+          {
+            "at": 10,
+            "highlight": [
+              "root->mid",
+              "mid->leaf"
+            ],
+            "describe": "The search follows one branch only."
+          },
+          {
+            "at": 22,
+            "flows": [
+              {
+                "id": "probe",
+                "path": [
+                  "root",
+                  "mid",
+                  "leaf",
+                  "tbl"
+                ],
+                "from": [
+                  "root"
+                ],
+                "rate": "1.5"
+              }
+            ],
+            "label": [
+              {
+                "id": "leaf",
+                "text": "key found",
+                "color": "go"
+              }
+            ],
+            "describe": "The dot walks root to leaf and the leaf points at the table row."
+          }
+        ]
+      },
+      "describe": "A lookup walks one branch from root to a leaf, then to the table row."
+    },
+    {
+      "id": "predict-split",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now the picture changes. A leaf page is full and one more key arrives. What happens before the new key can be stored?",
+      "visual": {
+        "kind": "predict",
+        "question": "A full leaf page gets one more key. What happens first?",
+        "options": [
+          "The whole index is rebuilt",
+          "The node splits and the middle key goes to the parent",
+          "The key is dropped and retried later"
+        ],
+        "answer": 1,
+        "explain": "A full node splits: keys move to a new page and the middle key is inserted in the parent.",
+        "concept": "page-split"
+      },
+      "describe": "Predict what a full page does when a key is inserted."
+    },
+    {
+      "id": "split",
+      "priority": 1,
+      "emphasisFor": [
+        "page-split"
+      ],
+      "extra": "Reaching index pages costs time, so keeping the tree short and splitting rarely is the whole point.",
+      "header": {
+        "tag": "06 \u00b7 the split",
+        "title": "Pages split"
+      },
+      "narration": "Watch the page split. As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BTreeSplit",
+        "params": {
+          "max_keys": "3",
+          "inserts": "10"
+        }
+      },
+      "describe": "Inserting keys until a node splits, pushing the middle key to the parent."
+    },
+    {
+      "id": "ranges",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 the payoff",
+        "title": "Ranges and order"
+      },
+      "narration": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN. It narrows the search to one small interval instead of the whole table.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One index serves equality and range",
+          "shapes": [
+            {
+              "id": "root",
+              "kind": "note",
+              "label": "root page",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 10,
+                "rows": 2
+              }
+            },
+            {
+              "id": "eq",
+              "kind": "client",
+              "label": "= query",
+              "at": {
+                "col": 18,
+                "row": 6
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "rng",
+              "kind": "client",
+              "label": "range",
+              "at": {
+                "col": 2,
+                "row": 6
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "leaf",
+              "kind": "database",
+              "label": "leaf {i}",
+              "at": {
+                "col": 0,
+                "row": 11
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "reads",
+                "max": 6,
+                "dir": "row",
+                "pool": "leaves \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "eq",
+              "to": "root"
+            },
+            {
+              "from": "rng",
+              "to": "root"
+            },
+            {
+              "from": "root",
+              "to": "leaf-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "root",
+              "eq",
+              "rng",
+              "leaf",
+              "eq->root",
+              "rng->root",
+              "root->leaf-pool"
+            ],
+            "describe": "An equality query and a range query both reach the same root, which points at the pool of sorted leaf pages."
+          },
+          {
+            "at": 10,
+            "flows": [
+              {
+                "id": "eqreq",
+                "path": [
+                  "eq",
+                  "root",
+                  "leaf1"
+                ],
+                "from": [
+                  "eq"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "leaf"
+                ],
+                "rate": "2"
+              }
+            ],
+            "state": [
+              {
+                "id": "rng",
+                "state": "hot"
+              }
+            ],
+            "describe": "The equality query descends to the one leaf holding its key."
+          },
+          {
+            "at": 20,
+            "stop": [
+              "eqreq"
+            ],
+            "flows": [
+              {
+                "id": "rngreq",
+                "path": [
+                  "rng",
+                  "root",
+                  "leaf1"
+                ],
+                "from": [
+                  "rng"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "leaf"
+                ],
+                "rate": "2"
+              }
+            ],
+            "highlight": [
+              "leaf-pool"
+            ],
+            "describe": "The range query uses the same index and reads only the leaves in its small interval, not the whole table."
+          }
+        ]
+      },
+      "describe": "Both an equality query and a range query descend once through the root and read only the sorted leaves they need."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "B-tree indexes"
+      },
+      "narration": "Recap: a B-tree index is pages of keys pointing at rows. Large fanout keeps the tree short. Sorted keys serve both equality and range queries.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Pages: root, internal, leaves",
+            "at": 3
+          },
+          {
+            "text": "Big fanout means few page reads",
+            "at": 8
+          },
+          {
+            "text": "Sorted keys serve equal and range",
+            "at": 13
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL: Index types",
+      "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+    },
+    {
+      "title": "Wikipedia: B-tree",
+      "url": "https://en.wikipedia.org/wiki/B-tree"
+    },
+    {
+      "title": "Wikipedia: B+ tree",
+      "url": "https://en.wikipedia.org/wiki/B%2B_tree"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A key lookup in a B-tree index starts at which page?",
+      "options": [
+        "The first leaf",
+        "The root",
+        "The table row",
+        "The parent of root"
+      ],
+      "correct": 1,
+      "explain": "A B-tree lookup begins at the root and follows one branch down to a leaf.",
+      "beat": "lookup",
+      "citation": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf."
+    },
+    {
+      "stem": "Why does a B-tree with fanout 200 stay short compared to a binary tree?",
+      "options": [
+        "Each node has many children",
+        "It stores all data in the leaves",
+        "It rebalances less frequently",
+        "It uses fewer keys per node"
+      ],
+      "correct": 0,
+      "explain": "High fanout means each node can point to many children, reducing the number of levels.",
+      "beat": "the-math",
+      "citation": "Each node has many children, so the tree stays short: a binary tree over 2M keys needs about 31 levels, but a B-tree with fanout 200 needs only 3 page reads."
+    },
+    {
+      "stem": "A query filters orders WHERE total BETWEEN 10 AND 100. Why can a B-tree on total serve it?",
+      "options": [
+        "Only equality conditions use B-trees",
+        "Keys are sorted, enabling range scans",
+        "The query planner rewrites it as equality",
+        "The index stores all possible values"
+      ],
+      "correct": 1,
+      "explain": "Because B-tree keys are sorted, a range condition narrows the search to a small interval.",
+      "beat": "ranges",
+      "citation": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN."
+    },
+    {
+      "stem": "What happens when a B-tree leaf page is full and a new key arrives?",
+      "options": [
+        "Leaf overwrites oldest key",
+        "Whole tree is rebuilt",
+        "Middle key moves to parent",
+        "New key is rejected"
+      ],
+      "correct": 2,
+      "explain": "A full node splits: the middle key rises into the parent, keeping the tree balanced with only rare height growth.",
+      "beat": "split",
+      "citation": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely."
+    }
+  ]
+}

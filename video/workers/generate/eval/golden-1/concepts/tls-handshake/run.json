@@ -1,0 +1,361 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 9,
+        "dropped": 3
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 23,
+        "candidates": 20,
+        "kept": 7,
+        "dropped": 13
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 18,
+        "candidates": 6,
+        "kept": 2,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 3,
+        "candidates": 1,
+        "kept": 0,
+        "dropped": 1
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 1,
+        "kept": 0,
+        "dropped": 1
+      },
+      "search": {
+        "sources": 3,
+        "raw_passages": 3,
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.0001717
+      },
+      {
+        "layer": "search",
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0,
+        "cost_usd": 7.18e-06
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "TLS",
+      "SSL handshake",
+      "mTLS",
+      "mutual TLS"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mutual_authentication",
+        "passages": 4
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP_handshake",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8261.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc7672.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5081.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/376767",
+        "passages": 7
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/30302235",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.485,
+      "missing": "tradeoff",
+      "cost_usd": 3.572e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00545,
+      "citations": [
+        "https://www.rfc-editor.org/rfc/rfc9846.html",
+        "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "https://www.rfc-editor.org/rfc/inline-errata/rfc5246.html",
+        "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "https://www.rfc-editor.org/rfc/inline-errata/rfc9846.html",
+        "https://www.rfc-editor.org/info/rfc9846/",
+        "https://datatracker.ietf.org/doc/html/rfc8446/",
+        "https://www.rfc-editor.org/rfc/inline-errata/rfc8446.html",
+        "https://www.rfc-editor.org/info/rfc8446/",
+        "https://datatracker.ietf.org/doc/html/rfc4346",
+        "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/",
+        "https://datatracker.ietf.org/doc/html/rfc9846",
+        "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
+        "https://www.encryptionconsulting.com/education-center/tls-handshake/",
+        "https://docs.kernel.org/networking/tls-handshake.html"
+      ],
+      "urls_cited_not_returned": [
+        "https://www.rfc-editor.org/rfc/rfc9846.html",
+        "https://www.rfc-editor.org/rfc/inline-errata/rfc5246.html",
+        "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "https://www.rfc-editor.org/rfc/inline-errata/rfc9846.html",
+        "https://datatracker.ietf.org/doc/html/rfc8446/",
+        "https://www.rfc-editor.org/rfc/inline-errata/rfc8446.html",
+        "https://www.rfc-editor.org/info/rfc8446/",
+        "https://datatracker.ietf.org/doc/html/rfc4346"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "search",
+        "url": "https://www.rfc-editor.org/info/rfc9846/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 18,
+    "dropped_passages": 25,
+    "cost_usd": 0.005665,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 1,
+    "scenarios": [
+      "ecommerce",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.634,
+      "gaming": 0.433,
+      "fintech": 0.947,
+      "social": 0.641,
+      "media": 0.918
+    },
+    "prerequisites": [
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.846
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.846
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.005,
+      "BackoffJitter": 0.032,
+      "HashRing": 0.003,
+      "LatencyDistribution": 0.014,
+      "QueueingCurve": 0.002,
+      "QuorumOverlap": 0.003,
+      "none": 0.942
+    },
+    "questions": 8,
+    "cost_usd": 6.688e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "personalize(general,intro)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(general,core)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(general,deep)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(ecommerce,intro)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(ecommerce,core)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(ecommerce,deep)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(fintech,intro)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(fintech,core)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(fintech,deep)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(social,intro)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(social,core)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(social,deep)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(media,intro)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(media,core)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      },
+      {
+        "path": "personalize(media,deep)",
+        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+      }
+    ]
+  },
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "qa": null
+}

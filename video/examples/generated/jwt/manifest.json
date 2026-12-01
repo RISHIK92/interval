@@ -2,9 +2,9 @@
   "concept": "jwt",
   "title": "JSON Web Tokens",
   "spec": "examples/generated/jwt/spec.json",
-  "status": "needs_review",
+  "status": "failed",
   "status_reasons": [
-    "factcheck (decisions) mean 0.937 (threshold 0.8), 1 weak claim(s)"
+    "spec still invalid after repair budget"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -240,143 +240,8 @@
     "skip_reason": null
   },
   "further_reading": [],
-  "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00027306,
-    "predict": {
-      "beat": "predict-stateless",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.995,
-      "probabilities": {
-        "A": 0.004,
-        "B": 0.995,
-        "C": 0.001
-      }
-    },
-    "rights": {
-      "hook": 0.085,
-      "why-stateful": 0.083,
-      "decentralized": 0.111,
-      "three-parts": 0.531,
-      "signing": 0.878,
-      "claims": 0.311,
-      "predict-stateless": 0.933,
-      "tradeoff": 0.928,
-      "verification-risks": 0.174,
-      "recap": 0.017
-    },
-    "verbatim": {},
-    "diagrams": {
-      "three-parts": {
-        "score": 0.669,
-        "problem": "none",
-        "problem_p": 0.726,
-        "claim": "A JWT is a JWS compact serialization: an encoded JOSE header, an encoded JWT Claims Set, and a signature, joined by periods. The claims ride in the payload."
-      },
-      "signing": {
-        "score": 0.719,
-        "problem": "none",
-        "problem_p": 0.761,
-        "claim": "The server signs the token with its own private key, so any party can verify whether the token is legitimate if it has the matching public key."
-      },
-      "tradeoff": {
-        "score": 0.962,
-        "problem": "none",
-        "problem_p": 0.998,
-        "claim": "Protected routes check for a valid token and trust its claims, with no session lookup. But if the requirements demand early revocation, assertions must be checked against a data store, and the tokens are no longer stateless."
-      }
-    },
-    "screen": {
-      "hook": {
-        "issues": [],
-        "a": 0.993
-      },
-      "why-stateful": {
-        "issues": [],
-        "a": 0.995
-      },
-      "decentralized": {
-        "issues": [],
-        "a": 0.999
-      },
-      "three-parts": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.94,
-        "c": 0.995
-      },
-      "signing": {
-        "issues": [],
-        "a": 1.0,
-        "b": 0.984,
-        "c": 0.999
-      },
-      "claims": {
-        "issues": [],
-        "a": 0.999
-      },
-      "tradeoff": {
-        "issues": [],
-        "a": 1.0,
-        "b": 0.999,
-        "c": 0.999
-      },
-      "recap": {
-        "issues": [],
-        "a": 1.0
-      }
-    },
-    "spec_changes": [
-      {
-        "beat": "three-parts",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.736
-      },
-      {
-        "beat": "signing",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.723
-      },
-      {
-        "beat": "predict-stateless",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.778
-      }
-    ],
-    "needs_review": false,
-    "reasons": []
-  },
+  "review": null,
+  "quiz": null,
   "models": {
     "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
     "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
@@ -429,110 +294,43 @@
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 14580,
-        "tokens_out": 2889,
+        "tokens_in": 14914,
+        "tokens_out": 3374,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 1,
-        "tokens_in": 17573,
-        "tokens_out": 2930,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 4,
-        "tokens_in": 19684,
-        "tokens_out": 70,
-        "cost_usd": 0.000394
-      },
-      "claims-search": {
-        "calls": 2,
-        "tokens_in": 222,
-        "tokens_out": 198,
-        "cost_usd": 0.01042
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 17712,
-        "tokens_out": 2928,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 4,
-        "tokens_in": 27773,
-        "tokens_out": 120,
-        "cost_usd": 0.000556
-      },
-      "repair-diagram": {
-        "calls": 1,
-        "tokens_in": 17787,
-        "tokens_out": 2970,
+        "calls": 5,
+        "tokens_in": 92478,
+        "tokens_out": 17157,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.011691
+    "total": 0.000321
   },
-  "repair_rounds": 1,
+  "repair_rounds": 5,
   "validation": {
-    "ok": true,
-    "issues": []
-  },
-  "qa": {
-    "ok": true,
-    "frames": 702,
-    "issues": []
-  },
-  "factcheck": {
-    "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 16,
-    "mean_score": 0.937,
-    "min_score": 0.363,
-    "overall_accuracy": 0.771,
-    "threshold": 0.8,
-    "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
+    "ok": false,
+    "issues": [
       {
-        "id": "why-stateful#0",
-        "beat": "why-stateful",
-        "claim": "One model for session management is centralized: the user's session state is stored in the server.",
-        "worked_example": false,
-        "score": 0.363
+        "path": "beats/2(the-math)/visual/lines/3",
+        "message": "bare number \"64\" in \"\u2248 {=tokenBytes|int} bytes, base64url \u2248 {=tokenB64|int}\": write every figure as {=expr|fmt} from vars/derived"
       }
     ]
   },
-  "geometry": {
-    "beats": 0,
-    "cost_usd": 0.0
-  },
-  "voice": {
-    "provider": "stub",
-    "voice": "none",
-    "language": "en",
-    "characters": 1465,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
-  },
-  "render": {
-    "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/jwt.mp4",
-    "video_seconds": 99.3,
-    "wall_seconds": 376.2,
-    "cpu_seconds": 129.5,
-    "cpu_per_video_minute": 78.2,
-    "bytes": 2650374
-  },
+  "qa": null,
+  "factcheck": null,
+  "geometry": null,
+  "voice": null,
+  "render": null,
   "critic": null,
   "checks": {
     "findings": [],
-    "qa_ran": true,
-    "screen_ran": true
+    "qa_ran": false,
+    "screen_ran": false
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 99.3
+  "video_seconds": null
 }

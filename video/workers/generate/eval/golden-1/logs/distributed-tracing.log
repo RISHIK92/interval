@@ -1,3 +1,16 @@
-ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=6161 out=804 cost_usd=0.0
-ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=577 out=85 cost_usd=0.0
-{"concept": "distributed-tracing", "status": "skipped", "reason": "1 relevant source(s) < 2", "cost_usd": 0, "seconds": 8.1}
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5767 out=40 cost_usd=0.00011534
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=564 out=2 cost_usd=1.128e-05
+ai: call stage=sources-search model=perplexity/sonar in=103 out=320 cost_usd=0.00542
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=483 out=4 cost_usd=9.66e-06
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=1660 out=11 cost_usd=3.32e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11209 out=2311 cost_usd=0.0
+[validate/qa] round 0: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=13629 out=2344 cost_usd=0.0
+[validate/qa] round 1: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14416 out=2313 cost_usd=0.0
+[validate/qa] round 2: 6 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14057 out=2343 cost_usd=0.0
+[validate/qa] round 3: 1 issues
+{"concept": "distributed-tracing", "status": "failed", "cost_usd": 0.005589, "seconds": 56.1, "manifest": "examples/generated/distributed-tracing/manifest.json", "error": "spec still invalid after repair budget"}

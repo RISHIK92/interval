@@ -1,0 +1,359 @@
+{
+  "version": 2,
+  "concept": "websockets",
+  "title": "WebSockets",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "server",
+      "kind": "tech",
+      "default": "FastAPI",
+      "options": [
+        "FastAPI",
+        "Starlette and Uvicorn",
+        "Gin",
+        "NestJS"
+      ]
+    }
+  ],
+  "vars": {
+    "clients": 5000,
+    "pollsPerMin": 60,
+    "connsPerClient": 2,
+    "headerBytes": 800,
+    "msgBytes": 120,
+    "msgRate": 10,
+    "statusSwitch": 101
+  },
+  "derived": {
+    "polledConns": "clients*connsPerClient",
+    "polledCalls": "clients*pollsPerMin",
+    "headerOverhead": "polledCalls*headerBytes",
+    "wsOverhead": "clients*msgRate*msgBytes",
+    "savingRatio": "1-wsOverhead/headerOverhead",
+    "messagesTotal": "clients*msgRate"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Live chat app",
+      "vars": {},
+      "words": {
+        "thing": "live chat"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Multiplayer game",
+      "vars": {
+        "clients": 20000,
+        "pollsPerMin": 120,
+        "msgRate": 30
+      },
+      "words": {
+        "thing": "multiplayer session"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Social feed",
+      "vars": {
+        "clients": 15000,
+        "pollsPerMin": 40,
+        "msgRate": 8
+      },
+      "words": {
+        "thing": "status feed"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Live dashboard",
+      "vars": {
+        "clients": 8000,
+        "pollsPerMin": 30,
+        "msgRate": 15
+      },
+      "words": {
+        "thing": "live dashboard"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Push, not poll"
+      },
+      "narration": "{project} needs a {thing} where the server speaks without being asked. With WebSockets, one open connection carries messages both ways.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{project}",
+            "at": 0,
+            "size": "l",
+            "color": "muted"
+          },
+          {
+            "text": "One connection.",
+            "at": 2,
+            "size": "xl"
+          },
+          {
+            "text": "Both directions.",
+            "at": 6,
+            "size": "xl",
+            "color": "data"
+          }
+        ],
+        "circle": 2
+      },
+      "describe": "Hook: one connection carries traffic both ways."
+    },
+    {
+      "id": "polling-problem",
+      "priority": 1,
+      "teaches": "http-request-lifecycle",
+      "recap": "An HTTP request is a client message followed by a server response, and the server only speaks when asked.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Polling is wasteful"
+      },
+      "narration": "Polling forces extra TCP connections per client and every message carries an HTTP header. With {=clients|int} clients, even {=pollsPerMin|int} polls a minute adds up.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=clients|int} clients \u00d7 {=connsPerClient|int} connections",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "= {=polledConns|k} TCP connections",
+            "at": 11,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=pollsPerMin|int} polls/min each",
+            "at": 16,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "= {=polledCalls|k} calls/min",
+            "at": 21,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "one HTTP header per message",
+          "at": 23,
+          "color": "data"
+        }
+      },
+      "describe": "Polling multiplies connections and headers."
+    },
+    {
+      "id": "overhead-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 worked math",
+        "title": "Header cost"
+      },
+      "narration": "Say a header is about {=headerBytes|int} bytes. {=polledCalls|k} calls a minute means {=headerOverhead|k} bytes of headers each minute. Illustrative numbers only.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=polledCalls|k} calls",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 {=headerBytes|int} header bytes",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "= {=headerOverhead|k} bytes/min",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "vs about {=wsOverhead|k} bytes/min of frames",
+            "at": 14,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "headers dwarf the payload",
+          "at": 19,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math comparing header bytes with framed payload bytes."
+    },
+    {
+      "id": "handshake",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 mechanism",
+        "title": "The handshake"
+      },
+      "narration": "A WebSocket starts as an HTTP GET with Upgrade: websocket and a Sec-WebSocket-Key. The server answers {=statusSwitch|int} Switching Protocols, then messages flow over one TCP connection.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Handshake then framed messages",
+          "shapes": [
+            {
+              "id": "browser",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 2,
+                "row": 1
+              }
+            },
+            {
+              "id": "srv",
+              "kind": "service",
+              "label": "{server}",
+              "at": {
+                "col": 14,
+                "row": 1
+              }
+            },
+            {
+              "id": "tcp",
+              "kind": "queue",
+              "label": "TCP:80/443",
+              "at": {
+                "col": 8,
+                "row": 10
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 4,
+                "dir": "row",
+                "pool": "connections \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "browser",
+              "to": "srv",
+              "label": "GET + Upgrade"
+            },
+            {
+              "from": "browser",
+              "to": "srv",
+              "label": "101 Switching Protocols"
+            },
+            {
+              "from": "browser",
+              "to": "tcp-pool"
+            },
+            {
+              "from": "tcp-pool",
+              "to": "srv"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "browser",
+              "srv",
+              "browser->srv"
+            ],
+            "describe": "The client opens an HTTP request with Upgrade."
+          },
+          {
+            "at": 8,
+            "show": [
+              "browser->srv"
+            ],
+            "describe": "Server replies 101 Switching Protocols."
+          },
+          {
+            "at": 17,
+            "show": [
+              "tcp",
+              "browser->tcp-pool",
+              "tcp-pool->srv"
+            ],
+            "describe": "Framed messages then flow over a single TCP connection."
+          },
+          {
+            "at": 23,
+            "flows": [
+              {
+                "id": "msg",
+                "path": [
+                  "browser",
+                  "tcp-pool",
+                  "srv"
+                ],
+                "from": [
+                  "browser"
+                ],
+                "rate": "3"
+              }
+            ],
+            "describe": "Messages use one connection in both directions."
+          }
+        ]
+      },
+      "describe": "Handshake upgrade, then messages over one TCP connection."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 6455: The WebSocket Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455.html"
+    },
+    {
+      "title": "MDN: WebSockets API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "Wikipedia: WebSocket",
+      "url": "https://en.wikipedia.org/wiki/WebSocket"
+    },
+    {
+      "title": "Wikipedia: FastAPI",
+      "url": "https://en.wikipedia.org/wiki/FastAPI"
+    },
+    {
+      "title": "MDN: WebSockets",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets"
+    },
+    {
+      "title": "Stack Exchange: WebSockets vs. Server-Sent events/EventSource",
+      "url": "https://stackoverflow.com/a/5326159"
+    }
+  ]
+}

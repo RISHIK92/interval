@@ -1,0 +1,752 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 11,
+        "candidates": 10,
+        "kept": 3,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 27,
+        "candidates": 27,
+        "kept": 9,
+        "dropped": 18
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 1,
+        "raw_passages": 8,
+        "candidates": 3,
+        "kept": 0,
+        "dropped": 3
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 10,
+        "dropped": 30,
+        "cost_usd": 0.0
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "B-tree",
+      "B-trees",
+      "B+ tree",
+      "B+tree",
+      "btree",
+      "B tree"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "passages": 11
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7306456",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
+      "fallback": null,
+      "enough": 0.85,
+      "missing": "numbers",
+      "cost_usd": 0.0
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 10,
+    "dropped_passages": 30,
+    "cost_usd": 0,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "azure-emulated:azure:",
+    "tech_slots": [
+      {
+        "options": [
+          "PostgreSQL",
+          "MySQL",
+          "SQLite"
+        ],
+        "probabilities": {
+          "PostgreSQL": 0.95,
+          "MySQL": 0.9,
+          "SQLite": 0.9
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.9,
+      "gaming": 0.75,
+      "fintech": 0.9,
+      "social": 0.85,
+      "media": 0.7
+    },
+    "prerequisites": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.8
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.8
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.45
+      }
+    ],
+    "manim_scene": "BTreeSplit",
+    "manim_probabilities": {
+      "BTreeSplit": 0.93,
+      "BackoffJitter": 0.01,
+      "HashRing": 0.01,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.01,
+      "QuorumOverlap": 0.01,
+      "none": 0.02
+    },
+    "questions": 12,
+    "cost_usd": 0.0
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: ages/core/src/expr.ts:57:13)\n    at expr (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:49:13)\n    at primary (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:88:34)\n    at unary (/Users/rishikchowdarykaruturi/interval/video/packages/c"
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: ages/core/src/expr.ts:57:13)\n    at expr (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:49:13)\n    at primary (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:88:34)\n    at unary (/Users/rishikchowdarykaruturi/interval/video/packages/c"
+    },
+    {
+      "round": 4,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 7,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "ranges",
+          "kind": "unreadable",
+          "message": "text \"leaf pages\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "ranges",
+          "kind": "unreadable",
+          "message": "text \"leaves 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "ranges",
+          "kind": "unreadable",
+          "message": "text \"leaves 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 5,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 492,
+    "issues": []
+  },
+  "video_seconds": 89.1,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "azure-emulated:azure:",
+    "claims": 12,
+    "mean_score": 0.829,
+    "min_score": 0.6,
+    "overall_accuracy": 0.75,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict-split#1",
+        "beat": "predict-split",
+        "claim": "A leaf page is full and one more key arrives.",
+        "context": "Now the picture changes.",
+        "score": 0.6
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "A query looking for one range must not read them all, so PostgreSQL looks it up in a B-tree index.",
+        "context": "Your your app table holds N customer records.",
+        "score": 0.7
+      },
+      {
+        "id": "what-index#0",
+        "beat": "what-index",
+        "claim": "A B-tree index breaks the table into fixed-size pages.",
+        "context": "",
+        "score": 0.85
+      },
+      {
+        "id": "what-index#1",
+        "beat": "what-index",
+        "claim": "Internal pages hold keys and addresses of other pages, the root is the start, and most pages are leaves pointing at table rows.",
+        "context": "A B-tree index breaks the table into fixed-size pages.",
+        "score": 0.9
+      },
+      {
+        "id": "lookup#0",
+        "beat": "lookup",
+        "claim": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "lookup#1",
+        "beat": "lookup",
+        "claim": "Searching that leaf finds the row.",
+        "context": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf.",
+        "score": 0.85
+      },
+      {
+        "id": "predict-split#1",
+        "beat": "predict-split",
+        "claim": "A leaf page is full and one more key arrives.",
+        "context": "Now the picture changes.",
+        "score": 0.6
+      },
+      {
+        "id": "split#1",
+        "beat": "split",
+        "claim": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely.",
+        "context": "Watch the page split.",
+        "score": 0.75
+      },
+      {
+        "id": "ranges#0",
+        "beat": "ranges",
+        "claim": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "ranges#1",
+        "beat": "ranges",
+        "claim": "It narrows the search to one small interval instead of the whole table.",
+        "context": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN.",
+        "score": 0.8
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: a B-tree index is pages of keys pointing at rows.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Large fanout keeps the tree short.",
+        "context": "Recap: a B-tree index is pages of keys pointing at rows.",
+        "score": 0.9
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Sorted keys serve both equality and range queries.",
+        "context": "Large fanout keeps the tree short.",
+        "score": 0.9
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 1,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "Insert keys one by one until a node holds three.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "split"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
+    "predict": {
+      "beat": "predict-split",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.98,
+      "probabilities": {
+        "A": 0.01,
+        "B": 0.98,
+        "C": 0.01
+      }
+    },
+    "rights": {
+      "hook": 0.1,
+      "what-index": 0.35,
+      "the-math": 0.1,
+      "lookup": 0.2,
+      "predict-split": 0.05,
+      "split": 0.3,
+      "ranges": 0.4,
+      "recap": 0.15
+    },
+    "verbatim": {},
+    "diagrams": {
+      "lookup": {
+        "score": 0.85,
+        "problem": "none",
+        "problem_p": 0.85,
+        "claim": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf. Searching that leaf finds the row."
+      },
+      "ranges": {
+        "score": 0.4,
+        "problem": "topology",
+        "problem_p": 0.4,
+        "claim": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN. It narrows the search to one small interval instead of the whole table."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.9
+      },
+      "what-index": {
+        "issues": [],
+        "a": 0.9
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.85
+      },
+      "lookup": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "ranges": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.9
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat ranges scored 0.4 (topology)"
+    ]
+  },
+  "diagram_repaired": [
+    "ranges"
+  ],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A key lookup in a B-tree index starts at which page?",
+        "beat": "lookup",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.01,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf."
+      },
+      {
+        "stem": "Why does a B-tree with fanout 200 stay short compared to a binary tree?",
+        "beat": "the-math",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.93,
+            "B": 0.03,
+            "C": 0.02,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Each node has many children, so the tree stays short: a binary tree over 2M keys needs about 31 levels, but a B-tree with fanout 200 needs only 3 page reads."
+      },
+      {
+        "stem": "A query filters orders WHERE total BETWEEN 10 AND 100. Why can a B-tree on total serve it?",
+        "beat": "ranges",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.96,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN."
+      },
+      {
+        "stem": "What happens when a B-tree leaf page is full and a new key arrives?",
+        "beat": "split",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.01,
+            "C": 0.96,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "What happens when a B-tree leaf page is full and a new key must be inserted?",
+            "beat": "split",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 56 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "BTreeSplit": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/assets/split.clip.json",
+      "split": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/assets/split.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1226,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "9562a7404ff04da23afa32ab1a3e4b943d4417e30cd71baced72ef28a9b95dee",
+        "chars": 152,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "what-index",
+        "key": "bb8fab8fe4e78fec053f0ce1f90e4a6f9a965d4bddd44c84a96abce6f611190b",
+        "chars": 182,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "ac9cc706a72e45128a7a3601954d2413ac12f2c795d11136b854c15afeadcc70",
+        "chars": 157,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "lookup",
+        "key": "fd0be24987f97ffbdf17d741efca8fb4591c160dfe8278b2805b5716cfebe1ad",
+        "chars": 154,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-split",
+        "key": "ce4e4c8cd28c407b1cc1bb82129bfeb556beb82c78a39b3ded4a64a302b14bbb",
+        "chars": 117,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "split",
+        "key": "01d7004fc77f77ebf0363009cca6f39253f8e669b028d94fa0b3c5bdc1707bfb",
+        "chars": 155,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "ranges",
+        "key": "30786c627e094588908f4d1d955fe13170acb6cdf45a78f106072e2d77063046",
+        "chars": 167,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "0375c240bdfbff0e9b1759638185bd3feb01eb38421c1a04d486d85c8796311c",
+        "chars": 142,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
+    "video_seconds": 89.1,
+    "wall_seconds": 168.2,
+    "cpu_seconds": 112.1,
+    "cpu_per_video_minute": 75.5,
+    "bytes": 2816246
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat ranges still scored 0.4 (topology) after repair: Because keys are sorted, one index serves equality and range queries, including "
+  ]
+}

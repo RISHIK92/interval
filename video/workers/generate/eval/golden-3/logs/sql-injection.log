@@ -1,0 +1,23 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=5568 out=804 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1620 out=85 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2602 out=298 cost_usd=0.0
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12274 out=3267 cost_usd=0.0
+[validate/qa] round 0: 5 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15690 out=3226 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15751 out=3304 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3765 out=356 cost_usd=0.0
+[claims] searching 2 weak claim(s)
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15787 out=3305 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3669 out=335 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=297 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=12422 out=2044 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2409 out=619 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2683 out=514 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1139 out=304 cost_usd=0.0
+{"concept": "sql-injection", "status": "ready", "cost_usd": 0.0, "seconds": 436.5, "manifest": "examples/generated/sql-injection/manifest.json", "error": null}

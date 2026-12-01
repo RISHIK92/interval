@@ -1,0 +1,18 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5583 out=40 cost_usd=0.00011166
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1307 out=2 cost_usd=2.614e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2155 out=11 cost_usd=4.31e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12114 out=2399 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14682 out=2407 cost_usd=0.0
+[validate/qa] round 1: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2258 out=9 cost_usd=4.516e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=188 out=1 cost_usd=3.76e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=6376 out=36 cost_usd=0.00012752
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2055 out=529 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=757 out=6 cost_usd=1.514e-05
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2210 out=143 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=288 out=2 cost_usd=5.76e-06
+{"concept": "quorums", "status": "ready", "cost_usd": 0.000379, "seconds": 212.9, "manifest": "examples/generated/quorums/manifest.json", "error": null}

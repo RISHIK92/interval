@@ -4,36 +4,43 @@
   "spec": "examples/generated/dns-resolution/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "factcheck (decisions) mean 0.648 (threshold 0.8), 5 weak claim(s)"
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat resolve scored 0.55 (missing): The client side is called a DNS resolver. It initiates and sequences the queries",
+    "diagram meaning: beat cache scored 0.5 (topology): Caching reduces the query load on DNS servers. Each result comes with a time to ",
+    "diagram meaning: beat resolve scored 0.55 (missing); beat cache scored 0.5 (topology)"
   ],
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
-    "tech_candidates": 7,
+    "tech_candidates": 2,
     "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.121,
-      "gaming": 0.225,
-      "fintech": 0.07,
-      "social": 0.092,
-      "media": 0.695
+      "ecommerce": 0.9,
+      "gaming": 0.85,
+      "fintech": 0.85,
+      "social": 0.85,
+      "media": 0.9
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.063,
-      "BackoffJitter": 0.042,
-      "HashRing": 0.036,
-      "LatencyDistribution": 0.013,
-      "QueueingCurve": 0.004,
-      "QuorumOverlap": 0.006,
-      "none": 0.835
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.05,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.02,
+      "none": 0.85
     },
-    "questions": 13,
-    "cost_usd": 7.49e-05
+    "questions": 8,
+    "cost_usd": 0.0
   },
   "sources": {
     "layers_tried": [
@@ -49,15 +56,15 @@
         "sources": 1,
         "raw_passages": 12,
         "candidates": 7,
-        "kept": 5,
-        "dropped": 2
+        "kept": 3,
+        "dropped": 4
       },
       "wikipedia": {
         "sources": 3,
         "raw_passages": 34,
         "candidates": 26,
-        "kept": 16,
-        "dropped": 10
+        "kept": 10,
+        "dropped": 16
       },
       "system-design-primer": {
         "sources": 1,
@@ -70,15 +77,15 @@
         "sources": 2,
         "raw_passages": 23,
         "candidates": 5,
-        "kept": 3,
-        "dropped": 2
+        "kept": 1,
+        "dropped": 4
       },
       "rfc": {
         "sources": 3,
         "raw_passages": 10,
         "candidates": 2,
-        "kept": 1,
-        "dropped": 1
+        "kept": 0,
+        "dropped": 2
       },
       "stackexchange": {
         "sources": 2,
@@ -92,9 +99,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 21,
-        "dropped": 19,
-        "cost_usd": 0.00015202
+        "kept": 11,
+        "dropped": 29,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -169,11 +176,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.97,
-      "missing": "tradeoff",
-      "cost_usd": 3.38e-05
+      "enough": 0.8,
+      "missing": "none",
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -181,7 +188,7 @@
         "layer": "allowlist",
         "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
         "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 5
+        "passages": 3
       },
       {
         "layer": "wikipedia",
@@ -193,36 +200,18 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
         "license": "CC BY-SA 4.0",
-        "passages": 4
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
-        "license": "CC BY-SA 4.0",
-        "passages": 2
+        "passages": 1
       },
       {
         "layer": "mdn",
         "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
         "passages": 1
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
-        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 2
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 1
       }
     ],
-    "kept_passages": 21,
-    "dropped_passages": 19,
-    "cost_usd": 0.000186,
+    "kept_passages": 11,
+    "dropped_passages": 29,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "further_reading": [
@@ -233,82 +222,413 @@
     }
   ],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00023376,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict-cache",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.994,
+      "top_probability": 0.97,
       "probabilities": {
-        "A": 0.002,
-        "B": 0.994,
-        "C": 0.004
+        "A": 0.02,
+        "B": 0.97,
+        "C": 0.01
       }
     },
     "rights": {
-      "hook": 0.262,
-      "problem": 0.775,
-      "math": 0.163,
-      "mechanism": 0.229,
-      "predict-cache": 0.047,
-      "latency": 0.018,
-      "depth": 0.075,
-      "recap": 0.184
+      "hook": 0.75,
+      "components": 0.55,
+      "resolve": 0.6,
+      "delegation": 0.5,
+      "predict-cache": 0.6,
+      "cache": 0.7,
+      "latency-math": 0.1,
+      "reverse": 0.45,
+      "recap": 0.3
     },
     "verbatim": {},
     "diagrams": {
-      "mechanism": {
-        "score": 0.744,
-        "problem": "none",
-        "problem_p": 0.721,
-        "claim": "A resolver asks a root server, which delegates with pointers. The .com name server points at the authoritative server, whose zone holds the address record. The resolver passes the answer back."
+      "resolve": {
+        "score": 0.55,
+        "problem": "missing",
+        "problem_p": 0.35,
+        "claim": "The client side is called a DNS resolver. It initiates and sequences the queries that lead to a full resolution, asking a name server and caching the answer it gets back."
       },
-      "latency": {
-        "score": 0.621,
+      "delegation": {
+        "score": 0.6,
         "problem": "none",
-        "problem_p": 0.485,
-        "claim": "A browser must resolve a third party domain to an IP before requesting it. DNS resolution can add significant latency, and many third parties can reduce loading performance."
+        "problem_p": 0.6,
+        "claim": "A name server is an authority for parts of the name space, called zones. When a zone delegates to a name server inside itself, the parent adds glue records, which lets the resolver complete the query."
+      },
+      "cache": {
+        "score": 0.5,
+        "problem": "topology",
+        "problem_p": 0.4,
+        "claim": "Caching reduces the query load on DNS servers. Each result comes with a time to live, set by the administrator of the authoritative server, from a few seconds up to weeks."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.921
+        "a": 0.9
       },
-      "problem": {
+      "components": {
         "issues": [],
-        "a": 0.985
+        "a": 0.9
       },
-      "mechanism": {
+      "resolve": {
         "issues": [],
-        "a": 0.997,
-        "b": 0.859,
-        "c": 0.986
+        "a": 0.9,
+        "b": 0.85,
+        "c": 0.9
       },
-      "latency": {
+      "delegation": {
         "issues": [],
-        "a": 0.963,
-        "b": 0.968,
-        "c": 0.861
+        "a": 0.9,
+        "b": 0.85,
+        "c": 0.9
+      },
+      "cache": {
+        "issues": [],
+        "a": 0.85,
+        "b": 0.85,
+        "c": 0.9
+      },
+      "latency-math": {
+        "issues": [],
+        "a": 0.85
+      },
+      "reverse": {
+        "issues": [],
+        "a": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
     "spec_changes": [
       {
-        "beat": "math",
-        "priority": [
-          1,
-          3
+        "beat": "predict-cache",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
         ],
-        "p": 0.774
+        "p": 0.7
+      },
+      {
+        "beat": "cache",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
       }
     ],
-    "needs_review": false,
-    "reasons": []
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat resolve scored 0.55 (missing); beat cache scored 0.5 (topology)"
+    ]
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 4,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "In DNS, what is the role of a resolver?",
+        "beat": "resolve",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.94,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.02,
+            "C": 0.94,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "The client side is called a DNS resolver. It initiates and sequences the queries that lead to a full resolution, asking a name server and caching the answer it gets back."
+      },
+      {
+        "stem": "A zone delegates to a name server inside itself. Why are glue records added?",
+        "beat": "delegation",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.97,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.97,
+            "B": 0.01,
+            "C": 0.01,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "As ns1 is contained in example.org, this requires resolving example.org first, which presents a circular dependency. To break the dependency, the name server for the top level domain org includes glue"
+      },
+      {
+        "stem": "A DNS query returns a record with a TTL of 3600 seconds. Who decided that value?",
+        "beat": "cache",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "This TTL is determined by the administrator of the authoritative DNS server and can range from a few seconds to several days or even weeks."
+      },
+      {
+        "stem": "A tool resolves 20 hosts, each needing 3 cached lookups at 40 ms. About how long do all lookups take?",
+        "beat": "latency-math",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.9,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.9,
+            "C": 0.04,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.85,
+        "problems": [],
+        "citation": "Each lookup costs about 40 ms here; an uncached one about 120 ms. Of 12 lookups, 10 hit the cache, saving roughly 800 ms."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 1,
+        "failed": [
+          {
+            "stem": "Why are glue records added when a zone delegates to a name server inside itself?",
+            "beat": "delegation",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 1 is 53 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 2 is 51 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "A DNS query returns a record with a TTL of 3600 seconds. What does this mean?",
+            "beat": "cache",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 2 is 51 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "A monitoring system checks 20 hosts; each lookup costs 40 ms uncached, 10 hit cache saving 600 ms. What does it save?",
+            "beat": "latency-math",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 117 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 3,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "A monitoring system resolves 20 hosts, each needing 3 lookups. What does each cached lookup save?",
+            "beat": "latency-math",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": false
+            },
+            "blind": {
+              "p_key": 0.1,
+              "picked": "D",
+              "probabilities": {
+                "A": 0.05,
+                "B": 0.1,
+                "C": 0.15,
+                "D": 0.7
+              }
+            },
+            "concept_p": 0.55,
+            "problems": [
+              "a reader answering from the stem and options alone picked D (p=0.70) and gave the keyed option B only p=0.10: the question is ambiguous or the key is wrong; make exactly one option clearly correct",
+              "tests a detail of this video (p=0.55 that it tests DNS resolution), not the concept: ask why or how it works, or apply it to a new situation"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A monitoring tool resolves 20 hosts, each needing 3 queries. With a 90% cache hit rate, how many ms are saved?",
+            "beat": "latency-math",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.55,
+              "picked": "A",
+              "probabilities": {
+                "A": 0.55,
+                "B": 0.2,
+                "C": 0.15,
+                "D": 0.1
+              }
+            },
+            "concept_p": 0.85,
+            "problems": [
+              "a reader answering from the stem and options alone picked A (p=0.55) and gave the keyed option A only p=0.55: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
   },
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
@@ -321,7 +641,14 @@
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
     "repair-rights": "DeepSeek-V4.1-Flash-1017",
-    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -339,128 +666,104 @@
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
+      "sources-gate (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 7601,
-        "tokens_out": 40,
-        "cost_usd": 0.000152
+        "tokens_in": 7714,
+        "tokens_out": 804,
+        "cost_usd": 0.0
       },
-      "sources-sufficiency": {
+      "sources-sufficiency (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 1690,
-        "tokens_out": 2,
-        "cost_usd": 3.4e-05
+        "tokens_in": 1637,
+        "tokens_out": 84,
+        "cost_usd": 0.0
       },
-      "plan": {
+      "plan (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 3745,
-        "tokens_out": 13,
-        "cost_usd": 7.5e-05
+        "tokens_in": 2850,
+        "tokens_out": 250,
+        "cost_usd": 0.0
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 13755,
-        "tokens_out": 2501,
+        "tokens_in": 12748,
+        "tokens_out": 2854,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 3,
-        "tokens_in": 49669,
-        "tokens_out": 7801,
+        "calls": 1,
+        "tokens_in": 15717,
+        "tokens_out": 2801,
         "cost_usd": 0.0
       },
-      "factcheck": {
-        "calls": 4,
-        "tokens_in": 17236,
-        "tokens_out": 66,
-        "cost_usd": 0.000344
-      },
-      "claims-search": {
+      "factcheck (decisions on azure)": {
         "calls": 3,
-        "tokens_in": 332,
-        "tokens_out": 350,
-        "cost_usd": 0.01568
+        "tokens_in": 11728,
+        "tokens_out": 860,
+        "cost_usd": 0.0
       },
       "repair-claims": {
-        "calls": 2,
-        "tokens_in": 33604,
-        "tokens_out": 5321,
+        "calls": 1,
+        "tokens_in": 15773,
+        "tokens_out": 2858,
         "cost_usd": 0.0
       },
-      "review": {
+      "review (decisions on azure)": {
         "calls": 4,
-        "tokens_in": 24502,
-        "tokens_out": 90,
-        "cost_usd": 0.000489
+        "tokens_in": 28011,
+        "tokens_out": 4381,
+        "cost_usd": 0.0
       },
       "repair-rights": {
         "calls": 1,
-        "tokens_in": 16595,
-        "tokens_out": 2712,
+        "tokens_in": 15866,
+        "tokens_out": 2895,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 4,
+        "tokens_in": 64831,
+        "tokens_out": 12682,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 4,
+        "tokens_in": 12110,
+        "tokens_out": 1391,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 2215,
+        "tokens_out": 466,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.016774
+    "total": 0.0
   },
-  "repair_rounds": 3,
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 192,
+    "frames": 630,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 15,
-    "mean_score": 0.648,
-    "min_score": 0.004,
-    "overall_accuracy": 0.501,
+    "model": "azure-emulated:azure:",
+    "claims": 12,
+    "mean_score": 0.929,
+    "min_score": 0.8,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "latency#0",
-        "beat": "latency",
-        "claim": "A browser must resolve a third party domain to an IP before requesting it.",
-        "worked_example": false,
-        "score": 0.158
-      },
-      {
-        "id": "latency#1",
-        "beat": "latency",
-        "claim": "DNS resolution can add significant latency, and many third parties can reduce loading performance.",
-        "worked_example": false,
-        "score": 0.014
-      },
-      {
-        "id": "depth#0",
-        "beat": "depth",
-        "claim": "DNS prefetching lets browsers proactively resolve names for links and for items referenced by the document.",
-        "worked_example": false,
-        "score": 0.004
-      },
-      {
-        "id": "depth#1",
-        "beat": "depth",
-        "claim": "DoH does remote DNS resolution via HTTPS, aiming to prevent eavesdropping and manipulation of DNS data.",
-        "worked_example": false,
-        "score": 0.007
-      },
-      {
-        "id": "recap#2",
-        "beat": "recap",
-        "claim": "And the cross-origin domain must be resolved before the request.",
-        "worked_example": false,
-        "score": 0.097
-      }
-    ]
+    "passed": true,
+    "weak_claims": []
   },
   "geometry": {
     "beats": 0,
@@ -470,7 +773,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1044,
+    "characters": 1589,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -478,11 +781,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/dns-resolution.mp4",
-    "video_seconds": 72.7,
-    "wall_seconds": 377.3,
-    "cpu_seconds": 99.2,
-    "cpu_per_video_minute": 81.9,
-    "bytes": 2177497
+    "video_seconds": 113,
+    "wall_seconds": 789.2,
+    "cpu_seconds": 180.7,
+    "cpu_per_video_minute": 96.0,
+    "bytes": 2872224
   },
   "critic": null,
   "checks": {
@@ -490,9 +793,15 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": null,
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 14,
+    "search_and_critic": "skipped"
+  },
   "rights_paraphrased": [
-    "predict-cache"
+    "components",
+    "predict-cache",
+    "reverse"
   ],
-  "video_seconds": 72.7
+  "video_seconds": 113
 }

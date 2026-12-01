@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 251.6,
+ "log": {
+  "concept": "http-request-lifecycle",
+  "status": "ready",
+  "cost_usd": 0.016472,
+  "seconds": 251.2,
+  "manifest": "examples/generated/http-request-lifecycle/manifest.json",
+  "error": null
+ }
+}

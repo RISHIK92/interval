@@ -1,11 +1,12 @@
 {
  "returncode": 0,
- "wall_seconds": 5.3,
+ "wall_seconds": 293.7,
  "log": {
   "concept": "http-request-lifecycle",
-  "status": "skipped",
-  "reason": "1 relevant source(s) < 2",
-  "cost_usd": 0,
-  "seconds": 5.0
+  "status": "needs_review",
+  "cost_usd": 0.016396,
+  "seconds": 293.3,
+  "manifest": "examples/generated/http-request-lifecycle/manifest.json",
+  "error": null
  }
 }

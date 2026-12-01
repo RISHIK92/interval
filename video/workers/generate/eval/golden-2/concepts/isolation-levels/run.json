@@ -1,0 +1,723 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 10,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 15,
+        "candidates": 15,
+        "kept": 14,
+        "dropped": 1
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 14,
+        "candidates": 13,
+        "kept": 8,
+        "dropped": 5
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00011426
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "isolation level",
+      "transaction isolation",
+      "repeatable read",
+      "read uncommitted",
+      "dirty read",
+      "non-repeatable read"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Isolation_%28database_systems%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Snapshot_isolation",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/4036063",
+        "passages": 8
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/11044968",
+        "passages": 6
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.964,
+      "missing": "none",
+      "cost_usd": 3.174e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Isolation_%28database_systems%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Snapshot_isolation",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/4036063",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000146,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "PostgreSQL",
+          "MySQL"
+        ],
+        "probabilities": {
+          "PostgreSQL": 0.893,
+          "MySQL": 0.837
+        }
+      }
+    ],
+    "tech_candidates": 6,
+    "scenarios": [
+      "ecommerce",
+      "fintech"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.804,
+      "gaming": 0.43,
+      "fintech": 0.997,
+      "social": 0.549,
+      "media": 0.214
+    },
+    "prerequisites": [
+      {
+        "slug": "transactions",
+        "name": "Transactions",
+        "p": 0.995
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "transactions",
+        "name": "Transactions",
+        "p": 0.995
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.292
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.028,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.003,
+      "QueueingCurve": 0.003,
+      "QuorumOverlap": 0.149,
+      "none": 0.795
+    },
+    "questions": 14,
+    "cost_usd": 6.744e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "read-committed",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "read-committed",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "read-committed",
+          "strategy": "label",
+          "shape": "t1",
+          "reason": "label of t1 needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "read-committed",
+          "strategy": "label",
+          "shape": "t2",
+          "reason": "label of t2 needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "repeatable-read",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "repeatable-read",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "repeatable-read",
+          "strategy": "label",
+          "shape": "t1",
+          "reason": "label of t1 needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "repeatable-read",
+          "strategy": "label",
+          "shape": "t2",
+          "reason": "label of t2 needs 3 columns to stay readable (20px); widened from 2"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 7,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 8,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 9,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 5,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 306,
+    "issues": [
+      {
+        "beat": "repeatable-read",
+        "t": 43.13,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"commit a row\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "repeatable-read",
+        "t": 43.13,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"SELECT again\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      }
+    ]
+  },
+  "video_seconds": 99.7,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 16,
+    "mean_score": 0.942,
+    "min_score": 0.187,
+    "overall_accuracy": 0.829,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict-phantom#0",
+        "beat": "predict-phantom",
+        "claim": "Before the next step, think.",
+        "context": "",
+        "score": 0.187
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app runs many row operations at once.",
+        "context": "",
+        "score": 0.986
+      },
+      {
+        "id": "loose-vs-strict#0",
+        "beat": "loose-vs-strict",
+        "claim": "A lower level lets more users touch the same data, but you meet more concurrency effects.",
+        "context": "",
+        "score": 0.997
+      },
+      {
+        "id": "loose-vs-strict#1",
+        "beat": "loose-vs-strict",
+        "claim": "A higher level removes effects, yet needs more resources and makes transactions block each other.",
+        "context": "A lower level lets more users touch the same data, but you meet more concurrency effects.",
+        "score": 0.995
+      },
+      {
+        "id": "read-committed#0",
+        "beat": "read-committed",
+        "claim": "Read Committed is the default in PostgreSQL.",
+        "context": "",
+        "score": 0.999
+      },
+      {
+        "id": "read-committed#1",
+        "beat": "read-committed",
+        "claim": "A query sees only data committed before the query began, a fresh snapshot per statement, so two SELECTs in one transaction can see different data.",
+        "context": "Read Committed is the default in PostgreSQL.",
+        "score": 0.998
+      },
+      {
+        "id": "repeatable-read#0",
+        "beat": "repeatable-read",
+        "claim": "Repeatable Read sees only data committed before the transaction began.",
+        "context": "",
+        "score": 0.999
+      },
+      {
+        "id": "repeatable-read#1",
+        "beat": "repeatable-read",
+        "claim": "Successive SELECTs see the same data, they do not see changes committed after their transaction started.",
+        "context": "Repeatable Read sees only data committed before the transaction began.",
+        "score": 0.999
+      },
+      {
+        "id": "predict-phantom#0",
+        "beat": "predict-phantom",
+        "claim": "Before the next step, think.",
+        "context": "",
+        "score": 0.187
+      },
+      {
+        "id": "predict-phantom#1",
+        "beat": "predict-phantom",
+        "claim": "A concurrent transaction inserts a brand new row that matches the reader's query.",
+        "context": "Before the next step, think.",
+        "score": 0.917
+      },
+      {
+        "id": "four-levels#0",
+        "beat": "four-levels",
+        "claim": "The levels are defined by phenomena they must not show.",
+        "context": "",
+        "score": 0.999
+      },
+      {
+        "id": "four-levels#1",
+        "beat": "four-levels",
+        "claim": "Read Uncommitted may show a dirty read; Read Committed forbids it.",
+        "context": "The levels are defined by phenomena they must not show.",
+        "score": 0.997
+      },
+      {
+        "id": "four-levels#2",
+        "beat": "four-levels",
+        "claim": "Repeatable Read also forbids non-repeatable reads; Serializable also forbids phantoms.",
+        "context": "Read Uncommitted may show a dirty read; Read Committed forbids it.",
+        "score": 0.999
+      },
+      {
+        "id": "snapshot-isolation#0",
+        "beat": "snapshot-isolation",
+        "claim": "Snapshot isolation keeps versions per data item.",
+        "context": "",
+        "score": 1.0
+      },
+      {
+        "id": "snapshot-isolation#1",
+        "beat": "snapshot-isolation",
+        "claim": "It beats serializability on performance and avoids most anomalies, but not all, and it is not serializable, which is why it was used to criticize the ANSI standard.",
+        "context": "Snapshot isolation keeps versions per data item.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Read Committed takes a snapshot per statement, Repeatable Read one per transaction.",
+        "context": "Recap: the standard defines N levels.",
+        "score": 0.996
+      },
+      {
+        "id": "recap#3",
+        "beat": "recap",
+        "claim": "Raising the level means more blocking.",
+        "context": "Serializable hides phantoms.",
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://www.ibm.com/docs/en/db2/11.5.x?topic=issues-isolation-levels"
+    ],
+    "log": [
+      {
+        "claim": "your app runs many row operations at once.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://www.ibm.com/docs/en/db2/11.5.x?topic=issues-isolation-levels",
+        "beat": "hook"
+      },
+      {
+        "claim": "Before the next step, think.",
+        "cost_usd": 0.00521,
+        "supported": false,
+        "beat": "predict-phantom"
+      }
+    ],
+    "rewrite": "reverted: the rewritten spec failed validation/QA"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002714,
+    "predict": {
+      "beat": "predict-phantom",
+      "picked": "C",
+      "expected": "C",
+      "top_probability": 0.674,
+      "probabilities": {
+        "A": 0.007,
+        "B": 0.272,
+        "C": 0.674,
+        "D": 0.046
+      }
+    },
+    "rights": {
+      "hook": 0.262,
+      "loose-vs-strict": 0.37,
+      "read-committed": 0.612,
+      "repeatable-read": 0.778,
+      "predict-phantom": 0.034,
+      "four-levels": 0.299,
+      "math-writes": 0.015,
+      "snapshot-isolation": 0.713,
+      "recap": 0.015
+    },
+    "verbatim": {},
+    "diagrams": {
+      "read-committed": {
+        "score": 0.818,
+        "problem": "none",
+        "problem_p": 0.913,
+        "claim": "Read Committed is the default in PostgreSQL. A query sees only data committed before the query began, a fresh snapshot per statement, so two SELECTs in one transaction can see different data."
+      },
+      "repeatable-read": {
+        "score": 0.917,
+        "problem": "none",
+        "problem_p": 0.956,
+        "claim": "Repeatable Read sees only data committed before the transaction began. Successive SELECTs see the same data, they do not see changes committed after their transaction started."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "loose-vs-strict": {
+        "issues": [],
+        "a": 1.0
+      },
+      "read-committed": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.997,
+        "c": 0.996
+      },
+      "repeatable-read": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.998,
+        "c": 0.999
+      },
+      "four-levels": {
+        "issues": [],
+        "a": 0.998
+      },
+      "math-writes": {
+        "issues": [],
+        "a": 0.871
+      },
+      "snapshot-isolation": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "read-committed",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.72
+      },
+      {
+        "beat": "repeatable-read",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.871
+      },
+      {
+        "beat": "snapshot-isolation",
+        "levels": [
+          [
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.863
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.754
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1363,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "ca4a3e3db92149ea982f9bb009bef61f41252328605bd17cf088591113cb12e1",
+        "chars": 150,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "loose-vs-strict",
+        "key": "c22bf75b33597a052dd55f8820f9cb0f13937cdca86c0d03c4adcc81ec1067b0",
+        "chars": 187,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "read-committed",
+        "key": "4d95eca885d66d115f8fabcbb96067d6bbee388c71872f551909e8fe8d25d9e9",
+        "chars": 191,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "repeatable-read",
+        "key": "b026b81513eaeb2390c175c569fd42476e42b87603ca8ff07b3daa2ce25bf962",
+        "chars": 175,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-phantom",
+        "key": "c4140a1a3796add05ec93a07dd4a161364d974c3b59274c8c7ba5480a6ac2540",
+        "chars": 132,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "four-levels",
+        "key": "b27f1de023cde7f8b3941d3b1972c060025a78c7f7c308f8631dcb6fd53a4147",
+        "chars": 209,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math-writes",
+        "key": "30fe8837a3a8a24047569bd3fffe6b0046c788aa890f30aed58f37e913784bce",
+        "chars": 130,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "32ab7c278183bb87cb61e755e607e0fbed097e7302e406eb440bb0ed8399b49f",
+        "chars": 189,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/isolation-levels/isolation-levels.mp4",
+    "video_seconds": 86.5,
+    "wall_seconds": 137.6,
+    "cpu_seconds": 106.9,
+    "cpu_per_video_minute": 74.2,
+    "bytes": 2867677
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 2 overlap/offcanvas issue(s) after repair budget"
+  ]
+}

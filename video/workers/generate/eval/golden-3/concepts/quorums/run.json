@@ -1,0 +1,610 @@
+{
+  "further_reading": [
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 34,
+        "kept": 14,
+        "dropped": 20
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 6,
+        "kept": 4,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011166
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "quorum",
+      "quorum read",
+      "quorum write",
+      "majority quorum",
+      "R + W > N"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Seventy_%28LDS_Church%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "passages": 10
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.983,
+      "missing": "none",
+      "cost_usd": 2.614e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "license": "CC BY-SA 3.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [],
+    "scenario_probabilities": {
+      "ecommerce": 0.172,
+      "gaming": 0.189,
+      "fintech": 0.498,
+      "social": 0.24,
+      "media": 0.165
+    },
+    "prerequisites": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "manim_scene": "QuorumOverlap",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.996,
+      "none": 0.001
+    },
+    "questions": 11,
+    "cost_usd": 4.31e-05
+  },
+  "normalized": [
+    "{thing} -> {w:thing}",
+    "{thing} -> {w:thing}"
+  ],
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 276,
+    "issues": []
+  },
+  "video_seconds": 90.9,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 8,
+    "mean_score": 0.957,
+    "min_score": 0.759,
+    "overall_accuracy": 0.792,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "A quorum is the minimum number of votes a distributed operation must get before it may run.",
+        "context": "",
+        "score": 0.99
+      },
+      {
+        "id": "without-quorum#0",
+        "beat": "without-quorum",
+        "claim": "Under a partition, nodes stop talking to each other.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "without-quorum#1",
+        "beat": "without-quorum",
+        "claim": "A write may reach one group, a later read may hit a separate group, and that read misses the new value.",
+        "context": "Under a partition, nodes stop talking to each other.",
+        "score": 0.996
+      },
+      {
+        "id": "tuning#1",
+        "beat": "tuning",
+        "claim": "Nothing fancy happens: no savings, full cost.",
+        "context": "The maximum for either is N, so read and write from all nodes gives N stickers at consistency level ALL.",
+        "score": 0.759
+      },
+      {
+        "id": "cap#0",
+        "beat": "cap",
+        "claim": "A quorum protocol cannot guarantee progress.",
+        "context": "",
+        "score": 0.998
+      },
+      {
+        "id": "cap#1",
+        "beat": "cap",
+        "claim": "When a partition occurs it activates, but it can fall into a loop with no progress, or exit early and sacrifice consistency or availability.",
+        "context": "A quorum protocol cannot guarantee progress.",
+        "score": 0.996
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: a quorum is the minimum votes to act.",
+        "context": "",
+        "score": 0.991
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Write to W and read from R, and R plus W over N shares a node.",
+        "context": "Recap: a quorum is the minimum votes to act.",
+        "score": 0.978
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00013128,
+    "predict": {
+      "beat": "predict-shared",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.991,
+      "probabilities": {
+        "A": 0.008,
+        "B": 0.991,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.394,
+      "without-quorum": 0.351,
+      "the-math": 0.393,
+      "overlap": 0.554,
+      "predict-shared": 0.046,
+      "tuning": 0.413,
+      "cap": 0.867,
+      "recap": 0.097
+    },
+    "verbatim": {},
+    "diagrams": {},
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.997
+      },
+      "without-quorum": {
+        "issues": [],
+        "a": 0.999
+      },
+      "the-math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "tuning": {
+        "issues": [],
+        "a": 1.0
+      },
+      "cap": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "tuning",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.802
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 2.1e-05,
+    "questions": [
+      {
+        "stem": "In a 5-node replicated store, what is a quorum?",
+        "beat": "hook",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.979,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.019,
+            "C": 0.001,
+            "D": 0.979
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "A quorum is the minimum number of votes a distributed operation must get before it may run."
+      },
+      {
+        "stem": "A write reaches 3 of 5 nodes, and a later read queries 3 nodes. Why can it see the new value?",
+        "beat": "the-math",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.996,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.996,
+            "C": 0.001,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "There are R+W stickers but only N nodes, so at least one node must have both stickers."
+      },
+      {
+        "stem": "A 9-node system writes to 5 nodes and reads from 4. Does the read overlap the write?",
+        "beat": "overlap",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.0,
+            "B": 0.001,
+            "C": 0.0,
+            "D": 0.998
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "There are R+W stickers but only N nodes, so at least one node must have both stickers."
+      },
+      {
+        "stem": "Why can't a quorum protocol guarantee progress when a network partition occurs?",
+        "beat": "cap",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.936,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.013,
+            "B": 0.043,
+            "C": 0.008,
+            "D": 0.936
+          }
+        },
+        "concept_p": 0.994,
+        "problems": [],
+        "citation": "ie when a partition occurs the QP activates to try to decide what to do, but can fall into a loop with no progress being made"
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "Why can't a quorum protocol guarantee progress during a partition?",
+            "beat": "cap",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": false,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "QuorumOverlap": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/assets/overlap.clip.json",
+      "overlap": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/assets/overlap.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1039,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "007c605f15adc68f6210da114ca2304bc86b59861c3d59c7ee1a57aca65b6d80",
+        "chars": 160,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "without-quorum",
+        "key": "5c660d043a52845c55202f18935b70fbc74086b83aadbaf3076ea93a2df6ae77",
+        "chars": 156,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "37beb5f0b13c1dbf8aa19fbaa5fd9aaab0c223adf269521d065ec7843f59d7cd",
+        "chars": 132,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "overlap",
+        "key": "aa0027382ff7cf79bb2f8783ce80e792bfff475a4e9fd73e5c56529fcdaa3a50",
+        "chars": 168,
+        "seconds_est": 13.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-shared",
+        "key": "2e1c0bc5439c1a77515b7ab6ee787863dd728ce0afbbad4d4aecc2b04b936a66",
+        "chars": 98,
+        "seconds_est": 7.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "cap",
+        "key": "3a8a46725a107ee94907ca5aef8f4ff9d34444b82371a920b1a2f53a1174810f",
+        "chars": 185,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "b833ef9cb141cb4be81f969500a0bc548129315cfbff2bdb7a03cd407b5cd096",
+        "chars": 140,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
+    "video_seconds": 80.7,
+    "wall_seconds": 137.7,
+    "cpu_seconds": 101.4,
+    "cpu_per_video_minute": 75.4,
+    "bytes": 2244961
+  },
+  "status": "ready",
+  "status_reasons": []
+}

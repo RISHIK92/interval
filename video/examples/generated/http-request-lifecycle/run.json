@@ -57,8 +57,8 @@
         "sources": 4,
         "raw_passages": 4,
         "candidates": 4,
-        "kept": 4,
-        "dropped": 0
+        "kept": 3,
+        "dropped": 1
       }
     },
     "gate": [
@@ -72,9 +72,9 @@
       {
         "layer": "search",
         "candidates": 4,
-        "kept": 4,
-        "dropped": 0,
-        "cost_usd": 1.088e-05
+        "kept": 3,
+        "dropped": 1,
+        "cost_usd": 1.056e-05
       }
     ],
     "search_ran": true,
@@ -127,28 +127,28 @@
         "https://howhttpworks.com/guides/request-lifecycle.md",
         "https://completesystemdesign.dev/topic/request-response-lifecycle",
         "https://engineersofai.com/docs/python/python-intermediate/apis-and-web-basics/request-response-lifecycle",
+        "https://docs.aiohttp.org/en/stable/http_request_lifecycle.html",
         "https://www.eventlooped.com/system-design-roadmap/http-lifecycle",
-        "https://howhttpworks.com/guides/request-lifecycle",
         "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
         "https://devopsbeast.com/courses/networking-fundamentals/http-https/http-request-response",
-        "https://enterno.io/en/articles/http-request-lifecycle",
+        "https://howhttpworks.com/guides/request-lifecycle",
+        "https://docs.dapr.io/operations/resiliency/policies/retries/retries-overview/",
+        "https://www.envoyproxy.io/docs/envoy/latest/intro/life_of_a_request.html",
         "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol",
         "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
+        "https://algomaster.io/learn/computer-networks/http-request-response-anatomy",
         "https://networkspy.app/blog/http-request-response-lifecycle-rest-api",
-        "https://docs.tashanto.com/docs/backend/request-response",
-        "https://statuscodefyi.com/guides/http-request-lifecycle-guide/",
-        "https://byui-cse.github.io/cse340-course/unit/1/learn/req-res-cycle.html",
-        "https://http.dev/explained"
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP"
       ],
       "urls_cited_not_returned": [
+        "https://howhttpworks.com/guides/request-lifecycle.md",
         "https://completesystemdesign.dev/topic/request-response-lifecycle",
         "https://engineersofai.com/docs/python/python-intermediate/apis-and-web-basics/request-response-lifecycle",
+        "https://docs.aiohttp.org/en/stable/http_request_lifecycle.html",
         "https://www.eventlooped.com/system-design-roadmap/http-lifecycle",
-        "https://howhttpworks.com/guides/request-lifecycle",
         "https://devopsbeast.com/courses/networking-fundamentals/http-https/http-request-response",
-        "https://enterno.io/en/articles/http-request-lifecycle",
-        "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
-        "https://networkspy.app/blog/http-request-response-lifecycle-rest-api"
+        "https://howhttpworks.com/guides/request-lifecycle",
+        "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol"
       ]
     },
     "kept_sources": [
@@ -166,26 +166,20 @@
       },
       {
         "layer": "search",
-        "url": "https://http.dev/explained",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://howhttpworks.com/guides/request-lifecycle.md",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/life_of_a_request.html",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       }
     ],
-    "kept_passages": 10,
-    "dropped_passages": 22,
-    "cost_usd": 0.005579,
+    "kept_passages": 9,
+    "dropped_passages": 23,
+    "cost_usd": 0.005578,
     "skip_reason": null
   },
   "plan": {
@@ -195,26 +189,26 @@
         "options": [
           "Gin",
           "Fastify",
+          "Flask",
+          "Hono and Koa",
           "Echo",
           "HTTP clients",
-          "Hono and Koa",
           "chi",
-          "Flask",
           "Fiber"
         ],
         "probabilities": {
-          "Gin": 0.921,
-          "Fastify": 0.907,
-          "Echo": 0.892,
-          "HTTP clients": 0.877,
-          "Hono and Koa": 0.876,
-          "chi": 0.869,
-          "Flask": 0.856,
-          "Fiber": 0.841
+          "Gin": 0.927,
+          "Fastify": 0.911,
+          "Flask": 0.887,
+          "Hono and Koa": 0.886,
+          "Echo": 0.886,
+          "HTTP clients": 0.883,
+          "chi": 0.882,
+          "Fiber": 0.85
         }
       }
     ],
-    "tech_candidates": 12,
+    "tech_candidates": 13,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -223,39 +217,32 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.949,
-      "gaming": 0.82,
-      "fintech": 0.912,
-      "social": 0.995,
-      "media": 0.989
+      "ecommerce": 0.933,
+      "gaming": 0.768,
+      "fintech": 0.836,
+      "social": 0.989,
+      "media": 0.99
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.009,
-      "BackoffJitter": 0.145,
-      "HashRing": 0.006,
-      "LatencyDistribution": 0.153,
-      "QueueingCurve": 0.043,
+      "BTreeSplit": 0.008,
+      "BackoffJitter": 0.137,
+      "HashRing": 0.005,
+      "LatencyDistribution": 0.064,
+      "QueueingCurve": 0.034,
       "QuorumOverlap": 0.003,
-      "none": 0.641
+      "none": 0.749
     },
-    "questions": 18,
-    "cost_usd": 5.256e-05
+    "questions": 19,
+    "cost_usd": 5.284e-05
   },
   "layout_solver": [
     {
       "round": 0,
       "stage": "draft",
-      "changes": [
-        {
-          "beat": "diagram",
-          "strategy": "label",
-          "shape": "db",
-          "reason": "label of db needs 3 columns to stay readable (20px); widened from 2"
-        }
-      ],
+      "changes": [],
       "unsolved": []
     },
     {
@@ -263,47 +250,22 @@
       "stage": "repair",
       "changes": [
         {
-          "beat": "diagram",
-          "strategy": "line-through-text",
-          "shape": "req",
-          "reason": "an arrow ran through text near req; moved req from col 2, row 7 to col 3, row 7"
+          "beat": "round-trip",
+          "strategy": "crowded",
+          "shape": "f",
+          "reason": "copies of f were too dense for readable labels; switched to dir column and resized its box to 12x6 at col 7, row 0"
         }
       ],
       "unsolved": []
     },
     {
       "round": 2,
-      "stage": "repair-qa",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 3,
       "stage": "repair-claims",
       "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 4,
-      "stage": "repair-claims",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 5,
-      "stage": "repair-rights",
-      "changes": [
-        {
-          "beat": "failures",
-          "strategy": "label",
-          "shape": "cc",
-          "reason": "label of cc needs 4 columns to stay readable (20px); widened from 3"
-        }
-      ],
       "unsolved": []
     }
   ],
-  "repair_rounds": 2,
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
@@ -313,14 +275,14 @@
     "frames": 576,
     "issues": []
   },
-  "video_seconds": 95.8,
+  "video_seconds": 78.7,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 15,
-    "mean_score": 0.999,
-    "min_score": 0.997,
-    "overall_accuracy": 0.966,
+    "claims": 8,
+    "mean_score": 0.993,
+    "min_score": 0.981,
+    "overall_accuracy": 0.862,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -329,320 +291,192 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "A client sends a request for a page and the server answers with a response.",
-        "worked_example": false,
+        "claim": "One HTTP request leaves the client and heads for the origin server, but on the way it can pass through several intermediaries.",
+        "context": "",
         "score": 0.997
       },
       {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "Before that response arrives, several steps happen, and each one adds delay.",
-        "worked_example": false,
+        "id": "chain#1",
+        "beat": "chain",
+        "claim": "Each hop may delay or alter the exchange.",
+        "context": "A message travelling the whole chain passes through N separate connections, with N intermediaries between client and origin server.",
+        "score": 0.989
+      },
+      {
+        "id": "round-trip#0",
+        "beat": "round-trip",
+        "claim": "The client opens a connection, sends the request, and waits for the response.",
+        "context": "",
         "score": 0.997
       },
       {
-        "id": "model#0",
-        "beat": "model",
-        "claim": "HTTP is a request and response model.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "round-trip#1",
+        "beat": "round-trip",
+        "claim": "The request goes through the filters, is proxied upstream, and the response travels back in reverse order.",
+        "context": "The client opens a connection, sends the request, and waits for the response.",
+        "score": 0.997
       },
       {
-        "id": "model#1",
-        "beat": "model",
-        "claim": "The client sends a request, the server handles it and provides a response back.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "design#0",
+        "beat": "design",
+        "claim": "Knowing the lifecycle tells you where to look: the connections, the filters, and the path a response takes back.",
+        "context": "",
+        "score": 0.981
       },
       {
-        "id": "model#2",
-        "beat": "model",
-        "claim": "When that final response arrives, the client has its answer.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "diagram#0",
-        "beat": "diagram",
-        "claim": "The trip runs in order: first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "diagram#1",
-        "beat": "diagram",
-        "claim": "The request is sent, the server does its work, and the response travels back to the client.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "predict-https#0",
-        "beat": "predict-https",
-        "claim": "The same link is opened over HTTPS instead of plain HTTP.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "cost#0",
-        "beat": "cost",
-        "claim": "The client waits for the server to finish before it can continue.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "cost#2",
-        "beat": "cost",
-        "claim": "That is why server processing is the bottleneck.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "failures#0",
-        "beat": "failures",
-        "claim": "No stage is safe: each one can break or slow down, which is why so many timeouts and network errors show up before any response comes back.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "failures#1",
-        "beat": "failures",
-        "claim": "A request may also cross several intermediaries along the chain.",
-        "worked_example": false,
-        "score": 1.0
-      },
-      {
-        "id": "recap#0",
-        "beat": "recap",
-        "claim": "Recap: DNS, TCP, TLS, request, server processing, response.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "design#1",
+        "beat": "design",
+        "claim": "Any of them can fail before the client gets an answer.",
+        "context": "Knowing the lifecycle tells you where to look: the connections, the filters, and the path a response takes back.",
+        "score": 0.995
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "The client waits on the server.",
-        "worked_example": false,
-        "score": 1.0
+        "claim": "The response comes back in reverse.",
+        "context": "Recap: one request can cross N intermediaries.",
+        "score": 0.991
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "And any stage can fail or add delay.",
-        "worked_example": false,
-        "score": 0.999
+        "claim": "Any hop can delay or fail the exchange.",
+        "context": "The response comes back in reverse.",
+        "score": 0.998
       }
     ]
   },
   "claim_grounding": {
-    "searched": 3,
-    "sources_added": [
-      "https://support.mozilla.org/en-US/kb/https-upgrades"
-    ],
+    "searched": 2,
+    "sources_added": [],
     "log": [
       {
-        "claim": "You open your app and a page appears.",
+        "claim": "You tap dashboard in your app.",
         "cost_usd": 0.00524,
         "supported": false,
         "beat": "hook"
       },
       {
-        "claim": "Here is the same path as a picture.",
-        "cost_usd": 0.00525,
+        "claim": "Before the next step, predict.",
+        "cost_usd": 0.00522,
         "supported": false,
-        "beat": "diagram"
-      },
-      {
-        "claim": "The same link is opened over HTTPS instead of plain HTTP.",
-        "cost_usd": 0.00521,
-        "supported": true,
-        "url": "https://support.mozilla.org/en-US/kb/https-upgrades",
-        "beat": "predict-https"
+        "beat": "predict-slow"
       }
     ],
     "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00024014,
+    "cost_usd": 0.00027762,
     "predict": {
-      "beat": "predict-https",
+      "beat": "predict-slow",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.998,
       "probabilities": {
         "A": 0.001,
-        "B": 0.999,
-        "C": 0.001
+        "B": 0.998,
+        "C": 0.002
       }
     },
     "rights": {
-      "hook": 0.408,
-      "model": 0.73,
-      "stages-math": 0.092,
-      "diagram": 0.138,
-      "predict-https": 0.198,
-      "cost": 0.271,
-      "failures": 0.531,
-      "recap": 0.392
+      "hook": 0.283,
+      "chain": 0.734,
+      "the-math": 0.022,
+      "round-trip": 0.776,
+      "predict-slow": 0.014,
+      "failure": 0.012,
+      "design": 0.067,
+      "recap": 0.055
     },
     "verbatim": {},
     "diagrams": {
-      "diagram": {
-        "score": 0.745,
+      "chain": {
+        "score": 0.834,
         "problem": "none",
-        "problem_p": 0.78,
-        "claim": "The trip runs in order: first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS. The request is sent, the server does its work, and the response travels back to the client."
+        "problem_p": 0.947,
+        "claim": "A message travelling the whole chain passes through 4 separate connections, with 3 intermediaries between client and origin server. Each hop may delay or alter the exchange."
       },
-      "failures": {
-        "score": 0.855,
+      "round-trip": {
+        "score": 0.864,
         "problem": "none",
-        "problem_p": 0.818,
-        "claim": "No stage is safe: each one can break or slow down, which is why so many timeouts and network errors show up before any response comes back. A request may also cross several intermediaries along the chain."
+        "problem_p": 0.965,
+        "claim": "The client opens a connection, sends the request, and waits for the response. The request goes through the filters, is proxied upstream, and the response travels back in reverse order."
+      },
+      "failure": {
+        "score": 0.866,
+        "problem": "none",
+        "problem_p": 0.846,
+        "claim": "If one hop adds 400 ms, the client waits for 508 ms instead of 108 ms. That is 5 times the normal wait, all from one hop."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.999
+        "a": 0.968
       },
-      "model": {
+      "chain": {
         "issues": [],
-        "a": 0.999
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.999
       },
-      "stages-math": {
+      "the-math": {
         "issues": [],
-        "a": 0.994
+        "a": 0.833
       },
-      "diagram": {
+      "round-trip": {
         "issues": [],
-        "a": 0.995,
-        "b": 0.77,
-        "c": 0.993
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.998
       },
-      "cost": {
+      "failure": {
         "issues": [],
-        "a": 0.996
+        "a": 0.863,
+        "b": 0.999,
+        "c": 0.994
       },
-      "failures": {
+      "design": {
         "issues": [],
-        "a": 0.895,
-        "b": 0.959,
-        "c": 0.815
+        "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 0.995
+        "a": 0.997
       }
     },
-    "spec_changes": [],
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.714
+      },
+      {
+        "beat": "failure",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.782
+      }
+    ],
     "needs_review": false,
     "reasons": []
   },
-  "rights_paraphrased": [
-    "diagram",
-    "failures"
-  ],
-  "geometry": {
-    "beats": 0,
-    "clips": {},
-    "cost_usd": 0.0
-  },
-  "voice": {
-    "provider": "stub",
-    "voice": "none",
-    "language": "en",
-    "characters": 1311,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "1f860f96f2208cbfddb4414f04d791d350fe9c8288057a44d1215d7efe4fab95",
-        "chars": 152,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "model",
-        "key": "4128532e612970c8374049e8328cc86f78450e8a227c206b2ffe113bbaa40084",
-        "chars": 178,
-        "seconds_est": 11.5,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "stages-math",
-        "key": "eda2bbe5ca64dcdbd668f476ebe01246857f4eb985b329647b0ded5fc60d6b8a",
-        "chars": 138,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "diagram",
-        "key": "0708bb658550cc150d231659c2c663470b7eb30a510a4f71003979cbb0bb121e",
-        "chars": 209,
-        "seconds_est": 14.8,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict-https",
-        "key": "69a694e5c8b14d4c196383b1e475f8e62d887bf4db671121de1940bdd7406609",
-        "chars": 119,
-        "seconds_est": 8.5,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "cost",
-        "key": "eeba2e6613d16f91b33cc8d1d59fc8d3ede74d592f834f8b723079a4d1699191",
-        "chars": 183,
-        "seconds_est": 12.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "failures",
-        "key": "f53c16e082477a555d1e6a21c8e2f3169a01511f07092c34bde858dd79930566",
-        "chars": 204,
-        "seconds_est": 13.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "cce332712f805b2dca981c2d5d7966d32a22260940ca9ffb726d0f5df3eae070",
-        "chars": 128,
-        "seconds_est": 8.1,
-        "audio": null,
-        "cached": false
-      }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
-  },
-  "render": {
-    "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-request-lifecycle/http-request-lifecycle.mp4",
-    "video_seconds": 95.8,
-    "wall_seconds": 291.6,
-    "cpu_seconds": 121.9,
-    "cpu_per_video_minute": 76.3,
-    "bytes": 2685028
-  },
-  "status": "ready",
-  "status_reasons": [],
   "quiz": {
     "status": "ok",
     "reasons": [],
     "valid": 4,
     "rounds": 3,
-    "cost_usd": 2.2e-05,
+    "cost_usd": 2e-05,
     "questions": [
       {
-        "stem": "In an HTTP request lifecycle, what does the client do immediately after sending the request?",
-        "beat": "model",
+        "stem": "A request with 3 intermediaries between client and origin crosses how many separate connections?",
+        "beat": "chain",
         "correct": 1,
         "checks": {
           "shape": true,
@@ -658,84 +492,22 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.991,
+          "p_key": 0.979,
           "picked": "B",
           "probabilities": {
-            "A": 0.002,
-            "B": 0.991,
-            "C": 0.005,
-            "D": 0.002
+            "A": 0.004,
+            "B": 0.979,
+            "C": 0.009,
+            "D": 0.008
           }
         },
-        "concept_p": 0.99,
+        "concept_p": 0.987,
         "problems": [],
-        "citation": "a client sends a request and the server answers with a response"
+        "citation": "The figure above shows three intermediaries (A, B, and C) between the user agent and origin server. A request or response message that travels the whole chain will pass through four separate connections."
       },
       {
-        "stem": "For a first HTTPS request, which step occurs before the TCP connection is established?",
-        "beat": "diagram",
-        "correct": 0,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.985,
-          "picked": "A",
-          "probabilities": {
-            "A": 0.985,
-            "B": 0.012,
-            "C": 0.002,
-            "D": 0.001
-          }
-        },
-        "concept_p": 0.981,
-        "problems": [],
-        "citation": "first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS"
-      },
-      {
-        "stem": "In a request lifecycle, which stage is typically the bottleneck?",
-        "beat": "cost",
-        "correct": 2,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.81,
-          "picked": "C",
-          "probabilities": {
-            "A": 0.029,
-            "B": 0.144,
-            "C": 0.81,
-            "D": 0.017
-          }
-        },
-        "concept_p": 0.974,
-        "problems": [],
-        "citation": "That is why server processing is the bottleneck."
-      },
-      {
-        "stem": "How many separate connections does a request passing 3 intermediaries use?",
-        "beat": "failures",
+        "stem": "A response returns through the same filter chain. In what order do filters see it?",
+        "beat": "round-trip",
         "correct": 3,
         "checks": {
           "shape": true,
@@ -751,67 +523,138 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.909,
+          "p_key": 0.963,
           "picked": "D",
           "probabilities": {
-            "A": 0.041,
-            "B": 0.034,
-            "C": 0.017,
-            "D": 0.909
+            "A": 0.016,
+            "B": 0.019,
+            "C": 0.003,
+            "D": 0.963
           }
         },
-        "concept_p": 0.846,
+        "concept_p": 0.972,
         "problems": [],
-        "citation": "The figure above shows three intermediaries (A, B, and C) between the user agent and origin server. A request or response message that travels the whole chain will pass through four separate connections."
+        "citation": "Envoy\u2019s request lifecycle description shows a request being received, processed through filters, proxied upstream, and then the response being proxied downstream. The response travels back through the filter chain in the reverse order"
+      },
+      {
+        "stem": "A hop slows to 400 ms where each hop normally adds 25 ms. What is the main effect for the client?",
+        "beat": "predict-slow",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.984,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.984,
+            "B": 0.006,
+            "C": 0.003,
+            "D": 0.007
+          }
+        },
+        "concept_p": 0.911,
+        "problems": [],
+        "citation": "One hop slows to 400 ms. What does the client see?"
+      },
+      {
+        "stem": "Origin needs 40 ms and each of 3 hops adds 25 ms. What is the client's total wait?",
+        "beat": "the-math",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.956,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.004,
+            "B": 0.029,
+            "C": 0.011,
+            "D": 0.956
+          }
+        },
+        "concept_p": 0.945,
+        "problems": [],
+        "citation": "Say the origin needs 40 ms, each hop adds 25 ms, and filters add 6 times 3 ms. That is 133 ms in total, so 93 ms is overhead."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 3,
+        "passed": 2,
         "failed": [
           {
-            "stem": "In a multi-hop HTTP chain, how many separate connections does a message traverse?",
-            "beat": "failures",
-            "correct": 1,
+            "stem": "Origin needs {=baseMs|int} ms, each of {=hops|int} hops adds {=hopMs|int} ms, filters total {=filterMs|int} ms. What overhead do hops add?",
+            "beat": "the-math",
+            "correct": 3,
             "checks": {
               "shape": true,
-              "size": true,
+              "size": false,
               "stand_alone": true,
               "citation": true,
               "banned_options": true,
               "length_giveaway": true,
               "beat": true,
-              "stem_unique": true,
-              "blind": false,
-              "concept": true
+              "stem_unique": true
             },
-            "blind": {
-              "p_key": 0.126,
-              "picked": "A",
-              "probabilities": {
-                "A": 0.441,
-                "B": 0.126,
-                "C": 0.407,
-                "D": 0.026
-              }
-            },
-            "concept_p": 0.668,
+            "blind": null,
+            "concept_p": null,
             "problems": [
-              "a reader answering from the stem and options alone picked A (p=0.44) and gave the keyed option B only p=0.13: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+              "stem is 138 chars; max 110: cut the setup, keep the question"
+            ]
+          },
+          {
+            "stem": "A request normally takes {=baseMs|int} ms plus hop delays; one hop jumps to {=slowHopMs|int} ms. What does the client see?",
+            "beat": "predict-slow",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 122 chars; max 110: cut the setup, keep the question"
             ]
           }
         ]
       },
       {
         "round": 1,
-        "written": 1,
-        "passed": 0,
+        "written": 2,
+        "passed": 1,
         "failed": [
           {
-            "stem": "A request crosses 3 intermediaries before the origin server. How many separate connections does it pass through?",
-            "beat": "failures",
+            "stem": "A request normally takes {=baseMs|int} ms plus {=hops|int} hops of {=hopMs|int} ms each. One hop slows to {=slowHopMs|int} ms. New wait?",
+            "beat": "failure",
             "correct": 2,
             "checks": {
               "shape": true,
@@ -826,7 +669,7 @@
             "blind": null,
             "concept_p": null,
             "problems": [
-              "stem is 112 chars; max 110: cut the setup, keep the question"
+              "stem is 136 chars; max 110: cut the setup, keep the question"
             ]
           }
         ]
@@ -838,5 +681,96 @@
         "failed": []
       }
     ]
-  }
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1068,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "e3c0a584c1a5b373ecbb5f93f091eb7f4b5344801da62fe58ee30994b98dae17",
+        "chars": 126,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "chain",
+        "key": "a14d5ccc8cbd259ff24d8f92d67bae00512c32907296c2b37c497394a5f02ff2",
+        "chars": 173,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "666ef050894eaf46a583e279790bf0fb049e83fc25169beb70c43f80f326e80e",
+        "chars": 125,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "round-trip",
+        "key": "68704683480b6ff099b383973fd4077d11495a51d9fef2b5527dbc5423bb02b4",
+        "chars": 184,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-slow",
+        "key": "67296a9e3616f680b516eeb92980bb662525afed7a24b7547a575208523a12d8",
+        "chars": 50,
+        "seconds_est": 4.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "failure",
+        "key": "4b03dbf002be2e52df65bc01b9ef42ccaec74345b924213bc23d38859599fdf1",
+        "chars": 121,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "design",
+        "key": "492126063f76f1c28295075acdca62b67d013a5b2b6585719b2cb8b42d9c1721",
+        "chars": 167,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "c630db457c7c37d08133b522ce124bb32231e73999a8e728741be721cd26a2f0",
+        "chars": 122,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-request-lifecycle/http-request-lifecycle.mp4",
+    "video_seconds": 78.7,
+    "wall_seconds": 137.7,
+    "cpu_seconds": 100.8,
+    "cpu_per_video_minute": 76.9,
+    "bytes": 2442882
+  },
+  "status": "ready",
+  "status_reasons": []
 }

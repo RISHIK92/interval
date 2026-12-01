@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 113.7,
+ "log": {
+  "concept": "websockets",
+  "status": "failed",
+  "cost_usd": 0.000299,
+  "seconds": 113.0,
+  "manifest": "examples/generated/websockets/manifest.json",
+  "error": "spec still invalid after repair budget"
+ }
+}

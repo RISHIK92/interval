@@ -1,0 +1,31 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=3154 out=28 cost_usd=6.308e-05
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=731 out=2 cost_usd=1.462e-05
+ai: call stage=sources-search model=perplexity/sonar in=107 out=381 cost_usd=0.00549
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=544 out=4 cost_usd=1.088e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2628 out=18 cost_usd=5.256e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11480 out=3074 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14753 out=3093 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=14706 out=3136 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2634 out=16 cost_usd=5.268e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=109 out=128 cost_usd=0.00524
+ai: call stage=claims-search model=perplexity/sonar in=110 out=139 cost_usd=0.00525
+ai: call stage=claims-search model=perplexity/sonar in=112 out=97 cost_usd=0.00521
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2726 out=16 cost_usd=5.452e-05
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14815 out=3170 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14714 out=3170 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2730 out=16 cost_usd=5.46e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=177 out=1 cost_usd=3.54e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11703 out=46 cost_usd=0.00023406
+[rights] paraphrasing diagram, failures
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14854 out=3161 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2752 out=16 cost_usd=5.504e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=177 out=1 cost_usd=3.54e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11830 out=46 cost_usd=0.0002366
+{"concept": "http-request-lifecycle", "status": "ready", "cost_usd": 0.022029, "seconds": 555.2, "manifest": "examples/generated/http-request-lifecycle/manifest.json", "error": null}

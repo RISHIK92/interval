@@ -1,0 +1,27 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5768 out=38 cost_usd=0.00011536
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1230 out=2 cost_usd=2.46e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2463 out=15 cost_usd=4.926e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11824 out=2688 cost_usd=0.0
+[validate/qa] round 0: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14634 out=2641 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=14597 out=2638 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2313 out=12 cost_usd=4.626e-05
+[claims] searching 1 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=106 out=85 cost_usd=0.00519
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2392 out=12 cost_usd=4.784e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=186 out=1 cost_usd=3.72e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11774 out=44 cost_usd=0.00023548
+[rights] paraphrasing fairness, why
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14733 out=2713 cost_usd=0.0
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14710 out=2742 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2412 out=12 cost_usd=4.824e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=186 out=1 cost_usd=3.72e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11857 out=44 cost_usd=0.00023714
+[diagram] repairing counter-diagram, fairness
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15233 out=2712 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14668 out=2756 cost_usd=0.0
+{"concept": "rate-limiting", "status": "needs_review", "cost_usd": 0.006001, "seconds": 575.1, "manifest": "examples/generated/rate-limiting/manifest.json", "error": null}

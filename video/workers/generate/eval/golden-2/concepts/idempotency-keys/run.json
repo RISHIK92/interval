@@ -1,0 +1,552 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 0,
+        "dropped": 12
+      },
+      "wikipedia": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 22,
+        "candidates": 22,
+        "kept": 12,
+        "dropped": 10
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 3,
+        "raw_passages": 3,
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 34,
+        "kept": 6,
+        "dropped": 28,
+        "cost_usd": 7.94e-05
+      },
+      {
+        "layer": "search",
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0,
+        "cost_usd": 9.82e-06
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "idempotency key",
+      "deduplication key"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys",
+        "passages": 10
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.673,
+      "missing": "tradeoff",
+      "cost_usd": 9.86e-06
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00557,
+      "citations": [
+        "https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header/",
+        "https://docs.adyen.com/development-resources/api-idempotency",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key",
+        "https://developer.monday.com/api-reference/docs/idempotency",
+        "https://developer.xero.com/documentation/guides/idempotent-requests/idempotency/",
+        "https://shopify.dev/docs/apps/build/apis/graphql-admin/implementing-idempotency",
+        "https://developer.deel.com/api/idempotency.mdx",
+        "https://docs.adyen.com/development-resources/api-idempotency.json",
+        "https://blog.habsi.net/designing-idempotent-apis-keys-semantics-and-operational-trade-offs/",
+        "https://blog.openreplay.com/idempotency-api/",
+        "https://docs.stripe.com/api/idempotent_requests",
+        "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/03/",
+        "https://docs.withpersona.com/idempotence",
+        "https://docs.privy.io/api-reference/idempotency-keys",
+        "https://recurly.com/glossary/idempotency/"
+      ],
+      "urls_cited_not_returned": [
+        "https://developer.monday.com/api-reference/docs/idempotency",
+        "https://developer.xero.com/documentation/guides/idempotent-requests/idempotency/",
+        "https://shopify.dev/docs/apps/build/apis/graphql-admin/implementing-idempotency",
+        "https://developer.deel.com/api/idempotency.mdx",
+        "https://docs.adyen.com/development-resources/api-idempotency.json",
+        "https://blog.habsi.net/designing-idempotent-apis-keys-semantics-and-operational-trade-offs/",
+        "https://blog.openreplay.com/idempotency-api/",
+        "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/03/"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 6
+      },
+      {
+        "layer": "search",
+        "url": "https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.adyen.com/development-resources/api-idempotency",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.stripe.com/api/idempotent_requests",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 9,
+    "dropped_passages": 28,
+    "cost_usd": 0.005669,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 21,
+    "scenarios": [
+      "ecommerce",
+      "fintech",
+      "social"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.994,
+      "gaming": 0.47,
+      "fintech": 1.0,
+      "social": 0.865,
+      "media": 0.404
+    },
+    "prerequisites": [
+      {
+        "slug": "idempotency",
+        "name": "Idempotency",
+        "p": 0.97
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "idempotency",
+        "name": "Idempotency",
+        "p": 0.97
+      }
+    ],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.028,
+      "BackoffJitter": 0.523,
+      "HashRing": 0.007,
+      "LatencyDistribution": 0.003,
+      "QueueingCurve": 0.003,
+      "QuorumOverlap": 0.003,
+      "none": 0.433
+    },
+    "questions": 28,
+    "cost_usd": 6.9e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 348,
+    "issues": []
+  },
+  "video_seconds": 87.6,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 14,
+    "mean_score": 0.991,
+    "min_score": 0.966,
+    "overall_accuracy": 0.828,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "The client has no reply, so it retries.",
+        "context": "A payment times out.",
+        "score": 0.994
+      },
+      {
+        "id": "hook#3",
+        "beat": "hook",
+        "claim": "With a key, the server can tell.",
+        "context": "Did the payment happen once, or twice?",
+        "score": 0.985
+      },
+      {
+        "id": "concept#0",
+        "beat": "concept",
+        "claim": "For POST and PATCH requests, the client generates a unique key and sends it in an Idempotency-Key header.",
+        "context": "",
+        "score": 0.998
+      },
+      {
+        "id": "concept#1",
+        "beat": "concept",
+        "claim": "On a retry it resends the same request with the same key, so the server knows to act only once.",
+        "context": "For POST and PATCH requests, the client generates a unique key and sends it in an Idempotency-Key header.",
+        "score": 0.997
+      },
+      {
+        "id": "repeat#0",
+        "beat": "repeat",
+        "claim": "The request times out and the client retries with the same key.",
+        "context": "",
+        "score": 0.997
+      },
+      {
+        "id": "repeat#1",
+        "beat": "repeat",
+        "claim": "The server finds the key already stored, returns the first outcome, and does not perform the action again.",
+        "context": "The request times out and the client retries with the same key.",
+        "score": 0.99
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Now the same key comes back with a different body.",
+        "context": "",
+        "score": 0.966
+      },
+      {
+        "id": "retry-weather#0",
+        "beat": "retry-weather",
+        "claim": "Retries do not all land at once.",
+        "context": "",
+        "score": 0.995
+      },
+      {
+        "id": "retry-weather#1",
+        "beat": "retry-weather",
+        "claim": "Clients back off and jitter their waits, so the duplicate requests spread over time and the key store sees them in order.",
+        "context": "Retries do not all land at once.",
+        "score": 0.966
+      },
+      {
+        "id": "limits#0",
+        "beat": "limits",
+        "claim": "Protection depends on the client reusing the same key.",
+        "context": "",
+        "score": 0.999
+      },
+      {
+        "id": "limits#1",
+        "beat": "limits",
+        "claim": "If it does not, or if the retry falls outside the server's published deduplication window, the action can run twice.",
+        "context": "Protection depends on the client reusing the same key.",
+        "score": 0.998
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: the client makes a unique key for POST and PATCH.",
+        "context": "",
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Retries reuse it, so the server acts once.",
+        "context": "Recap: the client makes a unique key for POST and PATCH.",
+        "score": 0.998
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Reuse with a new payload is rejected, and keys expire.",
+        "context": "Retries reuse it, so the server acts once.",
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://docs.withpersona.com/idempotence"
+    ],
+    "log": [
+      {
+        "claim": "Retries do not all land at once.",
+        "cost_usd": 0.0052,
+        "supported": true,
+        "url": "https://docs.withpersona.com/idempotence",
+        "beat": "retry-weather"
+      },
+      {
+        "claim": "Clients back off and jitter their waits, so the duplicate requests spread over time and the key store sees them in order.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "retry-weather"
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00022338,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.997,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.997,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.075,
+      "concept": 0.362,
+      "repeat": 0.148,
+      "math": 0.014,
+      "predict": 0.014,
+      "retry-weather": 0.144,
+      "limits": 0.452,
+      "recap": 0.017
+    },
+    "verbatim": {},
+    "diagrams": {
+      "concept": {
+        "score": 0.775,
+        "problem": "none",
+        "problem_p": 0.949,
+        "claim": "For POST and PATCH requests, the client generates a unique key and sends it in an Idempotency-Key header. On a retry it resends the same request with the same key, so the server knows to act only once."
+      },
+      "repeat": {
+        "score": 0.869,
+        "problem": "none",
+        "problem_p": 0.923,
+        "claim": "The request times out and the client retries with the same key. The server finds the key already stored, returns the first outcome, and does not perform the action again."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 1.0
+      },
+      "concept": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.995,
+        "c": 1.0
+      },
+      "repeat": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.996,
+        "c": 1.0
+      },
+      "math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "limits": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.755
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "BackoffJitter": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/assets/retry-weather.clip.json",
+      "retry-weather": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/assets/retry-weather.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1200,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "3b4fd3ef76d9b3c8b7ec8192a0e987bfda89b6d042228f33b460473a40810a80",
+        "chars": 132,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "concept",
+        "key": "b474a5223ef254cc693e0f8ecd3db4abc1bd0f1da915cdbe70457112bc884f53",
+        "chars": 201,
+        "seconds_est": 14.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "repeat",
+        "key": "3f7a5cc2511c3563d95ea1cbf0d979a4cf6291878967b60169b0c726b88b1d69",
+        "chars": 170,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math",
+        "key": "bd2f06f8da86b1a1f0d6db9f75d065c6c225f0f1ceec77fe0e5cce13b26a2346",
+        "chars": 141,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "8be21b0de84e542aae4ccb997a8d4c5f5535c09d8088eea8d28df88a7dc4a5c9",
+        "chars": 77,
+        "seconds_est": 5.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "retry-weather",
+        "key": "a5176f41052f12041d368a16782cdf45143db0dba4732d7182364293520000e5",
+        "chars": 154,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "limits",
+        "key": "d429e829c28e344dea9a333be48a09a6bbe199f73a7dbfc54472609e3aa049a0",
+        "chars": 171,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "b0ea6b92f9e333e39c6dd8b36cbde233e7b9f00c3cf23b6098f356e3c4535530",
+        "chars": 154,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/idempotency-keys.mp4",
+    "video_seconds": 87.6,
+    "wall_seconds": 198.6,
+    "cpu_seconds": 112.7,
+    "cpu_per_video_minute": 77.2,
+    "bytes": 2647540
+  },
+  "status": "ready",
+  "status_reasons": []
+}

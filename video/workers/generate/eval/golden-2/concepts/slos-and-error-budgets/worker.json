@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 677.1,
+ "log": {
+  "concept": "slos-and-error-budgets",
+  "status": "ready",
+  "cost_usd": 0.021819,
+  "seconds": 676.0,
+  "manifest": "examples/generated/slos-and-error-budgets/manifest.json",
+  "error": null
+ }
+}

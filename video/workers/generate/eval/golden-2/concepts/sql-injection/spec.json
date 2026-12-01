@@ -1,0 +1,742 @@
+{
+  "version": 2,
+  "concept": "sql-injection",
+  "title": "SQL injection",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "database",
+      "options": [
+        "postgres",
+        "mysql",
+        "sqlite",
+        "mariadb",
+        "oracle"
+      ]
+    },
+    {
+      "id": "driver",
+      "kind": "tech",
+      "default": "database driver",
+      "options": [
+        "pdo",
+        "jdbc",
+        "psycopg2",
+        "sequelize",
+        "hibernate"
+      ]
+    }
+  ],
+  "vars": {
+    "users": 40000,
+    "badAttempts": 1,
+    "stringFields": 1,
+    "rowsPerDay": 20000,
+    "rowsLeaked": 20000,
+    "orphans": 0,
+    "spare": 1,
+    "maxRows": 50000,
+    "hoursPerDay": 24,
+    "yearDetected": 2021
+  },
+  "derived": {
+    "leakRate": "rowsPerDay",
+    "leakPerHour": "rowsPerDay/hoursPerDay",
+    "share": "rowsLeaked/maxRows",
+    "safeRows": "rowsPerDay-badAttempts",
+    "combined": "rowsPerDay+badAttempts"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "A public login form",
+      "vars": {},
+      "words": {
+        "field": "name",
+        "load": "signups"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout search box",
+      "vars": {
+        "rowsPerDay": 30000,
+        "rowsLeaked": 30000
+      },
+      "words": {
+        "field": "search box",
+        "load": "orders"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Player profile lookup",
+      "vars": {
+        "rowsPerDay": 25000,
+        "rowsLeaked": 25000
+      },
+      "words": {
+        "field": "player name",
+        "load": "matches"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Account filter form",
+      "vars": {
+        "rowsPerDay": 12000,
+        "rowsLeaked": 12000,
+        "maxRows": 40000
+      },
+      "words": {
+        "field": "account filter",
+        "load": "payments"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Profile page query",
+      "vars": {
+        "rowsPerDay": 50000,
+        "rowsLeaked": 50000,
+        "maxRows": 60000
+      },
+      "words": {
+        "field": "profile field",
+        "load": "posts"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video search query",
+      "vars": {
+        "rowsPerDay": 45000,
+        "rowsLeaked": 45000,
+        "maxRows": 55000
+      },
+      "words": {
+        "field": "search field",
+        "load": "streams"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One field, one query"
+      },
+      "narration": "{project} looks up records in its {db} by gluing whatever a user typed into the query string. One input field is all an attacker needs.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One field.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "One query.",
+            "at": 3,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "User text becomes SQL.",
+            "at": 6,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 7
+      },
+      "describe": "Hook: user text is pasted straight into a database query."
+    },
+    {
+      "id": "data-vs-command",
+      "priority": 1,
+      "teaches": "relational-model",
+      "recap": "A relational model stores data as rows in tables, and queries ask for those rows by name and value.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Data or command?"
+      },
+      "narration": "A SQL statement mixes data with commands. In the statement select star from person where name equals susan, the value susan is data and the rest is command.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "select * from person",
+            "at": 4,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "where name = 'susan'",
+            "at": 8,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "data | command",
+            "at": 14,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "the parser cannot tell them apart",
+          "at": 16,
+          "color": "family"
+        }
+      },
+      "describe": "A query is data values plus command words, and the parser sees them as one string."
+    },
+    {
+      "id": "concatenation",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the flaw",
+        "title": "String concatenation"
+      },
+      "narration": "Concatenating the {w:field} parameter into the query lets an attacker enter SQL code, and the application takes that code and runs it on the {db}.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Build by gluing",
+            "body": "query + input text, then execute",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Attacker input",
+            "body": "SQL syntax instead of a value",
+            "color": "ink",
+            "at": 12
+          },
+          {
+            "title": "Unintended query",
+            "body": "The database runs the new logic",
+            "color": "muted",
+            "at": 21
+          }
+        ]
+      },
+      "describe": "Concatenation makes attacker input part of the query syntax."
+    },
+    {
+      "id": "impact",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 impact",
+        "title": "What leaks"
+      },
+      "narration": "Depending on privileges, an attacker can read data, modify or delete it, or recover files. This flaw can leak about {=rowsLeaked|int} records a day, about {=leakPerHour|int} an hour.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=rowsPerDay|int} rows a day",
+            "at": 5,
+            "size": "l"
+          },
+          {
+            "text": "\u00f7 {=hoursPerDay|int} hours",
+            "at": 8,
+            "size": "l",
+            "color": "muted"
+          },
+          {
+            "text": "= {=leakPerHour|int} rows an hour",
+            "at": 11,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "{=rowsLeaked|int} leaked per day",
+          "at": 18,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: how much data an injection can expose over time."
+    },
+    {
+      "id": "mechanism",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 mechanism",
+        "title": "Inside the database"
+      },
+      "narration": "Here the web app sends its query to the {db}. The input arrives as part of the SQL, so the {db} parser treats it as code, not as a value.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Input travels inside the query",
+          "shapes": [
+            {
+              "id": "web",
+              "kind": "service",
+              "label": "{project}",
+              "at": {
+                "col": 1,
+                "row": 2
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "form",
+              "kind": "client",
+              "label": "{w:field}",
+              "at": {
+                "col": 1,
+                "row": 11
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "{db}",
+              "at": {
+                "col": 12,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tbl",
+              "kind": "database",
+              "label": "rows",
+              "at": {
+                "col": 18,
+                "row": 11
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "form",
+              "to": "web"
+            },
+            {
+              "from": "web",
+              "to": "db"
+            },
+            {
+              "from": "db",
+              "to": "tbl"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "form",
+              "web",
+              "form->web"
+            ],
+            "describe": "The user types into an input field."
+          },
+          {
+            "at": 4,
+            "show": [
+              "db",
+              "web->db"
+            ],
+            "flows": [
+              {
+                "id": "q",
+                "path": [
+                  "form",
+                  "web",
+                  "db"
+                ],
+                "rate": "4"
+              }
+            ],
+            "describe": "The app sends the query with the input glued in."
+          },
+          {
+            "at": 9,
+            "show": [
+              "tbl",
+              "db->tbl"
+            ],
+            "flows": [
+              {
+                "id": "rows",
+                "path": [
+                  "db",
+                  "tbl"
+                ],
+                "rate": "5"
+              }
+            ],
+            "describe": "The database returns rows."
+          },
+          {
+            "at": 12,
+            "highlight": [
+              "db"
+            ],
+            "state": [
+              {
+                "id": "db",
+                "state": "hot"
+              }
+            ],
+            "describe": "Injected syntax changes what the query asks for."
+          },
+          {
+            "at": 16,
+            "show": [],
+            "label": [
+              {
+                "id": "db",
+                "text": "code ran",
+                "color": "data"
+              }
+            ],
+            "describe": "The parser executed the input as SQL code."
+          }
+        ]
+      },
+      "describe": "The input rides inside the query string to the database."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the fix, think. If the query text is built first and the value is pasted into it, can the database tell the value from the command?",
+      "visual": {
+        "kind": "predict",
+        "question": "The query is assembled, then the value is pasted in. Can the database tell value from command?",
+        "options": [
+          "Yes, the database always knows",
+          "No, the parser reads one combined string",
+          "Only when the value is short"
+        ],
+        "answer": 1,
+        "explain": "The parser receives one string, so injected syntax can become part of the command.",
+        "concept": "parameterized-queries"
+      },
+      "describe": "Predict whether the database can separate value from command."
+    },
+    {
+      "id": "fix",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 the fix",
+        "title": "Bind the values"
+      },
+      "narration": "The fix is to define the SQL structure separately and bind the values through the {driver}. The statement is parsed first, so data stays data.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Parameterized query keeps data out of the SQL",
+          "shapes": [
+            {
+              "id": "form",
+              "kind": "client",
+              "label": "{w:field}",
+              "at": {
+                "col": 1,
+                "row": 12
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "{project}",
+              "at": {
+                "col": 4,
+                "row": 2
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "drv",
+              "kind": "service",
+              "label": "{driver}",
+              "at": {
+                "col": 11,
+                "row": 12
+              },
+              "size": {
+                "cols": 7,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "{db}",
+              "at": {
+                "col": 18,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "form",
+              "to": "app"
+            },
+            {
+              "from": "app",
+              "to": "db",
+              "label": "structure"
+            },
+            {
+              "from": "form",
+              "to": "drv"
+            },
+            {
+              "from": "drv",
+              "to": "db",
+              "label": "values"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "form",
+              "app",
+              "form->app"
+            ],
+            "describe": "The app receives the input."
+          },
+          {
+            "at": 3,
+            "show": [
+              "db",
+              "app->db"
+            ],
+            "describe": "The SQL structure is sent to the database first."
+          },
+          {
+            "at": 7,
+            "show": [
+              "drv",
+              "form->drv",
+              "drv->db"
+            ],
+            "flows": [
+              {
+                "id": "bind",
+                "path": [
+                  "form",
+                  "drv",
+                  "db"
+                ],
+                "rate": "4"
+              }
+            ],
+            "describe": "Values are bound separately through the driver."
+          },
+          {
+            "at": 12,
+            "label": [
+              {
+                "id": "db",
+                "text": "data stays data",
+                "color": "go"
+              }
+            ],
+            "describe": "The parser already knows which parts are commands."
+          },
+          {
+            "at": 17,
+            "flows": [
+              {
+                "id": "safe",
+                "path": [
+                  "db",
+                  "drv",
+                  "form"
+                ],
+                "rate": "4"
+              }
+            ],
+            "describe": "Rows come back; the injected syntax was just text."
+          }
+        ]
+      },
+      "describe": "Parameterized queries send structure first, values separately."
+    },
+    {
+      "id": "consequence",
+      "priority": 2,
+      "header": {
+        "tag": "08 \u00b7 after",
+        "title": "Keeping data as data"
+      },
+      "narration": "Separating the data from SQL means data is never read as commands, so a malicious value cannot change the query logic. Stored procedures and input validation are other mitigations.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Structure first",
+            "body": "The statement is parsed before values arrive",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Values bound",
+            "body": "A value can no longer be a command",
+            "color": "go",
+            "at": 12
+          },
+          {
+            "title": "Other mitigations",
+            "body": "Stored procedures, input validation",
+            "color": "muted",
+            "at": 20
+          }
+        ]
+      },
+      "describe": "Why binding keeps data from being run as commands.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "depth",
+      "priority": 3,
+      "levels": [
+        "deep"
+      ],
+      "header": {
+        "tag": "09 \u00b7 deeper",
+        "title": "Still widespread"
+      },
+      "narration": "In {=yearDetected|int}, injection remained a widespread issue, still detected in most analyzed applications. The risk stays because legacy code still concatenates untrusted input, which is what the fix prevents.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Still common",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Legacy code glues input",
+            "at": 3,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "Bind the values",
+            "at": 6,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "circle": 5
+      },
+      "describe": "Injection remains widespread because old code still concatenates input."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "SQL injection"
+      },
+      "narration": "Recap: untrusted data must never become SQL syntax. Define the structure separately and bind the values. Data stays data.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Untrusted data must not become SQL",
+            "at": 2
+          },
+          {
+            "text": "Define structure separately",
+            "at": 7
+          },
+          {
+            "text": "Bind values through the database API",
+            "at": 12
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP: SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "Wikipedia: SQL injection",
+      "url": "https://en.wikipedia.org/wiki/SQL_injection"
+    },
+    {
+      "title": "Wikipedia: Code injection",
+      "url": "https://en.wikipedia.org/wiki/Code_injection"
+    },
+    {
+      "title": "MDN: SQL injection",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection"
+    },
+    {
+      "title": "MDN: Website security",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security"
+    },
+    {
+      "title": "Stack Exchange: How can I prevent SQL injection in PHP?",
+      "url": "https://stackoverflow.com/a/60496"
+    },
+    {
+      "title": "SQL Injection | OWASP Foundation",
+      "url": "https://community.owasp.org/attacks/SQL_Injection"
+    }
+  ]
+}

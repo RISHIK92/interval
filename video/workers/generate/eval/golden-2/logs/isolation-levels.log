@@ -1,0 +1,30 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5713 out=40 cost_usd=0.00011426
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1587 out=2 cost_usd=3.174e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3372 out=14 cost_usd=6.744e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12662 out=1383 cost_usd=0.0
+[validate/qa] round 0: 31 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14696 out=2823 cost_usd=0.0
+[validate/qa] round 1: 5 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15729 out=2773 cost_usd=0.0
+[validate/qa] round 2: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15739 out=2872 cost_usd=0.0
+[validate/qa] round 3: 3 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=15749 out=2880 cost_usd=0.0
+[validate/qa] round 4: 2 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=15695 out=2880 cost_usd=0.0
+[validate/qa] round 5: 2 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4161 out=17 cost_usd=8.322e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=110 out=128 cost_usd=0.00524
+ai: call stage=claims-search model=perplexity/sonar in=108 out=104 cost_usd=0.00521
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4286 out=17 cost_usd=8.572e-05
+[claims] rewriting/cutting 1 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15690 out=2933 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15748 out=2909 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15679 out=2852 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15748 out=2933 cost_usd=0.0
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=180 out=1 cost_usd=3.6e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13390 out=51 cost_usd=0.0002678
+{"concept": "isolation-levels", "status": "needs_review", "cost_usd": 0.011104, "seconds": 295.5, "manifest": "examples/generated/isolation-levels/manifest.json", "error": null}

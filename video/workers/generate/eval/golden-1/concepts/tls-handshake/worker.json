@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 78.9,
+ "log": {
+  "concept": "tls-handshake",
+  "status": "failed",
+  "cost_usd": 0.005732,
+  "seconds": 78.2,
+  "manifest": "examples/generated/tls-handshake/manifest.json",
+  "error": "spec still invalid after repair budget"
+ }
+}

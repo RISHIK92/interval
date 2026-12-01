@@ -1,0 +1,30 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=5992 out=704 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1666 out=84 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2816 out=320 cost_usd=0.0
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12439 out=2765 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15390 out=2748 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15295 out=2792 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2904 out=224 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=333 out=55 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=12465 out=1798 cost_usd=0.0
+[diagram] repairing node-leaves
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15555 out=2960 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15463 out=2916 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15638 out=2960 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15606 out=2951 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2904 out=224 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=333 out=55 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=12925 out=1807 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2427 out=618 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=988 out=229 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2584 out=131 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2586 out=151 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2638 out=161 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=452 out=79 cost_usd=0.0
+{"concept": "consistent-hashing", "status": "needs_review", "cost_usd": 0.0, "seconds": 329.5, "manifest": "examples/generated/consistent-hashing/manifest.json", "error": null}

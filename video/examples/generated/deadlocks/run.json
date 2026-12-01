@@ -21,8 +21,8 @@
         "sources": 4,
         "raw_passages": 36,
         "candidates": 26,
-        "kept": 12,
-        "dropped": 14
+        "kept": 11,
+        "dropped": 15
       },
       "system-design-primer": {
         "sources": 0,
@@ -59,7 +59,7 @@
         "candidates": 40,
         "kept": 15,
         "dropped": 25,
-        "cost_usd": 0.00011798
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -108,11 +108,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.979,
+      "enough": 0.85,
       "missing": "none",
-      "cost_usd": 2.848e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -124,6 +124,12 @@
       },
       {
         "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29",
         "license": "CC BY-SA 4.0",
         "passages": 6
@@ -132,7 +138,7 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29",
         "license": "CC BY-SA 4.0",
-        "passages": 3
+        "passages": 2
       },
       {
         "layer": "stackexchange",
@@ -149,56 +155,55 @@
     ],
     "kept_passages": 15,
     "dropped_passages": 25,
-    "cost_usd": 0.000146,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
     "tech_candidates": 3,
     "scenarios": [
       "ecommerce",
-      "gaming",
       "fintech"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.724,
-      "gaming": 0.621,
-      "fintech": 0.96,
-      "social": 0.427,
-      "media": 0.176
+      "ecommerce": 0.85,
+      "gaming": 0.6,
+      "fintech": 0.9,
+      "social": 0.6,
+      "media": 0.35
     },
     "prerequisites": [
       {
         "slug": "transactions",
         "name": "Transactions",
-        "p": 0.676
+        "p": 0.8
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "transactions",
         "name": "Transactions",
-        "p": 0.676
+        "p": 0.8
       },
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.028
+        "p": 0.3
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.015,
-      "BackoffJitter": 0.042,
-      "HashRing": 0.002,
-      "LatencyDistribution": 0.002,
-      "QueueingCurve": 0.004,
-      "QuorumOverlap": 0.003,
-      "none": 0.933
+      "BTreeSplit": 0.05,
+      "BackoffJitter": 0.1,
+      "HashRing": 0.03,
+      "LatencyDistribution": 0.03,
+      "QueueingCurve": 0.05,
+      "QuorumOverlap": 0.04,
+      "none": 0.7
     },
     "questions": 11,
-    "cost_usd": 4.48e-05
+    "cost_usd": 0.0
   },
   "layout_solver": [
     {
@@ -211,8 +216,7 @@
       "round": 1,
       "stage": "repair",
       "changes": [],
-      "unsolved": [],
-      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+      "unsolved": []
     },
     {
       "round": 2,
@@ -222,6 +226,24 @@
     },
     {
       "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
       "stage": "repair-diagram",
       "changes": [],
       "unsolved": []
@@ -234,17 +256,17 @@
   },
   "qa": {
     "ok": true,
-    "frames": 408,
+    "frames": 315,
     "issues": []
   },
-  "video_seconds": 72,
+  "video_seconds": 99,
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 14,
-    "mean_score": 0.992,
-    "min_score": 0.961,
-    "overall_accuracy": 0.95,
+    "model": "azure-emulated:azure:",
+    "claims": 17,
+    "mean_score": 0.926,
+    "min_score": 0.9,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -253,212 +275,409 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "Two account transfer transactions arrive at once.",
+        "claim": "Two transactions each hold a lock.",
         "context": "",
-        "score": 0.991
+        "score": 0.95
       },
       {
         "id": "hook#1",
         "beat": "hook",
-        "claim": "Each grabs one row and then waits for the row the other holds.",
-        "context": "Two account transfer transactions arrive at once.",
-        "score": 0.961
+        "claim": "Each one then wants a lock the other one holds.",
+        "context": "Two transactions each hold a lock.",
+        "score": 0.95
       },
       {
-        "id": "what-is#0",
-        "beat": "what-is",
-        "claim": "A deadlock is when each of at least two tasks waits for a lock the other holds.",
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "Neither can proceed, so both wait.",
+        "context": "Each one then wants a lock the other one holds.",
+        "score": 0.95
+      },
+      {
+        "id": "definition#0",
+        "beat": "definition",
+        "claim": "A deadlock is a state where each member of a group is waiting for another member to act, here to release a lock.",
         "context": "",
-        "score": 0.999
+        "score": 0.95
       },
       {
-        "id": "what-is#1",
-        "beat": "what-is",
+        "id": "definition#1",
+        "beat": "definition",
         "claim": "Unless something is done, they wait forever.",
-        "context": "A deadlock is when each of at least two tasks waits for a lock the other holds.",
-        "score": 0.999
+        "context": "A deadlock is a state where each member of a group is waiting for another member to act, here to release a lock.",
+        "score": 0.9
       },
       {
-        "id": "waits-for#0",
-        "beat": "waits-for",
-        "claim": "Transaction one locks row A, then wants row B.",
-        "context": "",
-        "score": 0.974
+        "id": "opposite-order#3",
+        "beat": "opposite-order",
+        "claim": "Each waits on the other.",
+        "context": "Transaction two locks row N first, then asks for row N.",
+        "score": 0.9
       },
       {
-        "id": "waits-for#1",
-        "beat": "waits-for",
-        "claim": "Transaction two already holds row B and wants row A.",
-        "context": "Transaction one locks row A, then wants row B.",
-        "score": 0.99
-      },
-      {
-        "id": "waits-for#2",
-        "beat": "waits-for",
-        "claim": "Each connection waits for the other to release.",
-        "context": "Transaction two already holds row B and wants row A.",
-        "score": 0.998
+        "id": "diagram#2",
+        "beat": "diagram",
+        "claim": "One lock each, and a wait in both directions.",
+        "context": "Transaction two holds row N and waits on row N.",
+        "score": 0.9
       },
       {
         "id": "predict#0",
         "beat": "predict",
-        "claim": "Before the next step, think.",
+        "claim": "The the database now has two transactions blocked on each other.",
         "context": "",
-        "score": 0.981
+        "score": 0.9
       },
       {
-        "id": "detect#0",
-        "beat": "detect",
-        "claim": "the database detects the deadlock and aborts one transaction, letting the other complete.",
+        "id": "resolved#0",
+        "beat": "resolved",
+        "claim": "the database automatically detects the deadlock and resolves it by aborting one transaction.",
         "context": "",
-        "score": 0.999
+        "score": 0.95
       },
       {
-        "id": "detect#1",
-        "beat": "detect",
-        "claim": "Which one is hard to predict, so retry the aborted one.",
-        "context": "the database detects the deadlock and aborts one transaction, letting the other complete.",
-        "score": 0.999
+        "id": "resolved#1",
+        "beat": "resolved",
+        "claim": "The other gets the locks and completes.",
+        "context": "the database automatically detects the deadlock and resolves it by aborting one transaction.",
+        "score": 0.9
       },
       {
-        "id": "prevent#0",
-        "beat": "prevent",
-        "claim": "Lock in a consistent order: if both had updated the rows in the same order, no deadlock occurs.",
+        "id": "resolved#2",
+        "beat": "resolved",
+        "claim": "Which one is aborted is difficult to predict and should not be relied upon.",
+        "context": "The other gets the locks and completes.",
+        "score": 0.95
+      },
+      {
+        "id": "consistent-order#0",
+        "beat": "consistent-order",
+        "claim": "The strongest defence is to avoid deadlocks by taking locks on several objects in one agreed sequence.",
         "context": "",
-        "score": 0.999
+        "score": 0.95
       },
       {
-        "id": "prevent#1",
-        "beat": "prevent",
-        "claim": "Or retry transactions that abort.",
-        "context": "Lock in a consistent order: if both had updated the rows in the same order, no deadlock occurs.",
-        "score": 1.0
+        "id": "consistent-order#1",
+        "beat": "consistent-order",
+        "claim": "Had both transactions touched the rows in matching order, the standoff would never have arisen.",
+        "context": "The strongest defence is to avoid deadlocks by taking locks on several objects in one agreed sequence.",
+        "score": 0.9
+      },
+      {
+        "id": "retry#0",
+        "beat": "retry",
+        "claim": "When you cannot check the order in advance, handle deadlocks as they come: retry any transaction the database aborts.",
+        "context": "",
+        "score": 0.95
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: deadlock means each waits on a lock the other holds.",
+        "claim": "Recap: a deadlock is mutual waiting on locks.",
         "context": "",
-        "score": 1.0
+        "score": 0.95
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Detect it and abort one transaction.",
+        "context": "Recap: a deadlock is mutual waiting on locks.",
+        "score": 0.9
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "A consistent lock order avoids it.",
-        "context": "The engine aborts one.",
-        "score": 0.998
+        "claim": "Avoid it with one consistent lock order, or retry the aborted transaction.",
+        "context": "Detect it and abort one transaction.",
+        "score": 0.9
       }
     ]
   },
   "claim_grounding": {
     "searched": 2,
-    "sources_added": [
-      "https://ocw.mit.edu/ans7870/6/6.005/s16/classes/23-locks/",
-      "https://www.cs.cornell.edu/courses/cs4410/2019su/lectures/08-deadlocks.pdf"
-    ],
+    "sources_added": [],
     "log": [
       {
-        "claim": "Two account transfer transactions arrive at once.",
-        "cost_usd": 0.00524,
-        "supported": true,
-        "url": "https://ocw.mit.edu/ans7870/6/6.005/s16/classes/23-locks/",
+        "claim": "Two transactions in your app are working on the same checkout.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
         "beat": "hook"
       },
       {
         "claim": "Before the next step, think.",
-        "cost_usd": 0.00521,
-        "supported": true,
-        "url": "https://www.cs.cornell.edu/courses/cs4410/2019su/lectures/08-deadlocks.pdf",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
         "beat": "predict"
       }
-    ]
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002545,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.85,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.001
+        "A": 0.1,
+        "B": 0.85,
+        "C": 0.05
       }
     },
     "rights": {
-      "hook": 0.208,
-      "what-is": 0.927,
-      "the-math": 0.045,
-      "waits-for": 0.431,
-      "predict": 0.056,
-      "detect": 0.748,
-      "prevent": 0.927,
-      "recap": 0.04
+      "hook": 0.15,
+      "definition": 0.55,
+      "opposite-order": 0.2,
+      "diagram": 0.2,
+      "predict": 0.1,
+      "resolved": 0.7,
+      "consistent-order": 0.5,
+      "retry": 0.3,
+      "recap": 0.15
     },
     "verbatim": {},
     "diagrams": {
-      "waits-for": {
-        "score": 0.909,
+      "diagram": {
+        "score": 0.85,
         "problem": "none",
-        "problem_p": 0.988,
-        "claim": "Transaction one locks row A, then wants row B. Transaction two already holds row B and wants row A. Each connection waits for the other to release."
+        "problem_p": 0.85,
+        "claim": "Transaction one holds row 1 and waits on row 2. Transaction two holds row 2 and waits on row 1. One lock each, and a wait in both directions."
       },
-      "detect": {
-        "score": 0.738,
+      "resolved": {
+        "score": 0.7,
         "problem": "none",
-        "problem_p": 0.424,
-        "claim": "the database detects the deadlock and aborts one transaction, letting the other complete. Which one is hard to predict, so retry the aborted one."
+        "problem_p": 0.7,
+        "claim": "the database automatically detects the deadlock and resolves it by aborting one transaction. The other gets the locks and completes. Which one is aborted is difficult to predict and should not be relied upon."
       },
-      "prevent": {
-        "score": 0.829,
+      "consistent-order": {
+        "score": 0.6,
         "problem": "none",
-        "problem_p": 0.866,
-        "claim": "Lock in a consistent order: if both had updated the rows in the same order, no deadlock occurs. Or retry transactions that abort."
+        "problem_p": 0.6,
+        "claim": "The strongest defence is to avoid deadlocks by taking locks on several objects in one agreed sequence. Had both transactions touched the rows in matching order, the standoff would never have arisen."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.991
+        "a": 0.9
       },
-      "what-is": {
+      "definition": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "the-math": {
+      "opposite-order": {
         "issues": [],
-        "a": 0.856
+        "a": 0.9
       },
-      "waits-for": {
+      "diagram": {
         "issues": [],
-        "a": 0.999,
-        "b": 0.999,
-        "c": 0.999
+        "a": 0.85,
+        "b": 0.9,
+        "c": 0.9
       },
-      "detect": {
+      "resolved": {
         "issues": [],
-        "a": 0.999,
-        "b": 0.999,
-        "c": 0.999
+        "a": 0.85,
+        "b": 0.9,
+        "c": 0.9
       },
-      "prevent": {
+      "consistent-order": {
         "issues": [],
-        "a": 1.0,
-        "b": 0.999,
-        "c": 0.999
+        "a": 0.85,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "retry": {
+        "issues": [],
+        "a": 0.85
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
     "spec_changes": [],
     "needs_review": false,
     "reasons": []
   },
-  "diagram_repaired": [],
+  "rights_paraphrased": [
+    "consistent-order",
+    "retry"
+  ],
+  "diagram_repaired": [
+    "resolved",
+    "consistent-order"
+  ],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "T1 locks row 1 then wants row 2; T2 locks row 2 then wants row 1. What happens?",
+        "beat": "opposite-order",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.97,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.01,
+            "C": 0.97,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Transaction one holds row 1 and waits on row 2. Transaction two holds row 2 and waits on row 1."
+      },
+      {
+        "stem": "How does PostgreSQL handle a detected deadlock between two transactions?",
+        "beat": "resolved",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "the database automatically detects the deadlock and resolves it by aborting one transaction. The other gets the locks and completes."
+      },
+      {
+        "stem": "Transactions in a new inventory service always lock items in product-ID order. What does this achieve?",
+        "beat": "consistent-order",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.96,
+            "B": 0.01,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.93,
+        "problems": [],
+        "citation": "The strongest defence is to avoid deadlocks by taking locks on several objects in one agreed sequence."
+      },
+      {
+        "stem": "What is a deadlock among transactions?",
+        "beat": "definition",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A deadlock is a state where each member of a group is waiting for another member to act, here to release a lock."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "What defines a deadlock among transactions?",
+            "beat": "definition",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 40 chars and the longest other is 27: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
   "geometry": {
     "beats": 0,
     "clips": {},
@@ -468,71 +687,79 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 991,
+    "characters": 1401,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "49d786ce91eaf0924524a5c0dffdc2acb3c7cd73c900a51cb23db12a93d0ddc3",
-        "chars": 127,
+        "key": "8a6363dcffb203b9852ff6d1658ba8aa60a1d7c526e095db9714f48a5472bc01",
+        "chars": 117,
         "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "what-is",
-        "key": "8bc1ccb7efef5d07c27bc084c57911ee6ef7e2b39d5d1ccf968ef2e6c65fbad4",
-        "chars": 124,
-        "seconds_est": 8.9,
+        "beat": "definition",
+        "key": "00240187f8320f4df19f4f806bfe70c95ac14aa29ed71bb61015162153807280",
+        "chars": 157,
+        "seconds_est": 11.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "the-math",
-        "key": "bcae33340b1cc1b655c493e8babb539ac20d38773527d6c357f37c4b123a7d1f",
-        "chars": 119,
-        "seconds_est": 8.9,
+        "beat": "opposite-order",
+        "key": "dea304e82adb7e6b86d4a8df8b3f60fcf9e25ee7c7b3e7a54f90c083378c245d",
+        "chars": 151,
+        "seconds_est": 11.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "waits-for",
-        "key": "ef09da54e1487a8810dd92c0f868f7fd113ed6160ae6fe10426d494fcb7d1c19",
-        "chars": 147,
-        "seconds_est": 10.0,
+        "beat": "diagram",
+        "key": "7a5c4b8b3040715cf8abf0681bf2628587fe7e21ba985b2f8cbff1451e6c5376",
+        "chars": 141,
+        "seconds_est": 10.7,
         "audio": null,
         "cached": false
       },
       {
         "beat": "predict",
-        "key": "47de79e33b6b9203f39a3b2e7e05025ca210c8d5c46e1367e668d3cd42ebd0ff",
+        "key": "e35790f3de51d7fea38ee1127864840228194755c94d71ec879734947c8c4bba",
         "chars": 83,
         "seconds_est": 5.2,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "detect",
-        "key": "be9a8dae2e51fbc0975bba1bbcbaa885239f117727284454db9b0bedaeba8ca6",
-        "chars": 145,
-        "seconds_est": 8.9,
+        "beat": "resolved",
+        "key": "6f5f2c47004976e3ace8a2d578154d25fd0d51831779cd3263d6b959586b4329",
+        "chars": 208,
+        "seconds_est": 12.6,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "prevent",
-        "key": "e5e9d3b9b3fb8a99297d29e6a7fdff3d5c944310e81d24df6664fbc2056f86b9",
-        "chars": 129,
-        "seconds_est": 8.5,
+        "beat": "consistent-order",
+        "key": "3bf86aa551840b345d46c4229a377a13b1d1a8db2310b1e68cab6f74d97e4a73",
+        "chars": 198,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "retry",
+        "key": "9f3964ff49b3f1c9abf2a9ded96f0f87fcbeb8372a51376b15f8902524da9a34",
+        "chars": 189,
+        "seconds_est": 12.6,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "f075c04f5c5883333fca60b1cc5dffd71ac36518ec6b8fb84335c143f9234dda",
-        "chars": 117,
-        "seconds_est": 7.8,
+        "key": "9ddaa6ee19b92c1a4740bd8e30fa5a7e1ef1e6183477e238e1211c1eb533fcc5",
+        "chars": 157,
+        "seconds_est": 9.6,
         "audio": null,
         "cached": false
       }
@@ -542,11 +769,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/deadlocks.mp4",
-    "video_seconds": 72,
-    "wall_seconds": 177.2,
-    "cpu_seconds": 93.8,
-    "cpu_per_video_minute": 78.2,
-    "bytes": 2192784
+    "video_seconds": 99,
+    "wall_seconds": 216.8,
+    "cpu_seconds": 123.1,
+    "cpu_per_video_minute": 74.6,
+    "bytes": 3170675
   },
   "status": "ready",
   "status_reasons": []

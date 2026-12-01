@@ -1,0 +1,34 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=5674 out=604 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1254 out=85 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2164 out=280 cost_usd=0.0
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11902 out=2177 cost_usd=0.0
+[validate/qa] round 0: 20 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14697 out=2184 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=14213 out=2221 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2950 out=303 cost_usd=0.0
+[claims] searching 3 weak claim(s)
+[claims] rewriting/cutting 6 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14568 out=2228 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2732 out=260 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=335 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=8394 out=1707 cost_usd=0.0
+[rights] paraphrasing alerts
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14251 out=2208 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2852 out=282 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=335 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=8394 out=1707 cost_usd=0.0
+[diagram] repairing sli, slo
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14410 out=2244 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2852 out=282 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=335 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=8394 out=1707 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1870 out=526 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=985 out=229 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2069 out=232 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=714 out=154 cost_usd=0.0
+{"concept": "slos-and-error-budgets", "status": "needs_review", "cost_usd": 0.0, "seconds": 907.3, "manifest": "examples/generated/slos-and-error-budgets/manifest.json", "error": null}

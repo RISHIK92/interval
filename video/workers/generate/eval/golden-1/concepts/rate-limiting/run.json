@@ -1,0 +1,246 @@
+{
+  "further_reading": [
+    {
+      "title": "Worker Backpressure (Part 1)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+      "id": 31655
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 14,
+        "candidates": 14,
+        "kept": 5,
+        "dropped": 9
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 5,
+        "kept": 1,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 1,
+        "dropped": 6
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 38,
+        "kept": 13,
+        "dropped": 25,
+        "cost_usd": 0.00011536
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "rate limiter",
+      "rate limit",
+      "rate limits",
+      "rate-limiting",
+      "throttling"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate-limiting_step_%28biochemistry%29",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Throttle",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/limitingConeAngle",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/25991510",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.984,
+      "missing": "none",
+      "cost_usd": 2.46e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "license": "Redis docs: CC BY-SA 4.0 (see redis.io/docs)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 13,
+    "dropped_passages": 25,
+    "cost_usd": 0.00014,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Rate-limiting libraries"
+        ],
+        "probabilities": {
+          "Rate-limiting libraries": 0.967
+        }
+      }
+    ],
+    "tech_candidates": 9,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.991,
+      "gaming": 0.992,
+      "fintech": 0.999,
+      "social": 1.0,
+      "media": 0.998
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.01,
+      "BackoffJitter": 0.52,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.285,
+      "QuorumOverlap": 0.003,
+      "none": 0.17
+    },
+    "questions": 15,
+    "cost_usd": 4.926e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c1 has no arrow gw->c1; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c2 has no arrow gw->c2; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c3 has no arrow gw->c3; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c4 has no arrow gw->c4; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/counter-diagram/visual/steps/2/flows/ok",
+        "message": "flow ok: hop gw -> gw has no arrow gw->gw; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      }
+    ]
+  },
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "qa": null
+}

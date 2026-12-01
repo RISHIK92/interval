@@ -1,0 +1,543 @@
+{
+  "further_reading": [
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 34,
+        "kept": 14,
+        "dropped": 20
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 6,
+        "kept": 4,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011166
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "quorum",
+      "quorum read",
+      "quorum write",
+      "majority quorum",
+      "R + W > N"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Seventy_%28LDS_Church%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "passages": 10
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.983,
+      "missing": "none",
+      "cost_usd": 2.614e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "license": "CC BY-SA 3.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [],
+    "scenario_probabilities": {
+      "ecommerce": 0.172,
+      "gaming": 0.189,
+      "fintech": 0.498,
+      "social": 0.24,
+      "media": 0.165
+    },
+    "prerequisites": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "manim_scene": "QuorumOverlap",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.996,
+      "none": 0.001
+    },
+    "questions": 11,
+    "cost_usd": 4.31e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at score (/Users/rishikchowdarykaruturi/interval/video/packa"
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "choose",
+          "strategy": "crowded",
+          "shape": "n",
+          "reason": "too many copies of n for its box; lowered repeat.max from 9 to 6 (the \"+k more\" marker covers the rest)"
+        },
+        {
+          "beat": "choose",
+          "strategy": "crowded",
+          "shape": "n",
+          "reason": "copies of n were too dense for readable labels; switched to dir row and resized its box to 14x15 at col 6, row 0"
+        },
+        {
+          "beat": "choose",
+          "strategy": "crowded",
+          "shape": "n",
+          "reason": "too many copies of n for its box; lowered repeat.max from 6 to 4 (the \"+k more\" marker covers the rest)"
+        },
+        {
+          "beat": "choose",
+          "strategy": "crowded",
+          "shape": "n",
+          "reason": "too many copies of n for its box; lowered repeat.max from 4 to 3 (the \"+k more\" marker covers the rest)"
+        },
+        {
+          "beat": "choose",
+          "strategy": "crowded",
+          "shape": "n",
+          "reason": "too many copies of n for its box; lowered repeat.max from 3 to 2 (the \"+k more\" marker covers the rest)"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "choose",
+          "kind": "unreadable",
+          "message": "text \"replica 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 300,
+    "issues": []
+  },
+  "video_seconds": 82.2,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 9,
+    "mean_score": 0.953,
+    "min_score": 0.778,
+    "overall_accuracy": 0.816,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "The write reaches half the nodes and the next read asks a different half.",
+        "worked_example": false,
+        "score": 0.778
+      },
+      {
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "In a partition, sites cannot reach each other.",
+        "worked_example": false,
+        "score": 0.965
+      },
+      {
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "A transaction must have the same fate at every site, so a quorum-based technique lets it run only if a majority of sites vote to execute it.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "pw#1",
+        "beat": "pw",
+        "claim": "A write contacts at least W, a read at least R.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "overlap#1",
+        "beat": "overlap",
+        "claim": "A write stickers W of them, a read stickers R.",
+        "worked_example": false,
+        "score": 0.964
+      },
+      {
+        "id": "limits#1",
+        "beat": "limits",
+        "claim": "When a partition occurs the protocol activates but can loop with no progress, so the system exits early and sacrifices consistency or availability.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: a quorum is a minimum number of votes.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Keep R plus W above N so read and write always share a node.",
+        "worked_example": false,
+        "score": 0.986
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "A partition can still stop the vote.",
+        "worked_example": false,
+        "score": 0.901
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "Before the next step, guess.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "predict-overlap"
+      },
+      {
+        "claim": "Overlap is not free progress.",
+        "cost_usd": 0.00523,
+        "supported": false,
+        "beat": "recap"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00018754,
+    "predict": {
+      "beat": "predict-overlap",
+      "picked": "C",
+      "expected": "B",
+      "top_probability": 0.573,
+      "probabilities": {
+        "A": 0.412,
+        "B": 0.015,
+        "C": 0.573
+      }
+    },
+    "rights": {
+      "hook": 0.134,
+      "problem": 0.664,
+      "pw": 0.542,
+      "overlap": 0.234,
+      "predict-overlap": 0.149,
+      "limits": 0.699,
+      "choose": 0.022,
+      "recap": 0.047
+    },
+    "verbatim": {},
+    "diagrams": {
+      "choose": {
+        "score": 0.437,
+        "problem": "none",
+        "problem_p": 0.455,
+        "claim": "Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W to 5 and a read from all nodes only ever needs R of 3."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.985
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.993
+      },
+      "pw": {
+        "issues": [],
+        "a": 0.999
+      },
+      "limits": {
+        "issues": [],
+        "a": 1.0
+      },
+      "choose": {
+        "issues": [
+          {
+            "path": "beats/choose/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.495,
+            "fact": "count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive",
+            "message": "on-screen consistency (score 0.495): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W to 5 and a read from all nodes only ever needs R of 3.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/choose/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.268,
+            "fact": "count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive",
+            "message": "on-screen consistency (score 0.268): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W to 5 and a read from all nodes only ever needs R of 3.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.495,
+        "b": 0.985,
+        "c": 0.268,
+        "fact": "count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive"
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.998
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "ambiguous predict: model picked C (p=0.57), spec answer is B",
+      "diagram meaning: beat choose scored 0.437 (none)",
+      "on-screen consistency: beat choose a scored 0.495 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv); beat choose c scored 0.268 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv)"
+    ]
+  },
+  "diagram_repaired": [
+    "choose"
+  ],
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "QuorumOverlap": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/assets/overlap.clip.json",
+      "overlap": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/assets/overlap.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1088,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "588795747c5496fdc5793b6a5eff053e9841a8a6497644dc126805138f9e674a",
+        "chars": 145,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "problem",
+        "key": "91eec084b5cc117695ed18fc7fd5631e89df55cc7a1fd00aa00121023e6d7554",
+        "chars": 187,
+        "seconds_est": 13.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "pw",
+        "key": "91fc156fe20812f25a0a154cf3bfbf1c65203b7906fed6b62f0cd51ac13489cf",
+        "chars": 158,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "overlap",
+        "key": "b3875e31616fe2d466ed405c9774022ceb89219a423f5f6eb3963d3c3a60f09a",
+        "chars": 157,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "limits",
+        "key": "543149c130581e45df863cfe8d7e500a3fc5f047ec1507a7b8f2e2993f3c8844",
+        "chars": 163,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "choose",
+        "key": "134578c51b938ecefac36bfab5855d016147386fb911e3fde5772ee081e491fa",
+        "chars": 135,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "4dce64bfba726995bbe7aa8ab0d41c7beedf07dd3c90f7bbd94f7d1bbfde3e7e",
+        "chars": 143,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
+    "video_seconds": 82.2,
+    "wall_seconds": 323.7,
+    "cpu_seconds": 106.2,
+    "cpu_per_video_minute": 77.5,
+    "bytes": 2259329
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat choose still scored 0.437 (none) after repair: Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W",
+    "on-screen consistency: beat choose a still scored 0.495 after repair: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv",
+    "on-screen consistency: beat choose c still scored 0.268 after repair: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv"
+  ]
+}

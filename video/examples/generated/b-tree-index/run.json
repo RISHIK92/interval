@@ -14,15 +14,15 @@
         "sources": 1,
         "raw_passages": 11,
         "candidates": 10,
-        "kept": 5,
-        "dropped": 5
+        "kept": 3,
+        "dropped": 7
       },
       "wikipedia": {
         "sources": 3,
         "raw_passages": 27,
         "candidates": 27,
-        "kept": 19,
-        "dropped": 8
+        "kept": 9,
+        "dropped": 18
       },
       "system-design-primer": {
         "sources": 0,
@@ -57,9 +57,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 18,
-        "dropped": 22,
-        "cost_usd": 0.00012868
+        "kept": 10,
+        "dropped": 30,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -101,11 +101,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.878,
-      "missing": "tradeoff",
-      "cost_usd": 3.362e-05
+      "enough": 0.85,
+      "missing": "numbers",
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -113,7 +113,7 @@
         "layer": "allowlist",
         "url": "https://www.postgresql.org/docs/current/indexes-types.html",
         "license": "PostgreSQL Licence (docs)",
-        "passages": 5
+        "passages": 3
       },
       {
         "layer": "wikipedia",
@@ -125,83 +125,83 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/B%2B_tree",
         "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
-        "license": "CC BY-SA 4.0",
         "passages": 1
       }
     ],
-    "kept_passages": 18,
-    "dropped_passages": 22,
-    "cost_usd": 0.000162,
+    "kept_passages": 10,
+    "dropped_passages": 30,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [
       {
         "options": [
-          "PostgreSQL"
+          "PostgreSQL",
+          "MySQL",
+          "SQLite"
         ],
         "probabilities": {
-          "PostgreSQL": 0.852
+          "PostgreSQL": 0.95,
+          "MySQL": 0.9,
+          "SQLite": 0.9
         }
       }
     ],
     "tech_candidates": 4,
     "scenarios": [
+      "ecommerce",
+      "gaming",
       "fintech",
-      "social"
+      "social",
+      "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.552,
-      "gaming": 0.309,
-      "fintech": 0.634,
-      "social": 0.629,
-      "media": 0.375
+      "ecommerce": 0.9,
+      "gaming": 0.75,
+      "fintech": 0.9,
+      "social": 0.85,
+      "media": 0.7
     },
     "prerequisites": [
       {
         "slug": "indexes",
         "name": "Indexes",
-        "p": 0.805
+        "p": 0.8
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "indexes",
         "name": "Indexes",
-        "p": 0.805
+        "p": 0.8
       },
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.377
+        "p": 0.45
       }
     ],
     "manim_scene": "BTreeSplit",
     "manim_probabilities": {
-      "BTreeSplit": 0.998,
-      "BackoffJitter": 0.001,
-      "HashRing": 0.0,
-      "LatencyDistribution": 0.0,
-      "QueueingCurve": 0.0,
-      "QuorumOverlap": 0.0,
-      "none": 0.001
+      "BTreeSplit": 0.93,
+      "BackoffJitter": 0.01,
+      "HashRing": 0.01,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.01,
+      "QuorumOverlap": 0.01,
+      "none": 0.02
     },
     "questions": 12,
-    "cost_usd": 6.528e-05
+    "cost_usd": 0.0
   },
   "layout_solver": [
     {
       "round": 0,
       "stage": "draft",
       "changes": [],
-      "unsolved": [],
-      "error": "solve.ts failed: es/core/src/expr.ts:57:13)\n    at expr (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:49:13)\n    at primary (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:78:21)\n    at unary (/Users/rishikchowdarykaruturi/interval/video/packages/cor"
+      "unsolved": []
     },
     {
       "round": 1,
@@ -211,309 +211,448 @@
     },
     {
       "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: ages/core/src/expr.ts:57:13)\n    at expr (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:49:13)\n    at primary (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:88:34)\n    at unary (/Users/rishikchowdarykaruturi/interval/video/packages/c"
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: ages/core/src/expr.ts:57:13)\n    at expr (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:49:13)\n    at primary (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/expr.ts:88:34)\n    at unary (/Users/rishikchowdarykaruturi/interval/video/packages/c"
+    },
+    {
+      "round": 4,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
       "stage": "repair-claims",
       "changes": [],
       "unsolved": []
     },
     {
-      "round": 3,
+      "round": 7,
       "stage": "repair-diagram",
-      "changes": [
+      "changes": [],
+      "unsolved": [
         {
-          "beat": "range",
-          "strategy": "line-through-text",
-          "shape": "lv",
-          "reason": "an arrow ran through text near lv; moved lv from col 0, row 12 to col 0, row 14"
+          "beat": "ranges",
+          "kind": "unreadable",
+          "message": "text \"leaf pages\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
         }
-      ],
-      "unsolved": []
+      ]
     },
     {
-      "round": 4,
+      "round": 8,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "ranges",
+          "kind": "unreadable",
+          "message": "text \"leaves 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "ranges",
+          "kind": "unreadable",
+          "message": "text \"leaves 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 9,
       "stage": "repair-diagram",
       "changes": [],
       "unsolved": []
     }
   ],
-  "repair_rounds": 1,
+  "repair_rounds": 5,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 270,
+    "frames": 492,
     "issues": []
   },
-  "video_seconds": 73.6,
+  "video_seconds": 89.1,
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 14,
-    "mean_score": 0.968,
-    "min_score": 0.797,
-    "overall_accuracy": 0.833,
+    "model": "azure-emulated:azure:",
+    "claims": 12,
+    "mean_score": 0.829,
+    "min_score": 0.6,
+    "overall_accuracy": 0.75,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": [],
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict-split#1",
+        "beat": "predict-split",
+        "claim": "A leaf page is full and one more key arrives.",
+        "context": "Now the picture changes.",
+        "score": 0.6
+      }
+    ],
     "detail": [
       {
         "id": "hook#1",
         "beat": "hook",
-        "claim": "You ask for one key.",
-        "worked_example": false,
-        "score": 0.797
+        "claim": "A query looking for one range must not read them all, so PostgreSQL looks it up in a B-tree index.",
+        "context": "Your your app table holds N customer records.",
+        "score": 0.7
       },
       {
-        "id": "hook#2",
-        "beat": "hook",
-        "claim": "Without an index the database reads every page to find it.",
-        "worked_example": false,
-        "score": 0.901
+        "id": "what-index#0",
+        "beat": "what-index",
+        "claim": "A B-tree index breaks the table into fixed-size pages.",
+        "context": "",
+        "score": 0.85
       },
       {
-        "id": "why#0",
-        "beat": "why",
-        "claim": "Disks have high latency and move large blocks.",
-        "worked_example": false,
-        "score": 0.994
-      },
-      {
-        "id": "why#1",
-        "beat": "why",
-        "claim": "A B-tree puts many children under one node, so the tree stays short and touches fewer blocks.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "structure#0",
-        "beat": "structure",
-        "claim": "A B-tree index splits the table into fixed-size pages.",
-        "worked_example": false,
-        "score": 0.982
-      },
-      {
-        "id": "structure#1",
-        "beat": "structure",
-        "claim": "The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "split#1",
-        "beat": "split",
-        "claim": "A split pushes a key up to the parent and keeps the ordering.",
-        "worked_example": false,
+        "id": "what-index#1",
+        "beat": "what-index",
+        "claim": "Internal pages hold keys and addresses of other pages, the root is the start, and most pages are leaves pointing at table rows.",
+        "context": "A B-tree index breaks the table into fixed-size pages.",
         "score": 0.9
       },
       {
         "id": "lookup#0",
         "beat": "lookup",
-        "claim": "Looking up one key starts at the root and follows one child per level.",
-        "worked_example": false,
-        "score": 0.997
+        "claim": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf.",
+        "context": "",
+        "score": 0.9
       },
       {
-        "id": "range#0",
-        "beat": "range",
-        "claim": "Leaves keep their keys sorted and are often linked together.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "lookup#1",
+        "beat": "lookup",
+        "claim": "Searching that leaf finds the row.",
+        "context": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf.",
+        "score": 0.85
       },
       {
-        "id": "range#1",
-        "beat": "range",
-        "claim": "So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "predict-split#1",
+        "beat": "predict-split",
+        "claim": "A leaf page is full and one more key arrives.",
+        "context": "Now the picture changes.",
+        "score": 0.6
       },
       {
-        "id": "default#0",
-        "beat": "default",
-        "claim": "PostgreSQL creates a B-tree index by default.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "split#1",
+        "beat": "split",
+        "claim": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely.",
+        "context": "Watch the page split.",
+        "score": 0.75
       },
       {
-        "id": "default#1",
-        "beat": "default",
-        "claim": "B-trees handle equality and range queries on sortable data, which covers the most common situations.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "ranges#0",
+        "beat": "ranges",
+        "claim": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "ranges#1",
+        "beat": "ranges",
+        "claim": "It narrows the search to one small interval instead of the whole table.",
+        "context": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN.",
+        "score": 0.8
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: pages form a short, wide tree.",
-        "worked_example": false,
-        "score": 0.995
+        "claim": "Recap: a B-tree index is pages of keys pointing at rows.",
+        "context": "",
+        "score": 0.9
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Large fanout keeps the tree short.",
+        "context": "Recap: a B-tree index is pages of keys pointing at rows.",
+        "score": 0.9
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Few page reads, and sorted leaves for ranges.",
-        "worked_example": false,
-        "score": 0.991
+        "claim": "Sorted keys serve both equality and range queries.",
+        "context": "Large fanout keeps the tree short.",
+        "score": 0.9
       }
     ]
   },
   "claim_grounding": {
-    "searched": 3,
-    "sources_added": [
-      "https://www.postgresql.org/docs/current/btree.html"
-    ],
+    "searched": 1,
+    "sources_added": [],
     "log": [
       {
-        "claim": "You ask for one key.",
-        "cost_usd": 0.00524,
-        "supported": false,
-        "beat": "hook"
-      },
-      {
-        "claim": "Without an index the database reads every page to find it.",
-        "cost_usd": 0.00523,
-        "supported": true,
-        "url": "https://www.postgresql.org/docs/current/btree.html",
-        "beat": "hook"
-      },
-      {
-        "claim": "Insert keys one by one.",
-        "cost_usd": 0.00525,
-        "supported": false,
+        "claim": "Insert keys one by one until a node holds three.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
         "beat": "split"
       }
     ],
-    "rewrite": "3 claim(s) rewritten or cut"
+    "rewrite": "1 claim(s) rewritten or cut"
   },
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00028014,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict-split",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.995,
+      "top_probability": 0.98,
       "probabilities": {
-        "A": 0.002,
-        "B": 0.995,
-        "C": 0.003
+        "A": 0.01,
+        "B": 0.98,
+        "C": 0.01
       }
     },
     "rights": {
-      "hook": 0.08,
-      "why": 0.481,
-      "structure": 0.537,
-      "split": 0.151,
-      "lookup": 0.036,
-      "predict-split": 0.148,
-      "range": 0.278,
-      "default": 0.881,
-      "recap": 0.013
+      "hook": 0.1,
+      "what-index": 0.35,
+      "the-math": 0.1,
+      "lookup": 0.2,
+      "predict-split": 0.05,
+      "split": 0.3,
+      "ranges": 0.4,
+      "recap": 0.15
     },
     "verbatim": {},
     "diagrams": {
-      "structure": {
-        "score": 0.672,
+      "lookup": {
+        "score": 0.85,
         "problem": "none",
-        "problem_p": 0.748,
-        "claim": "A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows."
+        "problem_p": 0.85,
+        "claim": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf. Searching that leaf finds the row."
       },
-      "range": {
-        "score": 0.734,
-        "problem": "none",
-        "problem_p": 0.693,
-        "claim": "Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order."
+      "ranges": {
+        "score": 0.4,
+        "problem": "topology",
+        "problem_p": 0.4,
+        "claim": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN. It narrows the search to one small interval instead of the whole table."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "why": {
+      "what-index": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "structure": {
-        "issues": [
-          {
-            "path": "beats/structure/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.007,
-            "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive",
-            "message": "on-screen consistency (score 0.007): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/structure/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.007,
-            "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive",
-            "message": "on-screen consistency (score 0.007): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.007,
-        "b": 0.843,
-        "c": 0.007,
-        "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive"
+      "the-math": {
+        "issues": [],
+        "a": 0.85
       },
       "lookup": {
         "issues": [],
-        "a": 0.993
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
-      "range": {
-        "issues": [
-          {
-            "path": "beats/range/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.022,
-            "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive",
-            "message": "on-screen consistency (score 0.022): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/range/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.013,
-            "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive",
-            "message": "on-screen consistency (score 0.013): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.022,
-        "b": 0.923,
-        "c": 0.013,
-        "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive"
-      },
-      "default": {
+      "ranges": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
-    "spec_changes": [
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.84
-      }
-    ],
+    "spec_changes": [],
     "needs_review": true,
     "reasons": [
-      "on-screen consistency: beat structure a scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat structure c scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat range a scored 0.022 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6); beat range c scored 0.013 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6)"
+      "diagram meaning: beat ranges scored 0.4 (topology)"
     ]
   },
   "diagram_repaired": [
-    "range"
+    "ranges"
   ],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A key lookup in a B-tree index starts at which page?",
+        "beat": "lookup",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.01,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf."
+      },
+      {
+        "stem": "Why does a B-tree with fanout 200 stay short compared to a binary tree?",
+        "beat": "the-math",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.93,
+            "B": 0.03,
+            "C": 0.02,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Each node has many children, so the tree stays short: a binary tree over 2M keys needs about 31 levels, but a B-tree with fanout 200 needs only 3 page reads."
+      },
+      {
+        "stem": "A query filters orders WHERE total BETWEEN 10 AND 100. Why can a B-tree on total serve it?",
+        "beat": "ranges",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.96,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN."
+      },
+      {
+        "stem": "What happens when a B-tree leaf page is full and a new key arrives?",
+        "beat": "split",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.01,
+            "C": 0.96,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "What happens when a B-tree leaf page is full and a new key must be inserted?",
+            "beat": "split",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 56 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
   "geometry": {
     "beats": 1,
     "clips": {
@@ -526,71 +665,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1079,
+    "characters": 1226,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "ef03cb2710253e59e21ee76e88ff1503ac37766e095656934101ff5436e95c57",
-        "chars": 120,
-        "seconds_est": 8.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "why",
-        "key": "ca22d9dd514f67d63a54bf40ff46062902d99f848982f509d103566b42a0785b",
-        "chars": 140,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "structure",
-        "key": "02c7eddf99f89e26cd153a8371d53a13383cce762f1ea54592b0c5c4fa2dbbd7",
-        "chars": 161,
+        "key": "9562a7404ff04da23afa32ab1a3e4b943d4417e30cd71baced72ef28a9b95dee",
+        "chars": 152,
         "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "split",
-        "key": "eca1f3c263a967beafb8d1a672b5fc5997cc50e146b3e17f9a898a02c500ed95",
-        "chars": 118,
-        "seconds_est": 9.6,
+        "beat": "what-index",
+        "key": "bb8fab8fe4e78fec053f0ce1f90e4a6f9a965d4bddd44c84a96abce6f611190b",
+        "chars": 182,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "ac9cc706a72e45128a7a3601954d2413ac12f2c795d11136b854c15afeadcc70",
+        "chars": 157,
+        "seconds_est": 11.5,
         "audio": null,
         "cached": false
       },
       {
         "beat": "lookup",
-        "key": "ebb7f3ba9885c66bd1714a764d4d97156879d4dfa5446620005e763536fcf214",
-        "chars": 127,
-        "seconds_est": 8.9,
+        "key": "fd0be24987f97ffbdf17d741efca8fb4591c160dfe8278b2805b5716cfebe1ad",
+        "chars": 154,
+        "seconds_est": 10.7,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "range",
-        "key": "4be21c029325aa2b7bfc61e5ddb687f823147dd73d62f6f5d4973d5d1a933ee2",
-        "chars": 158,
-        "seconds_est": 9.6,
+        "beat": "predict-split",
+        "key": "ce4e4c8cd28c407b1cc1bb82129bfeb556beb82c78a39b3ded4a64a302b14bbb",
+        "chars": 117,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "default",
-        "key": "41dc666ac30f00d57e84ee775a6b169938a9369ad05aa74c89dfae48d3ca4a9c",
-        "chars": 146,
-        "seconds_est": 8.1,
+        "beat": "split",
+        "key": "01d7004fc77f77ebf0363009cca6f39253f8e669b028d94fa0b3c5bdc1707bfb",
+        "chars": 155,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "ranges",
+        "key": "30786c627e094588908f4d1d955fe13170acb6cdf45a78f106072e2d77063046",
+        "chars": 167,
+        "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "3a2e9f979893c05474cd26b65208841cf419ead389b6e8a96e999a7dbf2e7445",
-        "chars": 109,
-        "seconds_est": 7.0,
+        "key": "0375c240bdfbff0e9b1759638185bd3feb01eb38421c1a04d486d85c8796311c",
+        "chars": 142,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       }
@@ -600,17 +739,14 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
-    "video_seconds": 73.6,
-    "wall_seconds": 167.5,
-    "cpu_seconds": 94.8,
-    "cpu_per_video_minute": 77.3,
-    "bytes": 2588441
+    "video_seconds": 89.1,
+    "wall_seconds": 168.2,
+    "cpu_seconds": 112.1,
+    "cpu_per_video_minute": 75.5,
+    "bytes": 2816246
   },
   "status": "needs_review",
   "status_reasons": [
-    "on-screen consistency: beat structure a still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
-    "on-screen consistency: beat structure c still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
-    "on-screen consistency: beat range a still scored 0.022 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
-    "on-screen consistency: beat range c still scored 0.013 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6"
+    "diagram meaning: beat ranges still scored 0.4 (topology) after repair: Because keys are sorted, one index serves equality and range queries, including "
   ]
 }

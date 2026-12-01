@@ -1,0 +1,498 @@
+{
+  "concept": "dns-resolution",
+  "title": "DNS resolution",
+  "spec": "examples/generated/dns-resolution/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "factcheck (decisions) mean 0.648 (threshold 0.8), 5 weak claim(s)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 7,
+    "scenarios": [
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.121,
+      "gaming": 0.225,
+      "fintech": 0.07,
+      "social": 0.092,
+      "media": 0.695
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.063,
+      "BackoffJitter": 0.042,
+      "HashRing": 0.036,
+      "LatencyDistribution": 0.013,
+      "QueueingCurve": 0.004,
+      "QuorumOverlap": 0.006,
+      "none": 0.835
+    },
+    "questions": 13,
+    "cost_usd": 7.49e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 7,
+        "kept": 5,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 26,
+        "kept": 16,
+        "dropped": 10
+      },
+      "system-design-primer": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 23,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 10,
+        "candidates": 2,
+        "kept": 1,
+        "dropped": 1
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00015202
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "DNS",
+      "DNS resolver",
+      "DNS lookup",
+      "name resolution"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
+        "passages": 12
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-dns",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "passages": 11
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc4697.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc4183.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6854896",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/19115149",
+        "passages": 4
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.97,
+      "missing": "tradeoff",
+      "cost_usd": 3.38e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000186,
+    "skip_reason": null
+  },
+  "further_reading": [
+    {
+      "title": "Probing DNS at Cloudflare",
+      "url": "https://blog.cloudflare.com/probing-dns-at-cloudflare/",
+      "id": 31562
+    }
+  ],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00023376,
+    "predict": {
+      "beat": "predict-cache",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.994,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.994,
+        "C": 0.004
+      }
+    },
+    "rights": {
+      "hook": 0.262,
+      "problem": 0.775,
+      "math": 0.163,
+      "mechanism": 0.229,
+      "predict-cache": 0.047,
+      "latency": 0.018,
+      "depth": 0.075,
+      "recap": 0.184
+    },
+    "verbatim": {},
+    "diagrams": {
+      "mechanism": {
+        "score": 0.744,
+        "problem": "none",
+        "problem_p": 0.721,
+        "claim": "A resolver asks a root server, which delegates with pointers. The .com name server points at the authoritative server, whose zone holds the address record. The resolver passes the answer back."
+      },
+      "latency": {
+        "score": 0.621,
+        "problem": "none",
+        "problem_p": 0.485,
+        "claim": "A browser must resolve a third party domain to an IP before requesting it. DNS resolution can add significant latency, and many third parties can reduce loading performance."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.921
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.985
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 0.997,
+        "b": 0.859,
+        "c": 0.986
+      },
+      "latency": {
+        "issues": [],
+        "a": 0.963,
+        "b": 0.968,
+        "c": 0.861
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "math",
+        "priority": [
+          1,
+          3
+        ],
+        "p": 0.774
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 7601,
+        "tokens_out": 40,
+        "cost_usd": 0.000152
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1690,
+        "tokens_out": 2,
+        "cost_usd": 3.4e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 3745,
+        "tokens_out": 13,
+        "cost_usd": 7.5e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 13755,
+        "tokens_out": 2501,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 49669,
+        "tokens_out": 7801,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 4,
+        "tokens_in": 17236,
+        "tokens_out": 66,
+        "cost_usd": 0.000344
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 332,
+        "tokens_out": 350,
+        "cost_usd": 0.01568
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 33604,
+        "tokens_out": 5321,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 24502,
+        "tokens_out": 90,
+        "cost_usd": 0.000489
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 16595,
+        "tokens_out": 2712,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.016774
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 192,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 15,
+    "mean_score": 0.648,
+    "min_score": 0.004,
+    "overall_accuracy": 0.501,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "latency#0",
+        "beat": "latency",
+        "claim": "A browser must resolve a third party domain to an IP before requesting it.",
+        "worked_example": false,
+        "score": 0.158
+      },
+      {
+        "id": "latency#1",
+        "beat": "latency",
+        "claim": "DNS resolution can add significant latency, and many third parties can reduce loading performance.",
+        "worked_example": false,
+        "score": 0.014
+      },
+      {
+        "id": "depth#0",
+        "beat": "depth",
+        "claim": "DNS prefetching lets browsers proactively resolve names for links and for items referenced by the document.",
+        "worked_example": false,
+        "score": 0.004
+      },
+      {
+        "id": "depth#1",
+        "beat": "depth",
+        "claim": "DoH does remote DNS resolution via HTTPS, aiming to prevent eavesdropping and manipulation of DNS data.",
+        "worked_example": false,
+        "score": 0.007
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And the cross-origin domain must be resolved before the request.",
+        "worked_example": false,
+        "score": 0.097
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1044,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/dns-resolution.mp4",
+    "video_seconds": 72.7,
+    "wall_seconds": 377.3,
+    "cpu_seconds": 99.2,
+    "cpu_per_video_minute": 81.9,
+    "bytes": 2177497
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": [
+    "predict-cache"
+  ],
+  "video_seconds": 72.7
+}

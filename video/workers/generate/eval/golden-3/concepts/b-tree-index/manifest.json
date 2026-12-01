@@ -1,0 +1,629 @@
+{
+  "concept": "b-tree-index",
+  "title": "B-tree indexes",
+  "spec": "examples/generated/b-tree-index/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat ranges still scored 0.4 (topology) after repair: Because keys are sorted, one index serves equality and range queries, including ",
+    "factcheck (decisions) mean 0.829 (threshold 0.8), 1 weak claim(s)",
+    "diagram meaning: beat ranges scored 0.4 (topology)"
+  ],
+  "plan": {
+    "model": "azure-emulated:azure:",
+    "tech_slots": [
+      {
+        "options": [
+          "PostgreSQL",
+          "MySQL",
+          "SQLite"
+        ],
+        "probabilities": {
+          "PostgreSQL": 0.95,
+          "MySQL": 0.9,
+          "SQLite": 0.9
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.9,
+      "gaming": 0.75,
+      "fintech": 0.9,
+      "social": 0.85,
+      "media": 0.7
+    },
+    "prerequisites": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.8
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.8
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.45
+      }
+    ],
+    "manim_scene": "BTreeSplit",
+    "manim_probabilities": {
+      "BTreeSplit": 0.93,
+      "BackoffJitter": 0.01,
+      "HashRing": 0.01,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.01,
+      "QuorumOverlap": 0.01,
+      "none": 0.02
+    },
+    "questions": 12,
+    "cost_usd": 0.0
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 11,
+        "candidates": 10,
+        "kept": 3,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 27,
+        "candidates": 27,
+        "kept": 9,
+        "dropped": 18
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 1,
+        "raw_passages": 8,
+        "candidates": 3,
+        "kept": 0,
+        "dropped": 3
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 10,
+        "dropped": 30,
+        "cost_usd": 0.0
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "B-tree",
+      "B-trees",
+      "B+ tree",
+      "B+tree",
+      "btree",
+      "B tree"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "passages": 11
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7306456",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
+      "fallback": null,
+      "enough": 0.85,
+      "missing": "numbers",
+      "cost_usd": 0.0
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 10,
+    "dropped_passages": 30,
+    "cost_usd": 0,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
+    "predict": {
+      "beat": "predict-split",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.98,
+      "probabilities": {
+        "A": 0.01,
+        "B": 0.98,
+        "C": 0.01
+      }
+    },
+    "rights": {
+      "hook": 0.1,
+      "what-index": 0.35,
+      "the-math": 0.1,
+      "lookup": 0.2,
+      "predict-split": 0.05,
+      "split": 0.3,
+      "ranges": 0.4,
+      "recap": 0.15
+    },
+    "verbatim": {},
+    "diagrams": {
+      "lookup": {
+        "score": 0.85,
+        "problem": "none",
+        "problem_p": 0.85,
+        "claim": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf. Searching that leaf finds the row."
+      },
+      "ranges": {
+        "score": 0.4,
+        "problem": "topology",
+        "problem_p": 0.4,
+        "claim": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN. It narrows the search to one small interval instead of the whole table."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.9
+      },
+      "what-index": {
+        "issues": [],
+        "a": 0.9
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.85
+      },
+      "lookup": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "ranges": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.9
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat ranges scored 0.4 (topology)"
+    ]
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A key lookup in a B-tree index starts at which page?",
+        "beat": "lookup",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.01,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf."
+      },
+      {
+        "stem": "Why does a B-tree with fanout 200 stay short compared to a binary tree?",
+        "beat": "the-math",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.93,
+            "B": 0.03,
+            "C": 0.02,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Each node has many children, so the tree stays short: a binary tree over 2M keys needs about 31 levels, but a B-tree with fanout 200 needs only 3 page reads."
+      },
+      {
+        "stem": "A query filters orders WHERE total BETWEEN 10 AND 100. Why can a B-tree on total serve it?",
+        "beat": "ranges",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.96,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN."
+      },
+      {
+        "stem": "What happens when a B-tree leaf page is full and a new key arrives?",
+        "beat": "split",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.01,
+            "C": 0.96,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "What happens when a B-tree leaf page is full and a new key must be inserted?",
+            "beat": "split",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 56 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 7040,
+        "tokens_out": 804,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1517,
+        "tokens_out": 84,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 2840,
+        "tokens_out": 345,
+        "cost_usd": 0.0
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12410,
+        "tokens_out": 2746,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 4,
+        "tokens_in": 61846,
+        "tokens_out": 10969,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 15256,
+        "tokens_out": 2717,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 10362,
+        "tokens_out": 870,
+        "cost_usd": 0.0
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15267,
+        "tokens_out": 2756,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 23043,
+        "tokens_out": 3666,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 3,
+        "tokens_in": 46285,
+        "tokens_out": 8795,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 4932,
+        "tokens_out": 707,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1372,
+        "tokens_out": 308,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.0
+  },
+  "repair_rounds": 5,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 492,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "azure-emulated:azure:",
+    "claims": 12,
+    "mean_score": 0.829,
+    "min_score": 0.6,
+    "overall_accuracy": 0.75,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict-split#1",
+        "beat": "predict-split",
+        "claim": "A leaf page is full and one more key arrives.",
+        "context": "Now the picture changes.",
+        "score": 0.6
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1226,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
+    "video_seconds": 89.1,
+    "wall_seconds": 168.2,
+    "cpu_seconds": 112.1,
+    "cpu_per_video_minute": 75.5,
+    "bytes": 2816246
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 12,
+    "search_and_critic": "skipped"
+  },
+  "rights_paraphrased": null,
+  "video_seconds": 89.1
+}

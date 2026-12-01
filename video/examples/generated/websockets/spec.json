@@ -10,42 +10,46 @@
       "default": "your app"
     },
     {
-      "id": "server",
+      "id": "ws",
       "kind": "tech",
-      "default": "FastAPI",
+      "default": "WebSockets",
       "options": [
-        "FastAPI",
-        "Starlette and Uvicorn",
-        "Gin",
-        "NestJS"
+        "WebSockets"
       ]
     }
   ],
   "vars": {
     "clients": 5000,
-    "pollsPerMin": 60,
-    "connsPerClient": 2,
-    "headerBytes": 800,
-    "msgBytes": 120,
-    "msgRate": 10,
-    "statusSwitch": 101
+    "polls": 10,
+    "seconds": 60,
+    "msgPerSec": 10,
+    "capacity": 2000,
+    "spare": 1,
+    "bufferMsg": 500,
+    "upgradeCode": 101,
+    "cpuPct": 1,
+    "servers": 6
   },
   "derived": {
-    "polledConns": "clients*connsPerClient",
-    "polledCalls": "clients*pollsPerMin",
-    "headerOverhead": "polledCalls*headerBytes",
-    "wsOverhead": "clients*msgRate*msgBytes",
-    "savingRatio": "1-wsOverhead/headerOverhead",
-    "messagesTotal": "clients*msgRate"
+    "pollsPerClient": "polls*seconds",
+    "totalPolls": "clients*pollsPerClient",
+    "pollReqsPerSec": "clients*polls",
+    "loadPerSec": "clients*msgPerSec",
+    "need": "ceil(loadPerSec/capacity)",
+    "servers": "need+spare",
+    "per": "loadPerSec/servers",
+    "pollLoad": "totalPolls/seconds",
+    "ratio": "pollReqsPerSec/(clients*1)",
+    "bufferPairs": "clients*bufferMsg"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Live chat app",
+      "label": "Live dashboard",
       "vars": {},
       "words": {
-        "thing": "live chat"
+        "thing": "dashboard"
       }
     },
     {
@@ -54,37 +58,24 @@
       "label": "Multiplayer game",
       "vars": {
         "clients": 20000,
-        "pollsPerMin": 120,
-        "msgRate": 30
+        "msgPerSec": 20,
+        "capacity": 4000
       },
       "words": {
-        "thing": "multiplayer session"
+        "thing": "game"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Social feed",
+      "label": "Chat app",
       "vars": {
-        "clients": 15000,
-        "pollsPerMin": 40,
-        "msgRate": 8
+        "clients": 80000,
+        "msgPerSec": 5,
+        "capacity": 5000
       },
       "words": {
-        "thing": "status feed"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Live dashboard",
-      "vars": {
-        "clients": 8000,
-        "pollsPerMin": 30,
-        "msgRate": 15
-      },
-      "words": {
-        "thing": "live dashboard"
+        "thing": "chat"
       }
     }
   ],
@@ -94,190 +85,110 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "Push, not poll"
+        "title": "Talking both ways"
       },
-      "narration": "{project} needs a {thing} where the server speaks without being asked. With WebSockets, one open connection carries messages both ways.",
+      "narration": "{project} has {=clients|k} users on the {w:thing}, all wanting updates the instant they happen.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{project}",
-            "at": 0,
-            "size": "l",
-            "color": "muted"
-          },
-          {
-            "text": "One connection.",
+            "text": "{=clients|k} users.",
             "at": 2,
             "size": "xl"
           },
           {
-            "text": "Both directions.",
+            "text": "Updates the moment they happen.",
             "at": 6,
-            "size": "xl",
+            "size": "l",
             "color": "data"
           }
         ],
-        "circle": 2
+        "circle": 0
       },
-      "describe": "Hook: one connection carries traffic both ways."
+      "describe": "Hook: many users need immediate updates."
     },
     {
       "id": "polling-problem",
       "priority": 1,
       "teaches": "http-request-lifecycle",
-      "recap": "An HTTP request is a client message followed by a server response, and the server only speaks when asked.",
+      "recap": "An HTTP request lifecycle is a client sending one request and the server sending one response, after which the exchange is over.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "Polling is wasteful"
+        "title": "Polling is a lot of requests"
       },
-      "narration": "Polling forces extra TCP connections per client and every message carries an HTTP header. With {=clients|int} clients, even {=pollsPerMin|int} polls a minute adds up.",
+      "narration": "Polling asks again and again. Ask every second for {=seconds|int} seconds is {=pollsPerClient|int} requests per user, so {=totalPolls|k} requests a minute.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "{=clients|int} clients \u00d7 {=connsPerClient|int} connections",
-            "at": 6,
-            "size": "l"
-          },
-          {
-            "text": "= {=polledConns|k} TCP connections",
-            "at": 11,
+            "text": "{=polls|int} asks per user \u00d7 {=seconds|int} s",
+            "at": 4,
             "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=pollsPerMin|int} polls/min each",
-            "at": 16,
-            "size": "m",
             "font": "mono"
           },
           {
-            "text": "= {=polledCalls|k} calls/min",
-            "at": 21,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "callout": {
-          "text": "one HTTP header per message",
-          "at": 23,
-          "color": "data"
-        }
-      },
-      "describe": "Polling multiplies connections and headers."
-    },
-    {
-      "id": "overhead-math",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 worked math",
-        "title": "Header cost"
-      },
-      "narration": "Say a header is about {=headerBytes|int} bytes. {=polledCalls|k} calls a minute means {=headerOverhead|k} bytes of headers each minute. Illustrative numbers only.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=polledCalls|k} calls",
-            "at": 3,
+            "text": "= {=pollsPerClient|int} requests per user",
+            "at": 8,
             "size": "l"
           },
           {
-            "text": "\u00d7 {=headerBytes|int} header bytes",
-            "at": 6,
-            "size": "l"
-          },
-          {
-            "text": "= {=headerOverhead|k} bytes/min",
-            "at": 9,
+            "text": "\u00d7 {=clients|k} users = {=totalPolls|k}",
+            "at": 11,
             "size": "l",
             "color": "data"
-          },
-          {
-            "text": "vs about {=wsOverhead|k} bytes/min of frames",
-            "at": 14,
-            "size": "m",
-            "color": "go"
           }
         ],
         "callout": {
-          "text": "headers dwarf the payload",
-          "at": 19,
-          "color": "family"
+          "text": "most replies are empty",
+          "at": 17,
+          "color": "muted"
         }
       },
-      "describe": "Worked math comparing header bytes with framed payload bytes."
+      "describe": "Math: polling multiplies requests by users."
     },
     {
       "id": "handshake",
       "priority": 1,
+      "teaches": "tcp-connection",
+      "recap": "A TCP connection is a two-way byte stream between two hosts, and a single connection can carry traffic in both directions.",
       "header": {
-        "tag": "04 \u00b7 mechanism",
-        "title": "The handshake"
+        "tag": "03 \u00b7 the handshake",
+        "title": "Upgrade over HTTP"
       },
-      "narration": "A WebSocket starts as an HTTP GET with Upgrade: websocket and a Sec-WebSocket-Key. The server answers {=statusSwitch|int} Switching Protocols, then messages flow over one TCP connection.",
+      "narration": "A {ws} opening handshake is an HTTP Upgrade request. The server answers with code {=upgradeCode|int} Switching Protocols, and from then on both sides exchange messages over one TCP connection.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Handshake then framed messages",
+          "title": "One connection, both directions",
           "shapes": [
             {
               "id": "browser",
               "kind": "client",
               "label": "browser",
               "at": {
-                "col": 2,
+                "col": 1,
                 "row": 1
-              }
-            },
-            {
-              "id": "srv",
-              "kind": "service",
-              "label": "{server}",
-              "at": {
-                "col": 14,
-                "row": 1
-              }
-            },
-            {
-              "id": "tcp",
-              "kind": "queue",
-              "label": "TCP:80/443",
-              "at": {
-                "col": 8,
-                "row": 10
               },
               "size": {
-                "cols": 6,
+                "cols": 3,
                 "rows": 2
-              },
-              "repeat": {
-                "count": "clients",
-                "max": 4,
-                "dir": "row",
-                "pool": "connections \u00d7{n}"
+              }
+            },
+            {
+              "id": "server",
+              "kind": "service",
+              "label": "server",
+              "at": {
+                "col": 17,
+                "row": 1
               }
             }
           ],
           "arrows": [
             {
               "from": "browser",
-              "to": "srv",
-              "label": "GET + Upgrade"
-            },
-            {
-              "from": "browser",
-              "to": "srv",
-              "label": "101 Switching Protocols"
-            },
-            {
-              "from": "browser",
-              "to": "tcp-pool"
-            },
-            {
-              "from": "tcp-pool",
-              "to": "srv"
+              "to": "server",
+              "label": "upgrade"
             }
           ]
         },
@@ -286,48 +197,529 @@
             "at": 0,
             "show": [
               "browser",
-              "srv",
-              "browser->srv"
+              "server",
+              "browser->server"
             ],
-            "describe": "The client opens an HTTP request with Upgrade."
+            "describe": "The browser sends an HTTP Upgrade request to the server."
           },
           {
+            "at": 10,
+            "show": [
+              "browser->server"
+            ],
+            "label": [
+              {
+                "id": "server",
+                "text": "{=upgradeCode|int}",
+                "color": "go"
+              }
+            ],
+            "describe": "The server answers with 101 Switching Protocols."
+          },
+          {
+            "at": 18,
+            "show": [
+              "browser->server"
+            ],
+            "flows": [
+              {
+                "id": "up",
+                "path": [
+                  "browser",
+                  "server"
+                ],
+                "rate": "6"
+              },
+              {
+                "id": "down",
+                "path": [
+                  "server",
+                  "browser"
+                ],
+                "rate": "6"
+              }
+            ],
+            "describe": "Both sides now exchange messages over the one TCP connection."
+          }
+        ]
+      },
+      "describe": "The handshake upgrades an HTTP connection, then messages flow both ways on one TCP connection."
+    },
+    {
+      "id": "two-way",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "Full duplex"
+      },
+      "narration": "After the upgrade, messages travel both ways without a request for each one. At {=msgPerSec|int} messages per second per user, that is {=loadPerSec|k} messages a second.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Messages in both directions",
+          "shapes": [
+            {
+              "id": "c1",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 2,
+                "row": 0
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 8,
+                "row": 0
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 14,
+                "row": 0
+              }
+            },
+            {
+              "id": "hub",
+              "kind": "service",
+              "label": "hub {i}",
+              "at": {
+                "col": 0,
+                "row": 11
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "servers",
+                "max": 8,
+                "dir": "row",
+                "pool": "hubs \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c1",
+              "to": "hub-pool",
+              "label": "up"
+            },
+            {
+              "from": "c2",
+              "to": "hub-pool",
+              "label": "up"
+            },
+            {
+              "from": "c3",
+              "to": "hub-pool",
+              "label": "up"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c1",
+              "c2",
+              "c3",
+              "hub",
+              "c1->hub-pool",
+              "c2->hub-pool",
+              "c3->hub-pool"
+            ],
+            "describe": "Each client holds one open connection to a pool of hubs."
+          },
+          {
+            "at": 14,
+            "flows": [
+              {
+                "id": "up",
+                "path": [
+                  "c1",
+                  "hub-pool"
+                ],
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3"
+                ],
+                "rate": "6"
+              }
+            ],
+            "describe": "Users send messages up without a request each."
+          },
+          {
+            "at": 18,
+            "flows": [
+              {
+                "id": "down",
+                "path": [
+                  "hub-pool",
+                  "c1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "c1",
+                  "c2",
+                  "c3"
+                ],
+                "rate": "10"
+              }
+            ],
+            "label": [
+              {
+                "id": "hub-pool",
+                "text": "{=loadPerSec|k} msg/s",
+                "color": "data"
+              }
+            ],
+            "describe": "Hubs push messages back down, so messages travel both ways."
+          }
+        ]
+      },
+      "describe": "Full-duplex messages flow both ways on open connections pooled across hubs."
+    },
+    {
+      "id": "scale-math",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 the math",
+        "title": "How many servers?"
+      },
+      "narration": "{=loadPerSec|k} messages per second divided by {=capacity|k} per server is {=need|int}. Add {=spare|int} spare, so {=servers|int} servers, about {=per|k} each.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=loadPerSec|k} msg/s",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "\u00f7 {=capacity|k} per server",
+            "at": 5,
+            "size": "l"
+          },
+          {
+            "text": "= {=need|int} servers",
             "at": 8,
-            "show": [
-              "browser->srv"
-            ],
-            "describe": "Server replies 101 Switching Protocols."
+            "size": "l",
+            "color": "data"
           },
           {
-            "at": 17,
+            "text": "+ {=spare|int} spare = {=servers|int}",
+            "at": 11,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "{=per|k} each",
+          "at": 17,
+          "color": "family"
+        }
+      },
+      "describe": "Math: divide message load by server capacity and add a spare.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "servers",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 the pool",
+        "title": "Many open connections"
+      },
+      "narration": "Open connections do not close, so the work is spread across {=servers|int} servers, each holding its share of connections.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Connections spread over a pool",
+          "shapes": [
+            {
+              "id": "users",
+              "kind": "client",
+              "label": "users",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "srv",
+              "kind": "service",
+              "label": "server {i}",
+              "at": {
+                "col": 0,
+                "row": 7
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "servers",
+                "max": 8,
+                "dir": "row",
+                "pool": "servers \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "users",
+              "to": "srv-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
             "show": [
-              "tcp",
-              "browser->tcp-pool",
-              "tcp-pool->srv"
+              "users",
+              "srv",
+              "users->srv-pool"
             ],
-            "describe": "Framed messages then flow over a single TCP connection."
+            "describe": "Users connect to a pool of servers."
           },
           {
-            "at": 23,
+            "at": 12,
+            "flows": [
+              {
+                "id": "conn",
+                "path": [
+                  "users",
+                  "srv1"
+                ],
+                "from": [
+                  "users"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "srv"
+                ],
+                "rate": "6"
+              }
+            ],
+            "meter": [
+              {
+                "id": "srv",
+                "value": "per/capacity"
+              }
+            ],
+            "describe": "Connections are spread across the pool."
+          }
+        ]
+      },
+      "describe": "A pool of servers each holding a share of connections.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "strategies",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "Port and coexistence"
+      },
+      "narration": "Serving on port {=443|int} or {=80|int}, the handshake is a valid HTTP Upgrade, so a {ws} server can share a port with an HTTP server.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "One port",
+            "body": "The handshake is an HTTP Upgrade request, so HTTP and {ws} can share.",
+            "color": "data",
+            "at": 10
+          },
+          {
+            "title": "Message framing",
+            "body": "TCP is a stream of bytes; framing gives it messages.",
+            "color": "go",
+            "at": 20
+          }
+        ]
+      },
+      "describe": "Depth: shared ports and message framing."
+    },
+    {
+      "id": "predict-backpressure",
+      "priority": 2,
+      "header": {
+        "tag": "08 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Think about this. What happens if messages arrive faster than your code can process them?",
+      "visual": {
+        "kind": "predict",
+        "question": "Messages arrive faster than the app can process them. What happens?",
+        "options": [
+          "Nothing, messages are dropped safely",
+          "They buffer in memory, use all the CPU, or both",
+          "The TCP connection speeds up to catch up"
+        ],
+        "answer": 1,
+        "explain": "The WebSocket interface doesn't support backpressure, so messages pile up in memory or spin the CPU.",
+        "concept": "backpressure"
+      },
+      "describe": "Predict what happens without backpressure."
+    },
+    {
+      "id": "buffer",
+      "priority": 1,
+      "header": {
+        "tag": "09 \u00b7 the risk",
+        "title": "No backpressure"
+      },
+      "narration": "The {ws} interface doesn't support backpressure. Messages arriving faster than the app can process them buffer in memory or drive CPU to {=cpuPct|pct}, so the device may fill up.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Messages pile up in a buffer",
+          "shapes": [
+            {
+              "id": "in",
+              "kind": "queue",
+              "label": "incoming",
+              "at": {
+                "col": 2,
+                "row": 0
+              }
+            },
+            {
+              "id": "buf",
+              "kind": "cache",
+              "label": "buffer",
+              "at": {
+                "col": 10,
+                "row": 6
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "app",
+              "at": {
+                "col": 19,
+                "row": 12
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "in",
+              "to": "buf"
+            },
+            {
+              "from": "buf",
+              "to": "app"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "in",
+              "buf",
+              "app",
+              "in->buf",
+              "buf->app"
+            ],
+            "describe": "Messages arrive, wait in a buffer, then reach the app."
+          },
+          {
+            "at": 6,
             "flows": [
               {
                 "id": "msg",
                 "path": [
-                  "browser",
-                  "tcp-pool",
-                  "srv"
+                  "in",
+                  "buf",
+                  "app"
                 ],
-                "from": [
-                  "browser"
-                ],
-                "rate": "3"
+                "rate": "10"
               }
             ],
-            "describe": "Messages use one connection in both directions."
+            "describe": "Messages stream in."
+          },
+          {
+            "at": 20,
+            "meter": [
+              {
+                "id": "buf",
+                "value": "1"
+              }
+            ],
+            "state": [
+              {
+                "id": "buf",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "buf",
+                "text": "{=bufferMsg|int} waiting",
+                "color": "data"
+              }
+            ],
+            "describe": "The buffer fills because processing is slower."
           }
         ]
       },
-      "describe": "Handshake upgrade, then messages over one TCP connection."
+      "describe": "Without backpressure messages pile up in memory."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "WebSockets"
+      },
+      "narration": "Recap: one TCP connection in both directions, opened by an HTTP upgrade. Polling costs many requests. And without backpressure, buffers can overflow.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "One TCP connection, full duplex",
+            "at": 2
+          },
+          {
+            "text": "Started by an HTTP {=upgradeCode|int} upgrade",
+            "at": 6
+          },
+          {
+            "text": "No backpressure: buffers can fill",
+            "at": 11
+          }
+        ]
+      },
+      "describe": "Three takeaways."
     }
   ],
   "sources": [
@@ -346,14 +738,60 @@
     {
       "title": "Wikipedia: FastAPI",
       "url": "https://en.wikipedia.org/wiki/FastAPI"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A WebSocket connection begins with an HTTP handshake. What status code does the server reply to complete it?",
+      "options": [
+        "101 Switching Protocols",
+        "426 Upgrade Required",
+        "301 Moved Permanently",
+        "200 OK"
+      ],
+      "correct": 0,
+      "explain": "The server accepts the Upgrade request with 101 Switching Protocols; after that, messages flow over one TCP connection.",
+      "beat": "handshake",
+      "citation": "The server answers with code 101 Switching Protocols, and from then on both sides exchange messages over one TCP connection."
     },
     {
-      "title": "MDN: WebSockets",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets"
+      "stem": "An app polls once per second. Compared with WebSockets, what is polling's core cost?",
+      "options": [
+        "Extra message frames per update",
+        "A slow handshake for each push",
+        "A new request for every update check",
+        "A new TCP connection per message"
+      ],
+      "correct": 2,
+      "explain": "Polling asks again and again on a schedule, so request count scales with polling frequency, not with actual updates.",
+      "beat": "polling-problem",
+      "citation": "Polling asks again and again. Ask every second for 60 seconds is 600 requests per user, so 3M requests a minute."
     },
     {
-      "title": "Stack Exchange: WebSockets vs. Server-Sent events/EventSource",
-      "url": "https://stackoverflow.com/a/5326159"
+      "stem": "A WebSockets client receives messages faster than its handler can process them. What happens?",
+      "options": [
+        "The handshake is repeated per message",
+        "Messages buffer in memory or max out CPU",
+        "Messages are dropped by the TCP layer",
+        "The server throttles sending automatically"
+      ],
+      "correct": 1,
+      "explain": "The WebSocket API has no backpressure, so excess messages buffer in memory, drive CPU to 100%, or both.",
+      "beat": "buffer",
+      "citation": "The WebSockets interface doesn't support backpressure. Messages arriving faster than the app can process them buffer in memory or drive CPU to 100%, so the device may fill up."
+    },
+    {
+      "stem": "A WebSockets server must also answer plain HTTP page requests. What lets it share one port?",
+      "options": [
+        "TCP multiplexes both protocols",
+        "Messages are wrapped in HTTP headers",
+        "The handshake is an HTTP Upgrade",
+        "The client picks a port per message"
+      ],
+      "correct": 2,
+      "explain": "Because the opening handshake is a valid HTTP Upgrade request, a WebSockets server can serve on port 443 or 80 alongside an ordinary HTTP server.",
+      "beat": "strategies",
+      "citation": "It's also designed in such a way that its servers can share a port with HTTP servers, by having its handshake be a valid HTTP Upgrade request."
     }
   ]
 }

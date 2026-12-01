@@ -1,0 +1,25 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5239 out=30 cost_usd=0.00010478
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1168 out=2 cost_usd=2.336e-05
+ai: call stage=sources-search model=perplexity/sonar in=115 out=431 cost_usd=0.00555
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=623 out=4 cost_usd=1.246e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2967 out=14 cost_usd=5.934e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12043 out=2335 cost_usd=0.0
+[validate/qa] round 0: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14797 out=2337 cost_usd=0.0
+[validate/qa] round 1: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14791 out=2374 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2710 out=12 cost_usd=5.42e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=112 out=147 cost_usd=0.00526
+ai: call stage=claims-search model=perplexity/sonar in=117 out=113 cost_usd=0.00523
+ai: call stage=claims-search model=perplexity/sonar in=124 out=118 cost_usd=0.00524
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2822 out=12 cost_usd=5.644e-05
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14609 out=2368 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2746 out=11 cost_usd=5.492e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=178 out=1 cost_usd=3.56e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=8529 out=40 cost_usd=0.00017058
+{"concept": "slos-and-error-budgets", "status": "ready", "cost_usd": 0.021819, "seconds": 676.0, "manifest": "examples/generated/slos-and-error-budgets/manifest.json", "error": null}

@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 43.6,
+ "log": {
+  "concept": "consistent-hashing",
+  "status": "failed",
+  "cost_usd": 0.000188,
+  "seconds": 43.1,
+  "manifest": "examples/generated/consistent-hashing/manifest.json",
+  "error": "spec still invalid after repair budget"
+ }
+}

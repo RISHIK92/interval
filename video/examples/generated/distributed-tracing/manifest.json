@@ -2,17 +2,8 @@
   "concept": "distributed-tracing",
   "title": "Distributed tracing",
   "spec": "examples/generated/distributed-tracing/spec.json",
-  "status": "needs_review",
-  "status_reasons": [
-    "diagram repair reverted: the redrawn spec failed validation/QA",
-    "diagram meaning: beat the-problem scored 0.585 (none): Spans come from different processes, services, VMs and data centers. Without som",
-    "diagram meaning: beat context-propagation scored 0.463 (none): Context propagation is the core concept. Each hop adds trace context headers, us",
-    "diagram meaning: beat failure scored 0.16 (failure): So every hop must propagate the context. Miss one and the spans after it cannot ",
-    "on-screen consistency: beat context-propagation a scored 0.045: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s",
-    "on-screen consistency: beat context-propagation c scored 0.074: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s",
-    "diagram meaning: beat the-problem scored 0.585 (none); beat context-propagation scored 0.463 (none); beat failure scored 0.16 (failure)",
-    "on-screen consistency: beat context-propagation a scored 0.045 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s); beat context-propagation c scored 0.074 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s)"
-  ],
+  "status": "ready",
+  "status_reasons": [],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
@@ -21,11 +12,11 @@
           "OpenTelemetry"
         ],
         "probabilities": {
-          "OpenTelemetry": 0.933
+          "OpenTelemetry": 0.949
         }
       }
     ],
-    "tech_candidates": 4,
+    "tech_candidates": 3,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -34,32 +25,32 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.996,
-      "gaming": 0.851,
+      "ecommerce": 0.994,
+      "gaming": 0.802,
       "fintech": 0.995,
-      "social": 0.994,
-      "media": 0.958
+      "social": 0.995,
+      "media": 0.955
     },
     "prerequisites": [],
     "prerequisite_candidates": [
       {
         "slug": "observability",
         "name": "Observability",
-        "p": 0.304
+        "p": 0.362
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.008,
-      "BackoffJitter": 0.028,
+      "BTreeSplit": 0.005,
+      "BackoffJitter": 0.027,
       "HashRing": 0.007,
-      "LatencyDistribution": 0.119,
-      "QueueingCurve": 0.007,
-      "QuorumOverlap": 0.004,
-      "none": 0.828
+      "LatencyDistribution": 0.082,
+      "QueueingCurve": 0.006,
+      "QuorumOverlap": 0.003,
+      "none": 0.869
     },
-    "questions": 11,
-    "cost_usd": 3.346e-05
+    "questions": 10,
+    "cost_usd": 3.002e-05
   },
   "sources": {
     "layers_tried": [
@@ -118,8 +109,8 @@
         "sources": 4,
         "raw_passages": 4,
         "candidates": 4,
-        "kept": 4,
-        "dropped": 0
+        "kept": 3,
+        "dropped": 1
       }
     },
     "gate": [
@@ -133,9 +124,9 @@
       {
         "layer": "search",
         "candidates": 4,
-        "kept": 4,
-        "dropped": 0,
-        "cost_usd": 1.01e-05
+        "kept": 3,
+        "dropped": 1,
+        "cost_usd": 9.98e-06
       }
     ],
     "search_ran": true,
@@ -202,33 +193,33 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.00544,
+      "cost_usd": 0.00545,
       "citations": [
         "https://clickhouse.com/resources/engineering/what-is-distributed-tracing",
-        "https://docs.newrelic.com/docs/distributed-tracing/concepts/introduction-distributed-tracing/",
         "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
-        "https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing",
-        "https://arxiv.org/html/2406.06975v1",
-        "https://docs.sentry.io/concepts/key-terms/tracing/distributed-tracing/",
-        "https://docs.cloud.google.com/trace/docs/overview",
-        "https://opentelemetry.io/docs/concepts/sampling/",
-        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
-        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/data-insider/what-is-distributed-tracing.html",
-        "https://dl.acm.org/doi/full/10.1145/3643748",
-        "https://docs.nestjs.com/observability/distributed-tracing",
         "https://www.w3.org/TR/trace-context/",
-        "https://docs.cloud.google.com/trace/docs",
-        "https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/distributed-tracing-app"
+        "https://last9.io/blog/distributed-tracing-with-opentelemetry/",
+        "https://icpe2026.spec.org/preprint/Benchmarking_the_Overhead_of_Distributed_Tracing_Agents_2.pdf",
+        "https://uptimerobot.com/knowledge-hub/observability/distributed-tracing-guide/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
+        "https://www.diva-portal.org/smash/get/diva2:1867119/FULLTEXT01.pdf",
+        "https://sreschool.com/blog/distributed-tracing/",
+        "https://dev.to/wantsvibes/distributed-tracing-at-scale-context-propagation-sampling-and-cardinality-5hd3",
+        "https://www.stackbook.io/patterns/distributed-tracing",
+        "https://www.w3.org/TR/trace-context-2/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/observability/resources/how-to-operationalize-distributed-tracing-for-your-microservices-environment.html&_bt=519290978105&_bg=122224929296&p=3",
+        "https://signoz.io/blog/opentelemetry-tracing/",
+        "https://dl.acm.org/doi/abs/10.1145/3680256.3721316"
       ],
       "urls_cited_not_returned": [
-        "https://docs.newrelic.com/docs/distributed-tracing/concepts/introduction-distributed-tracing/",
-        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
-        "https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing",
-        "https://arxiv.org/html/2406.06975v1",
-        "https://docs.sentry.io/concepts/key-terms/tracing/distributed-tracing/",
+        "https://last9.io/blog/distributed-tracing-with-opentelemetry/",
+        "https://icpe2026.spec.org/preprint/Benchmarking_the_Overhead_of_Distributed_Tracing_Agents_2.pdf",
+        "https://uptimerobot.com/knowledge-hub/observability/distributed-tracing-guide/",
         "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
-        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/data-insider/what-is-distributed-tracing.html",
-        "https://dl.acm.org/doi/full/10.1145/3643748"
+        "https://www.diva-portal.org/smash/get/diva2:1867119/FULLTEXT01.pdf",
+        "https://sreschool.com/blog/distributed-tracing/",
+        "https://dev.to/wantsvibes/distributed-tracing-at-scale-context-propagation-sampling-and-cardinality-5hd3",
+        "https://www.stackbook.io/patterns/distributed-tracing"
       ]
     },
     "kept_sources": [
@@ -246,177 +237,315 @@
       },
       {
         "layer": "search",
-        "url": "https://docs.cloud.google.com/trace/docs/overview",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
         "url": "https://clickhouse.com/resources/engineering/what-is-distributed-tracing",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://opentelemetry.io/docs/concepts/sampling/",
+        "url": "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       }
     ],
-    "kept_passages": 9,
-    "dropped_passages": 35,
-    "cost_usd": 0.005577,
+    "kept_passages": 8,
+    "dropped_passages": 36,
+    "cost_usd": 0.005587,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00029638,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
-      "beat": "predict-missing-header",
+      "beat": "predict-overhead",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.998,
+      "top_probability": 0.97,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.998,
-        "C": 0.001
+        "A": 0.01,
+        "B": 0.97,
+        "C": 0.02
       }
     },
     "rights": {
-      "hook": 0.165,
-      "what-is-a-trace": 0.793,
-      "the-problem": 0.742,
-      "the-math": 0.028,
-      "context-propagation": 0.645,
-      "predict-missing-header": 0.119,
-      "failure": 0.532,
-      "sampling-tradeoff": 0.989,
-      "recap": 0.016
+      "hook": 0.15,
+      "spans": 0.55,
+      "the-math": 0.05,
+      "propagation": 0.5,
+      "predict-overhead": 0.1,
+      "overhead": 0.6,
+      "span-kinds": 0.05,
+      "sampling": 0.45,
+      "recap": 0.1
     },
     "verbatim": {},
     "diagrams": {
-      "the-problem": {
-        "score": 0.585,
+      "propagation": {
+        "score": 0.75,
         "problem": "none",
-        "problem_p": 0.614,
-        "claim": "Spans come from different processes, services, VMs and data centers. Without something shared, they cannot be correlated back into one trace."
+        "problem_p": 0.7,
+        "claim": "Context propagation is the core concept. Each service makes its span, then passes the span context in headers to the next service. That is how spans are linked end to end."
       },
-      "context-propagation": {
-        "score": 0.463,
+      "sampling": {
+        "score": 0.7,
         "problem": "none",
-        "problem_p": 0.415,
-        "claim": "Context propagation is the core concept. Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace."
-      },
-      "failure": {
-        "score": 0.16,
-        "problem": "failure",
-        "problem_p": 0.577,
-        "claim": "So every hop must propagate the context. Miss one and the spans after it cannot be joined, and the trace is no longer end to end. Blindly continuing traces adds overhead and risks."
+        "problem_p": 0.65,
+        "claim": "Sampling is the primary way to control that cost: keep 12 of the 18 spans. And do not blindly sample every incoming trace, which can inflate overhead and cost."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.998
+        "a": 0.95
       },
-      "what-is-a-trace": {
+      "spans": {
         "issues": [],
-        "a": 0.999
-      },
-      "the-problem": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.998,
-        "c": 0.997
+        "a": 0.95
       },
       "the-math": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       },
-      "context-propagation": {
-        "issues": [
-          {
-            "path": "beats/context-propagation/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.045,
-            "fact": "count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive",
-            "message": "on-screen consistency (score 0.045): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the core concept. Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/context-propagation/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.074,
-            "fact": "count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive",
-            "message": "on-screen consistency (score 0.074): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the core concept. Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.045,
-        "b": 0.931,
-        "c": 0.074,
-        "fact": "count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive"
-      },
-      "failure": {
+      "propagation": {
         "issues": [],
-        "a": 0.993,
-        "b": 0.999,
-        "c": 0.996
+        "a": 0.95,
+        "b": 0.9,
+        "c": 0.9
       },
-      "sampling-tradeoff": {
+      "overhead": {
         "issues": [],
-        "a": 1.0
+        "a": 0.95
+      },
+      "sampling": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.95
       }
     },
-    "spec_changes": [
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 0.0,
+    "questions": [
       {
-        "beat": "predict-missing-header",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.749
+        "stem": "In distributed tracing, what is the primary mechanism that links spans from different services into one trace?",
+        "beat": "propagation",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.03,
+            "C": 0.85,
+            "D": 0.1
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Context Propagation is the core concept that enables Distributed Tracing. With Context Propagation, Spans can be correlated with each other and assembled into a trace, regardless of where Spans are generated."
       },
       {
-        "beat": "failure",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.798
+        "stem": "What is a trace in distributed tracing?",
+        "beat": "spans",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.85,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.03,
+            "C": 0.1,
+            "D": 0.85
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "One way to think of Traces is that they\u2019re a collection of structured logs with context, correlation, hierarchy, and more baked in. However, these \u201cstructured logs\u201d can come from different processes, services, VMs, data centers, and so on."
       },
       {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.84
+        "stem": "Eagerly marking every incoming trace as sampled can inflate overhead. What guards against this?",
+        "beat": "sampling",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.9,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.9,
+            "C": 0.02,
+            "D": 0.03
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "do not blindly sample every incoming trace, which can inflate overhead and cost."
+      },
+      {
+        "stem": "Where does most of distributed tracing's overhead come from?",
+        "beat": "overhead",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.03,
+            "B": 0.02,
+            "C": 0.02,
+            "D": 0.93
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "the main overhead comes from in-process span creation, header propagation, and export"
       }
     ],
-    "needs_review": true,
-    "reasons": [
-      "diagram meaning: beat the-problem scored 0.585 (none); beat context-propagation scored 0.463 (none); beat failure scored 0.16 (failure)",
-      "on-screen consistency: beat context-propagation a scored 0.045 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s); beat context-propagation c scored 0.074 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s)"
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "In a system with {pathHops} services, each generating {spansPerService} spans per request, what is the total number of spans in one trace?",
+            "beat": "the-math",
+            "correct": 0,
+            "checks": {
+              "shape": false,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "options must be distinct",
+              "stem is 138 chars; max 110: cut the setup, keep the question"
+            ]
+          },
+          {
+            "stem": "A service receives every incoming trace with the sampled flag set and continues sampling them. What risk does this pose?",
+            "beat": "sampling",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 120 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 1,
+        "failed": [
+          {
+            "stem": "With {pathHops} services each making {spansPerService} spans, how many spans are in one trace?",
+            "beat": "the-math",
+            "correct": 2,
+            "checks": {
+              "shape": false,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "options must be distinct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
     ]
   },
   "models": {
@@ -432,7 +561,13 @@
     "factcheck": "perplexity/pplx-decider-v1.2",
     "claims-search": "perplexity/sonar",
     "review": "perplexity/pplx-decider-v1.2",
-    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -465,79 +600,91 @@
       "sources-search": {
         "calls": 1,
         "tokens_in": 103,
-        "tokens_out": 339,
-        "cost_usd": 0.00544
+        "tokens_out": 343,
+        "cost_usd": 0.00545
       },
       "sources-gate-search": {
         "calls": 1,
-        "tokens_in": 505,
+        "tokens_in": 499,
         "tokens_out": 4,
         "cost_usd": 1e-05
       },
       "plan": {
         "calls": 1,
-        "tokens_in": 1673,
-        "tokens_out": 11,
-        "cost_usd": 3.3e-05
+        "tokens_in": 1501,
+        "tokens_out": 10,
+        "cost_usd": 3e-05
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 11225,
-        "tokens_out": 3136,
+        "tokens_in": 11482,
+        "tokens_out": 3129,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 4,
-        "tokens_in": 58773,
-        "tokens_out": 12608,
+        "calls": 2,
+        "tokens_in": 29444,
+        "tokens_out": 6455,
         "cost_usd": 0.0
       },
-      "factcheck": {
-        "calls": 2,
-        "tokens_in": 5228,
-        "tokens_out": 34,
-        "cost_usd": 0.000104
+      "factcheck (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 8355,
+        "tokens_out": 990,
+        "cost_usd": 0.0
       },
-      "claims-search": {
-        "calls": 2,
-        "tokens_in": 222,
-        "tokens_out": 228,
-        "cost_usd": 0.01045
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 14921,
+        "tokens_out": 3296,
+        "cost_usd": 0.0
       },
-      "review": {
-        "calls": 2,
-        "tokens_in": 14819,
-        "tokens_out": 56,
-        "cost_usd": 0.000297
+      "review (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 25201,
+        "tokens_out": 4226,
+        "cost_usd": 0.0
       },
-      "repair-diagram": {
-        "calls": 2,
-        "tokens_in": 30420,
-        "tokens_out": 7452,
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 14947,
+        "tokens_out": 3323,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 3,
+        "tokens_in": 4976,
+        "tokens_out": 1000,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 1565,
+        "tokens_out": 312,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.01646
+    "total": 0.005616
   },
-  "repair_rounds": 4,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 666,
+    "frames": 594,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 16,
-    "mean_score": 0.996,
-    "min_score": 0.978,
-    "overall_accuracy": 0.939,
+    "model": "azure-emulated:azure:",
+    "claims": 14,
+    "mean_score": 0.896,
+    "min_score": 0.85,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -551,7 +698,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1305,
+    "characters": 1201,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -559,36 +706,25 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/distributed-tracing/distributed-tracing.mp4",
-    "video_seconds": 90.1,
-    "wall_seconds": 218.8,
-    "cpu_seconds": 118.4,
-    "cpu_per_video_minute": 78.8,
-    "bytes": 2897500
+    "video_seconds": 81.3,
+    "wall_seconds": 157.5,
+    "cpu_seconds": 102.2,
+    "cpu_per_video_minute": 75.4,
+    "bytes": 2799647
   },
   "critic": null,
   "checks": {
-    "findings": [
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "context-propagation",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.045): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the core concept. ",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "context-propagation",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.074): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the ",
-        "source": "screen"
-      }
-    ],
+    "findings": [],
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": null,
-  "rights_paraphrased": null,
-  "video_seconds": 90.1
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 10,
+    "search_and_critic": "skipped"
+  },
+  "rights_paraphrased": [
+    "span-kinds"
+  ],
+  "video_seconds": 81.3
 }

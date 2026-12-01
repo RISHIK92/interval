@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 286.6,
+ "log": {
+  "concept": "deadlocks",
+  "status": "ready",
+  "cost_usd": 0.011346,
+  "seconds": 285.9,
+  "manifest": "examples/generated/deadlocks/manifest.json",
+  "error": null
+ }
+}

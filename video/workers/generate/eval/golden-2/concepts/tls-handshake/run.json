@@ -1,0 +1,585 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 9,
+        "dropped": 3
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 23,
+        "candidates": 20,
+        "kept": 7,
+        "dropped": 13
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 18,
+        "candidates": 6,
+        "kept": 2,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 3,
+        "candidates": 1,
+        "kept": 0,
+        "dropped": 1
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 1,
+        "kept": 0,
+        "dropped": 1
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.0001717
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.05e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "TLS",
+      "SSL handshake",
+      "mTLS",
+      "mutual TLS"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mutual_authentication",
+        "passages": 4
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP_handshake",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8261.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc7672.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5081.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/30302235",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/376767",
+        "passages": 7
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.485,
+      "missing": "tradeoff",
+      "cost_usd": 3.572e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.0055,
+      "citations": [
+        "https://www.rfc-editor.org/info/rfc9846/",
+        "https://datatracker.ietf.org/doc/html/rfc4346",
+        "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.rfc-editor.org/rfc/rfc9001.xml",
+        "https://www.rfc-editor.org/rfc/rfc5246.html",
+        "https://datatracker.ietf.org/doc/html/rfc5246",
+        "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
+        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
+        "https://www.rfc-editor.org/rfc/rfc9846.xml",
+        "https://www.rfc-editor.org/info/rfc2246/",
+        "https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/tls.html",
+        "https://github.com/halfrost/Halfrost-Field/blob/master/contents-en/Protocol/TLS_1.3_Handshake_Protocol.md",
+        "https://datatracker.ietf.org/doc/html/rfc8446"
+      ],
+      "urls_cited_not_returned": [
+        "https://www.rfc-editor.org/info/rfc9846/",
+        "https://datatracker.ietf.org/doc/html/rfc4346",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.rfc-editor.org/rfc/rfc9001.xml",
+        "https://www.rfc-editor.org/rfc/rfc5246.html",
+        "https://datatracker.ietf.org/doc/html/rfc5246",
+        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
+        "https://www.rfc-editor.org/rfc/rfc9846.xml"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "search",
+        "url": "https://datatracker.ietf.org/doc/html/rfc8446",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 19,
+    "dropped_passages": 25,
+    "cost_usd": 0.005718,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 1,
+    "scenarios": [
+      "ecommerce",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.634,
+      "gaming": 0.433,
+      "fintech": 0.947,
+      "social": 0.641,
+      "media": 0.918
+    },
+    "prerequisites": [
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.846
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.846
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.005,
+      "BackoffJitter": 0.032,
+      "HashRing": 0.003,
+      "LatencyDistribution": 0.014,
+      "QueueingCurve": 0.002,
+      "QuorumOverlap": 0.003,
+      "none": 0.942
+    },
+    "questions": 8,
+    "cost_usd": 6.688e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-diagram",
+      "changes": [
+        {
+          "beat": "message-flow",
+          "strategy": "label",
+          "shape": "ct",
+          "reason": "label of ct needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "message-flow",
+          "strategy": "label",
+          "shape": "cv",
+          "reason": "label of cv needs 4 columns to stay readable (20px); widened from 3"
+        }
+      ],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 315,
+    "issues": []
+  },
+  "video_seconds": 51.5,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 7,
+    "mean_score": 0.843,
+    "min_score": 0.015,
+    "overall_accuracy": 0.546,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "No common parameters can be negotiated.",
+        "worked_example": false,
+        "score": 0.015
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Every time your app opens a connection, a handshake runs first.",
+        "worked_example": false,
+        "score": 0.974
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "No data flows until both sides agree on keys.",
+        "worked_example": false,
+        "score": 0.96
+      },
+      {
+        "id": "what-it-does#0",
+        "beat": "what-it-does",
+        "claim": "The handshake authenticates both parties, negotiates cipher modes and parameters, and establishes shared keying material for the session.",
+        "worked_example": false,
+        "score": 0.988
+      },
+      {
+        "id": "message-flow#0",
+        "beat": "message-flow",
+        "claim": "The client sends ClientHello with a list of supported cipher suites.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "message-flow#1",
+        "beat": "message-flow",
+        "claim": "The web server answers ServerHello, then its Certificate and a CertificateVerify signature.",
+        "worked_example": false,
+        "score": 0.97
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "No common parameters can be negotiated.",
+        "worked_example": false,
+        "score": 0.015
+      },
+      {
+        "id": "resumption#0",
+        "beat": "resumption",
+        "claim": "After the first handshake the server can send a PSK identity.",
+        "worked_example": false,
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 1,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "Think about it before the next step.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "predict"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00017372,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.084,
+      "what-it-does": 0.201,
+      "message-flow": 0.372,
+      "math": 0.019,
+      "predict": 0.032,
+      "resumption": 0.317
+    },
+    "verbatim": {},
+    "diagrams": {
+      "message-flow": {
+        "score": 0.677,
+        "problem": "none",
+        "problem_p": 0.688,
+        "claim": "The client sends ClientHello with a list of supported cipher suites. The web server answers ServerHello, then its Certificate and a CertificateVerify signature."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "what-it-does": {
+        "issues": [],
+        "a": 0.999
+      },
+      "message-flow": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.972,
+        "c": 0.998
+      },
+      "math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "resumption": {
+        "issues": [],
+        "a": 0.977
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "diagram_repaired": [
+    "message-flow"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 748,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "363fa0d504629b91f4c3f9fa0629e7daa59207a112fdf54f38ac52a3981837e6",
+        "chars": 109,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "what-it-does",
+        "key": "4e34acfc5c963687ede158893d3449a52892abb6366d6e4fb4e649f43737db1a",
+        "chars": 137,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "message-flow",
+        "key": "fa75012215f3e59c898261dfaa90039287857a35e5112f1cfc5b0d2212f62795",
+        "chars": 160,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math",
+        "key": "92cea496ec5220b3d5f8b59db5785399e70e4a1d8090996bf8d363242f7930ba",
+        "chars": 107,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "204896d149f1fad8484f114db54a75ce643a8c8a7f7f3048c4ad1fcc13a1e866",
+        "chars": 96,
+        "seconds_est": 5.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "resumption",
+        "key": "4f2d5cbfcc6512239a1396b4dbd33d822d3b846b675679864824e6b4329a14eb",
+        "chars": 139,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
+    "video_seconds": 51.5,
+    "wall_seconds": 298.0,
+    "cpu_seconds": 73.0,
+    "cpu_per_video_minute": 85.1,
+    "bytes": 1774822
+  },
+  "status": "ready",
+  "status_reasons": []
+}

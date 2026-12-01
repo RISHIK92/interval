@@ -1,0 +1,639 @@
+{
+  "version": 2,
+  "concept": "isolation-levels",
+  "title": "Isolation levels",
+  "family": "databases",
+  "slots": [
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "PostgreSQL",
+      "options": [
+        "PostgreSQL",
+        "MySQL"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "level": 2,
+    "rereads": 1000,
+    "anomalyCost": 40,
+    "lockWait": 30
+  },
+  "derived": {
+    "higher": "level+1",
+    "readShare": "level/4",
+    "cleanRows": "rereads-rereads*0.03",
+    "dirtyRows": "rereads*0.03",
+    "bugs": "dirtyRows*anomalyCost",
+    "waitAfter": "lockWait*2",
+    "serial": "4/4"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Everyday reads",
+      "vars": {},
+      "words": {
+        "row": "account row"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout inventory",
+      "vars": {
+        "level": 3,
+        "rereads": 2000,
+        "anomalyCost": 60
+      },
+      "words": {
+        "row": "stock row"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Balance reads",
+      "vars": {
+        "level": 4,
+        "rereads": 5000,
+        "anomalyCost": 90,
+        "lockWait": 45
+      },
+      "words": {
+        "row": "balance row"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "A second read"
+      },
+      "narration": "In a database, one transaction can read the same row twice. Other transactions are running at the same time. Should the second read see the new value?",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Read the {w:row}.",
+            "at": 6,
+            "size": "xl"
+          },
+          {
+            "text": "Read it again.",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "Same answer?",
+            "at": 15,
+            "size": "l",
+            "color": "ink"
+          }
+        ],
+        "circle": 2
+      },
+      "describe": "Hook: two reads of the same row inside one transaction, with other transactions running at the same time."
+    },
+    {
+      "id": "what-isolation",
+      "priority": 1,
+      "teaches": "transactions",
+      "recap": "A transaction is a group of statements that runs as one unit: it either commits all of its changes or rolls them back.",
+      "header": {
+        "tag": "02 \u00b7 the property",
+        "title": "Isolation in ACID"
+      },
+      "narration": "Isolation is one of the ACID properties. It decides how much of one transaction's work other users can see while it runs.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Atomicity",
+            "body": "All or nothing.",
+            "color": "muted",
+            "at": 0
+          },
+          {
+            "title": "Consistency",
+            "body": "Valid states only.",
+            "color": "muted",
+            "at": 2
+          },
+          {
+            "title": "Isolation",
+            "body": "How work is visible to others.",
+            "color": "data",
+            "at": 5
+          },
+          {
+            "title": "Durability",
+            "body": "Survives a crash.",
+            "color": "muted",
+            "at": 11
+          }
+        ],
+        "footer": [
+          {
+            "text": "Isolation is the trade-off knob",
+            "at": 14,
+            "size": "m",
+            "color": "family"
+          }
+        ]
+      },
+      "describe": "The four ACID properties, with isolation highlighted as the one that controls visibility."
+    },
+    {
+      "id": "phenomena",
+      "priority": 1,
+      "teaches": "relational-model",
+      "recap": "The relational model stores data as rows in tables, and transactions read and write those rows.",
+      "header": {
+        "tag": "03 \u00b7 the phenomena",
+        "title": "Why a reread can differ"
+      },
+      "narration": "Databases name what can go wrong. A dirty read sees uncommitted data. A non-repeatable read finds the same row changed. A phantom read finds new rows.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Dirty read",
+            "body": "Sees data not yet committed.",
+            "color": "data",
+            "at": 0
+          },
+          {
+            "title": "Non-repeatable read",
+            "body": "Same row, new value on reread.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Phantom read",
+            "body": "A new row appears in the set.",
+            "color": "data",
+            "at": 12
+          }
+        ]
+      },
+      "describe": "Three concurrency phenomena named by the SQL standard."
+    },
+    {
+      "id": "the-math",
+      "priority": 3,
+      "header": {
+        "tag": "04 \u00b7 the math",
+        "title": "Cost of a reread"
+      },
+      "narration": "Say a transaction rereads the {w:row} {=rereads|int} times and about {=dirtyRows|int} of those reads would hit uncommitted data. At {=anomalyCost|int} units of harm each, that is {=bugs|int} units of trouble.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "rereads: {=rereads|int}",
+            "at": 2,
+            "size": "l"
+          },
+          {
+            "text": "dirty reads: {=dirtyRows|int}",
+            "at": 8,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "\u00d7 {=anomalyCost|int} units each",
+            "at": 12,
+            "size": "l"
+          },
+          {
+            "text": "= {=bugs|int} units of trouble",
+            "at": 17,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "numbers are illustrative",
+          "at": 20,
+          "color": "muted"
+        }
+      },
+      "describe": "Worked math: many rereads, some hitting uncommitted data, times a per-anomaly cost, labelled illustrative.",
+      "levels": [
+        "deep"
+      ]
+    },
+    {
+      "id": "levels-diagram",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 the levels",
+        "title": "Committing while you read"
+      },
+      "narration": "At Read Committed, a concurrent transaction that commits between your two reads is seen in the second read. Higher levels see a snapshot as of the start of the transaction instead.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A commit lands between two reads",
+          "shapes": [
+            {
+              "id": "t1",
+              "kind": "client",
+              "label": "txn 1",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "t2",
+              "kind": "client",
+              "label": "txn 2",
+              "at": {
+                "col": 1,
+                "row": 12
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "{db}",
+              "at": {
+                "col": 18,
+                "row": 7
+              },
+              "size": {
+                "cols": 4,
+                "rows": 3
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t1",
+              "to": "db"
+            },
+            {
+              "from": "t2",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t1",
+              "t2",
+              "db",
+              "t1->db",
+              "t2->db"
+            ],
+            "describe": "Two concurrent transactions talk to the same database."
+          },
+          {
+            "at": 4,
+            "flows": [
+              {
+                "id": "r1",
+                "path": [
+                  "t1",
+                  "db"
+                ],
+                "from": [
+                  "t1"
+                ],
+                "rate": "1.5"
+              }
+            ],
+            "label": [
+              {
+                "id": "db",
+                "text": "read committed",
+                "color": "muted"
+              }
+            ],
+            "describe": "Read Committed: transaction 1 reads the row."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "w",
+                "path": [
+                  "t2",
+                  "db"
+                ],
+                "from": [
+                  "t2"
+                ],
+                "rate": "1.5"
+              }
+            ],
+            "state": [
+              {
+                "id": "t2",
+                "state": "hot"
+              }
+            ],
+            "describe": "Transaction 2 writes the row and commits between the two reads."
+          },
+          {
+            "at": 16,
+            "flows": [
+              {
+                "id": "r2",
+                "path": [
+                  "t1",
+                  "db"
+                ],
+                "from": [
+                  "t1"
+                ],
+                "rate": "1.5"
+              }
+            ],
+            "state": [
+              {
+                "id": "t2",
+                "state": "ok"
+              }
+            ],
+            "label": [
+              {
+                "id": "db",
+                "text": "sees the commit",
+                "color": "data"
+              }
+            ],
+            "describe": "The second read under Read Committed sees the commit."
+          },
+          {
+            "at": 18,
+            "label": [
+              {
+                "id": "db",
+                "text": "snapshot",
+                "color": "control"
+              }
+            ],
+            "flows": [
+              {
+                "id": "snap",
+                "path": [
+                  "t1",
+                  "db"
+                ],
+                "from": [
+                  "t1"
+                ],
+                "rate": "1.5"
+              }
+            ],
+            "describe": "At a higher level the reads come from one snapshot taken at the start of the transaction."
+          }
+        ]
+      },
+      "describe": "A diagram of two transactions: Read Committed sees a commit between reads, while higher levels read one snapshot from the start.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict-reread",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Predict the next step. Under Repeatable Read, successive SELECT commands in one transaction see the same data. What does the second read of the {w:row} return?",
+      "visual": {
+        "kind": "predict",
+        "question": "Under Repeatable Read, the second read returns\u2026",
+        "options": [
+          "The new committed value",
+          "The old value from the first read",
+          "Uncommitted data from another transaction",
+          "An empty row"
+        ],
+        "answer": 1,
+        "explain": "Repeatable Read sees a snapshot as of the start of the transaction, so successive reads see the same data.",
+        "concept": "snapshot"
+      },
+      "describe": "Predict what a second read returns under Repeatable Read.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "level-table",
+      "priority": 1,
+      "emphasisFor": [
+        "isolation-levels",
+        "anomalies"
+      ],
+      "extra": "{db} implements Read Uncommitted as Read Committed, so it has three distinct levels internally.",
+      "header": {
+        "tag": "07 \u00b7 the ladder",
+        "title": "Strictness by level"
+      },
+      "narration": "From weakest to strictest: Read Uncommitted, Read Committed, Repeatable Read, Serializable. Each one blocks more phenomena but blocks more transactions and uses more resources.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Read Uncommitted",
+            "body": "Dirty reads possible.",
+            "color": "data",
+            "at": 0
+          },
+          {
+            "title": "Read Committed",
+            "body": "No dirty reads; rereads may change.",
+            "color": "data",
+            "at": 8
+          },
+          {
+            "title": "Repeatable Read",
+            "body": "Same data on reread; phantoms possible.",
+            "color": "go",
+            "at": 18
+          },
+          {
+            "title": "Serializable",
+            "body": "Same effect as running one at a time.",
+            "color": "family",
+            "at": 21
+          }
+        ],
+        "footer": [
+          {
+            "text": "higher level, more blocking: wait {=waitAfter|int}s",
+            "at": 23,
+            "size": "m",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "The four isolation levels, weakest to strictest, with what each one protects against."
+    },
+    {
+      "id": "cost",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 the cost",
+        "title": "Better is not free"
+      },
+      "narration": "A higher level reduces concurrency effects but needs more resources and makes blocking more likely. Lower levels let more users in at once, at the price of more concurrency effects.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "level {=level|int} of {=serial|int}",
+            "at": 0,
+            "size": "l"
+          },
+          {
+            "text": "more users in at once at lower levels",
+            "at": 6,
+            "size": "m",
+            "color": "go"
+          },
+          {
+            "text": "longer waits at higher levels: {=waitAfter|int}s",
+            "at": 14,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 18,
+          "color": "muted"
+        }
+      },
+      "describe": "The trade-off: stricter levels cost resources and increase blocking, lower levels admit more concurrency."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Isolation levels"
+      },
+      "narration": "Recap: isolation is an ACID property. Dirty, non-repeatable and phantom reads are the named dangers. Higher levels block more phenomena, but they block more transactions too.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Isolation is an ACID property",
+            "at": 1
+          },
+          {
+            "text": "Rereads can see new commits at lower levels",
+            "at": 9
+          },
+          {
+            "text": "Stricter levels block more, but cost more",
+            "at": 20
+          }
+        ]
+      },
+      "describe": "Three takeaways: isolation in ACID, rereads, and the cost of strictness."
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL: Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "Wikipedia: Isolation (database systems)",
+      "url": "https://en.wikipedia.org/wiki/Isolation_%28database_systems%29"
+    },
+    {
+      "title": "Wikipedia: Snapshot isolation",
+      "url": "https://en.wikipedia.org/wiki/Snapshot_isolation"
+    },
+    {
+      "title": "Stack Exchange: Difference between \"read commited\" and \"repeatable read\" in SQL Server",
+      "url": "https://stackoverflow.com/a/4036063"
+    },
+    {
+      "title": "Stack Exchange: Non-Repeatable Read vs Phantom Read?",
+      "url": "https://stackoverflow.com/a/11044968"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "Which isolation level guarantees that a transaction's successive reads see the same rows?",
+      "options": [
+        "Read Uncommitted",
+        "Serializable",
+        "Read Committed",
+        "Repeatable Read"
+      ],
+      "correct": 3,
+      "explain": "Repeatable Read sees a snapshot from the transaction start, so re-reads return the same rows.",
+      "beat": "predict-reread",
+      "citation": "Under Repeatable Read, successive SELECT commands in one transaction see the same data."
+    },
+    {
+      "stem": "What happens to concurrency as you move from Read Uncommitted to Serializable?",
+      "options": [
+        "More concurrency, more anomalies",
+        "Less concurrency, more anomalies",
+        "Less concurrency, fewer anomalies",
+        "More concurrency, fewer anomalies"
+      ],
+      "correct": 2,
+      "explain": "Higher isolation levels reduce concurrency effects but increase blocking and resource use, lowering concurrency.",
+      "beat": "cost",
+      "citation": "A higher level reduces concurrency effects but needs more resources and makes blocking more likely."
+    },
+    {
+      "stem": "A row is updated by an uncommitted transaction. Which read sees that value?",
+      "options": [
+        "A non-repeatable read",
+        "A serialization anomaly",
+        "A dirty read",
+        "A phantom read"
+      ],
+      "correct": 2,
+      "explain": "A dirty read retrieves data written by another transaction that has not yet committed, so the value may later roll back.",
+      "beat": "phenomena",
+      "citation": "A dirty read (aka uncommitted dependency) occurs when a transaction retrieves a row that has been updated by another transaction that is not yet committed."
+    },
+    {
+      "stem": "T commits between your two reads; under Read Committed, the second read sees what?",
+      "options": [
+        "The newly committed value",
+        "Nothing, the read blocks until T ends",
+        "The snapshot from transaction start",
+        "The original value from first read"
+      ],
+      "correct": 0,
+      "explain": "Read Committed starts each command with a fresh snapshot, so a commit between the reads is visible in the second one.",
+      "beat": "levels-diagram",
+      "citation": "At Read Committed, a concurrent transaction that commits between your two reads is seen in the second read."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5899 out=40 cost_usd=0.00011798
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1424 out=2 cost_usd=2.848e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2240 out=11 cost_usd=4.48e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11856 out=2547 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14531 out=2547 cost_usd=0.0
+[validate/qa] round 1: 13 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14991 out=2589 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3006 out=15 cost_usd=6.012e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=108 out=135 cost_usd=0.00524
+ai: call stage=claims-search model=perplexity/sonar in=107 out=103 cost_usd=0.00521
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3238 out=15 cost_usd=6.476e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=172 out=1 cost_usd=3.44e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12907 out=50 cost_usd=0.00025814
+[diagram] repairing detect
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=14702 out=2640 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3238 out=15 cost_usd=6.476e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=172 out=1 cost_usd=3.44e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12553 out=50 cost_usd=0.00025106
+{"concept": "deadlocks", "status": "ready", "cost_usd": 0.011346, "seconds": 285.9, "manifest": "examples/generated/deadlocks/manifest.json", "error": null}

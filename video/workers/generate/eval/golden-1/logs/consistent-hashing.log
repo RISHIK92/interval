@@ -1,0 +1,14 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5385 out=35 cost_usd=0.0001077
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1501 out=2 cost_usd=3.002e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2478 out=11 cost_usd=4.956e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12105 out=2325 cost_usd=0.0
+[validate/qa] round 0: 26 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16397 out=2335 cost_usd=0.0
+[validate/qa] round 1: 24 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16371 out=2386 cost_usd=0.0
+[validate/qa] round 2: 24 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16371 out=2386 cost_usd=0.0
+[validate/qa] round 3: 12 issues
+{"concept": "consistent-hashing", "status": "failed", "cost_usd": 0.000188, "seconds": 43.1, "manifest": "examples/generated/consistent-hashing/manifest.json", "error": "spec still invalid after repair budget"}

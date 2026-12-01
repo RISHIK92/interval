@@ -1,0 +1,27 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=6434 out=40 cost_usd=0.00012868
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1681 out=2 cost_usd=3.362e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3264 out=12 cost_usd=6.528e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12803 out=2101 cost_usd=0.0
+[validate/qa] round 0: 9 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15260 out=2152 cost_usd=0.0
+[validate/qa] round 1: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3960 out=17 cost_usd=7.92e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=106 out=130 cost_usd=0.00524
+ai: call stage=claims-search model=perplexity/sonar in=113 out=120 cost_usd=0.00523
+ai: call stage=claims-search model=perplexity/sonar in=107 out=140 cost_usd=0.00525
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4075 out=17 cost_usd=8.15e-05
+[claims] rewriting/cutting 3 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15223 out=2201 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3905 out=15 cost_usd=7.81e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=174 out=1 cost_usd=3.48e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12389 out=49 cost_usd=0.00024778
+[diagram] repairing range, structure
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15819 out=2495 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15360 out=2407 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3905 out=15 cost_usd=7.81e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=174 out=1 cost_usd=3.48e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13833 out=49 cost_usd=0.00027666
+{"concept": "b-tree-index", "status": "needs_review", "cost_usd": 0.016795, "seconds": 351.3, "manifest": "examples/generated/b-tree-index/manifest.json", "error": null}

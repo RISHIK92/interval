@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 297.9,
+ "log": {
+  "concept": "idempotency-keys",
+  "status": "needs_review",
+  "cost_usd": 0.021931,
+  "seconds": 297.4,
+  "manifest": "examples/generated/idempotency-keys/manifest.json",
+  "error": null
+ }
+}

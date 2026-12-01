@@ -1,0 +1,498 @@
+{
+  "version": 2,
+  "concept": "tls-handshake",
+  "title": "TLS handshake",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "server",
+      "kind": "tech",
+      "default": "web server",
+      "options": [
+        "nginx",
+        "envoy",
+        "haproxy",
+        "apache-httpd",
+        "caddy"
+      ]
+    }
+  ],
+  "vars": {
+    "rttMs": 100,
+    "fullHandshakeRtt": 2,
+    "resumedHandshakeRtt": 1,
+    "reconnectsPerMin": 120,
+    "minPerHour": 60
+  },
+  "derived": {
+    "fullHandshakeMs": "fullHandshakeRtt*rttMs",
+    "resumedHandshakeMs": "resumedHandshakeRtt*rttMs",
+    "savedMs": "fullHandshakeMs-resumedHandshakeMs",
+    "fullHandshakeMin": "reconnectsPerMin*fullHandshakeRtt*rttMs",
+    "resumedHandshakeMin": "reconnectsPerMin*resumedHandshakeRtt*rttMs",
+    "savedMin": "fullHandshakeMin-resumedHandshakeMin",
+    "hourlySaveS": "savedMin*minPerHour/1000"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "A busy API",
+      "vars": {},
+      "words": {
+        "conn": "connection"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout traffic",
+      "vars": {
+        "rttMs": 60,
+        "reconnectsPerMin": 300
+      },
+      "words": {
+        "conn": "checkout session"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Banking app",
+      "vars": {
+        "rttMs": 150,
+        "reconnectsPerMin": 80
+      },
+      "words": {
+        "conn": "payment API call"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed app",
+      "vars": {
+        "rttMs": 40,
+        "reconnectsPerMin": 2000
+      },
+      "words": {
+        "conn": "feed request"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video streaming",
+      "vars": {
+        "rttMs": 80,
+        "reconnectsPerMin": 600
+      },
+      "words": {
+        "conn": "stream session"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Before a single byte"
+      },
+      "narration": "Every time {project} opens a {w:conn}, a handshake runs first. No data flows until both sides agree on keys.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Every {w:conn}",
+            "at": 1,
+            "size": "l"
+          },
+          {
+            "text": "starts with a handshake",
+            "at": 4,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "No keys, no data",
+            "at": 9,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 4
+      },
+      "describe": "Hook: every connection begins with a handshake before any data."
+    },
+    {
+      "id": "what-it-does",
+      "priority": 1,
+      "teaches": "tcp-connection",
+      "recap": "A TCP connection is the reliable byte stream between client and server that the handshake runs on top of.",
+      "header": {
+        "tag": "02 \u00b7 the job",
+        "title": "What the handshake does"
+      },
+      "narration": "The handshake authenticates both parties, negotiates cipher modes and parameters, and establishes shared keying material for the session.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Authenticate",
+            "body": "Each side proves who it is.",
+            "color": "data",
+            "at": 2
+          },
+          {
+            "title": "Negotiate",
+            "body": "Agree on version and cipher parameters.",
+            "color": "control",
+            "at": 8
+          },
+          {
+            "title": "Share keys",
+            "body": "Establish keying material for the session.",
+            "color": "go",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "The three jobs of the handshake: authenticate, negotiate, share keys."
+    },
+    {
+      "id": "message-flow",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 messages",
+        "title": "ClientHello to Finished"
+      },
+      "narration": "The client sends ClientHello with a list of supported cipher suites. The {server} answers ServerHello, then its Certificate and a CertificateVerify signature.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Handshake messages in order",
+          "shapes": [
+            {
+              "id": "cl",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 2,
+                "row": 2
+              }
+            },
+            {
+              "id": "sv",
+              "kind": "service",
+              "label": "{server}",
+              "at": {
+                "col": 11,
+                "row": 2
+              }
+            },
+            {
+              "id": "ch",
+              "kind": "note",
+              "label": "ClientHello",
+              "at": {
+                "col": 2,
+                "row": 8
+              }
+            },
+            {
+              "id": "sh",
+              "kind": "note",
+              "label": "ServerHello",
+              "at": {
+                "col": 13,
+                "row": 8
+              }
+            },
+            {
+              "id": "ct",
+              "kind": "note",
+              "label": "Certificate",
+              "at": {
+                "col": 12,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "cv",
+              "kind": "note",
+              "label": "CertVerify",
+              "at": {
+                "col": 5,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "cl",
+              "to": "ch",
+              "label": "sends"
+            },
+            {
+              "from": "ch",
+              "to": "sv",
+              "label": "ClientHello"
+            },
+            {
+              "from": "sv",
+              "to": "sh",
+              "label": "answers"
+            },
+            {
+              "from": "sh",
+              "to": "ct",
+              "label": "then"
+            },
+            {
+              "from": "ct",
+              "to": "cv",
+              "label": "signature"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "cl",
+              "sv",
+              "ch",
+              "cl->ch",
+              "ch->sv"
+            ],
+            "flows": [
+              {
+                "id": "hello",
+                "path": [
+                  "cl",
+                  "ch",
+                  "sv"
+                ],
+                "rate": "3"
+              }
+            ],
+            "describe": "The client sends ClientHello with its list of supported cipher suites to the server."
+          },
+          {
+            "at": 9,
+            "show": [
+              "sh",
+              "sv->sh"
+            ],
+            "flows": [
+              {
+                "id": "answer",
+                "path": [
+                  "sv",
+                  "sh"
+                ],
+                "rate": "3"
+              }
+            ],
+            "describe": "The server answers with ServerHello."
+          },
+          {
+            "at": 15,
+            "show": [
+              "ct",
+              "cv",
+              "sh->ct",
+              "ct->cv"
+            ],
+            "label": [
+              {
+                "id": "ct",
+                "text": "its certificate",
+                "color": "muted"
+              },
+              {
+                "id": "cv",
+                "text": "its signature",
+                "color": "muted"
+              }
+            ],
+            "flows": [
+              {
+                "id": "cert",
+                "path": [
+                  "sh",
+                  "ct",
+                  "cv"
+                ],
+                "rate": "3"
+              }
+            ],
+            "describe": "The server then sends its Certificate and a CertificateVerify signature."
+          }
+        ]
+      },
+      "describe": "The client sends ClientHello, the server answers ServerHello then its Certificate and CertificateVerify signature.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "math",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 the math",
+        "title": "What one handshake costs"
+      },
+      "narration": "With a round trip of {=rttMs|int} ms, a full handshake takes {=fullHandshakeRtt|int} round trips, so {=fullHandshakeMs|int} ms before the first byte of data.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=rttMs|int} ms per round trip",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 {=fullHandshakeRtt|int} round trips",
+            "at": 11,
+            "size": "l"
+          },
+          {
+            "text": "= {=fullHandshakeMs|int} ms",
+            "at": 15,
+            "size": "xl",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "before the first data byte",
+          "at": 22,
+          "color": "family"
+        }
+      },
+      "describe": "Multiply round-trip time by handshake round trips to get the delay before data.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "No common parameters can be negotiated. What must the server do? These numbers are illustrative.",
+      "visual": {
+        "kind": "predict",
+        "question": "No common parameters can be negotiated. What now?",
+        "options": [
+          "The server sends data anyway",
+          "The server aborts with a fatal alert",
+          "The client silently retries the same handshake"
+        ],
+        "answer": 1,
+        "explain": "TLS says the server must abort the handshake with a fatal alert such as handshake_failure or insufficient_security.",
+        "concept": "handshake-failure"
+      },
+      "describe": "Predict what happens when negotiation fails."
+    },
+    {
+      "id": "resumption",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "emphasisFor": [
+        "resumption"
+      ],
+      "extra": "A PSK can be combined with ephemeral key exchange to keep forward secrecy, or used alone at the cost of losing it.",
+      "header": {
+        "tag": "06 \u00b7 resumption",
+        "title": "A ticket beats a full handshake"
+      },
+      "narration": "After the first handshake the server can send a PSK identity. A resumed handshake needs {=resumedHandshakeRtt|int} round trip instead of {=fullHandshakeRtt|int}, saving {=savedMs|int} ms each time.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "full: {=fullHandshakeMs|int} ms",
+            "at": 5,
+            "size": "l",
+            "color": "muted"
+          },
+          {
+            "text": "resumed: {=resumedHandshakeMs|int} ms",
+            "at": 11,
+            "size": "l",
+            "color": "go"
+          },
+          {
+            "text": "saved: {=savedMs|int} ms",
+            "at": 18,
+            "size": "xl",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "{=hourlySaveS|1dp} s per 1000 reconnects",
+          "at": 25,
+          "color": "family"
+        }
+      },
+      "describe": "Resumption with a PSK saves one round trip per reconnection."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 8446: TLS 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+    },
+    {
+      "title": "Wikipedia: Transport Layer Security",
+      "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security"
+    },
+    {
+      "title": "Wikipedia: Handshake (computing)",
+      "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29"
+    },
+    {
+      "title": "Wikipedia: TLS acceleration",
+      "url": "https://en.wikipedia.org/wiki/TLS_acceleration"
+    },
+    {
+      "title": "MDN: Transport Layer Security (TLS)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security"
+    },
+    {
+      "title": "RFC 8446 - The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8446"
+    },
+    {
+      "title": "RFC Editor",
+      "url": "https://www.rfc-editor.org/rfc/rfc2246.html"
+    },
+    {
+      "title": "ossl-guide-tls-introduction",
+      "url": "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/"
+    }
+  ]
+}

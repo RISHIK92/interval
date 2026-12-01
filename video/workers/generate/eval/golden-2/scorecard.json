@@ -1,0 +1,908 @@
+{
+  "label": "golden-2",
+  "made": "2026-12-01T07:25:19Z",
+  "wall_total_seconds": 3359.8,
+  "totals": {
+    "concepts": 20,
+    "ready": 7,
+    "needs_review": 12,
+    "failed": 1,
+    "bar": {
+      "ready_pct": {
+        "value": 35.0,
+        "bar": ">= 80.0",
+        "pass": false
+      },
+      "factual_errors_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "diagram_contradictions_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "text_collisions_or_offcanvas": {
+        "value": 2,
+        "concepts": [
+          "isolation-levels",
+          "tail-latency"
+        ],
+        "bar": "0",
+        "pass": false
+      },
+      "failed_pct": {
+        "value": 5.0,
+        "bar": "<= 5.0",
+        "pass": true
+      },
+      "cost_usd_per_video": {
+        "value": 0.0123,
+        "max": 0.022029,
+        "bar": "<= 0.02",
+        "pass": true
+      },
+      "wall_seconds_per_video": {
+        "value": 476.66,
+        "max": 710.0,
+        "bar": "<= 300",
+        "pass": false
+      }
+    },
+    "all_pass": false,
+    "cost_by_stage": {
+      "claims": 0.19343,
+      "sources": 0.041604,
+      "review": 0.007047,
+      "factcheck": 0.003599,
+      "plan": 0.001216,
+      "draft": 0.0,
+      "repair": 0.0
+    },
+    "cost_total": 0.2469,
+    "unpriced_model_calls": 111,
+    "ready_but_critic_did_not_run": [],
+    "top_failure_reasons": [
+      [
+        "factcheck (decisions) mean N (threshold N), N weak claim(s)",
+        6
+      ],
+      [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        4
+      ],
+      [
+        "diagram meaning: beat X scored N (none)",
+        4
+      ],
+      [
+        "QA still has N overlap/offcanvas issue(s) after repair budget",
+        2
+      ],
+      [
+        "on-screen consistency: beat X a still scored N after repair: count: group \"leaves \u00d7N\" (leaf-pool) has N member",
+        1
+      ],
+      [
+        "on-screen consistency: beat X c still scored N after repair: count: group \"leaves \u00d7N\" (leaf-pool) has N member",
+        1
+      ],
+      [
+        "on-screen consistency: beat X a still scored N after repair: count: group \"leaves \u00d7N\" (lv-pool) has N member s",
+        1
+      ],
+      [
+        "on-screen consistency: beat X c still scored N after repair: count: group \"leaves \u00d7N\" (lv-pool) has N member s",
+        1
+      ],
+      [
+        "on-screen consistency: beat X a scored N (count: group \"leaves \u00d7N\" (leaf-pool) has N member shapes drawn (leaf",
+        1
+      ],
+      [
+        "on-screen consistency: beat X a still scored N after repair: count: group \"nodes \u00d7N\" (n-pool) has N member sha",
+        1
+      ]
+    ]
+  },
+  "concepts": [
+    {
+      "concept": "b-tree-index",
+      "why": "databases; Manim BTreeSplit geometry beat",
+      "wall_seconds": 351.8,
+      "status": "needs_review",
+      "reasons": [
+        "on-screen consistency: beat structure a still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
+        "on-screen consistency: beat structure c still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
+        "on-screen consistency: beat range a still scored 0.022 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
+        "on-screen consistency: beat range c still scored 0.013 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
+        "on-screen consistency: beat structure a scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat structure c scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat range a scored 0.022 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6); beat range c scored 0.013 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6)"
+      ],
+      "factcheck_mean": 0.968,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "structure": 0.672,
+        "range": 0.734
+      },
+      "diagram_min": 0.672,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 1,
+      "video_seconds": 73.6,
+      "cost_usd": 0.016795,
+      "cost_by_stage": {
+        "sources": 0.000163,
+        "plan": 6.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000316,
+        "claims": 0.01572,
+        "review": 0.000531
+      },
+      "unpriced_calls": 5,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @structure 0.0s: on-screen consistency (score 0.007): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fi",
+          "blocker contradiction @structure 0.0s: on-screen consistency (score 0.007): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the",
+          "blocker contradiction @range 0.0s: on-screen consistency (score 0.022): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often l",
+          "blocker contradiction @range 0.0s: on-screen consistency (score 0.013): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted a"
+        ]
+      }
+    },
+    {
+      "concept": "circuit-breakers",
+      "why": "system design; state machine plus a failure that must be drawn consistently (the dead-component contradiction class)",
+      "wall_seconds": 538.0,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.981,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "diagram": 0.748
+      },
+      "diagram_min": 0.748,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 1,
+      "video_seconds": 81.3,
+      "cost_usd": 0.021815,
+      "cost_by_stage": {
+        "sources": 0.005659,
+        "plan": 6e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000209,
+        "claims": 0.0157,
+        "review": 0.000187
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "consistent-hashing",
+      "why": "system design; Manim HashRing, nodes joining and leaving",
+      "wall_seconds": 329.6,
+      "status": "needs_review",
+      "reasons": [
+        "on-screen consistency: beat diagram a still scored 0.574 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ",
+        "on-screen consistency: beat diagram c still scored 0.331 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ",
+        "on-screen consistency: beat diagram a scored 0.574 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ); beat diagram c scored 0.331 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, )"
+      ],
+      "factcheck_mean": 0.992,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "diagram": 0.672
+      },
+      "diagram_min": 0.672,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 91.3,
+      "cost_usd": 0.006047,
+      "cost_by_stage": {
+        "sources": 0.000138,
+        "plan": 5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000183,
+        "claims": 0.00523,
+        "review": 0.000446
+      },
+      "unpriced_calls": 5,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @diagram 0.0s: on-screen consistency (score 0.574): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circ",
+          "blocker contradiction @diagram 0.0s: on-screen consistency (score 0.331): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash"
+        ]
+      }
+    },
+    {
+      "concept": "cors",
+      "why": "web/HTTP and security; browser-versus-server roles are commonly confused",
+      "wall_seconds": 620.0,
+      "status": "needs_review",
+      "reasons": [
+        "diagram meaning: beat preflight still scored 0.499 (topology) after repair: The browser sends an OPTIONS preflight announcing the method and headers it will",
+        "factcheck (decisions) mean 0.937 (threshold 0.8), 1 weak claim(s)",
+        "diagram meaning: beat preflight scored 0.499 (topology)"
+      ],
+      "factcheck_mean": 0.937,
+      "weak_claims": 1,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "acao": 0.769,
+        "preflight": 0.499
+      },
+      "diagram_min": 0.499,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 81.7,
+      "cost_usd": 0.006063,
+      "cost_by_stage": {
+        "sources": 0.000133,
+        "plan": 5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000198,
+        "claims": 0.00525,
+        "review": 0.000432
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "deadlocks",
+      "why": "concurrency; a cycle drawn between locks and threads",
+      "wall_seconds": 286.6,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.992,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "waits-for": 0.909,
+        "detect": 0.738,
+        "prevent": 0.829
+      },
+      "diagram_min": 0.738,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 72,
+      "cost_usd": 0.011346,
+      "cost_by_stage": {
+        "sources": 0.000146,
+        "plan": 4.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.00019,
+        "claims": 0.01045,
+        "review": 0.000515
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "distributed-tracing",
+      "why": "observability; spans and propagation drawn as a tree across services",
+      "wall_seconds": 452.7,
+      "status": "needs_review",
+      "reasons": [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "diagram meaning: beat the-problem scored 0.585 (none): Spans come from different processes, services, VMs and data centers. Without som",
+        "diagram meaning: beat context-propagation scored 0.463 (none): Context propagation is the core concept. Each hop adds trace context headers, us",
+        "diagram meaning: beat failure scored 0.16 (failure): So every hop must propagate the context. Miss one and the spans after it cannot ",
+        "on-screen consistency: beat context-propagation a scored 0.045: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s",
+        "on-screen consistency: beat context-propagation c scored 0.074: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s",
+        "diagram meaning: beat the-problem scored 0.585 (none); beat context-propagation scored 0.463 (none); beat failure scored 0.16 (failure)",
+        "on-screen consistency: beat context-propagation a scored 0.045 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s); beat context-propagation c scored 0.074 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s)"
+      ],
+      "factcheck_mean": 0.996,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "the-problem": 0.585,
+        "context-propagation": 0.463,
+        "failure": 0.16
+      },
+      "diagram_min": 0.16,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 4,
+      "video_seconds": 90.1,
+      "cost_usd": 0.01646,
+      "cost_by_stage": {
+        "sources": 0.005576,
+        "plan": 3.3e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000104,
+        "claims": 0.01045,
+        "review": 0.000297
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @context-propagation 0.0s: on-screen consistency (score 0.045): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the core concept. ",
+          "blocker contradiction @context-propagation 0.0s: on-screen consistency (score 0.074): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the "
+        ]
+      }
+    },
+    {
+      "concept": "dns-resolution",
+      "why": "networking; multi-hop resolver chain, caching at each hop",
+      "wall_seconds": 710.0,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.648 (threshold 0.8), 5 weak claim(s)"
+      ],
+      "factcheck_mean": 0.648,
+      "weak_claims": 5,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "mechanism": 0.744,
+        "latency": 0.621
+      },
+      "diagram_min": 0.621,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 3,
+      "video_seconds": 72.7,
+      "cost_usd": 0.016774,
+      "cost_by_stage": {
+        "sources": 0.000186,
+        "plan": 7.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000344,
+        "claims": 0.01568,
+        "review": 0.000489
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "http-caching-headers",
+      "why": "web/HTTP; many header names and directives that must be exact",
+      "wall_seconds": 604.2,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.988,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "lifecycle": 0.781,
+        "validate": 0.772,
+        "savings": 0.791
+      },
+      "diagram_min": 0.772,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 3,
+      "video_seconds": 88.6,
+      "cost_usd": 0.01151,
+      "cost_by_stage": {
+        "sources": 0.000141,
+        "plan": 8.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000287,
+        "claims": 0.01045,
+        "review": 0.000543
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "http-request-lifecycle",
+      "why": "web/HTTP basics; a long left-to-right sequence diagram, many labels",
+      "wall_seconds": 556.0,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.999,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "diagram": 0.745,
+        "failures": 0.855
+      },
+      "diagram_min": 0.745,
+      "qa_issues": {},
+      "rights_rewrites": 2,
+      "repair_rounds": 2,
+      "video_seconds": 95.8,
+      "cost_usd": 0.022029,
+      "cost_by_stage": {
+        "sources": 0.005579,
+        "plan": 5.3e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000218,
+        "claims": 0.0157,
+        "review": 0.000479
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "idempotency-keys",
+      "why": "APIs; retry flow with a duplicate request that must be deduplicated",
+      "wall_seconds": 288.3,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.991,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "concept": 0.775,
+        "repeat": 0.869
+      },
+      "diagram_min": 0.775,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 1,
+      "video_seconds": 87.6,
+      "cost_usd": 0.016501,
+      "cost_by_stage": {
+        "sources": 0.005669,
+        "plan": 6.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.0001,
+        "claims": 0.01044,
+        "review": 0.000223
+      },
+      "unpriced_calls": 2,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "isolation-levels",
+      "why": "databases; anomaly names (dirty read, phantom) with exact definitions",
+      "wall_seconds": 296.0,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 2 overlap/offcanvas issue(s) after repair budget",
+        "factcheck (decisions) mean 0.942 (threshold 0.8), 1 weak claim(s)"
+      ],
+      "factcheck_mean": 0.942,
+      "weak_claims": 1,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "read-committed": 0.818,
+        "repeatable-read": 0.917
+      },
+      "diagram_min": 0.818,
+      "qa_issues": {
+        "unreadable": 2
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 5,
+      "video_seconds": 99.7,
+      "cost_usd": 0.011104,
+      "cost_by_stage": {
+        "sources": 0.000146,
+        "plan": 6.7e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000169,
+        "claims": 0.01045,
+        "review": 0.000272
+      },
+      "unpriced_calls": 10,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker unreadable @repeatable-read 43.13s: text \"commit a row\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @repeatable-read 43.13s: text \"SELECT again\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+        ]
+      }
+    },
+    {
+      "concept": "jwt",
+      "why": "security; precise claims about token structure and signing that fact-check must hold to",
+      "wall_seconds": 514.4,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.937 (threshold 0.8), 1 weak claim(s)"
+      ],
+      "factcheck_mean": 0.937,
+      "weak_claims": 1,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "three-parts": 0.669,
+        "signing": 0.719,
+        "tradeoff": 0.962
+      },
+      "diagram_min": 0.669,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 1,
+      "video_seconds": 99.3,
+      "cost_usd": 0.011691,
+      "cost_by_stage": {
+        "sources": 0.000233,
+        "plan": 8.8e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000394,
+        "claims": 0.01042,
+        "review": 0.000556
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "quorums",
+      "why": "Manim QuorumOverlap geometry beat; distributed systems with numbers (R+W>N) that must be right",
+      "wall_seconds": 506.5,
+      "status": "needs_review",
+      "reasons": [
+        "diagram meaning: beat choose still scored 0.437 (none) after repair: Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W",
+        "on-screen consistency: beat choose a still scored 0.495 after repair: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv",
+        "on-screen consistency: beat choose c still scored 0.268 after repair: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv",
+        "ambiguous predict: model picked C (p=0.57), spec answer is B",
+        "diagram meaning: beat choose scored 0.437 (none)",
+        "on-screen consistency: beat choose a scored 0.495 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv); beat choose c scored 0.268 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv)"
+      ],
+      "factcheck_mean": 0.953,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "choose": 0.437
+      },
+      "diagram_min": 0.437,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 82.2,
+      "cost_usd": 0.011143,
+      "cost_by_stage": {
+        "sources": 0.000138,
+        "plan": 4.3e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000137,
+        "claims": 0.01047,
+        "review": 0.000355
+      },
+      "unpriced_calls": 5,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @choose 0.0s: on-screen consistency (score 0.495): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W 3 you overlap",
+          "blocker contradiction @choose 0.0s: on-screen consistency (score 0.268): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W"
+        ]
+      }
+    },
+    {
+      "concept": "race-conditions",
+      "why": "concurrency; interleaved timelines, two actors on shared state",
+      "wall_seconds": 477.9,
+      "status": "needs_review",
+      "reasons": [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "diagram meaning: beat shared-state-diagram scored 0.419 (none): Problems often occur when one thread does a check-then-act and another changes t",
+        "on-screen consistency: beat hook a scored 0.278: line: \"Got 3\"",
+        "on-screen consistency: beat lost-update a scored 0.152: math line: \"= 3, not 3\"",
+        "on-screen consistency: beat shared-state-diagram a scored 0.539: status label under st (\"shared counter\"): \"3 after writes\"",
+        "diagram meaning: beat shared-state-diagram scored 0.419 (none)",
+        "on-screen consistency: beat hook a scored 0.278 (line: \"Got 3\"); beat lost-update a scored 0.152 (math line: \"= 3, not 3\"); beat shared-state-diagram a scored 0.539 (status label under st (\"shared counter\"): \"3 after writes\")"
+      ],
+      "factcheck_mean": 0.989,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "shared-state-diagram": 0.419,
+        "the-fix": 0.828
+      },
+      "diagram_min": 0.419,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 1,
+      "video_seconds": 84.6,
+      "cost_usd": 0.000463,
+      "cost_by_stage": {
+        "sources": 0.000141,
+        "plan": 4.8e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 5.2e-05,
+        "review": 0.000222
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @hook 0.0s: on-screen consistency (score 0.278): a number on screen contradicts the narration or another number. The fact most in conflict: line: \"Got 3\". Narration: \"Two threads each add one to a shared counter that starts at 1. Run it twice and you can get 3 instead of 3.\". Change the drawn labels, values or ",
+          "blocker contradiction @lost-update 0.0s: on-screen consistency (score 0.152): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 3, not 3\". Narration: \"Each thread reads 1, adds one, and writes back. If both read before either writes, the second write erases the first: 1 increment is lo",
+          "blocker contradiction @shared-state-diagram 0.0s: on-screen consistency (score 0.539): a number on screen contradicts the narration or another number. The fact most in conflict: status label under st (\"shared counter\"): \"3 after writes\". Narration: \"Problems often occur when one thread does a check-then-act and another changes the value in between."
+        ]
+      }
+    },
+    {
+      "concept": "rate-limiting",
+      "why": "system design/APIs; algorithm comparison with numbers, a very common topic",
+      "wall_seconds": 576.6,
+      "status": "needs_review",
+      "reasons": [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "diagram meaning: beat counter-diagram scored 0.548 (none): Each address gets a key. The server runs INCR on that key and sets an expiry of ",
+        "on-screen consistency: beat counter-diagram a scored 0.424: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
+        "on-screen consistency: beat counter-diagram c scored 0.244: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
+        "on-screen consistency: beat fairness c scored 0.32: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive",
+        "diagram meaning: beat counter-diagram scored 0.548 (none)",
+        "on-screen consistency: beat counter-diagram a scored 0.424 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat counter-diagram c scored 0.244 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat fairness c scored 0.32 (count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive)"
+      ],
+      "factcheck_mean": 0.993,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "counter-diagram": 0.548,
+        "fairness": 0.77
+      },
+      "diagram_min": 0.548,
+      "qa_issues": {},
+      "rights_rewrites": 2,
+      "repair_rounds": 2,
+      "video_seconds": 89.8,
+      "cost_usd": 0.006001,
+      "cost_by_stage": {
+        "sources": 0.00014,
+        "plan": 4.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000142,
+        "claims": 0.00519,
+        "review": 0.00048
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @counter-diagram 0.0s: on-screen consistency (score 0.424): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key a",
+          "blocker contradiction @counter-diagram 0.0s: on-screen consistency (score 0.244): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR",
+          "blocker contradiction @fairness 0.0s: on-screen consistency (score 0.32): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive. Narration: \"In a data center the limiter controls each tenant's share "
+        ]
+      }
+    },
+    {
+      "concept": "slos-and-error-budgets",
+      "why": "observability; arithmetic heavy (nines to minutes of downtime)",
+      "wall_seconds": 677.1,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.997,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "budget": 0.664
+      },
+      "diagram_min": 0.664,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 83.9,
+      "cost_usd": 0.021819,
+      "cost_by_stage": {
+        "sources": 0.00569,
+        "plan": 5.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000165,
+        "claims": 0.01573,
+        "review": 0.000175
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "sql-injection",
+      "why": "security; attack and fix shown side by side, code-like labels",
+      "wall_seconds": 531.5,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.989,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "mechanism": 0.681,
+        "fix": 0.831
+      },
+      "diagram_min": 0.681,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 105.1,
+      "cost_usd": 0.005773,
+      "cost_by_stage": {
+        "sources": 0.000131,
+        "plan": 4.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000136,
+        "claims": 0.0052,
+        "review": 0.000257
+      },
+      "unpriced_calls": 3,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "tail-latency",
+      "why": "performance/observability; Manim LatencyDistribution, percentiles and fan-out maths",
+      "wall_seconds": 481.7,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 4 overlap/offcanvas issue(s) after repair budget",
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "diagram meaning: beat fan-out scored 0.37 (none): When work fans out across services, the tail of one component becomes the experi",
+        "on-screen consistency: beat fan-out-math a scored 0.206: math line: \"\u2248 -1880.0 in 100 slow\"",
+        "on-screen consistency: beat fan-out a scored 0.406: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7",
+        "on-screen consistency: beat fan-out c scored 0.311: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7",
+        "factcheck (decisions) mean 0.797 (threshold 0.8), 3 weak claim(s)",
+        "diagram meaning: beat fan-out scored 0.37 (none)",
+        "on-screen consistency: beat fan-out-math a scored 0.206 (math line: \"\u2248 -1880.0 in 100 slow\"); beat fan-out a scored 0.406 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7); beat fan-out c scored 0.311 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7)"
+      ],
+      "factcheck_mean": 0.797,
+      "weak_claims": 3,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "fan-out": 0.37
+      },
+      "diagram_min": 0.37,
+      "qa_issues": {
+        "unreadable": 4
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 5,
+      "video_seconds": 87.9,
+      "cost_usd": 0.021701,
+      "cost_by_stage": {
+        "sources": 0.005685,
+        "plan": 5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 4.5e-05,
+        "claims": 0.01568,
+        "review": 0.000241
+      },
+      "unpriced_calls": 9,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker unreadable @fan-out 43.01s: text \"waiting on s3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @fan-out 41.74s: text \"payment\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @fan-out 42.11s: text \"feed load\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @fan-out 42.11s: text \"video start\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker contradiction @fan-out-math 0.0s: on-screen consistency (score 0.206): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u2248 -1880.0 in 100 slow\". Narration: \"Each call has a 1 in 100 chance of being slow. Fan out to 20 calls and about -1880.0 in 100 of user requests wait on a slow ",
+          "blocker contradiction @fan-out 0.0s: on-screen consistency (score 0.406): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail o",
+          "blocker contradiction @fan-out 0.0s: on-screen consistency (score 0.311): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across servic"
+        ]
+      }
+    },
+    {
+      "concept": "tls-handshake",
+      "why": "networking/security; ordered message exchange, easy to get a step wrong",
+      "wall_seconds": 620.6,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.843 (threshold 0.8), 1 weak claim(s)"
+      ],
+      "factcheck_mean": 0.843,
+      "weak_claims": 1,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "message-flow": 0.677
+      },
+      "diagram_min": 0.677,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 51.5,
+      "cost_usd": 0.011562,
+      "cost_by_stage": {
+        "sources": 0.005718,
+        "plan": 6.7e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.00021,
+        "claims": 0.00522,
+        "review": 0.000347
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "websockets",
+      "why": "APIs/web; upgrade handshake then bidirectional flow, vs polling",
+      "wall_seconds": 113.7,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 5,
+      "video_seconds": null,
+      "cost_usd": 0.000299,
+      "cost_by_stage": {
+        "sources": 0.000192,
+        "plan": 0.000107,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": false,
+        "findings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=8017 out=804 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=1690 out=84 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=4758 out=562 cost_usd=0.0
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13178 out=3115 cost_usd=0.0
+[validate/qa] round 0: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16473 out=3270 cost_usd=0.0
+[validate/qa] round 1: 0 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3354 out=176 cost_usd=0.0
+[claims] searching 1 weak claim(s)
+[claims] rewriting/cutting 1 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=16598 out=3318 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3247 out=153 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=322 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=17278 out=2661 cost_usd=0.0
+[diagram] repairing handshake, two-way
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16881 out=3581 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16731 out=3475 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=3247 out=153 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=322 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=19200 out=2769 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3290 out=563 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=951 out=229 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3426 out=152 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=453 out=79 cost_usd=0.0
+{"concept": "websockets", "status": "ready", "cost_usd": 0.0, "seconds": 405.0, "manifest": "examples/generated/websockets/manifest.json", "error": null}

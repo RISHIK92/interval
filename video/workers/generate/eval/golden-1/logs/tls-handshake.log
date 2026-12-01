@@ -1,0 +1,16 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=8585 out=40 cost_usd=0.0001717
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1786 out=2 cost_usd=3.572e-05
+ai: call stage=sources-search model=perplexity/sonar in=105 out=343 cost_usd=0.00545
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=359 out=3 cost_usd=7.18e-06
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3344 out=8 cost_usd=6.688e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13737 out=3081 cost_usd=0.0
+[validate/qa] round 0: 7 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17181 out=3070 cost_usd=0.0
+[validate/qa] round 1: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16970 out=2998 cost_usd=0.0
+[validate/qa] round 2: 10 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17268 out=3203 cost_usd=0.0
+[validate/qa] round 3: 15 issues
+{"concept": "tls-handshake", "status": "failed", "cost_usd": 0.005732, "seconds": 78.2, "manifest": "examples/generated/tls-handshake/manifest.json", "error": "spec still invalid after repair budget"}

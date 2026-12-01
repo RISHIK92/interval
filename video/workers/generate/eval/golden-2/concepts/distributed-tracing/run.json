@@ -1,0 +1,733 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 5,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 5,
+        "raw_passages": 11,
+        "candidates": 11,
+        "kept": 0,
+        "dropped": 11
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 19,
+        "candidates": 17,
+        "kept": 0,
+        "dropped": 17
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 5,
+        "dropped": 35,
+        "cost_usd": 0.00011534
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.01e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "trace context",
+      "trace propagation",
+      "trace ID",
+      "traceparent",
+      "Jaeger",
+      "Zipkin"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Tracing_%28software%29",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dynatrace",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JobRunr",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Jerry_Zipkin",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Distributed_Denial_of_Service",
+        "passages": 7
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Drawing_graphics",
+        "passages": 12
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.124,
+      "missing": "tradeoff",
+      "cost_usd": 1.128e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00544,
+      "citations": [
+        "https://clickhouse.com/resources/engineering/what-is-distributed-tracing",
+        "https://docs.newrelic.com/docs/distributed-tracing/concepts/introduction-distributed-tracing/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
+        "https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing",
+        "https://arxiv.org/html/2406.06975v1",
+        "https://docs.sentry.io/concepts/key-terms/tracing/distributed-tracing/",
+        "https://docs.cloud.google.com/trace/docs/overview",
+        "https://opentelemetry.io/docs/concepts/sampling/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/data-insider/what-is-distributed-tracing.html",
+        "https://dl.acm.org/doi/full/10.1145/3643748",
+        "https://docs.nestjs.com/observability/distributed-tracing",
+        "https://www.w3.org/TR/trace-context/",
+        "https://docs.cloud.google.com/trace/docs",
+        "https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/distributed-tracing-app"
+      ],
+      "urls_cited_not_returned": [
+        "https://docs.newrelic.com/docs/distributed-tracing/concepts/introduction-distributed-tracing/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html",
+        "https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing",
+        "https://arxiv.org/html/2406.06975v1",
+        "https://docs.sentry.io/concepts/key-terms/tracing/distributed-tracing/",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/blog/learn/distributed-tracing-best-practices.html",
+        "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html?301=/en_us/data-insider/what-is-distributed-tracing.html",
+        "https://dl.acm.org/doi/full/10.1145/3643748"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+        "license": "CC BY 4.0 (OpenTelemetry docs)",
+        "passages": 5
+      },
+      {
+        "layer": "search",
+        "url": "https://www.w3.org/TR/trace-context/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.cloud.google.com/trace/docs/overview",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://clickhouse.com/resources/engineering/what-is-distributed-tracing",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://opentelemetry.io/docs/concepts/sampling/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 9,
+    "dropped_passages": 35,
+    "cost_usd": 0.005577,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "OpenTelemetry"
+        ],
+        "probabilities": {
+          "OpenTelemetry": 0.933
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.996,
+      "gaming": 0.851,
+      "fintech": 0.995,
+      "social": 0.994,
+      "media": 0.958
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [
+      {
+        "slug": "observability",
+        "name": "Observability",
+        "p": 0.304
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.008,
+      "BackoffJitter": 0.028,
+      "HashRing": 0.007,
+      "LatencyDistribution": 0.119,
+      "QueueingCurve": 0.007,
+      "QuorumOverlap": 0.004,
+      "none": 0.828
+    },
+    "questions": 11,
+    "cost_usd": 3.346e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-diagram",
+      "changes": [
+        {
+          "beat": "the-problem",
+          "strategy": "line-through-text",
+          "shape": "n3",
+          "reason": "an arrow ran through text near n3; moved n3 from col 10, row 6 to col 10, row 7"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "the-problem",
+          "kind": "arrow-clutter",
+          "message": "10 arrows and 0 crossings on screen at once (at most 8 arrows, about 6 crossings); draw the repeated shapes as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member (shapes already ordered to minimise crossings; the layout cannot be solved by moving shapes)"
+        }
+      ]
+    }
+  ],
+  "repair_rounds": 4,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 666,
+    "issues": []
+  },
+  "video_seconds": 90.1,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 16,
+    "mean_score": 0.996,
+    "min_score": 0.978,
+    "overall_accuracy": 0.939,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "a slow checkout on your app.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "A trace shows the whole path.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "what-is-a-trace#0",
+        "beat": "what-is-a-trace",
+        "claim": "A trace is the big picture of what happens to a request across every hop, like a collection of structured logs from different processes that share context.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "the-problem#0",
+        "beat": "the-problem",
+        "claim": "Spans come from different processes, services, VMs and data centers.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "the-problem#1",
+        "beat": "the-problem",
+        "claim": "Without something shared, they cannot be correlated back into one trace.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "context-propagation#0",
+        "beat": "context-propagation",
+        "claim": "Context propagation is the core concept.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "context-propagation#1",
+        "beat": "context-propagation",
+        "claim": "Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "predict-missing-header#0",
+        "beat": "predict-missing-header",
+        "claim": "One service forwards the request but forgets to copy the trace context header.",
+        "worked_example": false,
+        "score": 0.978
+      },
+      {
+        "id": "failure#0",
+        "beat": "failure",
+        "claim": "So every hop must propagate the context.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "failure#1",
+        "beat": "failure",
+        "claim": "Miss one and the spans after it cannot be joined, and the trace is no longer end to end.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "failure#2",
+        "beat": "failure",
+        "claim": "Blindly continuing traces adds overhead and risks.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "sampling-tradeoff#0",
+        "beat": "sampling-tradeoff",
+        "claim": "Sampling is the main way to control that cost.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "sampling-tradeoff#1",
+        "beat": "sampling-tradeoff",
+        "claim": "But it also means missing some traces, and losing full visibility into rare or short-lived failures.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: a trace is one path, spans are its structured logs.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Context propagation joins them, so every hop must pass the header.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And sampling trades cost for coverage.",
+        "worked_example": false,
+        "score": 0.995
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://sentry.io/cookbook/track-checkout-performance-react-native/",
+      "https://istio.io/latest/docs/reference/config/telemetry/"
+    ],
+    "log": [
+      {
+        "claim": "a slow checkout on your app.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://sentry.io/cookbook/track-checkout-performance-react-native/",
+        "beat": "hook"
+      },
+      {
+        "claim": "One service forwards the request but forgets to copy the trace context header.",
+        "cost_usd": 0.00523,
+        "supported": true,
+        "url": "https://istio.io/latest/docs/reference/config/telemetry/",
+        "beat": "predict-missing-header"
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00029638,
+    "predict": {
+      "beat": "predict-missing-header",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.165,
+      "what-is-a-trace": 0.793,
+      "the-problem": 0.742,
+      "the-math": 0.028,
+      "context-propagation": 0.645,
+      "predict-missing-header": 0.119,
+      "failure": 0.532,
+      "sampling-tradeoff": 0.989,
+      "recap": 0.016
+    },
+    "verbatim": {},
+    "diagrams": {
+      "the-problem": {
+        "score": 0.585,
+        "problem": "none",
+        "problem_p": 0.614,
+        "claim": "Spans come from different processes, services, VMs and data centers. Without something shared, they cannot be correlated back into one trace."
+      },
+      "context-propagation": {
+        "score": 0.463,
+        "problem": "none",
+        "problem_p": 0.415,
+        "claim": "Context propagation is the core concept. Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace."
+      },
+      "failure": {
+        "score": 0.16,
+        "problem": "failure",
+        "problem_p": 0.577,
+        "claim": "So every hop must propagate the context. Miss one and the spans after it cannot be joined, and the trace is no longer end to end. Blindly continuing traces adds overhead and risks."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "what-is-a-trace": {
+        "issues": [],
+        "a": 0.999
+      },
+      "the-problem": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.998,
+        "c": 0.997
+      },
+      "the-math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "context-propagation": {
+        "issues": [
+          {
+            "path": "beats/context-propagation/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.045,
+            "fact": "count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive",
+            "message": "on-screen consistency (score 0.045): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the core concept. Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/context-propagation/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.074,
+            "fact": "count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive",
+            "message": "on-screen consistency (score 0.074): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive. Narration: \"Context propagation is the core concept. Each hop adds trace context headers, usually over HTTP, so its span is serialized and correlated with the others into one trace.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.045,
+        "b": 0.931,
+        "c": 0.074,
+        "fact": "count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, svc5, svc6, c, col); 8 alive"
+      },
+      "failure": {
+        "issues": [],
+        "a": 0.993,
+        "b": 0.999,
+        "c": 0.996
+      },
+      "sampling-tradeoff": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "predict-missing-header",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.749
+      },
+      {
+        "beat": "failure",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.798
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.84
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat the-problem scored 0.585 (none); beat context-propagation scored 0.463 (none); beat failure scored 0.16 (failure)",
+      "on-screen consistency: beat context-propagation a scored 0.045 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s); beat context-propagation c scored 0.074 (count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s)"
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1305,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "5293b7b19dc6a942d5709ea4668fd606a7a75d68547c416d1d0e6ae7825b4a97",
+        "chars": 130,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "what-is-a-trace",
+        "key": "caac7d29495804f2c88bc9ca9bc27ad7ffdad9f067652ab3ace3726559e7b09e",
+        "chars": 155,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-problem",
+        "key": "e5ec0722a67d00887c7702e3cd2a5f686a3d511d2db134f2252b5f47a748c75e",
+        "chars": 141,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "95597ecd54b952c6ed5ba653b4407d84fcde6a34dc03f3867471396f04470e23",
+        "chars": 114,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "context-propagation",
+        "key": "73f131b2f52d993530f62e16bfcca1ab74a77fe335ac38ec7708a3403fd0865d",
+        "chars": 169,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-missing-header",
+        "key": "38862227829e519995986ef96415316fd06d715815a8e979deca52a7902400e4",
+        "chars": 105,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "failure",
+        "key": "854a263e25950f95cc1c5d3def870fcf2a41568a7c7741dffa9096863a0dec2d",
+        "chars": 180,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "sampling-tradeoff",
+        "key": "7e63e0ef8a2694b8585258e7e9545813eda065f38ddd5f2894d019a81e39eff6",
+        "chars": 147,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "cdda7e295bc50c9e79949fc5aa4da4a01b1478f5410588d15c4e25bfcb55128c",
+        "chars": 164,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/distributed-tracing/distributed-tracing.mp4",
+    "video_seconds": 90.1,
+    "wall_seconds": 218.8,
+    "cpu_seconds": 118.4,
+    "cpu_per_video_minute": 78.8,
+    "bytes": 2897500
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat the-problem scored 0.585 (none): Spans come from different processes, services, VMs and data centers. Without som",
+    "diagram meaning: beat context-propagation scored 0.463 (none): Context propagation is the core concept. Each hop adds trace context headers, us",
+    "diagram meaning: beat failure scored 0.16 (failure): So every hop must propagate the context. Miss one and the spans after it cannot ",
+    "on-screen consistency: beat context-propagation a scored 0.045: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s",
+    "on-screen consistency: beat context-propagation c scored 0.074: count: group \"services \u00d76\" (svc-pool) has 8 member shapes drawn (svc1, svc2, svc3, svc4, s"
+  ]
+}

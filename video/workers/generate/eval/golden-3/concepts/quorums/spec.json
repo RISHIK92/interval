@@ -1,0 +1,436 @@
+{
+  "version": 2,
+  "concept": "quorums",
+  "title": "Quorums",
+  "family": "distributed-systems",
+  "slots": [
+    {
+      "id": "store",
+      "kind": "tech",
+      "default": "Cassandra",
+      "options": [
+        "cassandra",
+        "dynamodb",
+        "etcd",
+        "cockroachdb",
+        "riak",
+        "consul"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "n": 5,
+    "w": 3,
+    "r": 3,
+    "reads": 3,
+    "writes": 3
+  },
+  "derived": {
+    "sum": "r+w",
+    "overlap": "r+w-n",
+    "allR": "n",
+    "allW": "n",
+    "allSum": "2*n"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Five replicas",
+      "vars": {},
+      "words": {
+        "thing": "record"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Order records",
+      "vars": {
+        "n": 5,
+        "w": 3,
+        "r": 3,
+        "reads": 2,
+        "writes": 4
+      },
+      "words": {
+        "thing": "order"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Player profiles",
+      "vars": {
+        "n": 3,
+        "w": 2,
+        "r": 2,
+        "reads": 5,
+        "writes": 2
+      },
+      "words": {
+        "thing": "profile"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Ledger entries",
+      "vars": {
+        "n": 7,
+        "w": 4,
+        "r": 4,
+        "reads": 4,
+        "writes": 1
+      },
+      "words": {
+        "thing": "ledger entry"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Majority vote"
+      },
+      "narration": "A quorum is the minimum number of votes a distributed operation must get before it may run. In {project} the {w:thing} is copied to {=n|int} nodes, and a majority decides.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "A quorum is",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "a minimum number of votes",
+            "at": 4,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "to perform an operation",
+            "at": 9,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a quorum is the minimum votes an operation needs."
+    },
+    {
+      "id": "without-quorum",
+      "priority": 1,
+      "teaches": "replication",
+      "recap": "Replication keeps a copy of the same data on several nodes, so the copies can differ briefly when not every node is reached.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Separate groups"
+      },
+      "narration": "Under a partition, nodes stop talking to each other. A write may reach one group, a later read may hit a separate group, and that read misses the new value.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Write group",
+            "body": "Some nodes receive the new {w:thing}.",
+            "color": "data",
+            "at": 2
+          },
+          {
+            "title": "Read group",
+            "body": "A separate group is asked instead.",
+            "color": "control",
+            "at": 9
+          },
+          {
+            "title": "Result",
+            "body": "The read misses the new value.",
+            "color": "family",
+            "at": 15
+          }
+        ],
+        "footer": [
+          {
+            "text": "no shared node means no shared news",
+            "at": 22,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Without a shared node, a read group can miss a write group's new value."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "R + W > N"
+      },
+      "narration": "There are {=n|int} nodes. A write contacts at least {=w|int}, a read at least {=r|int}. That is {=sum|int} stickers over {=n|int} nodes, so at least {=overlap|int} node carries both.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "N = {=n|int} replicas",
+            "at": 2,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "W + R = {=w|int} + {=r|int} = {=sum|int}",
+            "at": 7,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "{=sum|int} \u2212 {=n|int} = {=overlap|int} shared",
+            "at": 13,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "R + W > N",
+            "at": 19,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "at least one node sees both",
+          "at": 22,
+          "color": "family"
+        }
+      },
+      "describe": "Counting write and read stickers shows at least one node is in both sets."
+    },
+    {
+      "id": "overlap",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the overlap",
+        "title": "One node in both"
+      },
+      "narration": "Place a write sticker on each of the {=w|int} nodes written, a read sticker on each of the {=r|int} read. With {=sum|int} stickers and {=n|int} nodes, one node has both and returns the latest write.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "QuorumOverlap",
+        "params": {
+          "n": "{=n}",
+          "r": "{=r}",
+          "w": "{=w}"
+        }
+      },
+      "describe": "The read set and write set overlap on at least one replica, which returns the latest write."
+    },
+    {
+      "id": "predict-shared",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Pause and predict. The write reaches {=w|int} nodes, the read asks {=r|int}. Will the read see the newest value?",
+      "visual": {
+        "kind": "predict",
+        "question": "Write to {=w|int} of {=n|int} nodes, read from {=r|int}. Does the read see the newest value?",
+        "options": [
+          "No, the groups can stay separate",
+          "Yes, one node is in both sets",
+          "Only if the read asks all {=n|int} nodes"
+        ],
+        "answer": 1,
+        "explain": "There are {=sum|int} stickers over {=n|int} nodes, so at least {=overlap|int} node carries both and can return the latest write.",
+        "concept": "quorum overlap"
+      },
+      "describe": "Predict whether a read of R nodes overlaps the write of W nodes."
+    },
+    {
+      "id": "tuning",
+      "priority": 1,
+      "header": {
+        "tag": "06 \u00b7 tuning",
+        "title": "Choosing R and W"
+      },
+      "narration": "The maximum for either is N, so read and write from all nodes gives {=allSum|int} stickers at consistency level ALL. Nothing fancy happens: no savings, full cost.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "R = N = {=allR|int}",
+            "at": 2,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "W = N = {=allW|int}",
+            "at": 6,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "R + W = {=allSum|int} stickers",
+            "at": 11,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "level ALL: all nodes, both ways",
+            "at": 17,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "the most you can do is every node",
+          "at": 20,
+          "color": "family"
+        }
+      },
+      "describe": "The extreme is reading and writing every node at consistency level ALL.",
+      "levels": [
+        "deep"
+      ]
+    },
+    {
+      "id": "cap",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 the catch",
+        "title": "No free progress"
+      },
+      "narration": "A quorum protocol cannot guarantee progress. When a partition occurs it activates, but it can fall into a loop with no progress, or exit early and sacrifice consistency or availability.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "No progress",
+            "body": "The protocol can loop and stay undecided.",
+            "color": "family",
+            "at": 4
+          },
+          {
+            "title": "Or exit early",
+            "body": "Ending the loop sacrifices consistency or availability.",
+            "color": "data",
+            "at": 12
+          }
+        ]
+      },
+      "describe": "Quorum protocols trade progress for safety under a partition."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Quorums"
+      },
+      "narration": "Recap: a quorum is the minimum votes to act. Write to W and read from R, and R plus W over N shares a node. No protocol guarantees progress.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "A quorum is the minimum votes to act",
+            "at": 2
+          },
+          {
+            "text": "R + W > N shares at least one node",
+            "at": 8
+          },
+          {
+            "text": "No progress is guaranteed",
+            "at": 17
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Quorum",
+      "url": "https://en.wikipedia.org/wiki/Quorum"
+    },
+    {
+      "title": "Wikipedia: Quorum (distributed computing)",
+      "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29"
+    },
+    {
+      "title": "Stack Exchange: What are the implications of R + W > N for Cassandra clusters?",
+      "url": "https://stackoverflow.com/a/7823201"
+    },
+    {
+      "title": "Stack Exchange: Does quorum protocols circumvent fundamental limitations posed by the CAP theorem?",
+      "url": "https://softwareengineering.stackexchange.com/a/455824"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "In a 5-node replicated store, what is a quorum?",
+      "options": [
+        "The fastest node's reply",
+        "The node holding the master copy",
+        "The total number of nodes",
+        "The minimum votes to act"
+      ],
+      "correct": 3,
+      "explain": "A quorum is the minimum number of votes a distributed operation must collect before it may proceed.",
+      "beat": "hook",
+      "citation": "A quorum is the minimum number of votes a distributed operation must get before it may run."
+    },
+    {
+      "stem": "A write reaches 3 of 5 nodes, and a later read queries 3 nodes. Why can it see the new value?",
+      "options": [
+        "The read skips stale nodes",
+        "Read and write sets must overlap",
+        "The primary node forwards the write",
+        "Writes replicate to all nodes first"
+      ],
+      "correct": 1,
+      "explain": "W+R=6 exceeds N=5, so at least one node holds both the write and the read and returns the latest value.",
+      "beat": "the-math",
+      "citation": "There are R+W stickers but only N nodes, so at least one node must have both stickers."
+    },
+    {
+      "stem": "A 9-node system writes to 5 nodes and reads from 4. Does the read overlap the write?",
+      "options": [
+        "No, since 4 is less than 5",
+        "Only during a network partition",
+        "Only if all 9 nodes respond",
+        "Yes, since 5+4 exceeds 9"
+      ],
+      "correct": 3,
+      "explain": "With 5+4=9 stickers on 9 nodes there is at least one shared node, guaranteeing a read sees the latest write.",
+      "beat": "overlap",
+      "citation": "There are R+W stickers but only N nodes, so at least one node must have both stickers."
+    },
+    {
+      "stem": "Why can't a quorum protocol guarantee progress when a network partition occurs?",
+      "options": [
+        "It replicates to every node first",
+        "It disables majority voting entirely",
+        "It always elects a new leader",
+        "It may loop without making progress"
+      ],
+      "correct": 3,
+      "explain": "When a partition occurs, the quorum protocol activates but can get stuck in a loop with no progress, or exit early and give up consistency or availability.",
+      "beat": "cap",
+      "citation": "ie when a partition occurs the QP activates to try to decide what to do, but can fall into a loop with no progress being made"
+    }
+  ]
+}

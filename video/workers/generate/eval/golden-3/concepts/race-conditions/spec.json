@@ -1,0 +1,670 @@
+{
+  "version": 2,
+  "concept": "race-conditions",
+  "title": "Race conditions",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "lock",
+      "kind": "tech",
+      "default": "a lock",
+      "options": [
+        "pthread mutex",
+        "Java synchronized",
+        "Go sync.Mutex",
+        "Python threading.Lock",
+        "Rust Mutex",
+        "Postgres row lock"
+      ]
+    }
+  ],
+  "vars": {
+    "balance": 100,
+    "debit": 80,
+    "readers": 2,
+    "lost": 80,
+    "success": 1,
+    "extra": 1
+  },
+  "derived": {
+    "afterGood": "balance-debit",
+    "afterBoth": "balance-debit*2",
+    "wrong": "max(0,balance-debit)-max(0,balance-debit*2)",
+    "finalBad": "balance-debit",
+    "lostTotal": "wrong",
+    "threads": "readers+1"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Two threads, one balance",
+      "vars": {},
+      "words": {
+        "item": "wallet"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Two shoppers, last item",
+      "vars": {
+        "balance": 100,
+        "debit": 80,
+        "readers": 2
+      },
+      "words": {
+        "item": "last item"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Two players, one gem",
+      "vars": {
+        "balance": 50,
+        "debit": 47,
+        "readers": 2
+      },
+      "words": {
+        "item": "shared gem"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Two payments, one balance",
+      "vars": {
+        "balance": 1000,
+        "debit": 700,
+        "readers": 2
+      },
+      "words": {
+        "item": "account balance"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Two likes at once",
+      "vars": {
+        "balance": 10,
+        "debit": 9,
+        "readers": 2
+      },
+      "words": {
+        "item": "like counter"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Same code, two outcomes"
+      },
+      "narration": "{project} runs the same code twice, yet one run is fine and the other is not. The result depended on timing, not on logic.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Same code.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Run 1: {=afterGood|int} left",
+            "at": 3,
+            "size": "l",
+            "color": "go"
+          },
+          {
+            "text": "Run 2: {=afterBoth|int} left",
+            "at": 7,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "Timing decides.",
+            "at": 11,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: identical code, run 1 ends at afterGood and run 2 at afterBoth, because timing decided."
+    },
+    {
+      "id": "problem",
+      "priority": 1,
+      "teaches": "concurrency-vs-parallelism",
+      "recap": "Concurrency is when several tasks make progress in overlapping time, and parallelism is when they literally run at the same instant.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Shared state"
+      },
+      "narration": "A race condition is when a system's behaviour depends on the sequence or timing of uncontrollable events. Threads that depend on some shared state are the classic case, and the operations on that state must be mutually exclusive.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Shared state",
+            "body": "Threads read and write the same balance.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Uncontrollable order",
+            "body": "Scheduling can swap threads at any time.",
+            "color": "control",
+            "at": 18
+          },
+          {
+            "title": "Inconsistent result",
+            "body": "The outcome depends on who went first.",
+            "color": "family",
+            "at": 32
+          }
+        ]
+      },
+      "describe": "Three ingredients: shared state, an uncontrollable order, an inconsistent result.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Both pass the check"
+      },
+      "narration": "Say the balance is {=balance|int} and each thread withdraws {=debit|int}. Each one checks first and sees {=afterGood|int} left. Both then act, so it ends at {=afterBoth|int}.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "balance = {=balance|int}",
+            "at": 2,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "thread A checks: {=afterGood|int} left",
+            "at": 8,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "thread B checks: {=afterGood|int} left",
+            "at": 13,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "both act: {=afterBoth|int}",
+            "at": 21,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "each withdrew {=debit|int} from the same {=balance|int}",
+            "at": 24,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "check-then-act",
+          "at": 25,
+          "color": "family"
+        }
+      },
+      "describe": "Two threads both pass the check at afterGood, then both act, so the balance ends at afterBoth."
+    },
+    {
+      "id": "toctou",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "Check, then act"
+      },
+      "narration": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading. The same gap is TOCTOU, a race between checking a state and using the result.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One thread checks, another writes in between",
+          "shapes": [
+            {
+              "id": "ta",
+              "kind": "service",
+              "label": "thread A",
+              "at": {
+                "col": 2,
+                "row": 0
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tb",
+              "kind": "service",
+              "label": "thread B",
+              "at": {
+                "col": 16,
+                "row": 0
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "database",
+              "label": "balance",
+              "at": {
+                "col": 9,
+                "row": 7
+              },
+              "size": {
+                "cols": 6,
+                "rows": 3
+              }
+            },
+            {
+              "id": "gap",
+              "kind": "note",
+              "label": "the gap",
+              "at": {
+                "col": 9,
+                "row": 13
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "ta",
+              "to": "s"
+            },
+            {
+              "from": "tb",
+              "to": "s"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "ta",
+              "tb",
+              "s",
+              "gap",
+              "ta->s",
+              "tb->s"
+            ],
+            "describe": "Thread A and thread B both sit above the shared balance."
+          },
+          {
+            "at": 6,
+            "flows": [
+              {
+                "id": "chka",
+                "path": [
+                  "ta",
+                  "s"
+                ],
+                "from": [
+                  "ta"
+                ],
+                "rate": "1"
+              }
+            ],
+            "label": [
+              {
+                "id": "s",
+                "text": "reads {=afterGood|int}",
+                "color": "data"
+              }
+            ],
+            "describe": "Thread A checks the value and sees afterGood."
+          },
+          {
+            "at": 14,
+            "flows": [
+              {
+                "id": "wb",
+                "path": [
+                  "tb",
+                  "s"
+                ],
+                "from": [
+                  "tb"
+                ],
+                "rate": "1"
+              }
+            ],
+            "state": [
+              {
+                "id": "s",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "s",
+                "text": "now {=afterGood-debit|int}",
+                "color": "data"
+              }
+            ],
+            "describe": "In between, thread B changes the value."
+          },
+          {
+            "at": 22,
+            "flows": [
+              {
+                "id": "acta",
+                "path": [
+                  "ta",
+                  "s"
+                ],
+                "from": [
+                  "ta"
+                ],
+                "rate": "1"
+              }
+            ],
+            "label": [
+              {
+                "id": "s",
+                "text": "stale read, {=afterBoth|int}",
+                "color": "data"
+              },
+              {
+                "id": "gap",
+                "text": "TOCTOU gap",
+                "color": "family"
+              }
+            ],
+            "describe": "Thread A acts on the stale reading, so the balance ends at afterBoth: the check and the use race."
+          }
+        ]
+      },
+      "describe": "Thread A checks, thread B changes the balance in between, and thread A then acts on the stale value.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the fix, predict: if a {lock} guards the balance from the check to the write, what changes?",
+      "visual": {
+        "kind": "predict",
+        "question": "A {lock} covers the check and the write. What happens?",
+        "options": [
+          "Nothing: the threads still race",
+          "Only one thread is inside the guarded section at a time",
+          "The balance is still lost, just later"
+        ],
+        "answer": 1,
+        "explain": "Breaching mutual exclusion is what corrupts the shared state, so a lock makes the section exclusive.",
+        "concept": "mutual-exclusion"
+      },
+      "describe": "Predict what a lock changes about the race."
+    },
+    {
+      "id": "lock-fix",
+      "priority": 1,
+      "emphasisFor": [
+        "mutual-exclusion",
+        "locks"
+      ],
+      "extra": "A critical section must be mutually exclusive, so wrapping the whole check-then-act in one {lock} closes the gap.",
+      "header": {
+        "tag": "06 \u00b7 the fix",
+        "title": "Make it exclusive"
+      },
+      "narration": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a {lock} around the shared balance, from the check to the write, and only one thread is inside at a time.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A lock makes the critical section exclusive",
+          "shapes": [
+            {
+              "id": "ta",
+              "kind": "service",
+              "label": "thread A",
+              "at": {
+                "col": 2,
+                "row": 0
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tb",
+              "kind": "service",
+              "label": "thread B",
+              "at": {
+                "col": 16,
+                "row": 0
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "database",
+              "label": "balance",
+              "at": {
+                "col": 9,
+                "row": 7
+              },
+              "size": {
+                "cols": 6,
+                "rows": 3
+              }
+            },
+            {
+              "id": "lk",
+              "kind": "note",
+              "label": "{lock}",
+              "at": {
+                "col": 9,
+                "row": 13
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "ta",
+              "to": "s"
+            },
+            {
+              "from": "tb",
+              "to": "s"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "ta",
+              "tb",
+              "s",
+              "lk",
+              "ta->s",
+              "tb->s"
+            ],
+            "state": [
+              {
+                "id": "s",
+                "state": "ok"
+              }
+            ],
+            "describe": "The same threads and balance, now with a lock in place."
+          },
+          {
+            "at": 18,
+            "flows": [
+              {
+                "id": "one",
+                "path": [
+                  "ta",
+                  "s"
+                ],
+                "from": [
+                  "ta",
+                  "tb"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s"
+                ],
+                "rate": "1"
+              }
+            ],
+            "highlight": [
+              "lk"
+            ],
+            "label": [
+              {
+                "id": "s",
+                "text": "one inside",
+                "color": "control"
+              }
+            ],
+            "describe": "Threads take the lock in turn, so only one is inside the section at a time."
+          },
+          {
+            "at": 28,
+            "label": [
+              {
+                "id": "s",
+                "text": "balance {=afterGood|int}",
+                "color": "go"
+              }
+            ],
+            "describe": "Each check sees the latest value, so the balance ends correct at afterGood."
+          }
+        ]
+      },
+      "describe": "With a lock around the critical section, threads enter one at a time and the balance stays correct.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "heisenbug",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "The Heisenbug"
+      },
+      "narration": "The result is nondeterministic because it depends on how threads are timed. Add logging or a debugger and the bug may vanish: a Heisenbug.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Nondeterministic",
+            "body": "Outcome depends on relative thread timing.",
+            "color": "data",
+            "at": 8
+          },
+          {
+            "title": "Heisenbug",
+            "body": "Disappears with logging or a debugger.",
+            "color": "control",
+            "at": 22
+          }
+        ],
+        "footer": [
+          {
+            "text": "Avoid races by careful design",
+            "at": 32,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Race conditions are hard to reproduce and can hide from debuggers."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Race conditions"
+      },
+      "narration": "Recap: shared state plus uncontrollable timing gives inconsistent results. Check-then-act leaves a gap. A lock makes the critical section mutually exclusive.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Timing-dependent behaviour on shared state",
+            "at": 2
+          },
+          {
+            "text": "Check-then-act leaves a gap",
+            "at": 8
+          },
+          {
+            "text": "A lock makes the critical section exclusive",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways about race conditions."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Race condition",
+      "url": "https://en.wikipedia.org/wiki/Race_condition"
+    },
+    {
+      "title": "Wikipedia: Time-of-check to time-of-use",
+      "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use"
+    },
+    {
+      "title": "Stack Exchange: What is a race condition?",
+      "url": "https://stackoverflow.com/a/34550"
+    }
+  ]
+}

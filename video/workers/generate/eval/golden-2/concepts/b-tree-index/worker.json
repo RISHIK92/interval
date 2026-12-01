@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 351.8,
+ "log": {
+  "concept": "b-tree-index",
+  "status": "needs_review",
+  "cost_usd": 0.016795,
+  "seconds": 351.3,
+  "manifest": "examples/generated/b-tree-index/manifest.json",
+  "error": null
+ }
+}

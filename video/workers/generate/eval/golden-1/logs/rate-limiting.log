@@ -1,0 +1,14 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5768 out=38 cost_usd=0.00011536
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1230 out=2 cost_usd=2.46e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2463 out=15 cost_usd=4.926e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11824 out=2453 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14407 out=2459 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14399 out=2625 cost_usd=0.0
+[validate/qa] round 2: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15461 out=2682 cost_usd=0.0
+[validate/qa] round 3: 5 issues
+{"concept": "rate-limiting", "status": "failed", "cost_usd": 0.000189, "seconds": 66.3, "manifest": "examples/generated/rate-limiting/manifest.json", "error": "spec still invalid after repair budget"}

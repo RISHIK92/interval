@@ -1,0 +1,514 @@
+{
+  "version": 2,
+  "concept": "rate-limiting",
+  "title": "Rate limiting",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "lib",
+      "kind": "tech",
+      "default": "Rate-limiting libraries",
+      "options": [
+        "Rate-limiting libraries"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "limit": 10,
+    "window": 1,
+    "clients": 6,
+    "base_ms": 100,
+    "retries": 5,
+    "jitter": 0.5
+  },
+  "derived": {
+    "allowed": "limit*window",
+    "over": "clients-limit",
+    "factor": "limit/clients",
+    "perClient": "clients*limit",
+    "fullAt": "base_ms*(limit-1)"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Public API",
+      "vars": {},
+      "words": {
+        "caller": "client",
+        "burst": "traffic spike"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout API",
+      "vars": {
+        "limit": 20,
+        "clients": 8
+      },
+      "words": {
+        "caller": "store",
+        "burst": "flash sale"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Matchmaking API",
+      "vars": {
+        "limit": 50,
+        "clients": 5
+      },
+      "words": {
+        "caller": "gamer",
+        "burst": "launch night"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payments API",
+      "vars": {
+        "limit": 8,
+        "clients": 7
+      },
+      "words": {
+        "caller": "merchant",
+        "burst": "salary day"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed API",
+      "vars": {
+        "limit": 30,
+        "clients": 6
+      },
+      "words": {
+        "caller": "app",
+        "burst": "breaking news"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Streaming API",
+      "vars": {
+        "limit": 15,
+        "clients": 6
+      },
+      "words": {
+        "caller": "player",
+        "burst": "finale night"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Too many requests"
+      },
+      "narration": "A {w:burst} hits {project}, and every {w:caller} calls the public API. Counters get shared between them, and the numbers grow.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{w:burst}.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=clients|int} callers,",
+            "at": 4,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "one API.",
+            "at": 7,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: many clients call the same API at the same moment."
+    },
+    {
+      "id": "problem",
+      "priority": 1,
+      "teaches": "throughput",
+      "recap": "Throughput is how many operations a system completes per unit of time.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Overloading"
+      },
+      "narration": "Rate limiting controls how many operations can happen in a given time. Without it, the server overloads and performance degrades.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "operations per {=window|int} second",
+            "at": 2,
+            "size": "l"
+          },
+          {
+            "text": "too many = overload",
+            "at": 8,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "avoid overloading the system",
+          "at": 11,
+          "color": "data"
+        }
+      },
+      "describe": "What rate limiting controls and why overload hurts."
+    },
+    {
+      "id": "math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "A fixed budget"
+      },
+      "narration": "Set a budget: at most {=limit|int} requests per {=window|int} second per address. Keep a counter in a shared store and increment it on each call.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "limit = {=limit|int} per {=window|int}s",
+            "at": 3,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "budget = {=allowed|int} per window",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "counter key = ip + time",
+            "at": 15,
+            "size": "m",
+            "font": "mono"
+          }
+        ],
+        "callout": {
+          "text": "INCR then check the value",
+          "at": 17,
+          "color": "family"
+        }
+      },
+      "describe": "A fixed counter per address and window, checked on each call.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "counter",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "The counter"
+      },
+      "narration": "The {lib} use INCR on a per-address key. If the counter goes over {=limit|int}, the call is refused as too many requests per second.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "An in-memory counter guards the API",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "caller {i}",
+              "at": {
+                "col": 0,
+                "row": 2
+              },
+              "size": {
+                "cols": 12,
+                "rows": 11
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 8,
+                "dir": "column",
+                "pool": "callers x{n}"
+              }
+            },
+            {
+              "id": "store",
+              "kind": "cache",
+              "label": "counter",
+              "at": {
+                "col": 15,
+                "row": 3
+              },
+              "size": {
+                "cols": 6,
+                "rows": 4
+              }
+            },
+            {
+              "id": "api",
+              "kind": "service",
+              "label": "api",
+              "at": {
+                "col": 15,
+                "row": 12
+              }
+            },
+            {
+              "id": "no",
+              "kind": "note",
+              "label": "too many",
+              "at": {
+                "col": 20,
+                "row": 12
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c-pool",
+              "to": "store"
+            },
+            {
+              "from": "store",
+              "to": "api",
+              "label": "under"
+            },
+            {
+              "from": "store",
+              "to": "no",
+              "label": "over"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "store",
+              "no",
+              "c-pool->store",
+              "store->no"
+            ],
+            "describe": "Each caller's request reaches the shared counter."
+          },
+          {
+            "at": 4,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c-pool",
+                  "store"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "store"
+                ],
+                "rate": "10"
+              }
+            ],
+            "highlight": [
+              "store"
+            ],
+            "describe": "Dots increment the counter once per call."
+          },
+          {
+            "at": 12,
+            "meter": [
+              {
+                "id": "store",
+                "value": "limit/limit"
+              }
+            ],
+            "state": [
+              {
+                "id": "store",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "store",
+                "text": "{=limit|int} reached",
+                "color": "data"
+              }
+            ],
+            "describe": "The counter reaches the limit."
+          },
+          {
+            "at": 16,
+            "show": [
+              "api",
+              "store->api"
+            ],
+            "state": [
+              {
+                "id": "no",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "no"
+            ],
+            "describe": "Calls above the limit are refused with an error."
+          }
+        ]
+      },
+      "describe": "Callers increment a shared counter; over the limit the call is refused.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now think ahead. A {w:caller} is told it sends requests too frequently, yet it changes nothing. What does the rate limiter do?",
+      "visual": {
+        "kind": "predict",
+        "question": "A refused client keeps retrying at full speed. What happens?",
+        "options": [
+          "The counter drops and it gets through",
+          "The server keeps refusing; the load does not fall",
+          "The server replies faster than before"
+        ],
+        "answer": 1,
+        "explain": "A fixed limit only refuses. Without slowing down, the client keeps hitting the same wall.",
+        "concept": "backoff"
+      },
+      "describe": "Predict whether a constant retry rate relieves the overload."
+    },
+    {
+      "id": "backoff",
+      "priority": 1,
+      "header": {
+        "tag": "06 \u00b7 the fix",
+        "title": "Exponential backoff"
+      },
+      "narration": "With exponential backoff the client cuts its rate by a set factor each refusal, until it reaches an acceptable equilibrium. Rate limits arrive without prior notice.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BackoffJitter",
+        "params": {
+          "clients": "{=clients}",
+          "base_ms": "{=base_ms}",
+          "retries": "{=retries}",
+          "jitter": "{=jitter}"
+        }
+      },
+      "describe": "Clients retry with growing, jittered gaps instead of a constant rate."
+    },
+    {
+      "id": "tradeoff",
+      "priority": 2,
+      "levels": [
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 trade-off",
+        "title": "Precision costs"
+      },
+      "narration": "Data centers weigh two metrics: resource footprint and precision. Higher precision needs more resources dedicated to the limiters.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Footprint",
+            "body": "Memory and CPU the limiter uses.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Precision",
+            "body": "How exactly the rate is held.",
+            "color": "go",
+            "at": 8
+          }
+        ],
+        "footer": [
+          {
+            "text": "more precision, more resources",
+            "at": 15,
+            "size": "m",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Two limiter metrics and the trade-off between them."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Rate limiting"
+      },
+      "narration": "Recap: count operations per window per address. Refuse the calls over the budget. And let backoff bring clients back to equilibrium.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "A counter per address and window",
+            "at": 3
+          },
+          {
+            "text": "Over the budget means refused",
+            "at": 9
+          },
+          {
+            "text": "Backoff restores equilibrium",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Redis: Rate limiting with INCR",
+      "url": "https://redis.io/docs/latest/commands/incr/"
+    },
+    {
+      "title": "Wikipedia: Rate limiting",
+      "url": "https://en.wikipedia.org/wiki/Rate_limiting"
+    },
+    {
+      "title": "Wikipedia: Exponential backoff",
+      "url": "https://en.wikipedia.org/wiki/Exponential_backoff"
+    },
+    {
+      "title": "MDN: Rate limit",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit"
+    },
+    {
+      "title": "Stack Exchange: What's a good rate limiting algorithm?",
+      "url": "https://stackoverflow.com/a/668327"
+    }
+  ]
+}

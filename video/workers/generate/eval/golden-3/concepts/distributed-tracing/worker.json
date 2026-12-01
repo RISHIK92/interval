@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 327.4,
+ "log": {
+  "concept": "distributed-tracing",
+  "status": "ready",
+  "cost_usd": 0.005616,
+  "seconds": 326.8,
+  "manifest": "examples/generated/distributed-tracing/manifest.json",
+  "error": null
+ }
+}

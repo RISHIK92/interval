@@ -1,0 +1,27 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=6822 out=40 cost_usd=0.00013644
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1602 out=2 cost_usd=3.204e-05
+ai: call stage=sources-search model=perplexity/sonar in=101 out=354 cost_usd=0.00546
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=510 out=4 cost_usd=1.02e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2989 out=11 cost_usd=5.978e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12624 out=2524 cost_usd=0.0
+[validate/qa] round 0: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15349 out=2529 cost_usd=0.0
+[validate/qa] round 1: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15620 out=2527 cost_usd=0.0
+[validate/qa] round 2: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15564 out=2488 cost_usd=0.0
+[validate/qa] round 3: 14 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2846 out=8 cost_usd=5.692e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=165 out=1 cost_usd=3.3e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=9457 out=40 cost_usd=0.00018914
+[rights] paraphrasing consequence, reliability, recap
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15407 out=2553 cost_usd=0.0
+[diagram] repairing timeout-recap
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15298 out=2489 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16060 out=2528 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2846 out=8 cost_usd=5.692e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=165 out=1 cost_usd=3.3e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=9462 out=40 cost_usd=0.00018924
+{"concept": "circuit-breakers", "status": "needs_review", "cost_usd": 0.006196, "seconds": 240.1, "manifest": "examples/generated/circuit-breakers/manifest.json", "error": null}

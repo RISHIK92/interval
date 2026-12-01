@@ -1,0 +1,538 @@
+{
+  "concept": "jwt",
+  "title": "JSON Web Tokens",
+  "spec": "examples/generated/jwt/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "factcheck (decisions) mean 0.937 (threshold 0.8), 1 weak claim(s)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "JWT libraries"
+        ],
+        "probabilities": {
+          "JWT libraries": 0.907
+        }
+      }
+    ],
+    "tech_candidates": 8,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.969,
+      "gaming": 0.968,
+      "fintech": 0.966,
+      "social": 0.996,
+      "media": 0.975
+    },
+    "prerequisites": [
+      {
+        "slug": "authentication-vs-authorization",
+        "name": "Authentication and authorization",
+        "p": 0.925
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "authentication-vs-authorization",
+        "name": "Authentication and authorization",
+        "p": 0.925
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.002,
+      "BackoffJitter": 0.007,
+      "HashRing": 0.002,
+      "LatencyDistribution": 0.001,
+      "QueueingCurve": 0.001,
+      "QuorumOverlap": 0.001,
+      "none": 0.987
+    },
+    "questions": 15,
+    "cost_usd": 8.758e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 10,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 14,
+        "candidates": 12,
+        "kept": 7,
+        "dropped": 5
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 14,
+        "candidates": 10,
+        "kept": 5,
+        "dropped": 5
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 13,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00019402
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "JWT",
+      "JWTs",
+      "JSON Web Token",
+      "bearer token"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Token",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Signature",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Encryption",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9901.html",
+        "passages": 5
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9701.html",
+        "passages": 4
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9068.html",
+        "passages": 5
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/23089839",
+        "passages": 7
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/26834685",
+        "passages": 6
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.91,
+      "missing": "tradeoff",
+      "cost_usd": 3.942e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Token",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 3
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9901.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9068.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/26834685",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000233,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00027306,
+    "predict": {
+      "beat": "predict-stateless",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.995,
+      "probabilities": {
+        "A": 0.004,
+        "B": 0.995,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.085,
+      "why-stateful": 0.083,
+      "decentralized": 0.111,
+      "three-parts": 0.531,
+      "signing": 0.878,
+      "claims": 0.311,
+      "predict-stateless": 0.933,
+      "tradeoff": 0.928,
+      "verification-risks": 0.174,
+      "recap": 0.017
+    },
+    "verbatim": {},
+    "diagrams": {
+      "three-parts": {
+        "score": 0.669,
+        "problem": "none",
+        "problem_p": 0.726,
+        "claim": "A JWT is a JWS compact serialization: an encoded JOSE header, an encoded JWT Claims Set, and a signature, joined by periods. The claims ride in the payload."
+      },
+      "signing": {
+        "score": 0.719,
+        "problem": "none",
+        "problem_p": 0.761,
+        "claim": "The server signs the token with its own private key, so any party can verify whether the token is legitimate if it has the matching public key."
+      },
+      "tradeoff": {
+        "score": 0.962,
+        "problem": "none",
+        "problem_p": 0.998,
+        "claim": "Protected routes check for a valid token and trust its claims, with no session lookup. But if the requirements demand early revocation, assertions must be checked against a data store, and the tokens are no longer stateless."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.993
+      },
+      "why-stateful": {
+        "issues": [],
+        "a": 0.995
+      },
+      "decentralized": {
+        "issues": [],
+        "a": 0.999
+      },
+      "three-parts": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.94,
+        "c": 0.995
+      },
+      "signing": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.984,
+        "c": 0.999
+      },
+      "claims": {
+        "issues": [],
+        "a": 0.999
+      },
+      "tradeoff": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "three-parts",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.736
+      },
+      {
+        "beat": "signing",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.723
+      },
+      {
+        "beat": "predict-stateless",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.778
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "models": {
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 9701,
+        "tokens_out": 40,
+        "cost_usd": 0.000194
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1971,
+        "tokens_out": 2,
+        "cost_usd": 3.9e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 4379,
+        "tokens_out": 15,
+        "cost_usd": 8.8e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 14580,
+        "tokens_out": 2889,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 1,
+        "tokens_in": 17573,
+        "tokens_out": 2930,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 4,
+        "tokens_in": 19684,
+        "tokens_out": 70,
+        "cost_usd": 0.000394
+      },
+      "claims-search": {
+        "calls": 2,
+        "tokens_in": 222,
+        "tokens_out": 198,
+        "cost_usd": 0.01042
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 17712,
+        "tokens_out": 2928,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 27773,
+        "tokens_out": 120,
+        "cost_usd": 0.000556
+      },
+      "repair-diagram": {
+        "calls": 1,
+        "tokens_in": 17787,
+        "tokens_out": 2970,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.011691
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 702,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 16,
+    "mean_score": 0.937,
+    "min_score": 0.363,
+    "overall_accuracy": 0.771,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "why-stateful#0",
+        "beat": "why-stateful",
+        "claim": "One model for session management is centralized: the user's session state is stored in the server.",
+        "worked_example": false,
+        "score": 0.363
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1465,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/jwt.mp4",
+    "video_seconds": 99.3,
+    "wall_seconds": 376.2,
+    "cpu_seconds": 129.5,
+    "cpu_per_video_minute": 78.2,
+    "bytes": 2650374
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 99.3
+}

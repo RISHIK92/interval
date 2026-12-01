@@ -4,67 +4,72 @@
   "spec": "examples/generated/b-tree-index/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "on-screen consistency: beat structure a still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
-    "on-screen consistency: beat structure c still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
-    "on-screen consistency: beat range a still scored 0.022 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
-    "on-screen consistency: beat range c still scored 0.013 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
-    "on-screen consistency: beat structure a scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat structure c scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat range a scored 0.022 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6); beat range c scored 0.013 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6)"
+    "diagram meaning: beat ranges still scored 0.4 (topology) after repair: Because keys are sorted, one index serves equality and range queries, including ",
+    "factcheck (decisions) mean 0.829 (threshold 0.8), 1 weak claim(s)",
+    "diagram meaning: beat ranges scored 0.4 (topology)"
   ],
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [
       {
         "options": [
-          "PostgreSQL"
+          "PostgreSQL",
+          "MySQL",
+          "SQLite"
         ],
         "probabilities": {
-          "PostgreSQL": 0.852
+          "PostgreSQL": 0.95,
+          "MySQL": 0.9,
+          "SQLite": 0.9
         }
       }
     ],
     "tech_candidates": 4,
     "scenarios": [
+      "ecommerce",
+      "gaming",
       "fintech",
-      "social"
+      "social",
+      "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.552,
-      "gaming": 0.309,
-      "fintech": 0.634,
-      "social": 0.629,
-      "media": 0.375
+      "ecommerce": 0.9,
+      "gaming": 0.75,
+      "fintech": 0.9,
+      "social": 0.85,
+      "media": 0.7
     },
     "prerequisites": [
       {
         "slug": "indexes",
         "name": "Indexes",
-        "p": 0.805
+        "p": 0.8
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "indexes",
         "name": "Indexes",
-        "p": 0.805
+        "p": 0.8
       },
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.377
+        "p": 0.45
       }
     ],
     "manim_scene": "BTreeSplit",
     "manim_probabilities": {
-      "BTreeSplit": 0.998,
-      "BackoffJitter": 0.001,
-      "HashRing": 0.0,
-      "LatencyDistribution": 0.0,
-      "QueueingCurve": 0.0,
-      "QuorumOverlap": 0.0,
-      "none": 0.001
+      "BTreeSplit": 0.93,
+      "BackoffJitter": 0.01,
+      "HashRing": 0.01,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.01,
+      "QuorumOverlap": 0.01,
+      "none": 0.02
     },
     "questions": 12,
-    "cost_usd": 6.528e-05
+    "cost_usd": 0.0
   },
   "sources": {
     "layers_tried": [
@@ -80,15 +85,15 @@
         "sources": 1,
         "raw_passages": 11,
         "candidates": 10,
-        "kept": 5,
-        "dropped": 5
+        "kept": 3,
+        "dropped": 7
       },
       "wikipedia": {
         "sources": 3,
         "raw_passages": 27,
         "candidates": 27,
-        "kept": 19,
-        "dropped": 8
+        "kept": 9,
+        "dropped": 18
       },
       "system-design-primer": {
         "sources": 0,
@@ -123,9 +128,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 18,
-        "dropped": 22,
-        "cost_usd": 0.00012868
+        "kept": 10,
+        "dropped": 30,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -167,11 +172,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.878,
-      "missing": "tradeoff",
-      "cost_usd": 3.362e-05
+      "enough": 0.85,
+      "missing": "numbers",
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -179,7 +184,7 @@
         "layer": "allowlist",
         "url": "https://www.postgresql.org/docs/current/indexes-types.html",
         "license": "PostgreSQL Licence (docs)",
-        "passages": 5
+        "passages": 3
       },
       {
         "layer": "wikipedia",
@@ -191,144 +196,256 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/B%2B_tree",
         "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
-        "license": "CC BY-SA 4.0",
         "passages": 1
       }
     ],
-    "kept_passages": 18,
-    "dropped_passages": 22,
-    "cost_usd": 0.000162,
+    "kept_passages": 10,
+    "dropped_passages": 30,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00028014,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict-split",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.995,
+      "top_probability": 0.98,
       "probabilities": {
-        "A": 0.002,
-        "B": 0.995,
-        "C": 0.003
+        "A": 0.01,
+        "B": 0.98,
+        "C": 0.01
       }
     },
     "rights": {
-      "hook": 0.08,
-      "why": 0.481,
-      "structure": 0.537,
-      "split": 0.151,
-      "lookup": 0.036,
-      "predict-split": 0.148,
-      "range": 0.278,
-      "default": 0.881,
-      "recap": 0.013
+      "hook": 0.1,
+      "what-index": 0.35,
+      "the-math": 0.1,
+      "lookup": 0.2,
+      "predict-split": 0.05,
+      "split": 0.3,
+      "ranges": 0.4,
+      "recap": 0.15
     },
     "verbatim": {},
     "diagrams": {
-      "structure": {
-        "score": 0.672,
+      "lookup": {
+        "score": 0.85,
         "problem": "none",
-        "problem_p": 0.748,
-        "claim": "A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows."
+        "problem_p": 0.85,
+        "claim": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf. Searching that leaf finds the row."
       },
-      "range": {
-        "score": 0.734,
-        "problem": "none",
-        "problem_p": 0.693,
-        "claim": "Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order."
+      "ranges": {
+        "score": 0.4,
+        "problem": "topology",
+        "problem_p": 0.4,
+        "claim": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN. It narrows the search to one small interval instead of the whole table."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "why": {
+      "what-index": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "structure": {
-        "issues": [
-          {
-            "path": "beats/structure/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.007,
-            "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive",
-            "message": "on-screen consistency (score 0.007): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/structure/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.007,
-            "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive",
-            "message": "on-screen consistency (score 0.007): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.007,
-        "b": 0.843,
-        "c": 0.007,
-        "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive"
+      "the-math": {
+        "issues": [],
+        "a": 0.85
       },
       "lookup": {
         "issues": [],
-        "a": 0.993
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
-      "range": {
-        "issues": [
-          {
-            "path": "beats/range/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.022,
-            "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive",
-            "message": "on-screen consistency (score 0.022): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/range/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.013,
-            "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive",
-            "message": "on-screen consistency (score 0.013): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.022,
-        "b": 0.923,
-        "c": 0.013,
-        "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive"
-      },
-      "default": {
+      "ranges": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
-    "spec_changes": [
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.84
-      }
-    ],
+    "spec_changes": [],
     "needs_review": true,
     "reasons": [
-      "on-screen consistency: beat structure a scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat structure c scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat range a scored 0.022 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6); beat range c scored 0.013 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6)"
+      "diagram meaning: beat ranges scored 0.4 (topology)"
+    ]
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A key lookup in a B-tree index starts at which page?",
+        "beat": "lookup",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.01,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A lookup starts at the root and picks the child whose sub-interval holds the key, then walks one branch down to a leaf."
+      },
+      {
+        "stem": "Why does a B-tree with fanout 200 stay short compared to a binary tree?",
+        "beat": "the-math",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.93,
+            "B": 0.03,
+            "C": 0.02,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Each node has many children, so the tree stays short: a binary tree over 2M keys needs about 31 levels, but a B-tree with fanout 200 needs only 3 page reads."
+      },
+      {
+        "stem": "A query filters orders WHERE total BETWEEN 10 AND 100. Why can a B-tree on total serve it?",
+        "beat": "ranges",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.96,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Because keys are sorted, one index serves equality and range queries, including BETWEEN and IN."
+      },
+      {
+        "stem": "What happens when a B-tree leaf page is full and a new key arrives?",
+        "beat": "split",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.01,
+            "C": 0.96,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "As keys are inserted, a full node is split instead of waiting: the middle key is inserted in the parent, so height grows only rarely."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "What happens when a B-tree leaf page is full and a new key must be inserted?",
+            "beat": "split",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 56 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
     ]
   },
   "models": {
@@ -344,110 +461,135 @@
     "claims-search": "perplexity/sonar",
     "review": "perplexity/pplx-decider-v1.2",
     "repair-diagram": "DeepSeek-V4.1-Flash-1017",
-    "repair-claims": "DeepSeek-V4.1-Flash-1017"
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
+      "sources-gate (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 6434,
-        "tokens_out": 40,
-        "cost_usd": 0.000129
+        "tokens_in": 7040,
+        "tokens_out": 804,
+        "cost_usd": 0.0
       },
-      "sources-sufficiency": {
+      "sources-sufficiency (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 1681,
-        "tokens_out": 2,
-        "cost_usd": 3.4e-05
+        "tokens_in": 1517,
+        "tokens_out": 84,
+        "cost_usd": 0.0
       },
-      "plan": {
+      "plan (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 3264,
-        "tokens_out": 12,
-        "cost_usd": 6.5e-05
+        "tokens_in": 2840,
+        "tokens_out": 345,
+        "cost_usd": 0.0
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 12803,
-        "tokens_out": 2101,
+        "tokens_in": 12410,
+        "tokens_out": 2746,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 1,
-        "tokens_in": 15260,
-        "tokens_out": 2152,
+        "calls": 4,
+        "tokens_in": 61846,
+        "tokens_out": 10969,
         "cost_usd": 0.0
       },
-      "factcheck": {
-        "calls": 4,
-        "tokens_in": 15845,
-        "tokens_out": 64,
-        "cost_usd": 0.000316
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 15256,
+        "tokens_out": 2717,
+        "cost_usd": 0.0
       },
-      "claims-search": {
+      "factcheck (decisions on azure)": {
         "calls": 3,
-        "tokens_in": 326,
-        "tokens_out": 390,
-        "cost_usd": 0.01572
+        "tokens_in": 10362,
+        "tokens_out": 870,
+        "cost_usd": 0.0
       },
       "repair-claims": {
         "calls": 1,
-        "tokens_in": 15223,
-        "tokens_out": 2201,
+        "tokens_in": 15267,
+        "tokens_out": 2756,
         "cost_usd": 0.0
       },
-      "review": {
+      "review (decisions on azure)": {
         "calls": 4,
-        "tokens_in": 26570,
-        "tokens_out": 100,
-        "cost_usd": 0.000531
+        "tokens_in": 23043,
+        "tokens_out": 3666,
+        "cost_usd": 0.0
       },
       "repair-diagram": {
+        "calls": 3,
+        "tokens_in": 46285,
+        "tokens_out": 8795,
+        "cost_usd": 0.0
+      },
+      "quiz": {
         "calls": 2,
-        "tokens_in": 31179,
-        "tokens_out": 4902,
+        "tokens_in": 4932,
+        "tokens_out": 707,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1372,
+        "tokens_out": 308,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.016795
+    "total": 0.0
   },
-  "repair_rounds": 1,
+  "repair_rounds": 5,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 270,
+    "frames": 492,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 14,
-    "mean_score": 0.968,
-    "min_score": 0.797,
-    "overall_accuracy": 0.833,
+    "model": "azure-emulated:azure:",
+    "claims": 12,
+    "mean_score": 0.829,
+    "min_score": 0.6,
+    "overall_accuracy": 0.75,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": []
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict-split#1",
+        "beat": "predict-split",
+        "claim": "A leaf page is full and one more key arrives.",
+        "context": "Now the picture changes.",
+        "score": 0.6
+      }
+    ]
   },
   "geometry": {
     "beats": 1,
@@ -457,7 +599,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1079,
+    "characters": 1226,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -465,52 +607,23 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
-    "video_seconds": 73.6,
-    "wall_seconds": 167.5,
-    "cpu_seconds": 94.8,
-    "cpu_per_video_minute": 77.3,
-    "bytes": 2588441
+    "video_seconds": 89.1,
+    "wall_seconds": 168.2,
+    "cpu_seconds": 112.1,
+    "cpu_per_video_minute": 75.5,
+    "bytes": 2816246
   },
   "critic": null,
   "checks": {
-    "findings": [
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "structure",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.007): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fi",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "structure",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.007): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "range",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.022): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often l",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "range",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.013): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted a",
-        "source": "screen"
-      }
-    ],
+    "findings": [],
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": null,
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 12,
+    "search_and_critic": "skipped"
+  },
   "rights_paraphrased": null,
-  "video_seconds": 73.6
+  "video_seconds": 89.1
 }

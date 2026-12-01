@@ -1,0 +1,547 @@
+{
+  "version": 2,
+  "concept": "idempotency-keys",
+  "title": "Idempotency keys",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "gw",
+      "kind": "tech",
+      "default": "API gateway",
+      "options": [
+        "nginx",
+        "envoy",
+        "kong",
+        "traefik"
+      ]
+    }
+  ],
+  "vars": {
+    "clients": 6,
+    "base_ms": 100,
+    "retries": 5,
+    "jitter": 0.5,
+    "keys": 5000,
+    "zk": 0.35,
+    "unique": 0.65,
+    "window": 60,
+    "open": 20
+  },
+  "derived": {
+    "uniq": "round(keys*zk)",
+    "stored": "keys-uniq",
+    "window_s": "window*60",
+    "open_s": "open*60",
+    "retries_per": "retries"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Checkout retries",
+      "vars": {},
+      "words": {
+        "action": "payment"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Order placement",
+      "vars": {
+        "clients": 8,
+        "keys": 9000
+      },
+      "words": {
+        "action": "order"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Card charge",
+      "vars": {
+        "clients": 4,
+        "keys": 12000,
+        "zk": 0.4
+      },
+      "words": {
+        "action": "charge"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Post publishing",
+      "vars": {
+        "clients": 6,
+        "keys": 4000,
+        "zk": 0.3
+      },
+      "words": {
+        "action": "post"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "The retry"
+      },
+      "narration": "A {w:action} times out. The client has no reply, so it retries. Did the {w:action} happen once, or twice? With a key, the server can tell.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Timeout.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Retry.",
+            "at": 4,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "Once?",
+            "at": 8,
+            "size": "xl",
+            "color": "go"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a timed-out request is retried, raising the twice-or-once question."
+    },
+    {
+      "id": "concept",
+      "priority": 1,
+      "teaches": "idempotency",
+      "recap": "An operation is idempotent when doing it twice has the same effect as doing it once.",
+      "header": {
+        "tag": "02 \u00b7 the mechanism",
+        "title": "A client-made key"
+      },
+      "narration": "For POST and PATCH requests, the client generates a unique key and sends it in an Idempotency-Key header. On a retry it resends the same request with the same key, so the server knows to act only once.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Same key, same request",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client {i}",
+              "at": {
+                "col": 1,
+                "row": 1
+              },
+              "size": {
+                "cols": 6,
+                "rows": 6
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 8,
+                "dir": "column",
+                "pool": "clients"
+              }
+            },
+            {
+              "id": "gw",
+              "kind": "service",
+              "label": "{gw}",
+              "at": {
+                "col": 9,
+                "row": 3
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "keys",
+              "at": {
+                "col": 18,
+                "row": 3
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c-pool",
+              "to": "gw"
+            },
+            {
+              "from": "gw",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "gw",
+              "db",
+              "c-pool->gw",
+              "gw->db"
+            ],
+            "describe": "Clients front a gateway that stores keys."
+          },
+          {
+            "at": 14,
+            "state": [
+              {
+                "id": "gw",
+                "state": "hot"
+              }
+            ],
+            "describe": "The gateway checks the key on each request."
+          },
+          {
+            "at": 27,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c-pool",
+                  "gw",
+                  "db"
+                ],
+                "from": [
+                  "c-pool"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "db"
+                ],
+                "rate": "6"
+              }
+            ],
+            "state": [
+              {
+                "id": "gw",
+                "state": "ok"
+              }
+            ],
+            "describe": "Each request reaches the gateway and the key store."
+          }
+        ]
+      },
+      "describe": "Clients send the same key through the gateway to a key store."
+    },
+    {
+      "id": "repeat",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the repeat",
+        "title": "Same key, no repeat"
+      },
+      "narration": "The request times out and the client retries with the same key. The server finds the key already stored, returns the first outcome, and does not perform the action again.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Retry meets a stored key",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client {i}",
+              "at": {
+                "col": 1,
+                "row": 1
+              },
+              "size": {
+                "cols": 6,
+                "rows": 6
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 8,
+                "dir": "column",
+                "pool": "clients"
+              }
+            },
+            {
+              "id": "gw",
+              "kind": "service",
+              "label": "{gw}",
+              "at": {
+                "col": 9,
+                "row": 3
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "keys",
+              "at": {
+                "col": 18,
+                "row": 3
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c-pool",
+              "to": "gw"
+            },
+            {
+              "from": "gw",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "gw",
+              "db",
+              "c-pool->gw",
+              "gw->db"
+            ],
+            "describe": "The same picture as before."
+          },
+          {
+            "at": 10,
+            "flows": [
+              {
+                "id": "retry",
+                "path": [
+                  "c-pool",
+                  "gw",
+                  "db"
+                ],
+                "from": [
+                  "c-pool"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "db"
+                ],
+                "rate": "4"
+              }
+            ],
+            "highlight": [
+              "db"
+            ],
+            "describe": "The retry with the same key arrives."
+          },
+          {
+            "at": 22,
+            "label": [
+              {
+                "id": "db",
+                "text": "key found",
+                "color": "go"
+              }
+            ],
+            "describe": "The stored key answers the retry."
+          }
+        ]
+      },
+      "describe": "A retry with the same key is matched and the action is not repeated."
+    },
+    {
+      "id": "math",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the math",
+        "title": "Duplicates avoided"
+      },
+      "narration": "Say {=keys|k} requests arrive and {=zk|pct} are retries. That is {=uniq|int} retry requests, and each one now returns the stored result instead of acting again.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=keys|k} requests",
+            "at": 0,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 {=zk|pct} retries = {=uniq|int}",
+            "at": 4,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "stored once, not {=uniq|int} extra times",
+            "at": 9,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "one key, one action",
+          "at": 14,
+          "color": "family"
+        }
+      },
+      "describe": "Compute how many retries reuse a key instead of repeating the action."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now the same key comes back with a different body. What should the server do?",
+      "visual": {
+        "kind": "predict",
+        "question": "Same key, different payload. What should the server do?",
+        "options": [
+          "Perform the new action",
+          "Reject it with a 422",
+          "Silently store a second key"
+        ],
+        "answer": 1,
+        "explain": "Reusing a key for a different payload should be rejected, so a key stays tied to one request.",
+        "concept": "idempotency-key-reuse"
+      },
+      "describe": "Predict the handling of a key reused with a different payload."
+    },
+    {
+      "id": "retry-weather",
+      "priority": 1,
+      "emphasisFor": [
+        "retries"
+      ],
+      "extra": "Jitter spreads retries out so many clients do not hit the server at the same moment.",
+      "header": {
+        "tag": "06 \u00b7 retries",
+        "title": "Retries spread out"
+      },
+      "narration": "Retries do not all land at once. Clients back off and jitter their waits, so the duplicate requests spread over time and the key store sees them in order.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BackoffJitter",
+        "params": {
+          "clients": "{=clients}",
+          "base_ms": "{=base_ms}",
+          "retries": "{=retries}",
+          "jitter": "{=jitter}"
+        }
+      },
+      "describe": "Retries with exponential backoff and jitter across several clients."
+    },
+    {
+      "id": "limits",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 the limits",
+        "title": "Where it stops"
+      },
+      "narration": "Protection depends on the client reusing the same key. If it does not, or if the retry falls outside the server's published deduplication window, the action can run twice.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Same key",
+            "body": "Retries must carry the original key.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Window",
+            "body": "Keys expire; dedup holds only inside it.",
+            "color": "go",
+            "at": 11
+          },
+          {
+            "title": "Fingerprint",
+            "body": "A request hash can flag a reused key.",
+            "color": "control",
+            "at": 19
+          }
+        ]
+      },
+      "describe": "Three limits of idempotency keys: same key, window, fingerprint."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Idempotency keys"
+      },
+      "narration": "Recap: the client makes a unique key for POST and PATCH. Retries reuse it, so the server acts once. Reuse with a new payload is rejected, and keys expire.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Client makes one key per request",
+            "at": 4
+          },
+          {
+            "text": "Retries reuse the same key",
+            "at": 9
+          },
+          {
+            "text": "Wrong payload is rejected",
+            "at": 14
+          },
+          {
+            "text": "Keys expire; dedup has a window",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Four takeaways on idempotency keys."
+    }
+  ],
+  "sources": [
+    {
+      "title": "MDN: Idempotency-Key header",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key"
+    },
+    {
+      "title": "The Idempotency-Key HTTP Header Field",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header/"
+    },
+    {
+      "title": "API idempotency",
+      "url": "https://docs.adyen.com/development-resources/api-idempotency"
+    },
+    {
+      "title": "Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "Idempotence - Persona",
+      "url": "https://docs.withpersona.com/idempotence"
+    }
+  ]
+}

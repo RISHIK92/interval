@@ -1,0 +1,783 @@
+{
+  "version": 2,
+  "concept": "distributed-tracing",
+  "title": "Distributed tracing",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "otel",
+      "kind": "tech",
+      "default": "OpenTelemetry",
+      "options": [
+        "OpenTelemetry"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "services": 6,
+    "spansPerService": 3,
+    "budget": 0.02,
+    "spansSampled": 12,
+    "traces": 1
+  },
+  "derived": {
+    "pathHops": "services",
+    "spansTotal": "services*spansPerService",
+    "overheadPerSpan": "budget/spansTotal",
+    "sampledCost": "overheadPerSpan*spansSampled",
+    "hopsNotTraced": "services-1"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Monolith plus services",
+      "vars": {},
+      "words": {
+        "thing": "request"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout path",
+      "vars": {
+        "services": 9,
+        "spansPerService": 4,
+        "budget": 0.03,
+        "spansSampled": 20
+      },
+      "words": {
+        "thing": "checkout"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Match join path",
+      "vars": {
+        "services": 5,
+        "spansPerService": 2,
+        "budget": 0.015,
+        "spansSampled": 8
+      },
+      "words": {
+        "thing": "match join"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payment path",
+      "vars": {
+        "services": 12,
+        "spansPerService": 3,
+        "budget": 0.04,
+        "spansSampled": 24
+      },
+      "words": {
+        "thing": "payment"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed render path",
+      "vars": {
+        "services": 8,
+        "spansPerService": 3,
+        "budget": 0.025,
+        "spansSampled": 16
+      },
+      "words": {
+        "thing": "feed render"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video start path",
+      "vars": {
+        "services": 7,
+        "spansPerService": 4,
+        "budget": 0.02,
+        "spansSampled": 14
+      },
+      "words": {
+        "thing": "video start"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One request, many services"
+      },
+      "narration": "A single {w:thing} in {project} crosses {=services|int} services. When it is slow, which service is to blame? Traces give the big picture of the whole path.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One {w:thing}.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=services|int} services.",
+            "at": 4,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "Which one is slow?",
+            "at": 8,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: one request crosses several services and nobody knows which is slow."
+    },
+    {
+      "id": "spans",
+      "priority": 1,
+      "teaches": "tracing",
+      "recap": "A trace follows one request end to end; a span is one timed step inside it.",
+      "header": {
+        "tag": "02 \u00b7 what a trace is",
+        "title": "Spans with context"
+      },
+      "narration": "A trace is a collection of spans. Each span looks like a structured log, but spans come from different processes and services, so together they give an end-to-end view.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Span",
+            "body": "Looks like a structured log: one step, timed.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Trace",
+            "body": "Spans with context, correlation and hierarchy.",
+            "color": "go",
+            "at": 22
+          },
+          {
+            "title": "End to end",
+            "body": "Spans from different services, one view.",
+            "color": "family",
+            "at": 28
+          }
+        ]
+      },
+      "describe": "A trace is a set of spans, each like a structured log, gathered into one end-to-end view."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Counting spans"
+      },
+      "narration": "Do the math. {=services|int} services, {=spansPerService|int} spans each: {=spansTotal|int} spans for one trace. If a span costs about {=overheadPerSpan|raw} seconds, the whole trace costs {=sampledCost|raw} seconds.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=services|int} services \u00d7 {=spansPerService|int} spans",
+            "at": 3,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "= {=spansTotal|int} spans per trace",
+            "at": 8,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "\u00d7 {=overheadPerSpan|raw} s each",
+            "at": 13,
+            "size": "l"
+          },
+          {
+            "text": "= {=sampledCost|raw} s per trace",
+            "at": 17,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 20,
+          "color": "muted"
+        }
+      },
+      "describe": "Worked math: spans per trace times per-span overhead gives the trace's cost."
+    },
+    {
+      "id": "propagation",
+      "priority": 1,
+      "emphasisFor": [
+        "context-propagation"
+      ],
+      "extra": "The serialized part of a span, its span context, travels with the request so spans can be linked wherever they are created.",
+      "header": {
+        "tag": "04 \u00b7 mechanism",
+        "title": "Context propagation"
+      },
+      "narration": "Context propagation is the core concept. Each service makes its span, then passes the span context in headers to the next service. That is how spans are linked end to end.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Span context travels service to service",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 1,
+                "row": 1
+              }
+            },
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "svc A",
+              "at": {
+                "col": 6,
+                "row": 1
+              }
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "svc B",
+              "at": {
+                "col": 12,
+                "row": 1
+              }
+            },
+            {
+              "id": "d",
+              "kind": "service",
+              "label": "svc C",
+              "at": {
+                "col": 18,
+                "row": 1
+              }
+            },
+            {
+              "id": "col",
+              "kind": "service",
+              "label": "collector",
+              "at": {
+                "col": 6,
+                "row": 9
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "db",
+              "at": {
+                "col": 18,
+                "row": 9
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "a",
+              "label": "header"
+            },
+            {
+              "from": "a",
+              "to": "b",
+              "label": "header"
+            },
+            {
+              "from": "b",
+              "to": "d",
+              "label": "header"
+            },
+            {
+              "from": "a",
+              "to": "col",
+              "style": "dashed"
+            },
+            {
+              "from": "b",
+              "to": "col",
+              "style": "dashed"
+            },
+            {
+              "from": "d",
+              "to": "col",
+              "style": "dashed"
+            },
+            {
+              "from": "d",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "a",
+              "b",
+              "d",
+              "col",
+              "db",
+              "c->a",
+              "a->b",
+              "b->d",
+              "a->col",
+              "b->col",
+              "d->col",
+              "d->db"
+            ],
+            "describe": "Services call each other; each one also exports its spans to the collector."
+          },
+          {
+            "at": 6,
+            "highlight": [
+              "c->a",
+              "a->b",
+              "b->d"
+            ],
+            "describe": "Span context rides along in headers at every hop."
+          },
+          {
+            "at": 12,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c",
+                  "a",
+                  "b",
+                  "d"
+                ],
+                "rate": "6",
+                "color": "go"
+              }
+            ],
+            "describe": "A request walks the chain, carrying its span context."
+          },
+          {
+            "at": 19,
+            "pulse": [
+              {
+                "from": "col",
+                "to": [
+                  "a",
+                  "b",
+                  "d"
+                ],
+                "color": "live",
+                "every": 2
+              }
+            ],
+            "describe": "The collector receives spans from every service and assembles the trace."
+          }
+        ]
+      },
+      "describe": "Span context propagates in headers along the call chain while each service exports spans to a collector."
+    },
+    {
+      "id": "predict-overhead",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step: tracing creates spans, propagates headers and exports data from many services. What does that add?",
+      "visual": {
+        "kind": "predict",
+        "question": "What does tracing every call cost?",
+        "options": [
+          "Nothing, traces are free",
+          "Extra work: span creation, header propagation and export",
+          "Only disk space, no CPU"
+        ],
+        "answer": 1,
+        "explain": "The overhead comes from in-process span creation, header propagation and exporting the trace data.",
+        "concept": "tracing-overhead"
+      },
+      "describe": "Predict the cost of tracing every call."
+    },
+    {
+      "id": "overhead",
+      "priority": 1,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "06 \u00b7 the cost",
+        "title": "Overhead is real"
+      },
+      "narration": "Overhead comes from creating spans, propagating headers and exporting data. Services must collect, store and transmit traces, so the trade-off is visibility against performance cost.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Create",
+            "body": "In-process span creation on every call.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Propagate",
+            "body": "Headers travel with each request.",
+            "color": "control",
+            "at": 12
+          },
+          {
+            "title": "Export",
+            "body": "Spans are shipped and stored.",
+            "color": "family",
+            "at": 20
+          }
+        ]
+      },
+      "describe": "Three sources of tracing overhead: span creation, header propagation and export."
+    },
+    {
+      "id": "span-kinds",
+      "priority": 3,
+      "levels": [
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "Span kinds"
+      },
+      "narration": "Every span has a kind: client, server, internal, producer or consumer. A server span usually sits under a client span from another machine, and that hint helps the tracing backend stitch a trace together.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Server",
+            "body": "Parent is often a remote client span.",
+            "color": "data",
+            "at": 5
+          },
+          {
+            "title": "Client",
+            "body": "Its child is usually a server span.",
+            "color": "go",
+            "at": 14
+          },
+          {
+            "title": "Internal",
+            "body": "The default when no kind is given.",
+            "color": "muted",
+            "at": 24
+          }
+        ]
+      },
+      "describe": "Span kinds hint to the backend how the trace should be assembled."
+    },
+    {
+      "id": "sampling",
+      "priority": 1,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "emphasisFor": [
+        "sampling"
+      ],
+      "extra": "This is why a service should not blindly sample every incoming trace: it inflates tracing overhead, costs, and can create unusable trace-id collisions.",
+      "header": {
+        "tag": "08 \u00b7 control",
+        "title": "Sampling and safety"
+      },
+      "narration": "Sampling is the primary way to control that cost: keep {=spansSampled|int} of the {=spansTotal|int} spans. And do not blindly sample every incoming trace, which can inflate overhead and cost.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Only sampled spans are exported",
+          "shapes": [
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "svc A",
+              "at": {
+                "col": 3,
+                "row": 2
+              }
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "svc B",
+              "at": {
+                "col": 9,
+                "row": 2
+              }
+            },
+            {
+              "id": "d",
+              "kind": "service",
+              "label": "svc C",
+              "at": {
+                "col": 15,
+                "row": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "sampler",
+              "at": {
+                "col": 9,
+                "row": 8
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "store",
+              "kind": "database",
+              "label": "trace store",
+              "at": {
+                "col": 9,
+                "row": 13
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "header"
+            },
+            {
+              "from": "b",
+              "to": "d",
+              "label": "header"
+            },
+            {
+              "from": "a",
+              "to": "s",
+              "style": "dashed"
+            },
+            {
+              "from": "b",
+              "to": "s",
+              "style": "dashed"
+            },
+            {
+              "from": "d",
+              "to": "s",
+              "style": "dashed"
+            },
+            {
+              "from": "s",
+              "to": "store"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "a",
+              "b",
+              "d",
+              "s",
+              "store",
+              "a->b",
+              "b->d",
+              "a->s",
+              "b->s",
+              "d->s",
+              "s->store"
+            ],
+            "describe": "Spans from the services reach a sampler before storage."
+          },
+          {
+            "at": 5,
+            "flows": [
+              {
+                "id": "span",
+                "path": [
+                  "a",
+                  "s",
+                  "store"
+                ],
+                "from": [
+                  "a",
+                  "b",
+                  "d"
+                ],
+                "rate": "6",
+                "color": "data"
+              }
+            ],
+            "meter": [
+              {
+                "id": "store",
+                "value": "spansSampled/spansTotal"
+              }
+            ],
+            "label": [
+              {
+                "id": "store",
+                "text": "{=spansSampled|int} of {=spansTotal|int}",
+                "color": "go"
+              }
+            ],
+            "describe": "The sampler keeps a share of spans and sends them to storage."
+          },
+          {
+            "at": 13,
+            "label": [
+              {
+                "id": "s",
+                "text": "sample decision",
+                "color": "control"
+              }
+            ],
+            "highlight": [
+              "s"
+            ],
+            "describe": "The sampler decides per trace instead of passing everything on."
+          }
+        ]
+      },
+      "describe": "A sampler drops most spans before storage, keeping the cost down."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Distributed tracing"
+      },
+      "narration": "Recap: spans linked by propagated context make one trace. Tracing adds overhead. Sampling keeps that cost under control.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Spans with context make a trace",
+            "at": 2
+          },
+          {
+            "text": "Context propagation links services",
+            "at": 7
+          },
+          {
+            "text": "Sampling controls the overhead",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenTelemetry: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "title": "Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    },
+    {
+      "title": "What is distributed tracing? Traces, spans, and context propagation",
+      "url": "https://clickhouse.com/resources/engineering/what-is-distributed-tracing"
+    },
+    {
+      "title": "What Is Distributed Tracing?",
+      "url": "https://www.splunk.com/en_us/blog/learn/distributed-tracing.html"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "In distributed tracing, what is the primary mechanism that links spans from different services into one trace?",
+      "options": [
+        "Using synchronized clocks across services",
+        "Storing spans in a central database",
+        "Propagating span context in headers",
+        "Assigning a common trace ID"
+      ],
+      "correct": 2,
+      "explain": "Context propagation passes span context (including trace ID) between services, enabling spans to be correlated.",
+      "beat": "propagation",
+      "citation": "Context Propagation is the core concept that enables Distributed Tracing. With Context Propagation, Spans can be correlated with each other and assembled into a trace, regardless of where Spans are generated."
+    },
+    {
+      "stem": "What is a trace in distributed tracing?",
+      "options": [
+        "A metric aggregated across services",
+        "A single log entry from one service",
+        "A visualization of service dependencies",
+        "A collection of spans from multiple services"
+      ],
+      "correct": 3,
+      "explain": "A trace is a collection of spans, each like a structured log, that together provide an end-to-end view.",
+      "beat": "spans",
+      "citation": "One way to think of Traces is that they\u2019re a collection of structured logs with context, correlation, hierarchy, and more baked in. However, these \u201cstructured logs\u201d can come from different processes, services, VMs, data centers, and so on."
+    },
+    {
+      "stem": "Eagerly marking every incoming trace as sampled can inflate overhead. What guards against this?",
+      "options": [
+        "Increase header propagation",
+        "Sample selectively at the source",
+        "Add more spans per service",
+        "Export from every service"
+      ],
+      "correct": 1,
+      "explain": "Sampling decisions should be made carefully rather than continuing every incoming trace, which can inflate overhead and cost.",
+      "beat": "sampling",
+      "citation": "do not blindly sample every incoming trace, which can inflate overhead and cost."
+    },
+    {
+      "stem": "Where does most of distributed tracing's overhead come from?",
+      "options": [
+        "TLS handshakes between services",
+        "Database replication and sharding",
+        "Load balancer health checks",
+        "Span creation, header propagation, export"
+      ],
+      "correct": 3,
+      "explain": "Tracing pays for itself in overhead: creating spans in-process, propagating headers, and exporting trace data across services.",
+      "beat": "overhead",
+      "citation": "the main overhead comes from in-process span creation, header propagation, and export"
+    }
+  ]
+}

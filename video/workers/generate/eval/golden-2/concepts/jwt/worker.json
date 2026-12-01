@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 514.4,
+ "log": {
+  "concept": "jwt",
+  "status": "needs_review",
+  "cost_usd": 0.011691,
+  "seconds": 513.6,
+  "manifest": "examples/generated/jwt/manifest.json",
+  "error": null
+ }
+}

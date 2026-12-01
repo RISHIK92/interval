@@ -1,0 +1,29 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5343 out=40 cost_usd=0.00010686
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1713 out=2 cost_usd=3.426e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=4441 out=23 cost_usd=8.882e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12876 out=2872 cost_usd=0.0
+[validate/qa] round 0: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15829 out=2942 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15871 out=2910 cost_usd=0.0
+[validate/qa] round 2: 16 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16411 out=2974 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3494 out=11 cost_usd=6.988e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=109 out=108 cost_usd=0.00522
+ai: call stage=claims-search model=perplexity/sonar in=118 out=113 cost_usd=0.00523
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3600 out=11 cost_usd=7.2e-05
+[claims] rewriting/cutting 1 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15998 out=3029 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3618 out=11 cost_usd=7.236e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=199 out=1 cost_usd=3.98e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13356 out=55 cost_usd=0.00026712
+[rights] paraphrasing predict
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15992 out=3020 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3626 out=11 cost_usd=7.252e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=199 out=1 cost_usd=3.98e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13380 out=55 cost_usd=0.0002676
+{"concept": "http-caching-headers", "status": "ready", "cost_usd": 0.01151, "seconds": 602.6, "manifest": "examples/generated/http-caching-headers/manifest.json", "error": null}

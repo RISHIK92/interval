@@ -1,0 +1,655 @@
+{
+  "further_reading": [
+    {
+      "title": "Worker Backpressure (Part 1)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+      "id": 31655
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 14,
+        "candidates": 14,
+        "kept": 5,
+        "dropped": 9
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 5,
+        "kept": 1,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 1,
+        "dropped": 6
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 38,
+        "kept": 13,
+        "dropped": 25,
+        "cost_usd": 0.00011536
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "rate limiter",
+      "rate limit",
+      "rate limits",
+      "rate-limiting",
+      "throttling"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate-limiting_step_%28biochemistry%29",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Throttle",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/limitingConeAngle",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/25991510",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.984,
+      "missing": "none",
+      "cost_usd": 2.46e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "license": "Redis docs: CC BY-SA 4.0 (see redis.io/docs)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 13,
+    "dropped_passages": 25,
+    "cost_usd": 0.00014,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Rate-limiting libraries"
+        ],
+        "probabilities": {
+          "Rate-limiting libraries": 0.967
+        }
+      }
+    ],
+    "tech_candidates": 9,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.991,
+      "gaming": 0.992,
+      "fintech": 0.999,
+      "social": 1.0,
+      "media": 0.998
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.01,
+      "BackoffJitter": 0.52,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.285,
+      "QuorumOverlap": 0.003,
+      "none": 0.17
+    },
+    "questions": 15,
+    "cost_usd": 4.926e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [
+        {
+          "beat": "counter-diagram",
+          "strategy": "line-through-text",
+          "shape": "c",
+          "reason": "an arrow ran through text near c; moved c from col 0, row 0 to col 0, row 1"
+        },
+        {
+          "beat": "fairness",
+          "strategy": "crowded",
+          "shape": "t",
+          "reason": "too many copies of t for its box; lowered repeat.max from 8 to 3 (the \"+k more\" marker covers the rest)"
+        },
+        {
+          "beat": "fairness",
+          "strategy": "crowded",
+          "shape": "t",
+          "reason": "copies of t were too dense for readable labels; switched to dir column and resized its box to 20x3 at col 0, row 0"
+        },
+        {
+          "beat": "fairness",
+          "strategy": "crowded",
+          "shape": "t",
+          "reason": "too many copies of t for its box; lowered repeat.max from 3 to 2 (the \"+k more\" marker covers the rest)"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "fairness",
+          "kind": "unreadable",
+          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "fairness",
+          "kind": "unreadable",
+          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-diagram",
+      "changes": [
+        {
+          "beat": "fairness",
+          "strategy": "crowded",
+          "shape": "t",
+          "reason": "too many copies of t for its box; lowered repeat.max from 5 to 3 (the \"+k more\" marker covers the rest)"
+        },
+        {
+          "beat": "fairness",
+          "strategy": "crowded",
+          "shape": "t",
+          "reason": "too many copies of t for its box; lowered repeat.max from 3 to 2 (the \"+k more\" marker covers the rest)"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "fairness",
+          "kind": "unreadable",
+          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "fairness",
+          "kind": "unreadable",
+          "message": "text \"tenant 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    }
+  ],
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 522,
+    "issues": []
+  },
+  "video_seconds": 89.8,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 11,
+    "mean_score": 0.993,
+    "min_score": 0.983,
+    "overall_accuracy": 0.86,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "why#0",
+        "beat": "why",
+        "claim": "Think of rate limiting as a ceiling on how many operations happen inside a stretch of time.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "why#1",
+        "beat": "why",
+        "claim": "The usual motive is keeping the system from being overloaded and degraded, but the same ceiling blunts a DoS attack and makes web scraping harder.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "math#0",
+        "beat": "math",
+        "claim": "The classic pattern is a special counter.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "counter-diagram#0",
+        "beat": "counter-diagram",
+        "claim": "Each address gets a key.",
+        "worked_example": false,
+        "score": 0.992
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "A client keeps hammering and the service keeps refusing.",
+        "worked_example": false,
+        "score": 0.988
+      },
+      {
+        "id": "backoff#0",
+        "beat": "backoff",
+        "claim": "So the client backs off.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "fairness#0",
+        "beat": "fairness",
+        "claim": "In a data center the limiter controls each tenant's share of resources, per the service level agreement.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: cap operations per time window.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Keep one counter per address.",
+        "worked_example": false,
+        "score": 0.989
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Clients back off with growing waits when refused.",
+        "worked_example": false,
+        "score": 0.983
+      },
+      {
+        "id": "recap#3",
+        "beat": "recap",
+        "claim": "And shares can be split fairly between tenants.",
+        "worked_example": false,
+        "score": 0.994
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 1,
+    "sources_added": [
+      "https://docs.nginx.com/nginx-gateway-fabric/traffic-management/rate-limit"
+    ],
+    "log": [
+      {
+        "claim": "Each address gets a key.",
+        "cost_usd": 0.00519,
+        "supported": true,
+        "url": "https://docs.nginx.com/nginx-gateway-fabric/traffic-management/rate-limit",
+        "beat": "counter-diagram"
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00024086,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.995,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.995,
+        "C": 0.004
+      }
+    },
+    "rights": {
+      "hook": 0.026,
+      "why": 0.233,
+      "math": 0.221,
+      "counter-diagram": 0.156,
+      "predict": 0.023,
+      "backoff": 0.021,
+      "fairness": 0.316,
+      "recap": 0.018
+    },
+    "verbatim": {},
+    "diagrams": {
+      "counter-diagram": {
+        "score": 0.548,
+        "problem": "none",
+        "problem_p": 0.568,
+        "claim": "Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through."
+      },
+      "fairness": {
+        "score": 0.77,
+        "problem": "none",
+        "problem_p": 0.886,
+        "claim": "In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split 100 units between 4 tenants and each gets 25."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "why": {
+        "issues": [],
+        "a": 1.0
+      },
+      "math": {
+        "issues": [],
+        "a": 0.998
+      },
+      "counter-diagram": {
+        "issues": [
+          {
+            "path": "beats/counter-diagram/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.424,
+            "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive",
+            "message": "on-screen consistency (score 0.424): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/counter-diagram/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.244,
+            "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive",
+            "message": "on-screen consistency (score 0.244): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.424,
+        "b": 0.989,
+        "c": 0.244,
+        "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive"
+      },
+      "fairness": {
+        "issues": [
+          {
+            "path": "beats/fairness/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.32,
+            "fact": "count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive",
+            "message": "on-screen consistency (score 0.32): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive. Narration: \"In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split 100 units between 4 tenants and each gets 25.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.764,
+        "b": 0.994,
+        "c": 0.32,
+        "fact": "count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive"
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.719
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat counter-diagram scored 0.548 (none)",
+      "on-screen consistency: beat counter-diagram a scored 0.424 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat counter-diagram c scored 0.244 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat fairness c scored 0.32 (count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive)"
+    ]
+  },
+  "rights_paraphrased": [
+    "fairness",
+    "why"
+  ],
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "BackoffJitter": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/assets/backoff.clip.json",
+      "backoff": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/assets/backoff.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1245,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "5af230b4684b22a0c387e462165e606ef557e022046d385392cfcf516e1665ef",
+        "chars": 123,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "why",
+        "key": "4d71ed5f6444c4e7f9e4c22f175b57d2c0224d273db07ffb3400dc48effc9850",
+        "chars": 238,
+        "seconds_est": 15.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math",
+        "key": "3489cdcd7bd8c44b0a773ab8870398083a6ce4cc00e9a342f31d978ce726defd",
+        "chars": 163,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "counter-diagram",
+        "key": "e1cdf83db644b02c9c2b4724832c713aac5ad4d2736386fbba3431722b53604f",
+        "chars": 165,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "8e49083434670ca8a8490b6b5761338a4c6c02f1348962e4a088a0132a9d2d68",
+        "chars": 105,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "backoff",
+        "key": "5ed14680eddc5fb121b7b4b7b3d903599fe97766cfb2faea952f8900c1379b02",
+        "chars": 129,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "fairness",
+        "key": "34f4726ae8d9a1ea7f5bf353ca0fa607c9f2792c2f2062b024be60e0000b3e01",
+        "chars": 156,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "736f6fe3bc8d1b6ec6c2eeaa07272c3bc2344fae0475650126afd7a9ac6fe680",
+        "chars": 166,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 89.8,
+    "wall_seconds": 376.0,
+    "cpu_seconds": 115.8,
+    "cpu_per_video_minute": 77.4,
+    "bytes": 2975702
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat counter-diagram scored 0.548 (none): Each address gets a key. The server runs INCR on that key and sets an expiry of ",
+    "on-screen consistency: beat counter-diagram a scored 0.424: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
+    "on-screen consistency: beat counter-diagram c scored 0.244: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
+    "on-screen consistency: beat fairness c scored 0.32: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive"
+  ]
+}

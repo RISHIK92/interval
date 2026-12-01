@@ -2,10 +2,12 @@
   "concept": "http-caching-headers",
   "title": "HTTP caching headers",
   "spec": "examples/generated/http-caching-headers/spec.json",
-  "status": "ready",
-  "status_reasons": [],
+  "status": "needs_review",
+  "status_reasons": [
+    "factcheck (decisions) mean 0.9 (threshold 0.8), 1 weak claim(s)"
+  ],
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
     "tech_candidates": 15,
     "scenarios": [
@@ -14,48 +16,48 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.893,
-      "gaming": 0.194,
-      "fintech": 0.06,
-      "social": 0.857,
-      "media": 0.999
+      "ecommerce": 0.85,
+      "gaming": 0.4,
+      "fintech": 0.6,
+      "social": 0.75,
+      "media": 0.95
     },
     "prerequisites": [
       {
         "slug": "caching",
         "name": "Caching",
-        "p": 0.816
+        "p": 0.75
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.944
+        "p": 0.7
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "caching",
         "name": "Caching",
-        "p": 0.816
+        "p": 0.75
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.944
+        "p": 0.7
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.006,
-      "BackoffJitter": 0.029,
-      "HashRing": 0.004,
-      "LatencyDistribution": 0.005,
-      "QueueingCurve": 0.002,
-      "QuorumOverlap": 0.002,
-      "none": 0.952
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.03,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.02,
+      "none": 0.87
     },
     "questions": 23,
-    "cost_usd": 8.882e-05
+    "cost_usd": 0.0
   },
   "sources": {
     "layers_tried": [
@@ -71,15 +73,15 @@
         "sources": 3,
         "raw_passages": 36,
         "candidates": 22,
-        "kept": 16,
-        "dropped": 6
+        "kept": 7,
+        "dropped": 15
       },
       "wikipedia": {
         "sources": 4,
         "raw_passages": 25,
         "candidates": 15,
-        "kept": 13,
-        "dropped": 2
+        "kept": 6,
+        "dropped": 9
       },
       "system-design-primer": {
         "sources": 0,
@@ -92,15 +94,15 @@
         "sources": 1,
         "raw_passages": 12,
         "candidates": 2,
-        "kept": 2,
-        "dropped": 0
+        "kept": 1,
+        "dropped": 1
       },
       "rfc": {
         "sources": 1,
         "raw_passages": 1,
         "candidates": 1,
-        "kept": 1,
-        "dropped": 0
+        "kept": 0,
+        "dropped": 1
       },
       "stackexchange": {
         "sources": 0,
@@ -114,9 +116,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 26,
-        "dropped": 14,
-        "cost_usd": 0.00010686
+        "kept": 14,
+        "dropped": 26,
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -178,11 +180,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.95,
+      "enough": 0.82,
       "missing": "tradeoff",
-      "cost_usd": 3.426e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -190,13 +192,13 @@
         "layer": "allowlist",
         "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
         "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 6
+        "passages": 4
       },
       {
         "layer": "allowlist",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 6
+        "passages": 3
       },
       {
         "layer": "wikipedia",
@@ -208,128 +210,311 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
         "license": "CC BY-SA 4.0",
-        "passages": 2
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
-        "license": "CC BY-SA 4.0",
         "passages": 1
       },
       {
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
         "license": "CC BY-SA 4.0",
-        "passages": 6
+        "passages": 3
       },
       {
         "layer": "mdn",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
         "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 2
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
         "passages": 1
       }
     ],
-    "kept_passages": 26,
-    "dropped_passages": 14,
-    "cost_usd": 0.000141,
+    "kept_passages": 14,
+    "dropped_passages": 26,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00027158,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
-      "beat": "predict",
+      "beat": "predict-no-cache",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.95,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.0
+        "A": 0.03,
+        "B": 0.95,
+        "C": 0.02
       }
     },
     "rights": {
-      "hook": 0.899,
-      "lifecycle": 0.709,
-      "freshness": 0.787,
-      "cursor-of-seconds": 0.039,
-      "validate": 0.488,
-      "predict": 0.019,
-      "savings": 0.015,
-      "headers": 0.264,
-      "recap": 0.019
+      "hook": 0.1,
+      "caching-recap": 0.55,
+      "lifecycle": 0.05,
+      "max-age": 0.35,
+      "etag": 0.2,
+      "predict-no-cache": 0.05,
+      "conflicts": 0.4,
+      "bandwidth": 0.05,
+      "recap": 0.15
     },
     "verbatim": {},
     "diagrams": {
-      "lifecycle": {
-        "score": 0.781,
+      "caching-recap": {
+        "score": 0.75,
         "problem": "none",
-        "problem_p": 0.867,
-        "claim": "Some proxies implement caching to cut traffic out of the network, and that is controlled by HTTP headers. The cache stores the response, and whether it can answer without the origin depends on freshness."
+        "problem_p": 0.7,
+        "claim": "With no Cache-Control, responses still get stored and reused if certain conditions are met, which is called heuristic caching. Nothing yet says how long a copy stays fresh."
       },
-      "validate": {
-        "score": 0.772,
+      "max-age": {
+        "score": 0.85,
         "problem": "none",
-        "problem_p": 0.747,
-        "claim": "A stale copy is validated. The client sends its ETag as If-None-Match, and if nothing changed the origin answers 304 Not Modified."
+        "problem_p": 0.85,
+        "claim": "Freshness lets a response be used without re-checking the origin. Cache-Control: max-age tells the cache how many seconds it stays fresh, here 600, about 10 minutes."
       },
-      "savings": {
-        "score": 0.791,
+      "etag": {
+        "score": 0.8,
         "problem": "none",
-        "problem_p": 0.729,
-        "claim": "Without validation the origin sends 60 full bodies a day. With ETags it sends 4,018 short validations instead, saving -3,958 full transfers."
+        "problem_p": 0.8,
+        "claim": "When the copy is stale, the client sends the ETag back in If-None-Match. If it matches, the server replies 304 Not Modified and the client reuses its copy, which saves bandwidth."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.964
+        "a": 0.9
+      },
+      "caching-recap": {
+        "issues": [],
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
       "lifecycle": {
         "issues": [],
-        "a": 0.998,
-        "b": 0.978,
-        "c": 0.998
+        "a": 0.95
       },
-      "freshness": {
+      "max-age": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
-      "cursor-of-seconds": {
+      "etag": {
         "issues": [],
-        "a": 0.994
+        "a": 0.9,
+        "b": 0.9,
+        "c": 0.9
       },
-      "validate": {
+      "conflicts": {
         "issues": [],
-        "a": 0.998,
-        "b": 0.996,
-        "c": 0.998
+        "a": 0.9
       },
-      "savings": {
+      "bandwidth": {
         "issues": [],
-        "a": 0.924,
-        "b": 0.992,
-        "c": 0.953
-      },
-      "headers": {
-        "issues": [],
-        "a": 1.0
+        "a": 0.95
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
     "spec_changes": [],
     "needs_review": false,
     "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "A response has Cache-Control: max-age=600. What does this tell a cache?",
+        "beat": "max-age",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.97,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.97,
+            "B": 0.01,
+            "C": 0.01,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Cache-Control: max-age tells the cache how many seconds it stays fresh, here 600, about 10 minutes."
+      },
+      {
+        "stem": "A cache entry has a stale copy with an ETag. How does the client revalidate it?",
+        "beat": "etag",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.02,
+            "C": 0.95,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "When the copy is stale, the client sends the ETag back in If-None-Match."
+      },
+      {
+        "stem": "A response has Cache-Control: max-age=300 and Cache-Control: no-cache. Which directive applies?",
+        "beat": "conflicts",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.9,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.02,
+            "C": 0.9,
+            "D": 0.03
+          }
+        },
+        "concept_p": 0.93,
+        "problems": [],
+        "citation": "If directives conflict (e.g., both max-age and no-cache are present), the most restrictive directive should be honored."
+      },
+      {
+        "stem": "A server sends Cache-Control: no-cache. What must a cache do before reusing the stored response?",
+        "beat": "predict-no-cache",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.03,
+            "C": 0.95,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "If a web server responds with Cache-Control: no-cache, then a web browser or other caching system (intermediate proxies) must not use the response to satisfy subsequent requests without first checking with the originating server"
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "A server sends Cache-Control: no-cache. What must a cache do before using a stored response?",
+            "beat": "predict-no-cache",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": false,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A server sends Cache-Control: no-cache. What must a cache do before using its stored copy?",
+            "beat": "predict-no-cache",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 31 chars and the longest other is 22: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
   },
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
@@ -341,7 +526,14 @@
     "claims-search": "perplexity/sonar",
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
-    "repair-rights": "DeepSeek-V4.1-Flash-1017"
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -359,92 +551,100 @@
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
+      "sources-gate (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 5343,
-        "tokens_out": 40,
-        "cost_usd": 0.000107
+        "tokens_in": 5917,
+        "tokens_out": 804,
+        "cost_usd": 0.0
       },
-      "sources-sufficiency": {
+      "sources-sufficiency (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 1713,
-        "tokens_out": 2,
-        "cost_usd": 3.4e-05
+        "tokens_in": 1746,
+        "tokens_out": 85,
+        "cost_usd": 0.0
       },
-      "plan": {
+      "plan (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 4441,
-        "tokens_out": 23,
-        "cost_usd": 8.9e-05
+        "tokens_in": 4222,
+        "tokens_out": 587,
+        "cost_usd": 0.0
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 12876,
-        "tokens_out": 2872,
+        "tokens_in": 12496,
+        "tokens_out": 3142,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 3,
-        "tokens_in": 48111,
-        "tokens_out": 8826,
+        "calls": 2,
+        "tokens_in": 31883,
+        "tokens_out": 6464,
         "cost_usd": 0.0
       },
-      "factcheck": {
-        "calls": 4,
-        "tokens_in": 14338,
-        "tokens_out": 44,
-        "cost_usd": 0.000287
-      },
-      "claims-search": {
+      "factcheck (decisions on azure)": {
         "calls": 2,
-        "tokens_in": 227,
-        "tokens_out": 221,
-        "cost_usd": 0.01045
+        "tokens_in": 6262,
+        "tokens_out": 469,
+        "cost_usd": 0.0
       },
       "repair-claims": {
         "calls": 1,
-        "tokens_in": 15998,
-        "tokens_out": 3029,
+        "tokens_in": 15962,
+        "tokens_out": 3300,
         "cost_usd": 0.0
       },
-      "review": {
-        "calls": 4,
-        "tokens_in": 27134,
-        "tokens_out": 112,
-        "cost_usd": 0.000543
+      "review (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 13937,
+        "tokens_out": 2230,
+        "cost_usd": 0.0
       },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 15992,
-        "tokens_out": 3020,
+      "quiz": {
+        "calls": 3,
+        "tokens_in": 8154,
+        "tokens_out": 932,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1478,
+        "tokens_out": 308,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.01151
+    "total": 0.0
   },
-  "repair_rounds": 3,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 408,
+    "frames": 420,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 10,
-    "mean_score": 0.988,
-    "min_score": 0.947,
-    "overall_accuracy": 0.86,
+    "model": "azure-emulated:azure:",
+    "claims": 9,
+    "mean_score": 0.9,
+    "min_score": 0.6,
+    "overall_accuracy": 0.75,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": []
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "caching-recap#1",
+        "beat": "caching-recap",
+        "claim": "Nothing yet says how long a copy stays fresh.",
+        "context": "With no Cache-Control, responses still get stored and reused if certain conditions are met, which is called heuristic caching.",
+        "score": 0.6
+      }
+    ]
   },
   "geometry": {
     "beats": 0,
@@ -454,7 +654,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1329,
+    "characters": 1307,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -463,10 +663,10 @@
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-caching-headers/http-caching-headers.mp4",
     "video_seconds": 88.6,
-    "wall_seconds": 398.7,
-    "cpu_seconds": 118.8,
-    "cpu_per_video_minute": 80.5,
-    "bytes": 2740487
+    "wall_seconds": 240.8,
+    "cpu_seconds": 114.5,
+    "cpu_per_video_minute": 77.5,
+    "bytes": 2875433
   },
   "critic": null,
   "checks": {
@@ -474,9 +674,11 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": null,
-  "rights_paraphrased": [
-    "predict"
-  ],
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 9,
+    "search_and_critic": "skipped"
+  },
+  "rights_paraphrased": null,
   "video_seconds": 88.6
 }

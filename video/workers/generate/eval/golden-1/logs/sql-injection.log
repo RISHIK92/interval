@@ -1,0 +1,28 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=4937 out=40 cost_usd=9.874e-05
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1602 out=2 cost_usd=3.204e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2468 out=10 cost_usd=4.936e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12109 out=2717 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14912 out=2742 cost_usd=0.0
+[validate/qa] round 1: 20 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15348 out=2761 cost_usd=0.0
+[validate/qa] round 2: 4 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=15130 out=2773 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3398 out=17 cost_usd=6.796e-05
+[claims] searching 1 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=107 out=119 cost_usd=0.00523
+[claims] rewriting/cutting 1 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15011 out=2798 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3306 out=16 cost_usd=6.612e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=171 out=1 cost_usd=3.42e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=10853 out=46 cost_usd=0.00021706
+[rights] paraphrasing data-vs-code, concat, impact, scale, recap
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15312 out=2790 cost_usd=0.0
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15049 out=2806 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3390 out=17 cost_usd=6.78e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=171 out=1 cost_usd=3.42e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=10919 out=46 cost_usd=0.00021838
+{"concept": "sql-injection", "status": "needs_review", "cost_usd": 0.006053, "seconds": 287.1, "manifest": "examples/generated/sql-injection/manifest.json", "error": null}

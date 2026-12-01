@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 287.8,
+ "log": {
+  "concept": "sql-injection",
+  "status": "needs_review",
+  "cost_usd": 0.006053,
+  "seconds": 287.1,
+  "manifest": "examples/generated/sql-injection/manifest.json",
+  "error": null
+ }
+}

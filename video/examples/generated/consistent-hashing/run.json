@@ -59,7 +59,7 @@
         "candidates": 35,
         "kept": 11,
         "dropped": 24,
-        "cost_usd": 0.0001077
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -96,11 +96,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.975,
+      "enough": 0.85,
       "missing": "none",
-      "cost_usd": 3.002e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -125,11 +125,11 @@
     ],
     "kept_passages": 11,
     "dropped_passages": 24,
-    "cost_usd": 0.000138,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
     "tech_candidates": 4,
     "scenarios": [
@@ -137,98 +137,115 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.434,
-      "gaming": 0.599,
-      "fintech": 0.289,
-      "social": 0.771,
-      "media": 0.991
+      "ecommerce": 0.55,
+      "gaming": 0.6,
+      "fintech": 0.5,
+      "social": 0.65,
+      "media": 0.85
     },
     "prerequisites": [
       {
         "slug": "partitioning",
         "name": "Partitioning",
-        "p": 0.581
+        "p": 0.6
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "partitioning",
         "name": "Partitioning",
-        "p": 0.581
+        "p": 0.6
       }
     ],
     "manim_scene": "HashRing",
     "manim_probabilities": {
-      "BTreeSplit": 0.001,
-      "BackoffJitter": 0.001,
-      "HashRing": 0.997,
-      "LatencyDistribution": 0.0,
-      "QueueingCurve": 0.0,
-      "QuorumOverlap": 0.0,
-      "none": 0.0
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.9,
+      "LatencyDistribution": 0.02,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.01,
+      "none": 0.01
     },
     "questions": 11,
-    "cost_usd": 4.956e-05
+    "cost_usd": 0.0
   },
   "layout_solver": [
     {
       "round": 0,
       "stage": "draft",
-      "changes": [
-        {
-          "beat": "diagram",
-          "strategy": "crowded",
-          "shape": "n",
-          "reason": "too many copies of n for its box; lowered repeat.max from 6 to 5 (the \"+k more\" marker covers the rest)"
-        }
-      ],
+      "changes": [],
       "unsolved": []
     },
     {
       "round": 1,
       "stage": "repair",
-      "changes": [],
+      "changes": [
+        {
+          "beat": "node-leaves",
+          "strategy": "crowded",
+          "shape": "d",
+          "reason": "too many copies of d for its box; lowered repeat.max from 12 to 11 (the \"+k more\" marker covers the rest)"
+        },
+        {
+          "beat": "node-leaves",
+          "strategy": "crowded",
+          "shape": "d",
+          "reason": "copies of d were too dense for readable labels; switched to dir column and resized its box to 24x11 at col 0, row 3"
+        }
+      ],
       "unsolved": []
     },
     {
       "round": 2,
       "stage": "repair",
       "changes": [],
-      "unsolved": [
-        {
-          "beat": "diagram",
-          "kind": "arrow-clutter",
-          "message": "9 arrows and 0 crossings on screen at once (at most 8 arrows, about 6 crossings); draw n as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member (shapes already ordered to minimise crossings; the layout cannot be solved by moving shapes)"
-        }
-      ]
+      "unsolved": []
     },
     {
       "round": 3,
-      "stage": "repair-qa",
-      "changes": [
-        {
-          "beat": "diagram",
-          "strategy": "line-through-text",
-          "shape": "n",
-          "reason": "n's label overlapped another; moved n from col 9, row 1 to col 8, row 1"
-        },
-        {
-          "beat": "diagram",
-          "strategy": "line-through-text",
-          "shape": "n",
-          "reason": "n's label overlapped another; moved n from col 8, row 1 to col 8, row 2"
-        }
-      ],
-      "unsolved": []
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: /video/packages/core/src/personalize.ts:14:62)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at <anonymous> (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:19:51)\n    at Array.map (<anonymous>)\n  "
     },
     {
       "round": 4,
       "stage": "repair-diagram",
       "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: /video/packages/core/src/personalize.ts:14:62)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at <anonymous> (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:19:51)\n    at Array.map (<anonymous>)\n  "
+    },
+    {
+      "round": 5,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "node-leaves",
+          "kind": "unreadable",
+          "message": "text \"20% moved here\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "node-leaves",
+          "kind": "unreadable",
+          "message": "text \"12.5% moved here\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "node-leaves",
+          "kind": "unreadable",
+          "message": "text \"8.3% moved here\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "stage": "repair-diagram",
+      "changes": [],
       "unsolved": []
     }
   ],
-  "repair_rounds": 3,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
@@ -238,14 +255,14 @@
     "frames": 252,
     "issues": []
   },
-  "video_seconds": 91.3,
+  "video_seconds": 75.4,
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 13,
-    "mean_score": 0.992,
-    "min_score": 0.965,
-    "overall_accuracy": 0.925,
+    "model": "azure-emulated:azure:",
+    "claims": 9,
+    "mean_score": 0.917,
+    "min_score": 0.85,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -254,197 +271,379 @@
       {
         "id": "modulo-problem#0",
         "beat": "modulo-problem",
-        "claim": "A plain hash table maps a key with hash modulo the number of slots.",
-        "worked_example": false,
-        "score": 0.994
-      },
-      {
-        "id": "modulo-problem#1",
-        "beat": "modulo-problem",
-        "claim": "Change that number and almost every key is remapped.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "A traditional hash table maps a key to a slot with a modular operation.",
+        "context": "",
+        "score": 0.95
       },
       {
         "id": "the-ring#0",
         "beat": "the-ring",
-        "claim": "Consistent hashing maps both keys and servers onto a unit circle.",
-        "worked_example": false,
-        "score": 0.996
+        "claim": "Place servers and keys on a unit circle.",
+        "context": "",
+        "score": 0.95
       },
       {
         "id": "the-ring#1",
         "beat": "the-ring",
-        "claim": "Each key goes to the next server clockwise.",
-        "worked_example": false,
-        "score": 0.997
+        "claim": "Each key walks clockwise to the next server, using binary search in O(log N) to find it.",
+        "context": "Place servers and keys on a unit circle.",
+        "score": 0.9
       },
       {
-        "id": "the-ring#2",
-        "beat": "the-ring",
-        "claim": "To find that server, a search runs in order of log N, or N.",
-        "worked_example": false,
-        "score": 0.995
+        "id": "predict-failover#0",
+        "beat": "predict-failover",
+        "claim": "A server disappears from the ring.",
+        "context": "",
+        "score": 0.9
       },
       {
-        "id": "only-a-slice#0",
-        "beat": "only-a-slice",
-        "claim": "Add a server to the circle and only the keys that now meet it first move.",
-        "worked_example": false,
-        "score": 0.997
+        "id": "virtual-nodes#0",
+        "beat": "virtual-nodes",
+        "claim": "Servers rarely spread evenly around the circle.",
+        "context": "",
+        "score": 0.85
       },
       {
-        "id": "diagram#0",
-        "beat": "diagram",
-        "claim": "Here is the ring in software.",
-        "worked_example": false,
-        "score": 0.965
-      },
-      {
-        "id": "diagram#1",
-        "beat": "diagram",
-        "claim": "Keys hash onto the circle and find the next server clockwise.",
-        "worked_example": false,
-        "score": 0.997
-      },
-      {
-        "id": "diagram#2",
-        "beat": "diagram",
-        "claim": "Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "vnodes#0",
-        "beat": "vnodes",
-        "claim": "Servers rarely spread evenly on the circle, so one node may own a big arc.",
-        "worked_example": false,
-        "score": 0.969
-      },
-      {
-        "id": "vnodes#1",
-        "beat": "vnodes",
-        "claim": "The fix is virtual nodes: many labels pointing at one real server.",
-        "worked_example": false,
-        "score": 0.998
+        "id": "virtual-nodes#1",
+        "beat": "virtual-nodes",
+        "claim": "Virtual nodes give one server many duplicate labels, which evens out the distribution of keys.",
+        "context": "Servers rarely spread evenly around the circle.",
+        "score": 0.9
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: keys and servers share one circle.",
-        "worked_example": false,
-        "score": 0.999
+        "claim": "Recap: keys and servers share a ring.",
+        "context": "",
+        "score": 0.95
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Each key goes to the next server clockwise.",
+        "context": "Recap: keys and servers share a ring.",
+        "score": 0.95
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "A change moves only one slice, and virtual nodes even out the load.",
-        "worked_example": false,
-        "score": 0.992
-      }
-    ]
-  },
-  "claim_grounding": {
-    "searched": 1,
-    "sources_added": [
-      "https://docs.openstack.org/swift/2026.1/ring_background.html"
-    ],
-    "log": [
-      {
-        "claim": "Here is the ring in software.",
-        "cost_usd": 0.00523,
-        "supported": true,
-        "url": "https://docs.openstack.org/swift/2026.1/ring_background.html",
-        "beat": "diagram"
+        "claim": "A change moves about n divided by m keys, not everything.",
+        "context": "Each key goes to the next server clockwise.",
+        "score": 0.9
       }
     ]
   },
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002193,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
-      "beat": "predict-failure",
+      "beat": "predict-failover",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.998,
+      "top_probability": 0.96,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.998,
-        "C": 0.001
+        "A": 0.02,
+        "B": 0.96,
+        "C": 0.01,
+        "D": 0.01
       }
     },
     "rights": {
-      "hook": 0.026,
-      "modulo-problem": 0.248,
-      "the-ring": 0.279,
-      "only-a-slice": 0.065,
-      "diagram": 0.124,
-      "predict-failure": 0.008,
-      "vnodes": 0.13,
-      "recap": 0.007
+      "hook": 0.1,
+      "modulo-problem": 0.35,
+      "the-math": 0.3,
+      "the-ring": 0.3,
+      "predict-failover": 0.05,
+      "node-leaves": 0.15,
+      "virtual-nodes": 0.2,
+      "recap": 0.1
     },
     "verbatim": {},
     "diagrams": {
-      "diagram": {
-        "score": 0.672,
+      "node-leaves": {
+        "score": 0.75,
         "problem": "none",
-        "problem_p": 0.638,
-        "claim": "Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys."
+        "problem_p": 0.7,
+        "claim": "Server 1 fails and leaves the circle. Only the 20k keys it owned, 20%, move to the next server clockwise. The rest stay."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.982
+        "a": 0.85
       },
       "modulo-problem": {
         "issues": [],
-        "a": 0.852
+        "a": 0.9
       },
-      "only-a-slice": {
+      "the-math": {
         "issues": [],
-        "a": 0.985
+        "a": 0.9
       },
-      "diagram": {
-        "issues": [
-          {
-            "path": "beats/diagram/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.574,
-            "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive",
-            "message": "on-screen consistency (score 0.574): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/diagram/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.331,
-            "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive",
-            "message": "on-screen consistency (score 0.331): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.574,
-        "b": 0.946,
-        "c": 0.331,
-        "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive"
-      },
-      "vnodes": {
+      "node-leaves": {
         "issues": [],
-        "a": 0.999
+        "a": 0.85,
+        "b": 0.85,
+        "c": 0.85
+      },
+      "virtual-nodes": {
+        "issues": [],
+        "a": 0.9
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
-    "spec_changes": [],
-    "needs_review": true,
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "diagram_repaired": [
+    "node-leaves"
+  ],
+  "quiz": {
+    "status": "needs_review",
     "reasons": [
-      "on-screen consistency: beat diagram a scored 0.574 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ); beat diagram c scored 0.331 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, )"
+      "quiz: spec validation rejected it: fill: unknown slot 'keys' in \"A consistent hashing ring has 8 nodes holding {keys} keys. One node fails; how many keys m"
+    ],
+    "valid": 4,
+    "rounds": 4,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "With plain modulo hashing, why does changing the number of slots from 5 to 6 remap nearly all keys?",
+        "beat": "modulo-problem",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.93,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.01,
+            "C": 0.93,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "In contrast, in most traditional hash tables, a change in the number of array slots causes nearly all keys to be remapped because the mapping between the keys and the slots is defined by a modular operation."
+      },
+      {
+        "stem": "On a consistent hashing ring, how is a key assigned to a server?",
+        "beat": "the-ring",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.95,
+            "B": 0.02,
+            "C": 0.01,
+            "D": 0.02
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Each key walks clockwise to the next server, using binary search in O(log N) to find it."
+      },
+      {
+        "stem": "A consistent hashing cluster has uneven server distribution on the ring. What do virtual nodes do?",
+        "beat": "virtual-nodes",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.88,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.05,
+            "B": 0.05,
+            "C": 0.02,
+            "D": 0.88
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Virtual nodes give one server many duplicate labels, which evens out the distribution of keys."
+      },
+      {
+        "stem": "A consistent hashing ring has 8 nodes holding {keys} keys. One node fails; how many keys move?",
+        "beat": "node-leaves",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.01,
+            "C": 0.96,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "if a server fails and is removed from the circle, only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order"
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "In consistent hashing, roughly how many keys move when one server is removed from a cluster of m servers holding n keys?",
+            "beat": "the-math",
+            "correct": 2,
+            "checks": {
+              "shape": false,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "options must be distinct",
+              "stem is 120 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "Removing one of 5 nodes in consistent hashing moves about what fraction of keys?",
+            "beat": "node-leaves",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": false,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 1 (\"Nearly all of them\") is an \"all/none of the above\" or \"both A and B\" form; write each option as a stand-alone answer"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A consistent hashing ring has 8 nodes. When one node fails, roughly what share of keys moves?",
+            "beat": "node-leaves",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": false,
+              "banned_options": false,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word",
+              "option 2 (\"Nearly all of them\") is an \"all/none of the above\" or \"both A and B\" form; write each option as a stand-alone answer"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
     ]
   },
-  "diagram_repaired": [],
   "geometry": {
     "beats": 1,
     "clips": {
@@ -457,71 +656,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1190,
+    "characters": 1014,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "ae17fd268bc9ceba14b1b06a9a873e87f8d9844163495d1641d9a31a166a4e96",
-        "chars": 108,
-        "seconds_est": 8.9,
+        "key": "e11a610b7bdd6b76194d4908e048205fdde17d01bced67100e3de793029a9476",
+        "chars": 125,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
         "beat": "modulo-problem",
-        "key": "09383d74dc6b90e59ce2ad5c4d4197102560fa93429c1dd1d79fff28f9ba4169",
-        "chars": 173,
-        "seconds_est": 12.2,
+        "key": "6b64810bc79a5742b95ceae149f586d4ca55a3332d58b999e8f035485a0f7c6e",
+        "chars": 144,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "de560da4f1151da19fe8fce832d343c61505569c70ec28567c3bb33ad327ed12",
+        "chars": 121,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
         "beat": "the-ring",
-        "key": "9c4b4aa230c2477229a29543543cc92e05808755278221401047064854cd47ec",
-        "chars": 169,
-        "seconds_est": 12.2,
+        "key": "4a963e0056b482b218a098b84426f95ebfa4cbd010f0c1d125a65d802ec04a02",
+        "chars": 129,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "only-a-slice",
-        "key": "8d1680382d41955d33fa715b4154b7bfe9d129323b36ce65d15caab5245d8416",
-        "chars": 157,
-        "seconds_est": 12.2,
+        "beat": "predict-failover",
+        "key": "3cc9f024a00d1264f7f430383a4ba470701e8ae607f9a5d71219b8d31ec269f4",
+        "chars": 94,
+        "seconds_est": 6.3,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "diagram",
-        "key": "20aafaf3bcf93ebba6a73cdb6472fbfa7fd0239b9c16cb948a248d06e95bd84e",
-        "chars": 200,
-        "seconds_est": 13.7,
+        "beat": "node-leaves",
+        "key": "d13399e772388b41eebcdb6cd20d1be66846404d661516d5a9a5b291567b4c4e",
+        "chars": 120,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "predict-failure",
-        "key": "2c1cec64e920a8368fb0b24f225ce70a2b4e5fdd92f23a5ea853376c10dfe0c4",
-        "chars": 71,
-        "seconds_est": 4.8,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "vnodes",
-        "key": "477f3438a1ce877239d166c506579578714c037ef9d906d8d49eb2f08e356c53",
-        "chars": 184,
-        "seconds_est": 13.0,
+        "beat": "virtual-nodes",
+        "key": "bccf82358695fef4ec558e72b777fc7e393ac0e6351b4660c2fbd3fce2d80591",
+        "chars": 142,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "388ce7e23ca0f71a482873d02977e4a16cc595f245f6f215e6f7bdc8d5a42237",
-        "chars": 128,
-        "seconds_est": 8.5,
+        "key": "7e4036723edffc2d29797ea4fadbf9159cf6ae02a76b49b53ba0b219117ddec6",
+        "chars": 139,
+        "seconds_est": 9.6,
         "audio": null,
         "cached": false
       }
@@ -531,15 +730,14 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/consistent-hashing.mp4",
-    "video_seconds": 91.3,
-    "wall_seconds": 150.1,
-    "cpu_seconds": 109.6,
-    "cpu_per_video_minute": 72.0,
-    "bytes": 2848666
+    "video_seconds": 75.4,
+    "wall_seconds": 160.0,
+    "cpu_seconds": 98.2,
+    "cpu_per_video_minute": 78.1,
+    "bytes": 2696464
   },
   "status": "needs_review",
   "status_reasons": [
-    "on-screen consistency: beat diagram a still scored 0.574 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ",
-    "on-screen consistency: beat diagram c still scored 0.331 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, "
+    "quiz: spec validation rejected it: fill: unknown slot 'keys' in \"A consistent hashing ring has 8 nodes holding {keys} keys. One node fails; how many keys m"
   ]
 }

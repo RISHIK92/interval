@@ -10,69 +10,75 @@
       "default": "your app"
     },
     {
-      "id": "store",
+      "id": "ring",
       "kind": "tech",
-      "default": "cache",
+      "default": "consistent hashing",
       "options": [
-        "redis",
         "memcached",
+        "redis",
         "cassandra",
         "dynamodb",
-        "etcd"
+        "envoy",
+        "haproxy"
       ]
     }
   ],
   "vars": {
-    "keys": 1000000,
-    "servers": 8,
-    "newservers": 9,
-    "vnode": 150
+    "nodes": 5,
+    "keys": 100000,
+    "keysPerNode": 20000,
+    "perSlot": 20000,
+    "newNodes": 6,
+    "remap": 16667
   },
   "derived": {
-    "remapped": "keys/newservers",
-    "share": "1/newservers",
-    "kept": "keys-remapped",
-    "tokens": "servers*vnode"
+    "moved": "ceil(keys/nodes)",
+    "movedPct": "moved/keys",
+    "keptPct": "1-movedPct",
+    "slots": "nodes+1",
+    "perNew": "ceil(keys/(nodes+1))",
+    "remapShare": "ceil(keys/nodes)/keys"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Cache cluster resize",
+      "label": "Cache cluster resized",
       "vars": {},
       "words": {
-        "thing": "cache key",
-        "place": "cache cluster"
+        "thing": "cache keys"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Feed shards growing",
+      "label": "Feed cache churn",
       "vars": {
-        "keys": 4000000,
-        "servers": 12,
-        "newservers": 13,
-        "vnode": 120
+        "nodes": 8,
+        "keys": 240000,
+        "keysPerNode": 30000,
+        "perSlot": 30000,
+        "newNodes": 9,
+        "remap": 30000
       },
       "words": {
-        "thing": "feed entry",
-        "place": "feed cluster"
+        "thing": "feed entries"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "CDN edge servers",
+      "label": "Video CDN fleet",
       "vars": {
-        "keys": 20000000,
-        "servers": 10,
-        "newservers": 11,
-        "vnode": 200
+        "nodes": 12,
+        "keys": 600000,
+        "keysPerNode": 50000,
+        "perSlot": 50000,
+        "newNodes": 13,
+        "remap": 50000
       },
       "words": {
-        "thing": "video object",
-        "place": "edge fleet"
+        "thing": "video chunks"
       }
     }
   ],
@@ -82,201 +88,277 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "One more server"
+        "title": "One server leaves"
       },
-      "narration": "{project} keeps {=keys|k} {w:thing}s in {store}. Today you add one server to a fleet of {=servers|int}. How many keys have to move?",
+      "narration": "One server leaves a cluster of {=nodes|int}. With plain modulo hashing, almost every one of {=keys|k} {w:thing} moves to a different server.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Add one server",
+            "text": "One server leaves.",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "{=keys|k} keys",
-            "at": 3,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "how many move?",
-            "at": 7,
+            "text": "{=nodes|int} \u2192 {=slots|int}",
+            "at": 4,
             "size": "m",
             "color": "muted"
+          },
+          {
+            "text": "Almost every key moves.",
+            "at": 7,
+            "size": "l",
+            "color": "data"
           }
         ],
-        "circle": 7
+        "circle": 2
       },
-      "describe": "Hook: adding one server to a fleet raises the question of how many keys must be remapped."
+      "describe": "Hook: removing one server reshuffles nearly all keys under modulo hashing."
     },
     {
       "id": "modulo-problem",
       "priority": 1,
       "teaches": "partitioning",
-      "recap": "Partitioning splits a keyspace across nodes, so each node owns a slice of the data.",
+      "recap": "Partitioning splits a keyspace across nodes so each node owns a subset of the keys.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "Modulo reshuffles"
+        "title": "Modulo remaps almost all"
       },
-      "narration": "A plain hash table maps a key with hash modulo the number of slots. Change that number and almost every key is remapped. With {=servers|int} servers going to {=newservers|int}, roughly {=remapped|k} keys move.",
+      "narration": "A traditional hash table maps a key to a slot with a modular operation. Change the number of slots from {=nodes|int} to {=slots|int} and nearly all keys are remapped.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "slot = hash(key) mod {=servers|int}",
+            "text": "slot = hash(key) mod {=nodes|int}",
             "at": 2,
             "size": "l",
             "font": "mono"
           },
           {
-            "text": "{=servers|int} to {=newservers|int} servers",
-            "at": 9,
+            "text": "{=nodes|int} \u2192 {=slots|int} slots",
+            "at": 12,
             "size": "m",
             "color": "muted"
           },
           {
-            "text": "\u2248 {=remapped|k} keys move",
-            "at": 14,
+            "text": "\u2248 all keys remapped",
+            "at": 16,
             "size": "l",
             "color": "data"
           }
         ],
         "callout": {
-          "text": "nearly all keys",
-          "at": 16,
+          "text": "nearly every key moves",
+          "at": 22,
           "color": "data"
         }
       },
-      "describe": "Modulo hashing remaps nearly every key when the slot count changes."
+      "describe": "Modulo hashing remaps nearly the whole keyspace when the slot count changes."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Only n/m keys move"
+      },
+      "narration": "Consistent hashing remaps about n divided by m keys on average, here {=keys|k} divided by {=nodes|int}, so only {=moved|k} keys move: about {=movedPct|pct}.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=keys|k} keys",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "\u00f7 {=nodes|int} servers",
+            "at": 7,
+            "size": "l"
+          },
+          {
+            "text": "= {=moved|k} keys remapped",
+            "at": 11,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=keptPct|pct} stay put",
+            "at": 17,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "n / m on average",
+          "at": 22,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: only n divided by m keys are remapped.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
       "id": "the-ring",
       "priority": 1,
       "header": {
-        "tag": "03 \u00b7 the ring",
-        "title": "Hash both onto a circle"
+        "tag": "04 \u00b7 the ring",
+        "title": "Keys go clockwise"
       },
-      "narration": "Consistent hashing maps both keys and servers onto a unit circle. Each key goes to the next server clockwise. To find that server, a search runs in order of log N, or N.",
+      "narration": "Place servers and keys on a unit circle. Each key walks clockwise to the next server, using binary search in O(log N) to find it.",
       "visual": {
         "kind": "geometry",
         "scene": "HashRing",
         "params": {
-          "nodes": "{=servers}",
+          "nodes": "{=nodes}",
           "keys": 12,
-          "highlight": 4
+          "highlight": "0"
         }
       },
-      "describe": "Keys and servers placed on a unit circle; each key walks clockwise to the next server."
+      "describe": "Servers and keys on a hash ring; each key belongs to the next server clockwise."
     },
     {
-      "id": "only-a-slice",
+      "id": "predict-failover",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "A server leaves"
+      },
+      "narration": "A server disappears from the ring. Think first: how much of the keyspace has to be reassigned?",
+      "visual": {
+        "kind": "predict",
+        "question": "One server leaves the ring. How many keys move?",
+        "options": [
+          "Nearly all of them",
+          "Only the keys that server owned, to the next server clockwise",
+          "None, the ring is unchanged",
+          "Exactly half of all keys"
+        ],
+        "answer": 1,
+        "explain": "Removing a node only reassigns the keys it owned to the next server clockwise; all other nodes are unaffected.",
+        "concept": "consistent hashing"
+      },
+      "describe": "Predict how much of the keyspace moves when a node leaves."
+    },
+    {
+      "id": "node-leaves",
       "priority": 1,
       "emphasisFor": [
-        "rebalancing"
+        "consistent-hashing"
       ],
-      "extra": "When a server leaves the circle, only the keys that mapped to it go to the next server clockwise; everything else stays where it was.",
+      "extra": "Adding a server works the same way: only the keys now assigned to the new server move.",
       "header": {
-        "tag": "04 \u00b7 adding a server",
-        "title": "Only a slice moves"
+        "tag": "06 \u00b7 failure",
+        "title": "Only one arc moves"
       },
-      "narration": "Add a server to the circle and only the keys that now meet it first move. If {=servers|int} servers own the ring, one new server takes one of {=newservers|int} slices, about {=remapped|k} keys.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=keys|k} keys \u00f7 {=newservers|int} servers",
-            "at": 4,
-            "size": "l"
-          },
-          {
-            "text": "\u2248 {=remapped|k} keys move",
-            "at": 8,
-            "size": "l",
-            "color": "go"
-          },
-          {
-            "text": "{=kept|k} keys stay",
-            "at": 11,
-            "size": "l",
-            "color": "muted"
-          }
-        ],
-        "callout": {
-          "text": "one slice moves, not all",
-          "at": 14,
-          "color": "family"
-        }
-      },
-      "describe": "Worked math: with a new server, about one slice of the keyspace is remapped and the rest stays."
-    },
-    {
-      "id": "diagram",
-      "priority": 1,
-      "header": {
-        "tag": "05 \u00b7 the fix",
-        "title": "Keys walk clockwise"
-      },
-      "narration": "Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.",
+      "narration": "Server {=1|int} fails and leaves the circle. Only the {=moved|k} keys it owned, {=movedPct|pct}, move to the next server clockwise. The rest stay.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Keys go clockwise to the next server",
+          "title": "A failed node leaves the ring",
           "shapes": [
             {
-              "id": "keys",
-              "kind": "queue",
-              "label": "{w:thing}s",
+              "id": "c1",
+              "kind": "client",
+              "label": "key",
               "at": {
                 "col": 1,
-                "row": 7
-              },
-              "size": {
-                "cols": 4,
-                "rows": 2
+                "row": 0
               }
             },
             {
-              "id": "n",
+              "id": "c2",
+              "kind": "client",
+              "label": "key",
+              "at": {
+                "col": 5,
+                "row": 0
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "key",
+              "at": {
+                "col": 9,
+                "row": 0
+              }
+            },
+            {
+              "id": "c4",
+              "kind": "client",
+              "label": "key",
+              "at": {
+                "col": 13,
+                "row": 0
+              }
+            },
+            {
+              "id": "c5",
+              "kind": "client",
+              "label": "key",
+              "at": {
+                "col": 17,
+                "row": 0
+              }
+            },
+            {
+              "id": "c6",
+              "kind": "client",
+              "label": "key",
+              "at": {
+                "col": 21,
+                "row": 0
+              }
+            },
+            {
+              "id": "d",
               "kind": "service",
               "label": "node {i}",
               "at": {
-                "col": 8,
-                "row": 0
+                "col": 0,
+                "row": 4
               },
               "size": {
-                "cols": 7,
-                "rows": 16
+                "cols": 24,
+                "rows": 11
               },
               "repeat": {
-                "count": "servers",
-                "max": 5,
+                "count": "nodes",
+                "max": 11,
                 "dir": "column",
-                "pool": "nodes \u00d7{n}"
-              }
-            },
-            {
-              "id": "store",
-              "kind": "database",
-              "label": "{store}",
-              "at": {
-                "col": 20,
-                "row": 7
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
+                "pool": "ring \u00d7{n}"
               }
             }
           ],
           "arrows": [
             {
-              "from": "keys",
-              "to": "n-pool"
+              "from": "c1",
+              "to": "d-pool"
             },
             {
-              "from": "n-pool",
-              "to": "store"
+              "from": "c2",
+              "to": "d-pool"
+            },
+            {
+              "from": "c3",
+              "to": "d-pool"
+            },
+            {
+              "from": "c4",
+              "to": "d-pool"
+            },
+            {
+              "from": "c5",
+              "to": "d-pool"
+            },
+            {
+              "from": "c6",
+              "to": "d-pool"
             }
           ]
         },
@@ -284,182 +366,196 @@
           {
             "at": 0,
             "show": [
-              "keys",
-              "n",
-              "n-pool",
-              "store",
-              "keys->n-pool",
-              "n-pool->store"
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "c6",
+              "d",
+              "c1->d-pool",
+              "c2->d-pool",
+              "c3->d-pool",
+              "c4->d-pool",
+              "c5->d-pool",
+              "c6->d-pool"
             ],
-            "describe": "Keys hash onto a pool of servers; each server holds the keys it owns."
+            "describe": "Keys are spread over the nodes on the ring."
           },
           {
-            "at": 12,
-            "label": [
-              {
-                "id": "n-pool",
-                "text": "nodes \u00d7{=servers|int}",
-                "color": "muted"
-              }
-            ],
-            "highlight": [
-              "n2"
-            ],
-            "describe": "Each key lands somewhere on the circle and picks a server."
-          },
-          {
-            "at": 23,
+            "at": 6,
             "flows": [
               {
-                "id": "moved",
+                "id": "k",
                 "path": [
-                  "keys",
-                  "n-pool",
-                  "store"
+                  "c1",
+                  "d-pool",
+                  "d1"
                 ],
-                "rate": "6"
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4",
+                  "c5",
+                  "c6"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "d"
+                ],
+                "rate": "8"
               }
             ],
-            "describe": "Steady traffic: every key is served by the server that owns its spot."
+            "describe": "Each key belongs to one node, its next clockwise neighbour."
           },
           {
-            "at": 31,
+            "at": 11,
             "state": [
               {
-                "id": "n2",
+                "id": "d1",
                 "state": "dead"
               }
             ],
+            "describe": "Node 1 fails and is removed from the circle."
+          },
+          {
+            "at": 17,
             "cross": [
-              "n2"
+              "d1"
+            ],
+            "stop": [
+              "k"
+            ],
+            "flows": [
+              {
+                "id": "k2",
+                "path": [
+                  "c1",
+                  "d-pool",
+                  "d2"
+                ],
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4",
+                  "c5",
+                  "c6"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "d"
+                ],
+                "rate": "8"
+              }
             ],
             "label": [
               {
-                "id": "n-pool",
-                "text": "{=servers|int} nodes, 1 down",
+                "id": "d2",
+                "text": "moved here",
+                "color": "go"
+              },
+              {
+                "id": "d3",
+                "text": "same keys",
+                "color": "muted"
+              }
+            ],
+            "describe": "The failed node's keys move to the next clockwise node; every other node keeps its keys."
+          },
+          {
+            "at": 22,
+            "label": [
+              {
+                "id": "d1",
+                "text": "{=moved|k} keys left",
                 "color": "data"
               }
             ],
-            "highlight": [
-              "n3"
-            ],
-            "describe": "Server 2 leaves the ring."
-          },
-          {
-            "at": 35,
-            "label": [
+            "meter": [
               {
-                "id": "n3",
-                "text": "takes its arc",
-                "color": "go"
+                "id": "d1",
+                "value": "0"
+              },
+              {
+                "id": "d2",
+                "value": "movedPct"
               }
             ],
-            "highlight": [
-              "n3"
-            ],
-            "describe": "Only server 2's keys slide clockwise to the next server; every other node keeps its keys."
+            "describe": "Only the failed node's share of keys is reassigned; the rest stay put."
           }
         ]
       },
-      "describe": "Keys hashed onto a pool of servers on a ring; when server 2 dies its arc moves to the next server clockwise and the others are untouched."
+      "describe": "A failed node's keys move to the next clockwise node; the rest of the ring is unaffected."
     },
     {
-      "id": "predict-failure",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Pause and predict. One server fails. What happens to the keys it owned?",
-      "visual": {
-        "kind": "predict",
-        "question": "A server fails. Where do its keys go?",
-        "options": [
-          "Every key in the cluster is remapped",
-          "Only its keys move to the next server clockwise",
-          "All its keys are lost"
-        ],
-        "answer": 1,
-        "explain": "On the circle only the failed server's arc is reassigned, to the next server clockwise; all other nodes are unaffected.",
-        "concept": "failover"
-      },
-      "describe": "Predict what happens to keys when one server fails."
-    },
-    {
-      "id": "vnodes",
-      "priority": 2,
+      "id": "virtual-nodes",
+      "priority": 3,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 skew",
+        "tag": "07 \u00b7 balance",
         "title": "Virtual nodes"
       },
-      "narration": "Servers rarely spread evenly on the circle, so one node may own a big arc. The fix is virtual nodes: many labels pointing at one real server. Here {=servers|int} servers take {=tokens|int} labels in total.",
+      "narration": "Servers rarely spread evenly around the circle. Virtual nodes give one server many duplicate labels, which evens out the distribution of keys.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
             "title": "Skew",
-            "body": "Uneven labels leave one server a fat arc.",
+            "body": "Servers land unevenly on the circle.",
             "color": "data",
-            "at": 6
+            "at": 4
           },
           {
             "title": "Virtual nodes",
-            "body": "Many labels point at one real server.",
+            "body": "Each server gets many labels.",
             "color": "go",
-            "at": 20
+            "at": 10
           },
           {
             "title": "Weight",
-            "body": "How many labels a server gets.",
+            "body": "More labels per server: that server's weight.",
             "color": "control",
-            "at": 32
-          }
-        ],
-        "footer": [
-          {
-            "text": "{=servers|int} servers \u00d7 {=vnode|int} labels = {=tokens|int}",
-            "at": 33,
-            "size": "m",
-            "color": "muted"
+            "at": 16
           }
         ]
       },
-      "describe": "Virtual nodes fix skewed arcs by giving each real server many labels."
+      "describe": "Virtual nodes even out skew of nodes on the ring."
     },
     {
       "id": "recap",
       "priority": 1,
-      "levels": [
-        "intro",
-        "core"
-      ],
       "header": {
         "tag": "recap",
         "title": "Consistent hashing"
       },
-      "narration": "Recap: keys and servers share one circle. Keys go clockwise. A change moves only one slice, and virtual nodes even out the load.",
+      "narration": "Recap: keys and servers share a ring. Each key goes to the next server clockwise. A change moves about n divided by m keys, not everything.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Keys and servers share a circle",
-            "at": 3
+            "text": "Keys and servers share a ring",
+            "at": 2
           },
           {
-            "text": "Each key takes the next server clockwise",
+            "text": "Keys go to the next server clockwise",
             "at": 7
           },
           {
-            "text": "A change moves one slice, not all keys",
+            "text": "A change moves about n / m keys",
             "at": 13
+          },
+          {
+            "text": "Virtual nodes even out the load",
+            "at": 17
           }
         ]
       },
-      "describe": "Three takeaways."
+      "describe": "Four takeaways on consistent hashing."
     }
   ],
   "sources": [
@@ -474,10 +570,6 @@
     {
       "title": "Wikipedia: Distributed hash table",
       "url": "https://en.wikipedia.org/wiki/Distributed_hash_table"
-    },
-    {
-      "title": "Building a Consistent Hashing Ring - OpenStack Documentation",
-      "url": "https://docs.openstack.org/swift/2026.1/ring_background.html"
     }
   ]
 }

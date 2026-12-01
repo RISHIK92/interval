@@ -1,0 +1,30 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=3970 out=34 cost_usd=7.94e-05
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=493 out=2 cost_usd=9.86e-06
+ai: call stage=sources-search model=perplexity/sonar in=111 out=442 cost_usd=0.00555
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=476 out=3 cost_usd=9.52e-06
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3112 out=25 cost_usd=6.224e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11173 out=2427 cost_usd=0.0
+[validate/qa] round 0: 11 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=13879 out=2294 cost_usd=0.0
+[validate/qa] round 1: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=13603 out=2326 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=1916 out=12 cost_usd=3.832e-05
+[claims] searching 3 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=110 out=102 cost_usd=0.00521
+ai: call stage=claims-search model=perplexity/sonar in=113 out=126 cost_usd=0.00524
+ai: call stage=claims-search model=perplexity/sonar in=114 out=136 cost_usd=0.00525
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2014 out=12 cost_usd=4.028e-05
+[claims] rewriting/cutting 4 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=13841 out=2335 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=13597 out=2337 cost_usd=0.0
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=176 out=1 cost_usd=3.52e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=9807 out=41 cost_usd=0.00019614
+[rights] paraphrasing idempotency-basics
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=13644 out=2347 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2036 out=12 cost_usd=4.072e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=176 out=1 cost_usd=3.52e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=9862 out=41 cost_usd=0.00019724
+{"concept": "idempotency-keys", "status": "needs_review", "cost_usd": 0.021931, "seconds": 297.4, "manifest": "examples/generated/idempotency-keys/manifest.json", "error": null}

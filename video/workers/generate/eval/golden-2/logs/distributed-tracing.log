@@ -1,0 +1,28 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5767 out=40 cost_usd=0.00011534
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=564 out=2 cost_usd=1.128e-05
+ai: call stage=sources-search model=perplexity/sonar in=103 out=339 cost_usd=0.00544
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=505 out=4 cost_usd=1.01e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=1673 out=11 cost_usd=3.346e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11225 out=3136 cost_usd=0.0
+[validate/qa] round 0: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14457 out=3138 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14500 out=3149 cost_usd=0.0
+[validate/qa] round 2: 18 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15323 out=3183 cost_usd=0.0
+[validate/qa] round 3: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14493 out=3138 cost_usd=0.0
+[validate/qa] round 4: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2507 out=17 cost_usd=5.014e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=107 out=110 cost_usd=0.00522
+ai: call stage=claims-search model=perplexity/sonar in=115 out=118 cost_usd=0.00523
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2721 out=17 cost_usd=5.442e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=179 out=1 cost_usd=3.58e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=14640 out=55 cost_usd=0.0002928
+[diagram] repairing the-problem, context-propagation, failure
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15312 out=3749 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=15108 out=3703 cost_usd=0.0
+{"concept": "distributed-tracing", "status": "needs_review", "cost_usd": 0.01646, "seconds": 452.0, "manifest": "examples/generated/distributed-tracing/manifest.json", "error": null}

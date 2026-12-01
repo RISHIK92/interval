@@ -1,0 +1,545 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 35,
+        "candidates": 35,
+        "kept": 13,
+        "dropped": 22
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 35,
+        "kept": 11,
+        "dropped": 24,
+        "cost_usd": 0.0001077
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "consistent hash",
+      "hash ring",
+      "virtual nodes",
+      "vnodes",
+      "rendezvous hashing",
+      "jump consistent hash"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distributed_hash_table",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Node_%28computer_networking%29",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.975,
+      "missing": "none",
+      "cost_usd": 3.002e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distributed_hash_table",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      }
+    ],
+    "kept_passages": 11,
+    "dropped_passages": 24,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.434,
+      "gaming": 0.599,
+      "fintech": 0.289,
+      "social": 0.771,
+      "media": 0.991
+    },
+    "prerequisites": [
+      {
+        "slug": "partitioning",
+        "name": "Partitioning",
+        "p": 0.581
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "partitioning",
+        "name": "Partitioning",
+        "p": 0.581
+      }
+    ],
+    "manim_scene": "HashRing",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.997,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.0
+    },
+    "questions": 11,
+    "cost_usd": 4.956e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [
+        {
+          "beat": "diagram",
+          "strategy": "crowded",
+          "shape": "n",
+          "reason": "too many copies of n for its box; lowered repeat.max from 6 to 5 (the \"+k more\" marker covers the rest)"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "diagram",
+          "kind": "arrow-clutter",
+          "message": "9 arrows and 0 crossings on screen at once (at most 8 arrows, about 6 crossings); draw n as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member (shapes already ordered to minimise crossings; the layout cannot be solved by moving shapes)"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "stage": "repair-qa",
+      "changes": [
+        {
+          "beat": "diagram",
+          "strategy": "line-through-text",
+          "shape": "n",
+          "reason": "n's label overlapped another; moved n from col 9, row 1 to col 8, row 1"
+        },
+        {
+          "beat": "diagram",
+          "strategy": "line-through-text",
+          "shape": "n",
+          "reason": "n's label overlapped another; moved n from col 8, row 1 to col 8, row 2"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 252,
+    "issues": []
+  },
+  "video_seconds": 91.3,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.992,
+    "min_score": 0.965,
+    "overall_accuracy": 0.925,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "modulo-problem#0",
+        "beat": "modulo-problem",
+        "claim": "A plain hash table maps a key with hash modulo the number of slots.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "modulo-problem#1",
+        "beat": "modulo-problem",
+        "claim": "Change that number and almost every key is remapped.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "the-ring#0",
+        "beat": "the-ring",
+        "claim": "Consistent hashing maps both keys and servers onto a unit circle.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "the-ring#1",
+        "beat": "the-ring",
+        "claim": "Each key goes to the next server clockwise.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "the-ring#2",
+        "beat": "the-ring",
+        "claim": "To find that server, a search runs in order of log N, or N.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "only-a-slice#0",
+        "beat": "only-a-slice",
+        "claim": "Add a server to the circle and only the keys that now meet it first move.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "diagram#0",
+        "beat": "diagram",
+        "claim": "Here is the ring in software.",
+        "worked_example": false,
+        "score": 0.965
+      },
+      {
+        "id": "diagram#1",
+        "beat": "diagram",
+        "claim": "Keys hash onto the circle and find the next server clockwise.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "diagram#2",
+        "beat": "diagram",
+        "claim": "Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "vnodes#0",
+        "beat": "vnodes",
+        "claim": "Servers rarely spread evenly on the circle, so one node may own a big arc.",
+        "worked_example": false,
+        "score": 0.969
+      },
+      {
+        "id": "vnodes#1",
+        "beat": "vnodes",
+        "claim": "The fix is virtual nodes: many labels pointing at one real server.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: keys and servers share one circle.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "A change moves only one slice, and virtual nodes even out the load.",
+        "worked_example": false,
+        "score": 0.992
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 1,
+    "sources_added": [
+      "https://docs.openstack.org/swift/2026.1/ring_background.html"
+    ],
+    "log": [
+      {
+        "claim": "Here is the ring in software.",
+        "cost_usd": 0.00523,
+        "supported": true,
+        "url": "https://docs.openstack.org/swift/2026.1/ring_background.html",
+        "beat": "diagram"
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002193,
+    "predict": {
+      "beat": "predict-failure",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.026,
+      "modulo-problem": 0.248,
+      "the-ring": 0.279,
+      "only-a-slice": 0.065,
+      "diagram": 0.124,
+      "predict-failure": 0.008,
+      "vnodes": 0.13,
+      "recap": 0.007
+    },
+    "verbatim": {},
+    "diagrams": {
+      "diagram": {
+        "score": 0.672,
+        "problem": "none",
+        "problem_p": 0.638,
+        "claim": "Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.982
+      },
+      "modulo-problem": {
+        "issues": [],
+        "a": 0.852
+      },
+      "only-a-slice": {
+        "issues": [],
+        "a": 0.985
+      },
+      "diagram": {
+        "issues": [
+          {
+            "path": "beats/diagram/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.574,
+            "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive",
+            "message": "on-screen consistency (score 0.574): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/diagram/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.331,
+            "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive",
+            "message": "on-screen consistency (score 0.331): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.574,
+        "b": 0.946,
+        "c": 0.331,
+        "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive"
+      },
+      "vnodes": {
+        "issues": [],
+        "a": 0.999
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "on-screen consistency: beat diagram a scored 0.574 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ); beat diagram c scored 0.331 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, )"
+    ]
+  },
+  "diagram_repaired": [],
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "HashRing": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/assets/the-ring.clip.json",
+      "the-ring": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/assets/the-ring.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1190,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "ae17fd268bc9ceba14b1b06a9a873e87f8d9844163495d1641d9a31a166a4e96",
+        "chars": 108,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "modulo-problem",
+        "key": "09383d74dc6b90e59ce2ad5c4d4197102560fa93429c1dd1d79fff28f9ba4169",
+        "chars": 173,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-ring",
+        "key": "9c4b4aa230c2477229a29543543cc92e05808755278221401047064854cd47ec",
+        "chars": 169,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "only-a-slice",
+        "key": "8d1680382d41955d33fa715b4154b7bfe9d129323b36ce65d15caab5245d8416",
+        "chars": 157,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "diagram",
+        "key": "20aafaf3bcf93ebba6a73cdb6472fbfa7fd0239b9c16cb948a248d06e95bd84e",
+        "chars": 200,
+        "seconds_est": 13.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-failure",
+        "key": "2c1cec64e920a8368fb0b24f225ce70a2b4e5fdd92f23a5ea853376c10dfe0c4",
+        "chars": 71,
+        "seconds_est": 4.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "vnodes",
+        "key": "477f3438a1ce877239d166c506579578714c037ef9d906d8d49eb2f08e356c53",
+        "chars": 184,
+        "seconds_est": 13.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "388ce7e23ca0f71a482873d02977e4a16cc595f245f6f215e6f7bdc8d5a42237",
+        "chars": 128,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/consistent-hashing.mp4",
+    "video_seconds": 91.3,
+    "wall_seconds": 150.1,
+    "cpu_seconds": 109.6,
+    "cpu_per_video_minute": 72.0,
+    "bytes": 2848666
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "on-screen consistency: beat diagram a still scored 0.574 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ",
+    "on-screen consistency: beat diagram c still scored 0.331 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, "
+  ]
+}

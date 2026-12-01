@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 418.6,
+ "log": {
+  "concept": "websockets",
+  "status": "needs_review",
+  "cost_usd": 0.012034,
+  "seconds": 418.3,
+  "manifest": "examples/generated/websockets/manifest.json",
+  "error": null
+ }
+}

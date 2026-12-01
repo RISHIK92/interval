@@ -1,0 +1,665 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 2,
+        "candidates": 2,
+        "kept": 0,
+        "dropped": 2
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 14,
+        "candidates": 14,
+        "kept": 0,
+        "dropped": 14
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 3,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 28,
+        "kept": 6,
+        "dropped": 22,
+        "cost_usd": 6.308e-05
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.034e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "request lifecycle",
+      "request-response cycle"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_masking",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/LCHH_architecture",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+        "passages": 10
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/webRequest/HttpHeaders",
+        "passages": 4
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.302,
+      "missing": "tradeoff",
+      "cost_usd": 1.462e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.00548,
+      "citations": [
+        "https://howhttpworks.com/guides/request-lifecycle.md",
+        "https://completesystemdesign.dev/topic/request-response-lifecycle",
+        "https://engineersofai.com/docs/python/python-intermediate/apis-and-web-basics/request-response-lifecycle",
+        "https://www.eventlooped.com/system-design-roadmap/http-lifecycle",
+        "https://howhttpworks.com/guides/request-lifecycle",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+        "https://devopsbeast.com/courses/networking-fundamentals/http-https/http-request-response",
+        "https://enterno.io/en/articles/http-request-lifecycle",
+        "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
+        "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol",
+        "https://networkspy.app/blog/http-request-response-lifecycle-rest-api",
+        "https://statuscodefyi.com/guides/http-request-lifecycle-guide/",
+        "https://docs.tashanto.com/docs/backend/request-response",
+        "https://byui-cse.github.io/cse340-course/unit/1/learn/req-res-cycle.html",
+        "https://learn.microsoft.com/en-us/microsoft-cloud/dev/dev-proxy/concepts/http-5xx-api-errors"
+      ],
+      "urls_cited_not_returned": [
+        "https://completesystemdesign.dev/topic/request-response-lifecycle",
+        "https://engineersofai.com/docs/python/python-intermediate/apis-and-web-basics/request-response-lifecycle",
+        "https://www.eventlooped.com/system-design-roadmap/http-lifecycle",
+        "https://howhttpworks.com/guides/request-lifecycle",
+        "https://devopsbeast.com/courses/networking-fundamentals/http-https/http-request-response",
+        "https://enterno.io/en/articles/http-request-lifecycle",
+        "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
+        "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "search",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 2
+      },
+      {
+        "layer": "search",
+        "url": "https://learn.microsoft.com/en-us/microsoft-cloud/dev/dev-proxy/concepts/http-5xx-api-errors",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://howhttpworks.com/guides/request-lifecycle.md",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 10,
+    "dropped_passages": 22,
+    "cost_usd": 0.005568,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Gin",
+          "HTTP clients",
+          "Echo",
+          "chi"
+        ],
+        "probabilities": {
+          "Gin": 0.857,
+          "HTTP clients": 0.837,
+          "Echo": 0.837,
+          "chi": 0.833
+        }
+      }
+    ],
+    "tech_candidates": 13,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.952,
+      "gaming": 0.809,
+      "fintech": 0.934,
+      "social": 0.993,
+      "media": 0.99
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.008,
+      "BackoffJitter": 0.226,
+      "HashRing": 0.005,
+      "LatencyDistribution": 0.149,
+      "QueueingCurve": 0.04,
+      "QuorumOverlap": 0.003,
+      "none": 0.569
+    },
+    "questions": 19,
+    "cost_usd": 5.392e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 576,
+    "issues": [
+      {
+        "beat": "diagram",
+        "t": 37.97,
+        "scenario": "ecommerce",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"storefront gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "failure",
+        "t": 62.66,
+        "scenario": "ecommerce",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"storefront gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "diagram",
+        "t": 37.97,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"matchmaking gateway\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "failure",
+        "t": 62.66,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"matchmaking gateway\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "diagram",
+        "t": 37.97,
+        "scenario": "fintech",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"banking gateway\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "failure",
+        "t": 62.66,
+        "scenario": "fintech",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"banking gateway\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "diagram",
+        "t": 37.97,
+        "scenario": "media",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"streaming gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "failure",
+        "t": 62.66,
+        "scenario": "media",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"streaming gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      }
+    ]
+  },
+  "video_seconds": 93.5,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.978,
+    "min_score": 0.795,
+    "overall_accuracy": 0.822,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "You type a URL and press enter.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "Each one can add delay or fail.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "stages#0",
+        "beat": "stages",
+        "claim": "The chain is DNS lookup, TCP connection, TLS for HTTPS, sending the request, server processing, and response delivery.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "stages#1",
+        "beat": "stages",
+        "claim": "The main trade-off is that each step adds latency and another place to fail.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "diagram#0",
+        "beat": "diagram",
+        "claim": "A client resolves the host to an IP address, opens a TCP connection, and for HTTPS secures it with TLS.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "diagram#1",
+        "beat": "diagram",
+        "claim": "Then it sends the request.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "diagram#2",
+        "beat": "diagram",
+        "claim": "The Gin service processes it, and a response comes back.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "predict-failure#0",
+        "beat": "predict-failure",
+        "claim": "Suppose the origin server is overloaded and does not answer in time.",
+        "worked_example": false,
+        "score": 0.99
+      },
+      {
+        "id": "failure#0",
+        "beat": "failure",
+        "claim": "Failures hit network or server boundaries.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "reuse#0",
+        "beat": "reuse",
+        "claim": "Reuse means skipping repeated DNS, TCP and TLS work.",
+        "worked_example": false,
+        "score": 0.795
+      },
+      {
+        "id": "reuse#2",
+        "beat": "reuse",
+        "claim": "You trade setup cost against security and reliability choices.",
+        "worked_example": false,
+        "score": 0.943
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: DNS, TCP, TLS, send, process and response.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Each stage adds latency and a failure point.",
+        "worked_example": false,
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Browsing_the_web",
+      "https://gin-gonic.com/en/docs/controllers.html"
+    ],
+    "log": [
+      {
+        "claim": "You type a URL and press enter.",
+        "cost_usd": 0.00525,
+        "supported": true,
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Browsing_the_web",
+        "beat": "hook"
+      },
+      {
+        "claim": "The Gin service processes it, and a response comes back.",
+        "cost_usd": 0.0052,
+        "supported": true,
+        "url": "https://gin-gonic.com/en/docs/controllers.html",
+        "beat": "diagram"
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002254,
+    "predict": {
+      "beat": "predict-failure",
+      "picked": "C",
+      "expected": "C",
+      "top_probability": 0.963,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.036,
+        "C": 0.963
+      }
+    },
+    "rights": {
+      "hook": 0.208,
+      "stages": 0.567,
+      "timing": 0.072,
+      "diagram": 0.427,
+      "predict-failure": 0.016,
+      "failure": 0.52,
+      "reuse": 0.068,
+      "recap": 0.242
+    },
+    "diagrams": {
+      "diagram": {
+        "score": 0.616,
+        "problem": "none",
+        "problem_p": 0.661,
+        "claim": "A client resolves the host to an IP address, opens a TCP connection, and for HTTPS secures it with TLS. Then it sends the request. The Gin service processes it, and a response comes back."
+      },
+      "failure": {
+        "score": 0.73,
+        "problem": "none",
+        "problem_p": 0.768,
+        "claim": "Failures hit network or server boundaries. A 502 or 503 often means upstream failure or overload. A slow upstream gives a 504 when the gateway times out at 40 ms."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "stages": {
+        "issues": [],
+        "a": 0.996
+      },
+      "timing": {
+        "issues": [],
+        "a": 0.967
+      },
+      "diagram": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.877,
+        "c": 0.996
+      },
+      "failure": {
+        "issues": [],
+        "a": 0.996,
+        "b": 0.925,
+        "c": 0.995
+      },
+      "reuse": {
+        "issues": [],
+        "a": 0.756
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.999
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "timing",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.729
+      },
+      {
+        "beat": "predict-failure",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.719
+      },
+      {
+        "beat": "failure",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.909
+      },
+      {
+        "beat": "failure",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.718
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.779
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat stages reproduces source wording closely (p=0.567)",
+      "ING-2 rights: beat failure reproduces source wording closely (p=0.52)"
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1316,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "eb818cad3b9b65c2f2eb0e97f04b1a0223e41dfa26daa304d1e1f58220b1339d",
+        "chars": 126,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "stages",
+        "key": "55719a24fe51a39c5294fd2376ac847ecb59cbabdde74f3c702fadd32f450e51",
+        "chars": 195,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "timing",
+        "key": "dbaef3d5f7cabac7710025be01eab6c52f9cc56f1fb008514f106534dd39127c",
+        "chars": 139,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "diagram",
+        "key": "1df3fbccdfbd38755d6d368c76e11ab83d10636316299da01d6966777f5065b7",
+        "chars": 187,
+        "seconds_est": 13.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-failure",
+        "key": "8fdf5fd055d287f63308e9cc5ccada9939e796ea6f7325fc9cdd245d00dba9b6",
+        "chars": 127,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "failure",
+        "key": "9727940d726a298dd2c7d10e0f7d788ce6bb9477f6fe628b76da9c24f781ef38",
+        "chars": 162,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "reuse",
+        "key": "6f0d394824c9c927e7062882fde926b9e304bfa295b08f5f583880aa5c7b877e",
+        "chars": 196,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "7c52d635641bf11655670b9b53a98f4ed56ef951ffda1b346617ae0dbf5380cb",
+        "chars": 184,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-request-lifecycle/http-request-lifecycle.mp4",
+    "video_seconds": 93.5,
+    "wall_seconds": 167.9,
+    "cpu_seconds": 114.8,
+    "cpu_per_video_minute": 73.6,
+    "bytes": 2732651
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 8 overlap/offcanvas issue(s) after repair budget",
+    "rights paraphrase reverted: the rewritten spec failed validation/QA"
+  ]
+}

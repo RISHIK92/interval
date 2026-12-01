@@ -1,0 +1,516 @@
+{
+  "concept": "circuit-breakers",
+  "title": "Circuit breakers",
+  "spec": "examples/generated/circuit-breakers/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.934,
+      "gaming": 0.713,
+      "fintech": 0.979,
+      "social": 0.937,
+      "media": 0.92
+    },
+    "prerequisites": [
+      {
+        "slug": "timeouts",
+        "name": "Timeouts",
+        "p": 0.757
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "timeouts",
+        "name": "Timeouts",
+        "p": 0.757
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.3
+      }
+    ],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.009,
+      "BackoffJitter": 0.527,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.011,
+      "QueueingCurve": 0.066,
+      "QuorumOverlap": 0.003,
+      "none": 0.381
+    },
+    "questions": 11,
+    "cost_usd": 6.034e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 42,
+        "candidates": 37,
+        "kept": 15,
+        "dropped": 22
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 2,
+        "raw_passages": 2,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 13,
+        "dropped": 27,
+        "cost_usd": 0.00013644
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.064e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "circuit breaker",
+      "circuit-breaker",
+      "half-open",
+      "Hystrix"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distribution_board",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Solitaire",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/78681483",
+        "passages": 5
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/27092332",
+        "passages": 5
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.095,
+      "missing": "definition",
+      "cost_usd": 3.204e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "definition",
+      "cost_usd": 0.00548,
+      "citations": [
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
+        "https://martinfowler.com/bliki/CircuitBreaker.html",
+        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
+        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://algomaster.io/learn/microservices/circuit-breaker",
+        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern",
+        "https://arxiv.org/html/1609.05830v2",
+        "https://martinfowler.com/microservices/",
+        "https://livebook.manning.com/concept/microservice/circuit-breaker"
+      ],
+      "urls_cited_not_returned": [
+        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
+        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
+        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://algomaster.io/learn/microservices/circuit-breaker",
+        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/27092332",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 17,
+    "dropped_passages": 27,
+    "cost_usd": 0.005659,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00018708,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.118,
+      "timeouts": 0.422,
+      "the-math": 0.102,
+      "diagram": 0.809,
+      "predict": 0.024,
+      "failfast": 0.637,
+      "backoff": 0.049,
+      "recap": 0.52
+    },
+    "verbatim": {},
+    "diagrams": {
+      "diagram": {
+        "score": 0.748,
+        "problem": "none",
+        "problem_p": 0.768,
+        "claim": "The caller now goes through a circuit breaker. Its proxy counts failures. When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.992
+      },
+      "timeouts": {
+        "issues": [],
+        "a": 0.998
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.982
+      },
+      "diagram": {
+        "issues": [],
+        "a": 0.985,
+        "b": 0.981,
+        "c": 0.997
+      },
+      "failfast": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.715
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-search": "perplexity/sonar",
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 6822,
+        "tokens_out": 40,
+        "cost_usd": 0.000136
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1602,
+        "tokens_out": 2,
+        "cost_usd": 3.2e-05
+      },
+      "sources-search": {
+        "calls": 1,
+        "tokens_in": 101,
+        "tokens_out": 383,
+        "cost_usd": 0.00548
+      },
+      "sources-gate-search": {
+        "calls": 1,
+        "tokens_in": 532,
+        "tokens_out": 4,
+        "cost_usd": 1.1e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 3017,
+        "tokens_out": 11,
+        "cost_usd": 6e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12653,
+        "tokens_out": 2194,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 1,
+        "tokens_in": 15361,
+        "tokens_out": 2295,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 3,
+        "tokens_in": 10464,
+        "tokens_out": 37,
+        "cost_usd": 0.000209
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 341,
+        "tokens_out": 354,
+        "cost_usd": 0.0157
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 30537,
+        "tokens_out": 4804,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 9354,
+        "tokens_out": 41,
+        "cost_usd": 0.000187
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.021815
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 486,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 10,
+    "mean_score": 0.981,
+    "min_score": 0.859,
+    "overall_accuracy": 0.952,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1177,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
+    "video_seconds": 81.3,
+    "wall_seconds": 386.6,
+    "cpu_seconds": 106.6,
+    "cpu_per_video_minute": 78.6,
+    "bytes": 2898917
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 81.3
+}

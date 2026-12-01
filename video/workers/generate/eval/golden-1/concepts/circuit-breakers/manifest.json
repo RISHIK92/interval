@@ -1,0 +1,749 @@
+{
+  "concept": "circuit-breakers",
+  "title": "Circuit breakers",
+  "spec": "examples/generated/circuit-breakers/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 14 overlap/offcanvas issue(s) after repair budget",
+    "rights paraphrase reverted: the rewritten spec failed validation/QA",
+    "ING-2 rights: beat consequence reproduces source wording closely (p=0.589)",
+    "ING-2 rights: beat reliability reproduces source wording closely (p=0.723)",
+    "ING-2 rights: beat recap reproduces source wording closely (p=0.584)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.936,
+      "gaming": 0.72,
+      "fintech": 0.983,
+      "social": 0.928,
+      "media": 0.917
+    },
+    "prerequisites": [
+      {
+        "slug": "timeouts",
+        "name": "Timeouts",
+        "p": 0.773
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "timeouts",
+        "name": "Timeouts",
+        "p": 0.773
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.309
+      }
+    ],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.011,
+      "BackoffJitter": 0.599,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.051,
+      "QuorumOverlap": 0.003,
+      "none": 0.323
+    },
+    "questions": 11,
+    "cost_usd": 5.978e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 42,
+        "candidates": 37,
+        "kept": 15,
+        "dropped": 22
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 2,
+        "raw_passages": 2,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 13,
+        "dropped": 27,
+        "cost_usd": 0.00013644
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.02e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "circuit breaker",
+      "circuit-breaker",
+      "half-open",
+      "Hystrix"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distribution_board",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Solitaire",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/78681483",
+        "passages": 5
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/27092332",
+        "passages": 5
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.095,
+      "missing": "definition",
+      "cost_usd": 3.204e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "definition",
+      "cost_usd": 0.00546,
+      "citations": [
+        "https://martinfowler.com/bliki/CircuitBreaker.html",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
+        "https://www.solo.io/topics/microservices",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.ibm.com/docs/en/webmethods-integration/wm-microservices-runtime/11.1.0?topic=guide-using-circuit-breaker-services",
+        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
+        "https://livebook.manning.com/concept/microservice/circuit-breaker",
+        "https://appmaster.io/glossary/circuit-breaker-pattern",
+        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern",
+        "https://www.ibm.com/docs/en/webmethods-integration/wm-microservices-runtime/10.15.0?topic=guide-using-circuit-breaker-services",
+        "https://martinfowler.com/tags/application%20architecture.html"
+      ],
+      "urls_cited_not_returned": [
+        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
+        "https://www.solo.io/topics/microservices",
+        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.ibm.com/docs/en/webmethods-integration/wm-microservices-runtime/11.1.0?topic=guide-using-circuit-breaker-services",
+        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
+        "https://livebook.manning.com/concept/microservice/circuit-breaker",
+        "https://appmaster.io/glossary/circuit-breaker-pattern"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/27092332",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 17,
+    "dropped_passages": 27,
+    "cost_usd": 0.005639,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00019254,
+    "predict": {
+      "beat": "predict-open",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.109,
+      "timeout-recap": 0.03,
+      "mechanism": 0.18,
+      "predict-open": 0.072,
+      "consequence": 0.589,
+      "backoff": 0.011,
+      "reliability": 0.723,
+      "recap": 0.584
+    },
+    "diagrams": {
+      "mechanism": {
+        "score": 0.864,
+        "problem": "none",
+        "problem_p": 0.882,
+        "claim": "Put a circuit breaker around the call. It counts failures. After 5 in a row it trips, and later calls fail at once instead of calling the service."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "timeout-recap": {
+        "issues": [],
+        "a": 0.967
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.997
+      },
+      "consequence": {
+        "issues": [],
+        "a": 0.994
+      },
+      "reliability": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.999
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.753
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat consequence reproduces source wording closely (p=0.589)",
+      "ING-2 rights: beat reliability reproduces source wording closely (p=0.723)",
+      "ING-2 rights: beat recap reproduces source wording closely (p=0.584)"
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-search": "perplexity/sonar",
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 6822,
+        "tokens_out": 40,
+        "cost_usd": 0.000136
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1602,
+        "tokens_out": 2,
+        "cost_usd": 3.2e-05
+      },
+      "sources-search": {
+        "calls": 1,
+        "tokens_in": 101,
+        "tokens_out": 354,
+        "cost_usd": 0.00546
+      },
+      "sources-gate-search": {
+        "calls": 1,
+        "tokens_in": 510,
+        "tokens_out": 4,
+        "cost_usd": 1e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2989,
+        "tokens_out": 11,
+        "cost_usd": 6e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12624,
+        "tokens_out": 2524,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 46533,
+        "tokens_out": 7544,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 2,
+        "tokens_in": 5692,
+        "tokens_out": 16,
+        "cost_usd": 0.000114
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 19249,
+        "tokens_out": 82,
+        "cost_usd": 0.000384
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 15407,
+        "tokens_out": 2553,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 31358,
+        "tokens_out": 5017,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.006196
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 486,
+    "issues": [
+      {
+        "beat": "reliability",
+        "t": 66.8,
+        "scenario": "general",
+        "level": "core",
+        "kind": "unreadable",
+        "message": "text \"Wrapper\" has contrast 2.2:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 1\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 2\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 3\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 4\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 5\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 6\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "line-through-text",
+        "message": "arrow c1->br runs through the label of shape c2; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source"
+      },
+      {
+        "beat": "mechanism",
+        "t": 24.76,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "line-through-text",
+        "message": "arrow c2->br runs through the label of shape c3; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source"
+      },
+      {
+        "beat": "mechanism",
+        "t": 25.13,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 25.13,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 25.13,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 25.13,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "mechanism",
+        "t": 25.13,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"caller 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      }
+    ]
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 7,
+    "mean_score": 0.931,
+    "min_score": 0.773,
+    "overall_accuracy": 0.803,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1120,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
+    "video_seconds": 80.9,
+    "wall_seconds": 120.3,
+    "cpu_seconds": 96.4,
+    "cpu_per_video_minute": 71.5,
+    "bytes": 2409317
+  },
+  "critic": null,
+  "checks": {
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "reliability",
+        "t": 66.8,
+        "explanation": "text \"Wrapper\" has contrast 2.2:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "text \"caller 1\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "text \"caller 2\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "text \"caller 3\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "text \"caller 4\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "text \"caller 5\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "text \"caller 6\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "collision",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "arrow c1->br runs through the label of shape c2; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source",
+        "source": "qa:line-through-text"
+      },
+      {
+        "severity": "blocker",
+        "kind": "collision",
+        "beat": "mechanism",
+        "t": 24.76,
+        "explanation": "arrow c2->br runs through the label of shape c3; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source",
+        "source": "qa:line-through-text"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 25.13,
+        "explanation": "text \"caller 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 25.13,
+        "explanation": "text \"caller 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 25.13,
+        "explanation": "text \"caller 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 25.13,
+        "explanation": "text \"caller 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "mechanism",
+        "t": 25.13,
+        "explanation": "text \"caller 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 80.9
+}

@@ -1,0 +1,700 @@
+{
+  "version": 2,
+  "concept": "websockets",
+  "title": "WebSockets",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "server",
+      "kind": "tech",
+      "default": "FastAPI",
+      "options": [
+        "FastAPI",
+        "Starlette and Uvicorn",
+        "Gin",
+        "NestJS"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "clients": 50000,
+    "pollInterval": 2,
+    "openConns": 1,
+    "wsMsgRate": 250000,
+    "tcpPort": 443,
+    "switchingCode": 101
+  },
+  "derived": {
+    "pollsPerSec": "clients/pollInterval",
+    "connsPerClient": "pollsPerSec/clients",
+    "connsIfPoll": "clients*1",
+    "saveMsgPerSec": "clients*openConns",
+    "dropFactor": "pollsPerSec/wsMsgRate",
+    "reduced": "pollsPerSec-wsMsgRate"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Chat dashboard",
+      "vars": {},
+      "words": {
+        "feature": "chat"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Multiplayer lobby",
+      "vars": {
+        "clients": 200000,
+        "pollInterval": 1,
+        "wsMsgRate": 400000
+      },
+      "words": {
+        "feature": "game lobby"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Live feed",
+      "vars": {
+        "clients": 120000,
+        "pollInterval": 3,
+        "wsMsgRate": 300000
+      },
+      "words": {
+        "feature": "live feed"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Live video ticker",
+      "vars": {
+        "clients": 80000,
+        "pollInterval": 2,
+        "wsMsgRate": 200000
+      },
+      "words": {
+        "feature": "live ticker"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "{project} chats live"
+      },
+      "narration": "{project} needs a {w:feature} that updates the moment something happens. {=clients|k} clients are connected. With plain polling, each one asks again every {=pollInterval|int} seconds.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Live updates, {=clients|k} clients",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "each asks every {=pollInterval|int}s",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 4
+      },
+      "describe": "Hook: many clients need live updates."
+    },
+    {
+      "id": "polling-problem",
+      "priority": 2,
+      "teaches": "http-request-lifecycle",
+      "recap": "An HTTP request is a one-shot exchange: the client asks, the server answers, and the exchange is over until the next request.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Asking again and again"
+      },
+      "narration": "That polling is {=pollsPerSec|k} requests a second, each a full HTTP header on the wire. The server also keeps a fresh TCP connection for every exchange it needs.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=clients|k} clients / {=pollInterval|int}s",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "= {=pollsPerSec|k} requests/s",
+            "at": 7,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "each one a full HTTP header",
+            "at": 12,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "most requests have nothing new to say",
+          "at": 16,
+          "color": "family"
+        }
+      },
+      "describe": "Polling produces a huge request rate and constant header overhead.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "single-connection",
+      "priority": 1,
+      "teaches": "tcp-connection",
+      "recap": "A TCP connection is an open two-way pipe between two machines that carries bytes until either side closes it.",
+      "header": {
+        "tag": "03 \u00b7 one pipe",
+        "title": "One connection instead"
+      },
+      "narration": "Think of a WebSocket as a single pipe between two machines that carries traffic both ways. Once the handshake finishes, either side can keep writing while that pipe stays up.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One pipe, traffic both ways",
+          "shapes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 0,
+                "row": 5
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "ws",
+              "kind": "service",
+              "label": "ws server",
+              "at": {
+                "col": 16,
+                "row": 5
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "b",
+              "to": "ws",
+              "label": "one pipe"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "b",
+              "ws",
+              "b->ws"
+            ],
+            "flows": [
+              {
+                "id": "up",
+                "path": [
+                  "b",
+                  "ws"
+                ],
+                "rate": "4"
+              }
+            ],
+            "highlight": [
+              "b->ws"
+            ],
+            "describe": "The browser keeps one open pipe to the server."
+          },
+          {
+            "at": 7,
+            "flows": [
+              {
+                "id": "down",
+                "path": [
+                  "ws",
+                  "b"
+                ],
+                "rate": "4"
+              }
+            ],
+            "highlight": [
+              "b->ws"
+            ],
+            "label": [
+              {
+                "id": "ws",
+                "text": "writes back too",
+                "color": "go"
+              }
+            ],
+            "describe": "Once the handshake is done, the server writes back on the same pipe."
+          },
+          {
+            "at": 19,
+            "label": [
+              {
+                "id": "b",
+                "text": "still open",
+                "color": "go"
+              }
+            ],
+            "describe": "Either side can keep writing while the pipe stays up."
+          }
+        ]
+      },
+      "describe": "One open pipe carries traffic in both directions."
+    },
+    {
+      "id": "handshake",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 the upgrade",
+        "title": "Start as HTTP"
+      },
+      "narration": "Opening a socket begins with a normal HTTP request that carries an upgrade instruction. The reply is {=switchingCode|int} Switching Protocols, and from that point the two sides exchange messages.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "The opening handshake",
+          "shapes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 0,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "{server}",
+              "at": {
+                "col": 9,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "store",
+              "at": {
+                "col": 18,
+                "row": 10
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "b",
+              "to": "s",
+              "label": "GET + Upgrade"
+            },
+            {
+              "from": "s",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "b",
+              "s",
+              "b->s"
+            ],
+            "flows": [
+              {
+                "id": "up",
+                "path": [
+                  "b",
+                  "s"
+                ],
+                "rate": "2"
+              }
+            ],
+            "highlight": [
+              "b->s"
+            ],
+            "describe": "The client sends a normal HTTP request with an upgrade instruction."
+          },
+          {
+            "at": 12,
+            "flows": [
+              {
+                "id": "down",
+                "path": [
+                  "s",
+                  "b"
+                ],
+                "rate": "2"
+              }
+            ],
+            "label": [
+              {
+                "id": "s",
+                "text": "{=switchingCode|int} Switching",
+                "color": "go"
+              }
+            ],
+            "highlight": [
+              "b->s"
+            ],
+            "describe": "The server replies 101 Switching Protocols on the same connection."
+          },
+          {
+            "at": 22,
+            "show": [
+              "db",
+              "s->db"
+            ],
+            "flows": [
+              {
+                "id": "msg",
+                "path": [
+                  "b",
+                  "s",
+                  "db"
+                ],
+                "rate": "8"
+              }
+            ],
+            "describe": "From that point the two sides exchange messages."
+          }
+        ]
+      },
+      "describe": "Handshake upgrades an HTTP request into a WebSocket, then messages flow.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Once the handshake is done, can the server send a message to the client without the client first requesting it?",
+      "visual": {
+        "kind": "predict",
+        "question": "Can the server push a message with no request from the client?",
+        "options": [
+          "No, the client must always ask first",
+          "Yes, the open socket allows it",
+          "Only on port 80"
+        ],
+        "answer": 1,
+        "explain": "WebSocket is full-duplex: with the connection open, the server can send content without a prior client request.",
+        "concept": "full-duplex"
+      },
+      "describe": "Predict whether the server can push unprompted."
+    },
+    {
+      "id": "the-push",
+      "priority": 1,
+      "header": {
+        "tag": "06 \u00b7 the push",
+        "title": "Both directions"
+      },
+      "narration": "Now the server can push content without the client asking. Both sides send on the same connection, so {=clients|k} clients need {=clients|k} open connections, not {=pollsPerSec|k} requests a second.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One open socket per client",
+          "shapes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "client {i}",
+              "at": {
+                "col": 0,
+                "row": 1
+              },
+              "size": {
+                "cols": 24,
+                "rows": 3
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 10,
+                "dir": "row",
+                "pool": "clients \u00d7{n}"
+              }
+            },
+            {
+              "id": "hub",
+              "kind": "queue",
+              "label": "message hub",
+              "at": {
+                "col": 9,
+                "row": 9
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "poll",
+              "kind": "note",
+              "label": "old polling",
+              "at": {
+                "col": 9,
+                "row": 13
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "u-pool",
+              "to": "hub",
+              "label": "one socket each"
+            },
+            {
+              "from": "hub",
+              "to": "poll",
+              "label": "vs polling",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "u",
+              "hub",
+              "u-pool->hub"
+            ],
+            "describe": "Each client holds one open socket to the hub."
+          },
+          {
+            "at": 10,
+            "flows": [
+              {
+                "id": "push",
+                "path": [
+                  "hub",
+                  "u1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "u"
+                ],
+                "rate": "10"
+              }
+            ],
+            "highlight": [
+              "u-pool->hub"
+            ],
+            "label": [
+              {
+                "id": "hub",
+                "text": "server push",
+                "color": "go"
+              }
+            ],
+            "describe": "The hub pushes content without the client asking."
+          },
+          {
+            "at": 25,
+            "show": [
+              "poll",
+              "hub->poll"
+            ],
+            "label": [
+              {
+                "id": "poll",
+                "text": "{=pollsPerSec|k}/s",
+                "color": "muted"
+              },
+              {
+                "id": "u1",
+                "text": "{=clients|k} open",
+                "color": "data"
+              }
+            ],
+            "describe": "One open connection per client replaces the poll storm."
+          }
+        ]
+      },
+      "describe": "Server pushes updates over one open socket per client."
+    },
+    {
+      "id": "tradeoffs",
+      "priority": 2,
+      "header": {
+        "tag": "07 \u00b7 the cost",
+        "title": "What you take on"
+      },
+      "narration": "WebSocket requires a new WebSocket server to handle the protocol, and SSE has features WebSocket lacks by design, such as automatic reconnection. WebSocket does not support backpressure either.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Own server",
+            "body": "Needs a server that handles the protocol.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "No backpressure",
+            "body": "Events over {=wsMsgRate|k}/s overflow memory or CPU.",
+            "color": "control",
+            "at": 11
+          },
+          {
+            "title": "SSE has more",
+            "body": "Automatic reconnection and event IDs.",
+            "color": "family",
+            "at": 21
+          }
+        ]
+      },
+      "describe": "Costs: protocol-aware server, no backpressure, features SSE has.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "capacity",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 depth",
+        "title": "Fast messages add up"
+      },
+      "narration": "Picture events landing quicker than the code can consume them. Memory fills with the waiting queue, or the processor pins at full load. That is {=dropFactor|1dp} times the {=wsMsgRate|k} per second it can take here.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=wsMsgRate|k} events/s in",
+            "at": 7,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "app handles fewer",
+            "at": 12,
+            "size": "l"
+          },
+          {
+            "text": "over by {=reduced|k}/s",
+            "at": 18,
+            "size": "l",
+            "color": "control"
+          }
+        ]
+      },
+      "describe": "Without backpressure, a fast message rate overloads the app."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "WebSockets"
+      },
+      "narration": "Recap: WebSocket is a two-way channel over one TCP connection. A handshake upgrades HTTP, then both sides send freely. It has no backpressure, so watch fast messages.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Two-way over one TCP connection",
+            "at": 2
+          },
+          {
+            "text": "HTTP handshake upgrades to WebSocket",
+            "at": 9
+          },
+          {
+            "text": "No backpressure: cap the message rate",
+            "at": 24
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 6455: The WebSocket Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455.html"
+    },
+    {
+      "title": "MDN: WebSockets API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "Wikipedia: WebSocket",
+      "url": "https://en.wikipedia.org/wiki/WebSocket"
+    },
+    {
+      "title": "Wikipedia: FastAPI",
+      "url": "https://en.wikipedia.org/wiki/FastAPI"
+    },
+    {
+      "title": "MDN: WebSockets",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets"
+    },
+    {
+      "title": "Stack Exchange: WebSockets vs. Server-Sent events/EventSource",
+      "url": "https://stackoverflow.com/a/5326159"
+    },
+    {
+      "title": "Stream updates with server-sent events | Articles | web.dev",
+      "url": "https://web.dev/articles/eventsource-basics?hl=en"
+    }
+  ]
+}

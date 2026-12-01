@@ -1,0 +1,787 @@
+{
+  "version": 2,
+  "concept": "http-request-lifecycle",
+  "title": "HTTP request lifecycle",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "stack",
+      "kind": "tech",
+      "default": "Fastify",
+      "options": [
+        "Gin",
+        "Fastify",
+        "Echo",
+        "HTTP clients",
+        "Hono and Koa",
+        "chi",
+        "Flask",
+        "Fiber"
+      ]
+    }
+  ],
+  "vars": {
+    "dnsMs": 20,
+    "tcpMs": 30,
+    "tlsMs": 50,
+    "sendMs": 10,
+    "serverMs": 120,
+    "responseMs": 40,
+    "hops": 3
+  },
+  "derived": {
+    "beforeServer": "dnsMs+tcpMs+tlsMs+sendMs",
+    "total": "beforeServer+serverMs+responseMs",
+    "serverShare": "serverMs/total",
+    "networkShare": "beforeServer/total",
+    "slowServer": "serverMs*2",
+    "slowTotal": "beforeServer+slowServer+responseMs",
+    "added": "slowTotal-total",
+    "perConn": "total/hops",
+    "conns": "hops+1"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "First page load",
+      "vars": {},
+      "words": {
+        "thing": "page"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout API call",
+      "vars": {
+        "serverMs": 180,
+        "tlsMs": 60
+      },
+      "words": {
+        "thing": "checkout"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Game state fetch",
+      "vars": {
+        "dnsMs": 15,
+        "tcpMs": 20,
+        "tlsMs": 35,
+        "serverMs": 70,
+        "responseMs": 25
+      },
+      "words": {
+        "thing": "game state"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Balance lookup",
+      "vars": {
+        "dnsMs": 25,
+        "tcpMs": 35,
+        "tlsMs": 55,
+        "serverMs": 150
+      },
+      "words": {
+        "thing": "balance"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed request",
+      "vars": {
+        "serverMs": 200,
+        "responseMs": 60
+      },
+      "words": {
+        "thing": "feed"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Image fetch",
+      "vars": {
+        "dnsMs": 10,
+        "tcpMs": 25,
+        "tlsMs": 45,
+        "sendMs": 5,
+        "serverMs": 60,
+        "responseMs": 90
+      },
+      "words": {
+        "thing": "image"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One tap, many steps"
+      },
+      "narration": "A client sends a request for a {w:thing} and the server answers with a response. Before that response arrives, several steps happen, and each one adds delay.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One request.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Many steps.",
+            "at": 3,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "Each one adds delay.",
+            "at": 6,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 2
+      },
+      "describe": "Hook: a page load hides a chain of steps between client and server."
+    },
+    {
+      "id": "model",
+      "priority": 1,
+      "teaches": "http-basics",
+      "recap": "HTTP is a request/response model: a client sends a request and the server answers with a response.",
+      "header": {
+        "tag": "02 \u00b7 the model",
+        "title": "Request and response"
+      },
+      "narration": "HTTP is a request and response model. The client sends a request, the server handles it and provides a response back. When that final response arrives, the client has its answer.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Client sends",
+            "body": "An HTTP request, aimed at a target URI.",
+            "color": "data",
+            "at": 8
+          },
+          {
+            "title": "Server handles",
+            "body": "It processes the request and returns a response.",
+            "color": "go",
+            "at": 14
+          },
+          {
+            "title": "Client receives",
+            "body": "A non-interim response is the authoritative answer.",
+            "color": "control",
+            "at": 26
+          }
+        ]
+      },
+      "describe": "The request/response model and what counts as the final answer."
+    },
+    {
+      "id": "stages-math",
+      "priority": 2,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Where the time goes"
+      },
+      "narration": "Break a first request down: DNS {=dnsMs|int} ms, TCP {=tcpMs|int}, TLS {=tlsMs|int}, sending {=sendMs|int}, server {=serverMs|int}, response {=responseMs|int}. That is {=total|int} ms, and the server is {=serverShare|pct} of it.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "DNS {=dnsMs|int} + TCP {=tcpMs|int} + TLS {=tlsMs|int} ms",
+            "at": 10,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "+ send {=sendMs|int} + server {=serverMs|int} + reply {=responseMs|int}",
+            "at": 16,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "= {=total|int} ms",
+            "at": 24,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "server processing is {=serverShare|pct} of the wait",
+          "at": 28,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: adding up the per-stage costs and the server's share.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "diagram",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the path",
+        "title": "Client to server"
+      },
+      "narration": "The trip runs in order: first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS. The request is sent, the server does its work, and the response travels back to the client.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "The HTTP request lifecycle",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 1,
+                "row": 1
+              }
+            },
+            {
+              "id": "dns",
+              "kind": "service",
+              "label": "DNS",
+              "at": {
+                "col": 6,
+                "row": 1
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tcp",
+              "kind": "service",
+              "label": "TCP",
+              "at": {
+                "col": 11,
+                "row": 1
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tls",
+              "kind": "service",
+              "label": "TLS",
+              "at": {
+                "col": 16,
+                "row": 1
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "req",
+              "kind": "queue",
+              "label": "request",
+              "at": {
+                "col": 3,
+                "row": 7
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "{stack}",
+              "at": {
+                "col": 10,
+                "row": 7
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "database",
+              "at": {
+                "col": 16,
+                "row": 7
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "resp",
+              "kind": "queue",
+              "label": "response",
+              "at": {
+                "col": 2,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "dns"
+            },
+            {
+              "from": "dns",
+              "to": "tcp"
+            },
+            {
+              "from": "tcp",
+              "to": "tls"
+            },
+            {
+              "from": "tls",
+              "to": "req"
+            },
+            {
+              "from": "req",
+              "to": "app"
+            },
+            {
+              "from": "app",
+              "to": "db"
+            },
+            {
+              "from": "app",
+              "to": "resp"
+            },
+            {
+              "from": "resp",
+              "to": "c"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "dns",
+              "c->dns"
+            ],
+            "describe": "The client starts by resolving the host name to an IP address with DNS."
+          },
+          {
+            "at": 6,
+            "show": [
+              "tcp",
+              "dns->tcp"
+            ],
+            "describe": "It establishes a TCP connection to that address on the port."
+          },
+          {
+            "at": 11,
+            "show": [
+              "tls",
+              "tcp->tls"
+            ],
+            "describe": "For HTTPS, TLS runs over TCP to secure the connection end-to-end."
+          },
+          {
+            "at": 18,
+            "show": [
+              "req",
+              "tls->req"
+            ],
+            "describe": "The HTTP request message goes over the connection."
+          },
+          {
+            "at": 25,
+            "show": [
+              "app",
+              "req->app",
+              "db",
+              "app->db"
+            ],
+            "flows": [
+              {
+                "id": "call",
+                "path": [
+                  "req",
+                  "app"
+                ],
+                "from": [
+                  "req"
+                ],
+                "rate": "1"
+              },
+              {
+                "id": "query",
+                "path": [
+                  "app",
+                  "db"
+                ],
+                "rate": "0.8",
+                "until": 38
+              }
+            ],
+            "describe": "The server processes the request and may query a database."
+          },
+          {
+            "at": 35,
+            "show": [
+              "resp",
+              "app->resp"
+            ],
+            "flows": [
+              {
+                "id": "back",
+                "path": [
+                  "app",
+                  "resp"
+                ],
+                "rate": "1"
+              }
+            ],
+            "describe": "The server sends the response message back."
+          },
+          {
+            "at": 34,
+            "show": [
+              "c",
+              "resp->c"
+            ],
+            "flows": [
+              {
+                "id": "done",
+                "path": [
+                  "resp",
+                  "c"
+                ],
+                "rate": "1"
+              }
+            ],
+            "label": [
+              {
+                "id": "c",
+                "text": "answer",
+                "color": "ink"
+              }
+            ],
+            "describe": "The client receives the final response: its authoritative answer."
+          }
+        ]
+      },
+      "describe": "A diagram of DNS, TCP, TLS, request, server processing with a database, and the response."
+    },
+    {
+      "id": "predict-https",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "The same link is opened over HTTPS instead of plain HTTP. Before the request goes out, which step is added to the path?",
+      "visual": {
+        "kind": "predict",
+        "question": "Opening the link over HTTPS adds which step?",
+        "options": [
+          "Nothing new, it is the same path",
+          "A TLS handshake over TCP, securing the connection",
+          "A second DNS lookup for a different host"
+        ],
+        "answer": 1,
+        "explain": "For an https URI the client establishes TCP and then secures the connection end-to-end by initiating TLS over TCP before sending the request.",
+        "concept": "tls-handshake"
+      },
+      "describe": "Predict which extra step HTTPS inserts before the request.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "cost",
+      "priority": 2,
+      "emphasisFor": [
+        "server-processing"
+      ],
+      "extra": "Server processing is the key source of variable latency, so slow queries and application logic there push the whole response later.",
+      "header": {
+        "tag": "06 \u00b7 the cost",
+        "title": "When the server slows"
+      },
+      "narration": "The client waits for the server to finish before it can continue. Double server work to {=slowServer|int} ms and the total becomes {=slowTotal|int}, {=added|int} ms more. That is why server processing is the bottleneck.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=total|int} ms now",
+            "at": 5,
+            "size": "l"
+          },
+          {
+            "text": "server {=slowServer|int} \u2192 {=slowTotal|int} ms",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "+{=added|int} ms of waiting",
+            "at": 16,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "the client waits on the server",
+          "at": 3,
+          "color": "family"
+        }
+      },
+      "describe": "Doubling server time adds directly to the client's wait.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "failures",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 failures",
+        "title": "Any stage can fail"
+      },
+      "narration": "No stage is safe: each one can break or slow down, which is why so many timeouts and network errors show up before any response comes back. A request may also cross several intermediaries along the chain.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Intermediaries between client and origin",
+          "shapes": [
+            {
+              "id": "ua",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 1,
+                "row": 6
+              }
+            },
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "host A",
+              "at": {
+                "col": 6,
+                "row": 6
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "host B",
+              "at": {
+                "col": 11,
+                "row": 6
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "cc",
+              "kind": "service",
+              "label": "host C",
+              "at": {
+                "col": 15,
+                "row": 6
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "origin",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 11,
+                "row": 12
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "ua",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "cc"
+            },
+            {
+              "from": "cc",
+              "to": "origin"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "ua",
+              "a",
+              "b",
+              "cc",
+              "origin",
+              "ua->a",
+              "a->b",
+              "b->cc",
+              "cc->origin"
+            ],
+            "flows": [
+              {
+                "id": "msgs",
+                "path": [
+                  "ua",
+                  "a",
+                  "b",
+                  "cc"
+                ],
+                "from": [
+                  "ua"
+                ],
+                "rate": "1"
+              }
+            ],
+            "describe": "Request messages pass through several intermediaries before the origin server."
+          },
+          {
+            "at": 20,
+            "state": [
+              {
+                "id": "b",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "b",
+                "text": "slow hop",
+                "color": "data"
+              }
+            ],
+            "describe": "One intermediary slows down or fails, adding delay before any response arrives."
+          },
+          {
+            "at": 30,
+            "label": [
+              {
+                "id": "cc",
+                "text": "{=conns|int} connections",
+                "color": "muted"
+              }
+            ],
+            "describe": "A message crossing the whole chain uses a separate connection per hop."
+          }
+        ]
+      },
+      "describe": "Intermediaries on the chain, and the failure point before a response exists."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "HTTP request lifecycle"
+      },
+      "narration": "Recap: DNS, TCP, TLS, request, server processing, response. The client waits on the server. And any stage can fail or add delay.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "DNS \u2192 TCP \u2192 TLS \u2192 request \u2192 response",
+            "at": 1
+          },
+          {
+            "text": "The client waits on server processing",
+            "at": 8
+          },
+          {
+            "text": "Any stage can fail or add delay",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+    },
+    {
+      "title": "Overview of HTTP - MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "title": "HTTP Explained",
+      "url": "https://http.dev/explained"
+    },
+    {
+      "title": "request-lifecycle.md",
+      "url": "https://howhttpworks.com/guides/request-lifecycle.md"
+    },
+    {
+      "title": "HTTP - Adam Djellouli",
+      "url": "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol"
+    },
+    {
+      "title": "Firefox connection upgrades - HTTP to HTTPS - Mozilla Support",
+      "url": "https://support.mozilla.org/en-US/kb/https-upgrades"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5767 out=40 cost_usd=0.00011534
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=564 out=2 cost_usd=1.128e-05
+ai: call stage=sources-search model=perplexity/sonar in=103 out=343 cost_usd=0.00545
+ai: call stage=sources-gate-search model=perplexity/pplx-decider-v1.2 in=499 out=4 cost_usd=9.98e-06
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=1501 out=10 cost_usd=3.002e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=11482 out=3129 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14723 out=3123 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=14721 out=3332 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2776 out=330 cost_usd=0.0
+[claims] searching 1 weak claim(s)
+[claims] rewriting/cutting 1 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=14921 out=3296 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2784 out=330 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=306 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=12579 out=2108 cost_usd=0.0
+[rights] paraphrasing span-kinds
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=14947 out=3323 cost_usd=0.0
+ai: call stage=factcheck (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2795 out=330 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=306 out=47 cost_usd=0.0
+ai: call stage=review (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=12010 out=2024 cost_usd=0.0
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1571 out=629 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=691 out=154 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1724 out=253 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=434 out=79 cost_usd=0.0
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=1681 out=118 cost_usd=0.0
+ai: call stage=quiz-judge (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=440 out=79 cost_usd=0.0
+{"concept": "distributed-tracing", "status": "ready", "cost_usd": 0.005616, "seconds": 326.8, "manifest": "examples/generated/distributed-tracing/manifest.json", "error": null}

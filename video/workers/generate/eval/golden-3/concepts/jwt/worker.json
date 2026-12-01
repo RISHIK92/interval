@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 252.3,
+ "log": {
+  "concept": "jwt",
+  "status": "failed",
+  "cost_usd": 0.000321,
+  "seconds": 251.9,
+  "manifest": "examples/generated/jwt/manifest.json",
+  "error": "spec still invalid after repair budget"
+ }
+}

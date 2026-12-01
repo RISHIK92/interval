@@ -1,0 +1,350 @@
+{
+  "concept": "websockets",
+  "title": "WebSockets",
+  "spec": "examples/generated/websockets/spec.json",
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "FastAPI",
+          "Starlette and Uvicorn",
+          "Gin",
+          "NestJS"
+        ],
+        "probabilities": {
+          "FastAPI": 0.869,
+          "Starlette and Uvicorn": 0.861,
+          "Gin": 0.814,
+          "NestJS": 0.811
+        }
+      }
+    ],
+    "tech_candidates": 23,
+    "scenarios": [
+      "gaming",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.346,
+      "gaming": 1.0,
+      "fintech": 0.489,
+      "social": 0.999,
+      "media": 0.938
+    },
+    "prerequisites": [
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.813
+      },
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.869
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.813
+      },
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.869
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.008,
+      "BackoffJitter": 0.085,
+      "HashRing": 0.006,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.019,
+      "QuorumOverlap": 0.003,
+      "none": 0.871
+    },
+    "questions": 31,
+    "cost_usd": 0.0001072
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 20,
+        "kept": 12,
+        "dropped": 8
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 14,
+        "candidates": 13,
+        "kept": 7,
+        "dropped": 6
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 1,
+        "raw_passages": 2,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 4,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 16,
+        "candidates": 6,
+        "kept": 4,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00015826
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "WebSocket",
+      "web socket",
+      "web sockets"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc6455.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/WebSocket",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/FastAPI",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Comparison_of_WebSocket_implementations",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9220.html",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8441.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8323.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/5326159",
+        "passages": 8
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/12855533",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.99,
+      "missing": "none",
+      "cost_usd": 3.37e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc6455.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/WebSocket",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/FastAPI",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/WebSockets",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/5326159",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000192,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": null,
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 7913,
+        "tokens_out": 40,
+        "cost_usd": 0.000158
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1685,
+        "tokens_out": 2,
+        "cost_usd": 3.4e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 5360,
+        "tokens_out": 31,
+        "cost_usd": 0.000107
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 13769,
+        "tokens_out": 2144,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 5,
+        "tokens_in": 79746,
+        "tokens_out": 9412,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000299
+  },
+  "repair_rounds": 5,
+  "validation": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "beats/3/visual/diagram/arrows/1/label",
+        "message": "Too big: expected string to have <=20 characters"
+      },
+      {
+        "path": "beats/3/visual/diagram",
+        "message": "browser and srv are joined twice"
+      }
+    ]
+  },
+  "qa": null,
+  "factcheck": null,
+  "geometry": null,
+  "voice": null,
+  "render": null,
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": false,
+    "screen_ran": false
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": null
+}

@@ -1,0 +1,309 @@
+{
+  "concept": "consistent-hashing",
+  "title": "Consistent hashing",
+  "spec": "examples/generated/consistent-hashing/spec.json",
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.434,
+      "gaming": 0.599,
+      "fintech": 0.289,
+      "social": 0.771,
+      "media": 0.991
+    },
+    "prerequisites": [
+      {
+        "slug": "partitioning",
+        "name": "Partitioning",
+        "p": 0.581
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "partitioning",
+        "name": "Partitioning",
+        "p": 0.581
+      }
+    ],
+    "manim_scene": "HashRing",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.997,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.0
+    },
+    "questions": 11,
+    "cost_usd": 4.956e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 35,
+        "candidates": 35,
+        "kept": 13,
+        "dropped": 22
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 35,
+        "kept": 11,
+        "dropped": 24,
+        "cost_usd": 0.0001077
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "consistent hash",
+      "hash ring",
+      "virtual nodes",
+      "vnodes",
+      "rendezvous hashing",
+      "jump consistent hash"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distributed_hash_table",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Node_%28computer_networking%29",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.975,
+      "missing": "none",
+      "cost_usd": 3.002e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distributed_hash_table",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      }
+    ],
+    "kept_passages": 11,
+    "dropped_passages": 24,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": null,
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-search": "perplexity/sonar",
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5385,
+        "tokens_out": 35,
+        "cost_usd": 0.000108
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1501,
+        "tokens_out": 2,
+        "cost_usd": 3e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2478,
+        "tokens_out": 11,
+        "cost_usd": 5e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12105,
+        "tokens_out": 2325,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 49139,
+        "tokens_out": 7107,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000188
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s1 has no arrow s-pool->s1; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s2 has no arrow s-pool->s2; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s3 has no arrow s-pool->s3; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s4 has no arrow s-pool->s4; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s5 has no arrow s-pool->s5; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s6 has no arrow s-pool->s6; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s7 has no arrow s-pool->s7; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s8 has no arrow s-pool->s8; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s9 has no arrow s-pool->s9; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s10 has no arrow s-pool->s10; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s11 has no arrow s-pool->s11; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/mechanism/visual/steps/1/flows/k",
+        "message": "flow k: hop s-pool -> s12 has no arrow s-pool->s12; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      }
+    ]
+  },
+  "qa": null,
+  "factcheck": null,
+  "geometry": null,
+  "voice": null,
+  "render": null,
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": false,
+    "screen_ran": false
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": null
+}

@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 66.7,
+ "log": {
+  "concept": "rate-limiting",
+  "status": "failed",
+  "cost_usd": 0.000189,
+  "seconds": 66.3,
+  "manifest": "examples/generated/rate-limiting/manifest.json",
+  "error": "spec still invalid after repair budget"
+ }
+}

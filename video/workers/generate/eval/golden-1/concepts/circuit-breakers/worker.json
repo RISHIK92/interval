@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 240.5,
+ "log": {
+  "concept": "circuit-breakers",
+  "status": "needs_review",
+  "cost_usd": 0.006196,
+  "seconds": 240.1,
+  "manifest": "examples/generated/circuit-breakers/manifest.json",
+  "error": null
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 1099.2,
+ "log": {
+  "concept": "tls-handshake",
+  "status": "needs_review",
+  "cost_usd": 0.0,
+  "seconds": 1096.1,
+  "manifest": "examples/generated/tls-handshake/manifest.json",
+  "error": null
+ }
+}

@@ -1,0 +1,841 @@
+{
+  "label": "golden-1",
+  "made": "2026-12-01T06:11:47Z",
+  "wall_total_seconds": 1607.2,
+  "totals": {
+    "concepts": 20,
+    "ready": 2,
+    "needs_review": 10,
+    "failed": 8,
+    "bar": {
+      "ready_pct": {
+        "value": 10.0,
+        "bar": ">= 80.0",
+        "pass": false
+      },
+      "factual_errors_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "diagram_contradictions_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "text_collisions_or_offcanvas": {
+        "value": 4,
+        "concepts": [
+          "circuit-breakers",
+          "dns-resolution",
+          "http-request-lifecycle",
+          "race-conditions"
+        ],
+        "bar": "0",
+        "pass": false
+      },
+      "failed_pct": {
+        "value": 40.0,
+        "bar": "<= 5.0",
+        "pass": false
+      },
+      "cost_usd_per_video": {
+        "value": 0.0098,
+        "max": 0.022409,
+        "bar": "<= 0.02",
+        "pass": true
+      },
+      "wall_seconds_per_video": {
+        "value": 219.92,
+        "max": 418.6,
+        "bar": "<= 300",
+        "pass": true
+      }
+    },
+    "all_pass": false,
+    "cost_by_stage": {
+      "claims": 0.15168,
+      "sources": 0.035558,
+      "review": 0.005947,
+      "factcheck": 0.002485,
+      "plan": 0.000996,
+      "draft": 0.0,
+      "repair": 0.0
+    },
+    "cost_total": 0.1968,
+    "unpriced_model_calls": 102,
+    "ready_but_critic_did_not_run": [],
+    "top_failure_reasons": [
+      [
+        "ING-N rights: beat X reproduces source wording closely (p=N)",
+        13
+      ],
+      [
+        "factcheck (decisions) mean N (threshold N), N weak claim(s)",
+        5
+      ],
+      [
+        "QA still has N overlap/offcanvas issue(s) after repair budget",
+        4
+      ],
+      [
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        4
+      ],
+      [
+        "spec still invalid after repair budget",
+        4
+      ],
+      [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        2
+      ],
+      [
+        "diagram meaning: beat X scored N (none): A search starts at the root and follows one child per level, down to ",
+        1
+      ],
+      [
+        "diagram meaning: beat X scored N (none)",
+        1
+      ],
+      [
+        "on-screen consistency: beat X a still scored N after repair: count: group \"auth \u00d7N\" (auth-pool) has N member s",
+        1
+      ],
+      [
+        "on-screen consistency: beat X c still scored N after repair: count: group \"auth \u00d7N\" (auth-pool) has N member s",
+        1
+      ]
+    ]
+  },
+  "concepts": [
+    {
+      "concept": "b-tree-index",
+      "why": "databases; Manim BTreeSplit geometry beat",
+      "wall_seconds": 174.0,
+      "status": "needs_review",
+      "reasons": [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "diagram meaning: beat walk scored 0.542 (none): A search starts at the root and follows one child per level, down to a leaf. Int",
+        "diagram meaning: beat walk scored 0.542 (none)"
+      ],
+      "factcheck_mean": 0.976,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "walk": 0.542
+      },
+      "diagram_min": 0.542,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 76.1,
+      "cost_usd": 0.016232,
+      "cost_by_stage": {
+        "sources": 0.000163,
+        "plan": 6.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000152,
+        "claims": 0.01567,
+        "review": 0.000182
+      },
+      "unpriced_calls": 5,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "circuit-breakers",
+      "why": "system design; state machine plus a failure that must be drawn consistently (the dead-component contradiction class)",
+      "wall_seconds": 240.5,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 14 overlap/offcanvas issue(s) after repair budget",
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        "ING-2 rights: beat consequence reproduces source wording closely (p=0.589)",
+        "ING-2 rights: beat reliability reproduces source wording closely (p=0.723)",
+        "ING-2 rights: beat recap reproduces source wording closely (p=0.584)"
+      ],
+      "factcheck_mean": 0.931,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "mechanism": 0.864
+      },
+      "diagram_min": 0.864,
+      "qa_issues": {
+        "unreadable": 12,
+        "line-through-text": 2
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 80.9,
+      "cost_usd": 0.006196,
+      "cost_by_stage": {
+        "sources": 0.005638,
+        "plan": 6e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000114,
+        "review": 0.000384
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker unreadable @reliability 66.8s: text \"Wrapper\" has contrast 2.2:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @mechanism 24.76s: text \"caller 1\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 24.76s: text \"caller 2\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 24.76s: text \"caller 3\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 24.76s: text \"caller 4\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 24.76s: text \"caller 5\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 24.76s: text \"caller 6\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker collision @mechanism 24.76s: arrow c1->br runs through the label of shape c2; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source",
+          "blocker collision @mechanism 24.76s: arrow c2->br runs through the label of shape c3; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source",
+          "blocker unreadable @mechanism 25.13s: text \"caller 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 25.13s: text \"caller 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 25.13s: text \"caller 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 25.13s: text \"caller 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @mechanism 25.13s: text \"caller 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        ]
+      }
+    },
+    {
+      "concept": "consistent-hashing",
+      "why": "system design; Manim HashRing, nodes joining and leaving",
+      "wall_seconds": 43.6,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": null,
+      "cost_usd": 0.000188,
+      "cost_by_stage": {
+        "sources": 0.000138,
+        "plan": 5e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": false,
+        "findings": []
+      }
+    },
+    {
+      "concept": "cors",
+      "why": "web/HTTP and security; browser-versus-server roles are commonly confused",
+      "wall_seconds": 296.6,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.993,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "opt-in": 0.792,
+        "preflight": 0.63
+      },
+      "diagram_min": 0.63,
+      "qa_issues": {},
+      "rights_rewrites": 4,
+      "repair_rounds": 3,
+      "video_seconds": 101.3,
+      "cost_usd": 0.01661,
+      "cost_by_stage": {
+        "sources": 0.000133,
+        "plan": 5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000235,
+        "claims": 0.01572,
+        "review": 0.000472
+      },
+      "unpriced_calls": 8,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "deadlocks",
+      "why": "concurrency; a cycle drawn between locks and threads",
+      "wall_seconds": 341.2,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.992,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "diagram-deadlock": 0.74,
+        "resolution": 0.771,
+        "consistent-order": 0.864
+      },
+      "diagram_min": 0.74,
+      "qa_issues": {},
+      "rights_rewrites": 4,
+      "repair_rounds": 3,
+      "video_seconds": 86.2,
+      "cost_usd": 0.011326,
+      "cost_by_stage": {
+        "sources": 0.000146,
+        "plan": 4.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000176,
+        "claims": 0.01042,
+        "review": 0.000539
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "distributed-tracing",
+      "why": "observability; spans and propagation drawn as a tree across services",
+      "wall_seconds": 56.9,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": null,
+      "cost_usd": 0.005589,
+      "cost_by_stage": {
+        "sources": 0.005556,
+        "plan": 3.3e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": false,
+        "findings": []
+      }
+    },
+    {
+      "concept": "dns-resolution",
+      "why": "networking; multi-hop resolver chain, caching at each hop",
+      "wall_seconds": 246.1,
+      "status": "failed",
+      "reasons": [
+        "QA still has 8 overlap/offcanvas issue(s) after repair budget",
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        "on-screen consistency: beat walk a still scored 0.004 after repair: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a",
+        "on-screen consistency: beat walk c still scored 0.009 after repair: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a",
+        "on-screen consistency: beat prefetch a still scored 0.043 after repair: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th",
+        "on-screen consistency: beat prefetch c still scored 0.04 after repair: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th",
+        "factcheck (decisions) mean 0.666 (threshold 0.8), 4 weak claim(s)",
+        "ING-2 rights: beat cache reproduces source wording closely (p=0.65)",
+        "ING-2 rights: beat reverse reproduces source wording closely (p=0.708)",
+        "on-screen consistency: beat walk a scored 0.004 (count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a); beat walk c scored 0.009 (count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a); beat prefetch a scored 0.043 (count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th); beat prefetch c scored 0.04 (count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th)",
+        "render failed:  ReferenceError  collapseHops is not defined\n"
+      ],
+      "factcheck_mean": 0.666,
+      "weak_claims": 4,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "walk": 0.745,
+        "cache": 0.75,
+        "prefetch": 0.686
+      },
+      "diagram_min": 0.686,
+      "qa_issues": {
+        "unreadable": 8
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 81.3,
+      "cost_usd": 0.016742,
+      "cost_by_stage": {
+        "sources": 0.000186,
+        "plan": 7.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000162,
+        "claims": 0.01572,
+        "review": 0.000599
+      },
+      "unpriced_calls": 8,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker unreadable @prefetch 56.73s: text \"third\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @prefetch 56.73s: text \"party 7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker contradiction @walk 0.0s: on-screen consistency (score 0.004): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive. Narration: \"A resolver walks the tree: it asks a root server, which points t",
+          "blocker contradiction @walk 0.0s: on-screen consistency (score 0.009): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive. Narration: \"A resolver walks the tree: it asks a root server, ",
+          "blocker contradiction @prefetch 0.0s: on-screen consistency (score 0.043): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive. Narration: \"The cost land",
+          "blocker contradiction @prefetch 0.0s: on-screen consistency (score 0.04): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive. Narration: \""
+        ]
+      }
+    },
+    {
+      "concept": "http-caching-headers",
+      "why": "web/HTTP; many header names and directives that must be exact",
+      "wall_seconds": 76.7,
+      "status": "failed",
+      "reasons": [
+        "no manifest: worker failed (rc=0) RuntimeError: resolve.ts failed: f8\")));\n                       ^\n\nZodError: [\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 8,\n    \"inclusive\": true,\n    \"path\": [\n      \"sources\"\n    ],\n    \"message\": \"Too big: expected array to have <=8 items\"\n  }\n]\n    at <anonymous> (/Users/rishikchowdaryk"
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "concept": "http-request-lifecycle",
+      "why": "web/HTTP basics; a long left-to-right sequence diagram, many labels",
+      "wall_seconds": 293.7,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 8 overlap/offcanvas issue(s) after repair budget",
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        "ING-2 rights: beat stages reproduces source wording closely (p=0.567)",
+        "ING-2 rights: beat failure reproduces source wording closely (p=0.52)"
+      ],
+      "factcheck_mean": 0.978,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "diagram": 0.616,
+        "failure": 0.73
+      },
+      "diagram_min": 0.616,
+      "qa_issues": {
+        "unreadable": 8
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 93.5,
+      "cost_usd": 0.016396,
+      "cost_by_stage": {
+        "sources": 0.005568,
+        "plan": 5.4e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 9.8e-05,
+        "claims": 0.01045,
+        "review": 0.000226
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker unreadable @diagram 37.97s: text \"storefront gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @failure 62.66s: text \"storefront gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @diagram 37.97s: text \"matchmaking gateway\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @failure 62.66s: text \"matchmaking gateway\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @diagram 37.97s: text \"banking gateway\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @failure 62.66s: text \"banking gateway\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @diagram 37.97s: text \"streaming gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+          "blocker unreadable @failure 62.66s: text \"streaming gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        ]
+      }
+    },
+    {
+      "concept": "idempotency-keys",
+      "why": "APIs; retry flow with a duplicate request that must be deduplicated",
+      "wall_seconds": 297.9,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.741 (threshold 0.8), 5 weak claim(s)"
+      ],
+      "factcheck_mean": 0.741,
+      "weak_claims": 5,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "key-flow": 0.797,
+        "expiry": 0.652
+      },
+      "diagram_min": 0.652,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 2,
+      "video_seconds": 78.1,
+      "cost_usd": 0.021931,
+      "cost_by_stage": {
+        "sources": 0.005649,
+        "plan": 6.2e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000119,
+        "claims": 0.0157,
+        "review": 0.000401
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "isolation-levels",
+      "why": "databases; anomaly names (dirty read, phantom) with exact definitions",
+      "wall_seconds": 319.5,
+      "status": "failed",
+      "reasons": [
+        "no manifest: worker failed (rc=0) RuntimeError: resolve.ts failed: karuturi/interval/video/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)\n    at resolveDirectorySync (file:///Users/rishikchowdarykaruturi/interval/video/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)\n    at resolveTsPathsSync (file:///Users/rishikchowdarykaruturi/interv"
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "concept": "jwt",
+      "why": "security; precise claims about token structure and signing that fact-check must hold to",
+      "wall_seconds": 225.0,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.822 (threshold 0.8), 3 weak claim(s)"
+      ],
+      "factcheck_mean": 0.822,
+      "weak_claims": 3,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "problem": 0.92,
+        "token": 0.87,
+        "verify": 0.733
+      },
+      "diagram_min": 0.733,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 1,
+      "video_seconds": 88,
+      "cost_usd": 0.016518,
+      "cost_by_stage": {
+        "sources": 0.000233,
+        "plan": 8.8e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000269,
+        "claims": 0.01566,
+        "review": 0.000268
+      },
+      "unpriced_calls": 3,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "quorums",
+      "why": "Manim QuorumOverlap geometry beat; distributed systems with numbers (R+W>N) that must be right",
+      "wall_seconds": 317.0,
+      "status": "needs_review",
+      "reasons": [
+        "diagram meaning: beat partition still scored 0.003 (failure) after repair: Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap ",
+        "on-screen consistency: beat partition a still scored 0.005 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+        "on-screen consistency: beat partition c still scored 0.034 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+        "ING-2 rights: beat hook reproduces source wording closely (p=0.503)",
+        "diagram meaning: beat partition scored 0.003 (failure)",
+        "on-screen consistency: beat partition a scored 0.005 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)); beat partition c scored 0.034 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot))"
+      ],
+      "factcheck_mean": 0.984,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "problem": 0.669,
+        "partition": 0.003
+      },
+      "diagram_min": 0.003,
+      "qa_issues": {},
+      "rights_rewrites": 3,
+      "repair_rounds": 2,
+      "video_seconds": 78.5,
+      "cost_usd": 0.006258,
+      "cost_by_stage": {
+        "sources": 0.000138,
+        "plan": 4.3e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000168,
+        "claims": 0.00524,
+        "review": 0.000669
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @partition 0.0s: on-screen consistency (score 0.005): a number on screen contradicts the narration or another number. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write",
+          "blocker contradiction @partition 0.0s: on-screen consistency (score 0.034): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but bel"
+        ]
+      }
+    },
+    {
+      "concept": "race-conditions",
+      "why": "concurrency; interleaved timelines, two actors on shared state",
+      "wall_seconds": 328.3,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 2 overlap/offcanvas issue(s) after repair budget",
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "on-screen consistency: beat check-then-act c scored 0.509: ",
+        "factcheck (decisions) mean 0.91 (threshold 0.8), 2 weak claim(s)",
+        "ING-2 rights: beat what-it-is reproduces source wording closely (p=0.614)",
+        "ING-2 rights: beat heisenbug reproduces source wording closely (p=0.742)",
+        "ING-2 rights: beat mutual-exclusion reproduces source wording closely (p=0.785)",
+        "ING-2 rights: beat atomic reproduces source wording closely (p=0.993)",
+        "on-screen consistency: beat check-then-act c scored 0.509"
+      ],
+      "factcheck_mean": 0.91,
+      "weak_claims": 2,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "check-then-act": 0.647,
+        "mutual-exclusion": 0.866
+      },
+      "diagram_min": 0.647,
+      "qa_issues": {
+        "line-through-text": 2
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 99,
+      "cost_usd": 0.016263,
+      "cost_by_stage": {
+        "sources": 0.000141,
+        "plan": 4.8e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000129,
+        "claims": 0.01568,
+        "review": 0.000265
+      },
+      "unpriced_calls": 9,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker collision @check-then-act 35.38s: the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it",
+          "blocker collision @mutual-exclusion 68.65s: the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it",
+          "blocker contradiction @check-then-act 0.0s: on-screen consistency (score 0.509): a count drawn does not match the count stated in a label or in the narration. Narration: \"The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer.\". Change the drawn labels, values o"
+        ]
+      }
+    },
+    {
+      "concept": "rate-limiting",
+      "why": "system design/APIs; algorithm comparison with numbers, a very common topic",
+      "wall_seconds": 66.7,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": null,
+      "cost_usd": 0.000189,
+      "cost_by_stage": {
+        "sources": 0.00014,
+        "plan": 4.9e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": false,
+        "findings": []
+      }
+    },
+    {
+      "concept": "slos-and-error-budgets",
+      "why": "observability; arithmetic heavy (nines to minutes of downtime)",
+      "wall_seconds": 286.3,
+      "status": "needs_review",
+      "reasons": [
+        "on-screen consistency: beat budget-math a still scored 0.025 after repair: math line: \"= 0% of requests allowed to fail\"",
+        "on-screen consistency: beat budget-in-time a still scored 0.139 after repair: math line: \"\u00d7 0% bad share\"",
+        "on-screen consistency: beat budget-math a scored 0.025 (math line: \"= 0% of requests allowed to fail\"); beat budget-in-time a scored 0.139 (math line: \"\u00d7 0% bad share\")"
+      ],
+      "factcheck_mean": 0.965,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "consequence": 0.842
+      },
+      "diagram_min": 0.842,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 1,
+      "video_seconds": 84.6,
+      "cost_usd": 0.022409,
+      "cost_by_stage": {
+        "sources": 0.005741,
+        "plan": 5.1e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000266,
+        "claims": 0.01576,
+        "review": 0.000591
+      },
+      "unpriced_calls": 5,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @budget-math 0.0s: on-screen consistency (score 0.025): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 0% of requests allowed to fail\". Narration: \"Take 20M requests over 28 days at an SLO of 99.9%. The allowed bad share is 0%, so 20k requests may fail, and 20M",
+          "blocker contradiction @budget-in-time 0.0s: on-screen consistency (score 0.139): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u00d7 0% bad share\". Narration: \"In time, 28 days is 40.3k minutes. Multiply by the bad share and the budget is 40.3 minutes of allowed noncompliance.\". Change the "
+        ]
+      }
+    },
+    {
+      "concept": "sql-injection",
+      "why": "security; attack and fix shown side by side, code-like labels",
+      "wall_seconds": 287.8,
+      "status": "needs_review",
+      "reasons": [
+        "ING-2 rights: beat scale reproduces source wording closely (p=0.697)"
+      ],
+      "factcheck_mean": 0.962,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "diagram": 0.871,
+        "impact": 0.823
+      },
+      "diagram_min": 0.823,
+      "qa_issues": {},
+      "rights_rewrites": 5,
+      "repair_rounds": 3,
+      "video_seconds": 95.4,
+      "cost_usd": 0.006053,
+      "cost_by_stage": {
+        "sources": 0.000131,
+        "plan": 4.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000202,
+        "claims": 0.00523,
+        "review": 0.000441
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "tail-latency",
+      "why": "performance/observability; Manim LatencyDistribution, percentiles and fan-out maths",
+      "wall_seconds": 3.1,
+      "status": "failed",
+      "reasons": [
+        "no manifest: worker skipped (rc=0) 1 relevant source(s) < 2"
+      ],
+      "cost_usd": 0.000123
+    },
+    {
+      "concept": "tls-handshake",
+      "why": "networking/security; ordered message exchange, easy to get a step wrong",
+      "wall_seconds": 78.9,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": null,
+      "cost_usd": 0.005732,
+      "cost_by_stage": {
+        "sources": 0.005665,
+        "plan": 6.7e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": false,
+        "findings": []
+      }
+    },
+    {
+      "concept": "websockets",
+      "why": "APIs/web; upgrade handshake then bidirectional flow, vs polling",
+      "wall_seconds": 418.6,
+      "status": "needs_review",
+      "reasons": [
+        "on-screen consistency: beat the-push c still scored 0.59 after repair: status label under u1 (\"client 1\"): \"50k open\"",
+        "factcheck (decisions) mean 0.908 (threshold 0.8), 1 weak claim(s)",
+        "on-screen consistency: beat the-push c scored 0.59 (status label under u1 (\"client 1\"): \"50k open\")"
+      ],
+      "factcheck_mean": 0.908,
+      "weak_claims": 1,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "single-connection": 0.817,
+        "handshake": 0.609,
+        "the-push": 0.715
+      },
+      "diagram_min": 0.609,
+      "qa_issues": {},
+      "rights_rewrites": 3,
+      "repair_rounds": 3,
+      "video_seconds": 99,
+      "cost_usd": 0.012034,
+      "cost_by_stage": {
+        "sources": 0.000192,
+        "plan": 0.000107,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000395,
+        "claims": 0.01043,
+        "review": 0.00091
+      },
+      "unpriced_calls": 8,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @the-push 0.0s: on-screen consistency (score 0.59): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: status label under u1 (\"client 1\"): \"50k open\". Narration: \"Now the server can push content without the client asking. Both sides send on the same connection, "
+        ]
+      }
+    }
+  ]
+}

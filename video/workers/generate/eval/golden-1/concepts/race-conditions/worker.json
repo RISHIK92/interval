@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 328.3,
+ "log": {
+  "concept": "race-conditions",
+  "status": "needs_review",
+  "cost_usd": 0.016263,
+  "seconds": 328.0,
+  "manifest": "examples/generated/race-conditions/manifest.json",
+  "error": null
+ }
+}

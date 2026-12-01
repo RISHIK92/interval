@@ -1,0 +1,523 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 10,
+        "kept": 3,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 36,
+        "candidates": 26,
+        "kept": 12,
+        "dropped": 14
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 4,
+        "kept": 3,
+        "dropped": 1
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011798
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "deadlock",
+      "deadlock detection",
+      "lock ordering"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock_%28video_game%29",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29",
+        "passages": 8
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6155978",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/2423921",
+        "passages": 6
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.979,
+      "missing": "none",
+      "cost_usd": 2.848e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6155978",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/2423921",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000146,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.724,
+      "gaming": 0.621,
+      "fintech": 0.96,
+      "social": 0.427,
+      "media": 0.176
+    },
+    "prerequisites": [
+      {
+        "slug": "transactions",
+        "name": "Transactions",
+        "p": 0.676
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "transactions",
+        "name": "Transactions",
+        "p": 0.676
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.028
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.015,
+      "BackoffJitter": 0.042,
+      "HashRing": 0.002,
+      "LatencyDistribution": 0.002,
+      "QueueingCurve": 0.004,
+      "QuorumOverlap": 0.003,
+      "none": 0.933
+    },
+    "questions": 11,
+    "cost_usd": 4.48e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 396,
+    "issues": []
+  },
+  "video_seconds": 86.2,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 14,
+    "mean_score": 0.992,
+    "min_score": 0.968,
+    "overall_accuracy": 0.928,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Each holds a lock the other one needs.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "Nothing moves until somebody gives way.",
+        "worked_example": false,
+        "score": 0.968
+      },
+      {
+        "id": "what-is#0",
+        "beat": "what-is",
+        "claim": "Picture several tasks stuck in a circle: each one needs a lock that another task in the circle still holds, so none of them moves on.",
+        "worked_example": false,
+        "score": 0.987
+      },
+      {
+        "id": "what-is#1",
+        "beat": "what-is",
+        "claim": "In a database a held lock puts another transaction on hold, and that standstill can become a deadlock.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "diagram-deadlock#0",
+        "beat": "diagram-deadlock",
+        "claim": "Here transaction 1 grabs table A, then goes after a lock on table B.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "diagram-deadlock#1",
+        "beat": "diagram-deadlock",
+        "claim": "Meanwhile transaction 2 already holds table B, and it now reaches for table A.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "diagram-deadlock#2",
+        "beat": "diagram-deadlock",
+        "claim": "The two of them stall in place.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "resolution#0",
+        "beat": "resolution",
+        "claim": "When PostgreSQL spots the standstill, it kills off one of the transactions and lets the other go ahead.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "resolution#1",
+        "beat": "resolution",
+        "claim": "If yours was the one that died, run it again from the start.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "consistent-order#0",
+        "beat": "consistent-order",
+        "claim": "Most of the time you simply sidestep it: agree on one order for taking locks, and every piece of code follows that order.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "consistent-order#1",
+        "beat": "consistent-order",
+        "claim": "If both transactions here had taken A before B, the standstill would never have happened.",
+        "worked_example": false,
+        "score": 0.983
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: a deadlock is a cycle of waiting on locks.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "PostgreSQL detects it and aborts one transaction.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Order your locks consistently, and retry the aborted work.",
+        "worked_example": false,
+        "score": 0.997
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "Here is the classic case.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "diagram-deadlock"
+      },
+      {
+        "claim": "Before the next beat, predict this.",
+        "cost_usd": 0.0052,
+        "supported": false,
+        "beat": "predict"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00026826,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.994,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.994,
+        "C": 0.005
+      }
+    },
+    "rights": {
+      "hook": 0.105,
+      "what-is": 0.098,
+      "the-math": 0.108,
+      "diagram-deadlock": 0.292,
+      "predict": 0.255,
+      "resolution": 0.041,
+      "consistent-order": 0.18,
+      "recap": 0.056
+    },
+    "diagrams": {
+      "diagram-deadlock": {
+        "score": 0.74,
+        "problem": "none",
+        "problem_p": 0.823,
+        "claim": "Here transaction 1 grabs table A, then goes after a lock on table B. Meanwhile transaction 2 already holds table B, and it now reaches for table A. The two of them stall in place."
+      },
+      "resolution": {
+        "score": 0.771,
+        "problem": "none",
+        "problem_p": 0.789,
+        "claim": "When PostgreSQL spots the standstill, it kills off one of the transactions and lets the other go ahead. If yours was the one that died, run it again from the start. Budget 3 retries, so roughly 4 tries each."
+      },
+      "consistent-order": {
+        "score": 0.864,
+        "problem": "none",
+        "problem_p": 0.935,
+        "claim": "Most of the time you simply sidestep it: agree on one order for taking locks, and every piece of code follows that order. If both transactions here had taken A before B, the standstill would never have happened."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.974
+      },
+      "what-is": {
+        "issues": [],
+        "a": 0.999
+      },
+      "diagram-deadlock": {
+        "issues": [],
+        "a": 0.839,
+        "b": 0.996,
+        "c": 0.861
+      },
+      "resolution": {
+        "issues": [],
+        "a": 0.979,
+        "b": 0.999,
+        "c": 0.984
+      },
+      "consistent-order": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.998
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          3
+        ],
+        "p": 0.877
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "what-is",
+    "diagram-deadlock",
+    "resolution",
+    "consistent-order"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1206,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "4efdc0c02de41df35c5b11e4ea15ce482d30a063ad16e179db6d130afa4e711b",
+        "chars": 107,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "what-is",
+        "key": "754466ae6e34d4db2158e39824ca7f4d3736f8c5a8bb87084eff0e2e68957832",
+        "chars": 236,
+        "seconds_est": 16.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "diagram-deadlock",
+        "key": "cb8e4f848f9d7cfa4273abc045eab95e7673d19157b9fba1a6cad6ee4571ea3f",
+        "chars": 179,
+        "seconds_est": 13.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "f56a2fed7faf90c86fb9cbf80b75db4381aea847ba84e8bbf29dccc0c53142ab",
+        "chars": 108,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "resolution",
+        "key": "df1047b9b96a4f6479491cffa47b9dfd7aa4477e96b08b63860d36fdd1111fad",
+        "chars": 207,
+        "seconds_est": 14.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consistent-order",
+        "key": "b0a89d10669411bf17e99da7f3b5850f12ccbf6048ef1867c7dc31a5251ed2a8",
+        "chars": 211,
+        "seconds_est": 14.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "2d52cb6c8a98944e33b4f39fa998b3575c0c2e0d53fb81ea69cc7514757783cf",
+        "chars": 158,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/deadlocks.mp4",
+    "video_seconds": 86.2,
+    "wall_seconds": 193.5,
+    "cpu_seconds": 107.8,
+    "cpu_per_video_minute": 75.0,
+    "bytes": 2652461
+  },
+  "status": "ready",
+  "status_reasons": []
+}

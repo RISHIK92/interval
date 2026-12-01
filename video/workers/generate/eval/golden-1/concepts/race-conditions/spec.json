@@ -1,0 +1,688 @@
+{
+  "version": 2,
+  "concept": "race-conditions",
+  "title": "Race conditions",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "lock",
+      "kind": "tech",
+      "default": "a lock",
+      "options": [
+        "mutex",
+        "pthread mutex",
+        "a database lock",
+        "Redis lock",
+        "a compare-and-swap operation",
+        "a PostgreSQL row lock"
+      ]
+    },
+    {
+      "id": "store",
+      "kind": "tech",
+      "default": "the shared store",
+      "options": [
+        "Redis",
+        "memcached",
+        "PostgreSQL",
+        "MySQL",
+        "SQLite",
+        "etcd"
+      ]
+    }
+  ],
+  "vars": {
+    "threads": 2,
+    "readers": 2,
+    "increments": 2,
+    "base": 100,
+    "per": 1
+  },
+  "derived": {
+    "lost": "increments-1",
+    "final": "base+increments-(increments-1)",
+    "expected": "base+increments",
+    "finalIfSafe": "base+increments",
+    "gap": "expected-final",
+    "retries": "readers*(increments-1)"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Two threads, one counter",
+      "vars": {},
+      "words": {
+        "event": "a quick burst of traffic"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Flash-sale stock counter",
+      "vars": {
+        "threads": 4,
+        "readers": 4,
+        "increments": 3,
+        "base": 1000,
+        "per": 1
+      },
+      "words": {
+        "event": "the flash sale opening"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Two players grab the last item",
+      "vars": {
+        "threads": 2,
+        "readers": 2,
+        "increments": 2,
+        "base": 1,
+        "per": 1
+      },
+      "words": {
+        "event": "a loot drop"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Double-spend on a balance",
+      "vars": {
+        "threads": 8,
+        "readers": 8,
+        "increments": 2,
+        "base": 5000,
+        "per": 100
+      },
+      "words": {
+        "event": "payday payments"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Race on a like counter",
+      "vars": {
+        "threads": 4,
+        "readers": 4,
+        "increments": 2,
+        "base": 250,
+        "per": 1
+      },
+      "words": {
+        "event": "a post going viral"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Race on a view count",
+      "vars": {
+        "threads": 6,
+        "readers": 6,
+        "increments": 2,
+        "base": 100,
+        "per": 1
+      },
+      "words": {
+        "event": "a video trending"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Same code, two answers"
+      },
+      "narration": "{project}, during {w:event}. Two requests update the same counter at the same moment, and one update quietly disappears.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Two updates.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "One answer.",
+            "at": 3,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "One update lost.",
+            "at": 6,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "circle": 3
+      },
+      "describe": "Hook: two simultaneous updates leave one update lost."
+    },
+    {
+      "id": "what-it-is",
+      "priority": 1,
+      "teaches": "concurrency-vs-parallelism",
+      "recap": "Concurrency is running tasks in overlapping time, and parallelism is running them at the very same instant on separate cores.",
+      "header": {
+        "tag": "02 \u00b7 the idea",
+        "title": "Timing decides"
+      },
+      "narration": "A race condition is when the result depends on the sequence or timing of events you cannot control. Your threads both access shared data, and both race to change it.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Shared data",
+            "body": "Two or more threads read and change the same value.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Thread scheduling",
+            "body": "The scheduler can swap between threads at any time, so the order is unknown.",
+            "color": "control",
+            "at": 12
+          },
+          {
+            "title": "Unwanted result",
+            "body": "It becomes a bug when one of the possible outcomes is undesirable.",
+            "color": "go",
+            "at": 20
+          }
+        ]
+      },
+      "describe": "Definition: result depends on uncontrollable timing of threads sharing data."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "A lost update"
+      },
+      "narration": "Say {=base|int} is in the counter and {=increments|int} threads each add {=per|int}. You expect {=expected|int}. If both read the old value first, the last write wins and you get {=final|int}.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "start: {=base|int}",
+            "at": 0,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "read {=base|int} \u2026 read {=base|int}",
+            "at": 5,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "each writes {=base+per|int}",
+            "at": 11,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "expected {=expected|int}, got {=final|int}",
+            "at": 16,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "{=gap|int} update lost",
+          "at": 23,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: two threads read the same value and one increment is overwritten."
+    },
+    {
+      "id": "check-then-act",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 mechanism",
+        "title": "Check, then act"
+      },
+      "narration": "The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Two threads, one shared store",
+          "shapes": [
+            {
+              "id": "t",
+              "kind": "service",
+              "label": "thread {i}",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "readers",
+                "max": 12,
+                "dir": "row",
+                "pool": "threads \u00d7{n}"
+              }
+            },
+            {
+              "id": "store",
+              "kind": "database",
+              "label": "{store}",
+              "at": {
+                "col": 11,
+                "row": 10
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t-pool",
+              "to": "store"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t",
+              "store",
+              "t-pool->store"
+            ],
+            "describe": "Several threads share one store."
+          },
+          {
+            "at": 5,
+            "flows": [
+              {
+                "id": "read",
+                "path": [
+                  "t1",
+                  "store"
+                ],
+                "from": [
+                  "t"
+                ],
+                "rate": "4"
+              }
+            ],
+            "label": [
+              {
+                "id": "t1",
+                "text": "check",
+                "color": "data"
+              }
+            ],
+            "highlight": [
+              "t1"
+            ],
+            "describe": "A thread checks the value."
+          },
+          {
+            "at": 12,
+            "flows": [
+              {
+                "id": "read",
+                "path": [
+                  "t2",
+                  "store"
+                ],
+                "from": [
+                  "t2"
+                ],
+                "rate": "4"
+              }
+            ],
+            "label": [
+              {
+                "id": "t2",
+                "text": "changes it",
+                "color": "control"
+              }
+            ],
+            "highlight": [
+              "t2"
+            ],
+            "describe": "Another thread changes the value in between."
+          },
+          {
+            "at": 19,
+            "state": [
+              {
+                "id": "t1",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "t1",
+                "text": "stale read",
+                "color": "go"
+              }
+            ],
+            "describe": "The first thread acts on the stale value."
+          },
+          {
+            "at": 22,
+            "cross": [
+              "t2"
+            ],
+            "state": [
+              {
+                "id": "t2",
+                "state": "dead"
+              }
+            ],
+            "describe": "Pick one: the interleaving is what breaks it."
+          }
+        ]
+      },
+      "describe": "Check-then-act: a second thread changes the value between check and act.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step, guess. The code reads the counter, then writes the new value. What happens when both threads write?",
+      "visual": {
+        "kind": "predict",
+        "question": "Both threads read 100, then both write 101. What is stored?",
+        "options": [
+          "201, both additions count",
+          "101, the last write wins",
+          "An error is raised automatically"
+        ],
+        "answer": 1,
+        "explain": "Each thread writes a value computed from the old read, so one increment is overwritten: the last write wins.",
+        "concept": "lost-update"
+      },
+      "describe": "Predict the final value when two threads write over each other."
+    },
+    {
+      "id": "heisenbug",
+      "priority": 2,
+      "emphasisFor": [
+        "heisenbug"
+      ],
+      "extra": "The same problem occurs in check-then-act and time-of-check to time-of-use bugs, where a value or a credential changes between the check and the use.",
+      "header": {
+        "tag": "06 \u00b7 the pain",
+        "title": "A Heisenbug"
+      },
+      "narration": "This is hard to debug because the result is nondeterministic. Add logging or attach a debugger and the timing shifts, so the bug can simply disappear.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Nondeterministic",
+            "body": "The outcome depends on the relative timing between interfering threads.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Disappears",
+            "body": "Extra logging, debug mode or a debugger changes the timing.",
+            "color": "control",
+            "at": 14
+          },
+          {
+            "title": "Heisenbug",
+            "body": "A bug that vanishes while you debug it.",
+            "color": "go",
+            "at": 22
+          }
+        ]
+      },
+      "describe": "Why race conditions are hard to reproduce and debug.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "mutual-exclusion",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 the fix",
+        "title": "One at a time"
+      },
+      "narration": "Operations on shared state sit in critical sections that must be mutually exclusive. Put {lock} around the shared data so only one thread is inside at a time, and the final value is {=finalIfSafe|int} as expected.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A lock makes the section exclusive",
+          "shapes": [
+            {
+              "id": "t",
+              "kind": "service",
+              "label": "thread {i}",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "readers",
+                "max": 12,
+                "dir": "row",
+                "pool": "threads \u00d7{n}"
+              }
+            },
+            {
+              "id": "guard",
+              "kind": "note",
+              "label": "{lock}",
+              "at": {
+                "col": 8,
+                "row": 7
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "store",
+              "kind": "database",
+              "label": "{store}",
+              "at": {
+                "col": 11,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t-pool",
+              "to": "guard"
+            },
+            {
+              "from": "guard",
+              "to": "store"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t",
+              "guard",
+              "store",
+              "t-pool->guard",
+              "guard->store"
+            ],
+            "describe": "Every thread must pass the same lock."
+          },
+          {
+            "at": 10,
+            "flows": [
+              {
+                "id": "work",
+                "path": [
+                  "t1",
+                  "guard",
+                  "store"
+                ],
+                "from": [
+                  "t"
+                ],
+                "rate": "3"
+              }
+            ],
+            "state": [
+              {
+                "id": "guard",
+                "state": "hot"
+              }
+            ],
+            "highlight": [
+              "guard"
+            ],
+            "describe": "One thread at a time holds the lock."
+          },
+          {
+            "at": 27,
+            "meter": [
+              {
+                "id": "store",
+                "value": "finalIfSafe/(expected+1)"
+              }
+            ],
+            "label": [
+              {
+                "id": "store",
+                "text": "{=finalIfSafe|int}",
+                "color": "go"
+              }
+            ],
+            "describe": "With exclusive access every increment survives and the value matches the math."
+          }
+        ]
+      },
+      "describe": "A lock makes the critical section mutually exclusive, so no update is lost.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "atomic",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 depth",
+        "title": "Safe shared operations"
+      },
+      "narration": "Many platforms offer special operations for simultaneous access, called atomic or synchronization operations. Ordinary data operations are unsafe at the same time; a data race can corrupt memory or have undefined behavior.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Atomic ops",
+            "body": "Safe for simultaneous access.",
+            "color": "go",
+            "at": 4
+          },
+          {
+            "title": "Data ops",
+            "body": "Unsafe at the same time.",
+            "color": "data",
+            "at": 12
+          }
+        ]
+      },
+      "describe": "Atomic versus ordinary operations on shared memory."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Race conditions"
+      },
+      "narration": "Recap: the result depends on timing you cannot control. Shared state belongs in mutually exclusive critical sections. And it is better to design races away than to debug them.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Result depends on uncontrollable timing",
+            "at": 2
+          },
+          {
+            "text": "Shared state needs mutual exclusion",
+            "at": 9
+          },
+          {
+            "text": "Design races away, they are Heisenbugs",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Race condition",
+      "url": "https://en.wikipedia.org/wiki/Race_condition"
+    },
+    {
+      "title": "Wikipedia: Time-of-check to time-of-use",
+      "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use"
+    },
+    {
+      "title": "RFC 5407: Example Call Flows of Race Conditions in the Session Initiation Protocol (SIP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc5407.html"
+    },
+    {
+      "title": "Stack Exchange: What is a race condition?",
+      "url": "https://stackoverflow.com/a/34550"
+    },
+    {
+      "title": "Synchronization: Atomics, Mutexes, and Condition Variables",
+      "url": "https://cs.brown.edu/courses/csci0300/2022/notes/l21.html"
+    }
+  ]
+}

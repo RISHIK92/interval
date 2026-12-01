@@ -1,0 +1,603 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 42,
+        "candidates": 37,
+        "kept": 15,
+        "dropped": 22
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 2,
+        "raw_passages": 2,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 13,
+        "dropped": 27,
+        "cost_usd": 0.00013644
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.064e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "circuit breaker",
+      "circuit-breaker",
+      "half-open",
+      "Hystrix"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distribution_board",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Solitaire",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/78681483",
+        "passages": 5
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/27092332",
+        "passages": 5
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.095,
+      "missing": "definition",
+      "cost_usd": 3.204e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "definition",
+      "cost_usd": 0.00548,
+      "citations": [
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
+        "https://martinfowler.com/bliki/CircuitBreaker.html",
+        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
+        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://algomaster.io/learn/microservices/circuit-breaker",
+        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern",
+        "https://arxiv.org/html/1609.05830v2",
+        "https://martinfowler.com/microservices/",
+        "https://livebook.manning.com/concept/microservice/circuit-breaker"
+      ],
+      "urls_cited_not_returned": [
+        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
+        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
+        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://algomaster.io/learn/microservices/circuit-breaker",
+        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/27092332",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 17,
+    "dropped_passages": 27,
+    "cost_usd": 0.005659,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.934,
+      "gaming": 0.713,
+      "fintech": 0.979,
+      "social": 0.937,
+      "media": 0.92
+    },
+    "prerequisites": [
+      {
+        "slug": "timeouts",
+        "name": "Timeouts",
+        "p": 0.757
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "timeouts",
+        "name": "Timeouts",
+        "p": 0.757
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.3
+      }
+    ],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.009,
+      "BackoffJitter": 0.527,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.011,
+      "QueueingCurve": 0.066,
+      "QuorumOverlap": 0.003,
+      "none": 0.381
+    },
+    "questions": 11,
+    "cost_usd": 6.034e-05
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: s/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:23:59)\n    at fillVisual (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:228:36)\n"
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 486,
+    "issues": []
+  },
+  "video_seconds": 81.3,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 10,
+    "mean_score": 0.981,
+    "min_score": 0.859,
+    "overall_accuracy": 0.952,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app calls a dependency that has gone slow.",
+        "worked_example": false,
+        "score": 0.859
+      },
+      {
+        "id": "timeouts#0",
+        "beat": "timeouts",
+        "claim": "A timeout alone does not help.",
+        "worked_example": false,
+        "score": 0.989
+      },
+      {
+        "id": "timeouts#1",
+        "beat": "timeouts",
+        "claim": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "diagram#0",
+        "beat": "diagram",
+        "claim": "The caller now goes through a circuit breaker.",
+        "worked_example": false,
+        "score": 0.983
+      },
+      {
+        "id": "diagram#2",
+        "beat": "diagram",
+        "claim": "When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "failfast#0",
+        "beat": "failfast",
+        "claim": "While open, the caller wastes no effort on calls that are likely to fail, and the failing dependency gets less pressure.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "failfast#1",
+        "beat": "failfast",
+        "claim": "The breaker also detects when the dependency works again.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: count failures through a proxy.",
+        "worked_example": false,
+        "score": 0.992
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Past the threshold, trip and fail fast.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Then let a few test requests decide when to resume.",
+        "worked_example": false,
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 3,
+    "sources_added": [
+      "https://github.com/design-gurus/grokking-system-design/blob/main/patterns/circuit-breaker.md",
+      "https://nalar.dev/circuit-breakers-for-failing-dependencies/"
+    ],
+    "log": [
+      {
+        "claim": "your app calls a dependency that has gone slow.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "beat": "hook"
+      },
+      {
+        "claim": "A timeout alone does not help.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://github.com/design-gurus/grokking-system-design/blob/main/patterns/circuit-breaker.md",
+        "beat": "timeouts"
+      },
+      {
+        "claim": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://nalar.dev/circuit-breakers-for-failing-dependencies/",
+        "beat": "timeouts"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00018708,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.118,
+      "timeouts": 0.422,
+      "the-math": 0.102,
+      "diagram": 0.809,
+      "predict": 0.024,
+      "failfast": 0.637,
+      "backoff": 0.049,
+      "recap": 0.52
+    },
+    "verbatim": {},
+    "diagrams": {
+      "diagram": {
+        "score": 0.748,
+        "problem": "none",
+        "problem_p": 0.768,
+        "claim": "The caller now goes through a circuit breaker. Its proxy counts failures. When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.992
+      },
+      "timeouts": {
+        "issues": [],
+        "a": 0.998
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.982
+      },
+      "diagram": {
+        "issues": [],
+        "a": 0.985,
+        "b": 0.981,
+        "c": 0.997
+      },
+      "failfast": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.715
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "BackoffJitter": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/assets/backoff.clip.json",
+      "backoff": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/assets/backoff.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1177,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "36de2a753617b28605b55963f6afaa12ad39cc6e9f00f3ff356f8fedf1066d87",
+        "chars": 121,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "timeouts",
+        "key": "68e35d375d0633f272d81dcb688bcf2cfb89d6d0501495f8debac0db5ec96e8b",
+        "chars": 132,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "85148647fb4dc9f7058038d112c7487e76754b63b35be1343ffd1cd7199c192f",
+        "chars": 141,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "diagram",
+        "key": "6e0fb5325c87b5583a555062c4975850105e1e2b124b1a2166686ef0b87513dc",
+        "chars": 195,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "639880cf9ce782b4ebfc6caa9dfe23f987e5fa948890a71f8ee66b2b56abecab",
+        "chars": 88,
+        "seconds_est": 5.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "failfast",
+        "key": "793b93a9a4283e93701d47293ed47ffd54f6bfeb5bf1e9b26d93076860f99dd9",
+        "chars": 178,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "backoff",
+        "key": "df84629b07bf834bb343648d86ebf8308bd64c5337e980cb03ee066add218bda",
+        "chars": 192,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "6f54b9942329913eecaf109e1a1df0c6fd6cfcc90d7409742a59e20c6070cecf",
+        "chars": 130,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
+    "video_seconds": 81.3,
+    "wall_seconds": 386.6,
+    "cpu_seconds": 106.6,
+    "cpu_per_video_minute": 78.6,
+    "bytes": 2898917
+  },
+  "status": "ready",
+  "status_reasons": []
+}

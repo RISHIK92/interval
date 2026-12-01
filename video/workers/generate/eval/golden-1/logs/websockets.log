@@ -1,0 +1,35 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=7913 out=40 cost_usd=0.00015826
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1685 out=2 cost_usd=3.37e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=5360 out=31 cost_usd=0.0001072
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13769 out=2648 cost_usd=0.0
+[validate/qa] round 0: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16530 out=2686 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16595 out=2705 cost_usd=0.0
+[validate/qa] round 2: 3 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=16680 out=2738 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3956 out=14 cost_usd=7.912e-05
+[claims] searching 2 weak claim(s)
+ai: call stage=claims-search model=perplexity/sonar in=108 out=83 cost_usd=0.00519
+ai: call stage=claims-search model=perplexity/sonar in=122 out=119 cost_usd=0.00524
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3956 out=14 cost_usd=7.912e-05
+[claims] rewriting/cutting 2 unsupported claim(s)
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=16718 out=2742 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3872 out=13 cost_usd=7.744e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=173 out=1 cost_usd=3.46e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=14760 out=55 cost_usd=0.0002952
+[rights] paraphrasing single-connection, handshake, capacity
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=16817 out=2803 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3980 out=14 cost_usd=7.96e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=173 out=1 cost_usd=3.46e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=14864 out=55 cost_usd=0.00029728
+[diagram] repairing single-connection, handshake, the-push
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=17096 out=2953 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16847 out=2890 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3980 out=14 cost_usd=7.96e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=173 out=1 cost_usd=3.46e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=15452 out=55 cost_usd=0.00030904
+{"concept": "websockets", "status": "needs_review", "cost_usd": 0.012034, "seconds": 418.3, "manifest": "examples/generated/websockets/manifest.json", "error": null}

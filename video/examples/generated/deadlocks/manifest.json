@@ -5,52 +5,51 @@
   "status": "ready",
   "status_reasons": [],
   "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
+    "model": "azure-emulated:azure:",
     "tech_slots": [],
     "tech_candidates": 3,
     "scenarios": [
       "ecommerce",
-      "gaming",
       "fintech"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.724,
-      "gaming": 0.621,
-      "fintech": 0.96,
-      "social": 0.427,
-      "media": 0.176
+      "ecommerce": 0.85,
+      "gaming": 0.6,
+      "fintech": 0.9,
+      "social": 0.6,
+      "media": 0.35
     },
     "prerequisites": [
       {
         "slug": "transactions",
         "name": "Transactions",
-        "p": 0.676
+        "p": 0.8
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "transactions",
         "name": "Transactions",
-        "p": 0.676
+        "p": 0.8
       },
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.028
+        "p": 0.3
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.015,
-      "BackoffJitter": 0.042,
-      "HashRing": 0.002,
-      "LatencyDistribution": 0.002,
-      "QueueingCurve": 0.004,
-      "QuorumOverlap": 0.003,
-      "none": 0.933
+      "BTreeSplit": 0.05,
+      "BackoffJitter": 0.1,
+      "HashRing": 0.03,
+      "LatencyDistribution": 0.03,
+      "QueueingCurve": 0.05,
+      "QuorumOverlap": 0.04,
+      "none": 0.7
     },
     "questions": 11,
-    "cost_usd": 4.48e-05
+    "cost_usd": 0.0
   },
   "sources": {
     "layers_tried": [
@@ -73,8 +72,8 @@
         "sources": 4,
         "raw_passages": 36,
         "candidates": 26,
-        "kept": 12,
-        "dropped": 14
+        "kept": 11,
+        "dropped": 15
       },
       "system-design-primer": {
         "sources": 0,
@@ -111,7 +110,7 @@
         "candidates": 40,
         "kept": 15,
         "dropped": 25,
-        "cost_usd": 0.00011798
+        "cost_usd": 0.0
       }
     ],
     "search_ran": false,
@@ -160,11 +159,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
       "fallback": null,
-      "enough": 0.979,
+      "enough": 0.85,
       "missing": "none",
-      "cost_usd": 2.848e-05
+      "cost_usd": 0.0
     },
     "search_would_run": false,
     "kept_sources": [
@@ -176,6 +175,12 @@
       },
       {
         "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29",
         "license": "CC BY-SA 4.0",
         "passages": 6
@@ -184,7 +189,7 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29",
         "license": "CC BY-SA 4.0",
-        "passages": 3
+        "passages": 2
       },
       {
         "layer": "stackexchange",
@@ -201,94 +206,267 @@
     ],
     "kept_passages": 15,
     "dropped_passages": 25,
-    "cost_usd": 0.000146,
+    "cost_usd": 0,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002545,
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.85,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.001
+        "A": 0.1,
+        "B": 0.85,
+        "C": 0.05
       }
     },
     "rights": {
-      "hook": 0.208,
-      "what-is": 0.927,
-      "the-math": 0.045,
-      "waits-for": 0.431,
-      "predict": 0.056,
-      "detect": 0.748,
-      "prevent": 0.927,
-      "recap": 0.04
+      "hook": 0.15,
+      "definition": 0.55,
+      "opposite-order": 0.2,
+      "diagram": 0.2,
+      "predict": 0.1,
+      "resolved": 0.7,
+      "consistent-order": 0.5,
+      "retry": 0.3,
+      "recap": 0.15
     },
     "verbatim": {},
     "diagrams": {
-      "waits-for": {
-        "score": 0.909,
+      "diagram": {
+        "score": 0.85,
         "problem": "none",
-        "problem_p": 0.988,
-        "claim": "Transaction one locks row A, then wants row B. Transaction two already holds row B and wants row A. Each connection waits for the other to release."
+        "problem_p": 0.85,
+        "claim": "Transaction one holds row 1 and waits on row 2. Transaction two holds row 2 and waits on row 1. One lock each, and a wait in both directions."
       },
-      "detect": {
-        "score": 0.738,
+      "resolved": {
+        "score": 0.7,
         "problem": "none",
-        "problem_p": 0.424,
-        "claim": "the database detects the deadlock and aborts one transaction, letting the other complete. Which one is hard to predict, so retry the aborted one."
+        "problem_p": 0.7,
+        "claim": "the database automatically detects the deadlock and resolves it by aborting one transaction. The other gets the locks and completes. Which one is aborted is difficult to predict and should not be relied upon."
       },
-      "prevent": {
-        "score": 0.829,
+      "consistent-order": {
+        "score": 0.6,
         "problem": "none",
-        "problem_p": 0.866,
-        "claim": "Lock in a consistent order: if both had updated the rows in the same order, no deadlock occurs. Or retry transactions that abort."
+        "problem_p": 0.6,
+        "claim": "The strongest defence is to avoid deadlocks by taking locks on several objects in one agreed sequence. Had both transactions touched the rows in matching order, the standoff would never have arisen."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.991
+        "a": 0.9
       },
-      "what-is": {
+      "definition": {
         "issues": [],
-        "a": 0.999
+        "a": 0.9
       },
-      "the-math": {
+      "opposite-order": {
         "issues": [],
-        "a": 0.856
+        "a": 0.9
       },
-      "waits-for": {
+      "diagram": {
         "issues": [],
-        "a": 0.999,
-        "b": 0.999,
-        "c": 0.999
+        "a": 0.85,
+        "b": 0.9,
+        "c": 0.9
       },
-      "detect": {
+      "resolved": {
         "issues": [],
-        "a": 0.999,
-        "b": 0.999,
-        "c": 0.999
+        "a": 0.85,
+        "b": 0.9,
+        "c": 0.9
       },
-      "prevent": {
+      "consistent-order": {
         "issues": [],
-        "a": 1.0,
-        "b": 0.999,
-        "c": 0.999
+        "a": 0.85,
+        "b": 0.9,
+        "c": 0.9
+      },
+      "retry": {
+        "issues": [],
+        "a": 0.85
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.9
       }
     },
     "spec_changes": [],
     "needs_review": false,
     "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 0.0,
+    "questions": [
+      {
+        "stem": "T1 locks row 1 then wants row 2; T2 locks row 2 then wants row 1. What happens?",
+        "beat": "opposite-order",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.97,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.01,
+            "B": 0.01,
+            "C": 0.97,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "Transaction one holds row 1 and waits on row 2. Transaction two holds row 2 and waits on row 1."
+      },
+      {
+        "stem": "How does PostgreSQL handle a detected deadlock between two transactions?",
+        "beat": "resolved",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.9,
+        "problems": [],
+        "citation": "the database automatically detects the deadlock and resolves it by aborting one transaction. The other gets the locks and completes."
+      },
+      {
+        "stem": "Transactions in a new inventory service always lock items in product-ID order. What does this achieve?",
+        "beat": "consistent-order",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.96,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.96,
+            "B": 0.01,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.93,
+        "problems": [],
+        "citation": "The strongest defence is to avoid deadlocks by taking locks on several objects in one agreed sequence."
+      },
+      {
+        "stem": "What is a deadlock among transactions?",
+        "beat": "definition",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.95,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.95,
+            "C": 0.02,
+            "D": 0.01
+          }
+        },
+        "concept_p": 0.95,
+        "problems": [],
+        "citation": "A deadlock is a state where each member of a group is waiting for another member to act, here to release a lock."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "What defines a deadlock among transactions?",
+            "beat": "definition",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 40 chars and the longest other is 27: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
   },
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
@@ -302,7 +480,14 @@
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
     "repair-rights": "DeepSeek-V4.1-Flash-1017",
-    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -320,64 +505,82 @@
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
+      "sources-gate (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 5899,
-        "tokens_out": 40,
-        "cost_usd": 0.000118
+        "tokens_in": 6617,
+        "tokens_out": 804,
+        "cost_usd": 0.0
       },
-      "sources-sufficiency": {
+      "sources-sufficiency (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 1424,
-        "tokens_out": 2,
-        "cost_usd": 2.8e-05
+        "tokens_in": 1642,
+        "tokens_out": 84,
+        "cost_usd": 0.0
       },
-      "plan": {
+      "plan (decisions on azure)": {
         "calls": 1,
-        "tokens_in": 2240,
-        "tokens_out": 11,
-        "cost_usd": 4.5e-05
+        "tokens_in": 2654,
+        "tokens_out": 325,
+        "cost_usd": 0.0
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 11856,
-        "tokens_out": 2547,
+        "tokens_in": 12218,
+        "tokens_out": 3298,
         "cost_usd": 0.0
       },
       "repair": {
         "calls": 2,
-        "tokens_in": 29522,
-        "tokens_out": 5136,
+        "tokens_in": 31572,
+        "tokens_out": 6698,
         "cost_usd": 0.0
       },
-      "factcheck": {
-        "calls": 3,
-        "tokens_in": 9482,
-        "tokens_out": 45,
-        "cost_usd": 0.00019
-      },
-      "claims-search": {
-        "calls": 2,
-        "tokens_in": 215,
-        "tokens_out": 238,
-        "cost_usd": 0.01045
-      },
-      "review": {
+      "factcheck (decisions on azure)": {
         "calls": 4,
-        "tokens_in": 25804,
-        "tokens_out": 102,
-        "cost_usd": 0.000515
+        "tokens_in": 15673,
+        "tokens_out": 1556,
+        "cost_usd": 0.0
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15810,
+        "tokens_out": 3412,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 6,
+        "tokens_in": 46177,
+        "tokens_out": 6975,
+        "cost_usd": 0.0
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 31554,
+        "tokens_out": 6791,
+        "cost_usd": 0.0
       },
       "repair-diagram": {
         "calls": 1,
-        "tokens_in": 14702,
-        "tokens_out": 2640,
+        "tokens_in": 16009,
+        "tokens_out": 3576,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 4893,
+        "tokens_out": 590,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1416,
+        "tokens_out": 308,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.011346
+    "total": 0.0
   },
   "repair_rounds": 2,
   "validation": {
@@ -386,16 +589,16 @@
   },
   "qa": {
     "ok": true,
-    "frames": 408,
+    "frames": 315,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 14,
-    "mean_score": 0.992,
-    "min_score": 0.961,
-    "overall_accuracy": 0.95,
+    "model": "azure-emulated:azure:",
+    "claims": 17,
+    "mean_score": 0.926,
+    "min_score": 0.9,
+    "overall_accuracy": 1.0,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -409,7 +612,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 991,
+    "characters": 1401,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -417,11 +620,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/deadlocks.mp4",
-    "video_seconds": 72,
-    "wall_seconds": 177.2,
-    "cpu_seconds": 93.8,
-    "cpu_per_video_minute": 78.2,
-    "bytes": 2192784
+    "video_seconds": 99,
+    "wall_seconds": 216.8,
+    "cpu_seconds": 123.1,
+    "cpu_per_video_minute": 74.6,
+    "bytes": 3170675
   },
   "critic": null,
   "checks": {
@@ -429,7 +632,14 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": null,
-  "rights_paraphrased": null,
-  "video_seconds": 72
+  "provisional": {
+    "why": "openrouter quota",
+    "decisions_on_azure": 15,
+    "search_and_critic": "skipped"
+  },
+  "rights_paraphrased": [
+    "consistent-order",
+    "retry"
+  ],
+  "video_seconds": 99
 }

@@ -1,0 +1,612 @@
+{
+  "version": 2,
+  "concept": "rate-limiting",
+  "title": "Rate limiting",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "lib",
+      "kind": "tech",
+      "default": "Rate-limiting libraries",
+      "options": [
+        "Rate-limiting libraries"
+      ]
+    }
+  ],
+  "vars": {
+    "limit": 10,
+    "window": 1,
+    "clients": 6,
+    "perClient": 18,
+    "base_ms": 100,
+    "retries": 5,
+    "jitter": 0.5,
+    "tenants": 4,
+    "share": 100
+  },
+  "derived": {
+    "total": "clients*perClient",
+    "allowed": "limit*window",
+    "blocked": "total-allowed",
+    "rejectPct": "blocked/total",
+    "grow": "base_ms*2",
+    "wait": "base_ms*retries",
+    "perTenant": "share/tenants"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Public API per IP",
+      "vars": {},
+      "words": {
+        "who": "public API",
+        "thing": "requests"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout API per shopper",
+      "vars": {
+        "limit": 8,
+        "clients": 10,
+        "perClient": 12
+      },
+      "words": {
+        "who": "checkout API",
+        "thing": "orders"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Matchmaking per player",
+      "vars": {
+        "limit": 20,
+        "clients": 8,
+        "perClient": 30,
+        "base_ms": 50
+      },
+      "words": {
+        "who": "matchmaking service",
+        "thing": "joins"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payments per client",
+      "vars": {
+        "limit": 5,
+        "clients": 4,
+        "perClient": 10,
+        "base_ms": 200
+      },
+      "words": {
+        "who": "payments API",
+        "thing": "transfers"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed API per user",
+      "vars": {
+        "limit": 15,
+        "clients": 12,
+        "perClient": 20
+      },
+      "words": {
+        "who": "feed API",
+        "thing": "posts"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Upload per device",
+      "vars": {
+        "limit": 6,
+        "clients": 6,
+        "perClient": 9,
+        "retries": 4
+      },
+      "words": {
+        "who": "upload service",
+        "thing": "uploads"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Too many requests"
+      },
+      "narration": "A client pointed at {project} sends {=perClient|int} {w:thing} per second. Multiply that by {=clients|int} clients and the {w:who} gets {=total|int} a second.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{=perClient|int} {w:thing} per second",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 {=clients|int} clients",
+            "at": 12,
+            "size": "l",
+            "color": "muted"
+          },
+          {
+            "text": "= {=total|int} per second",
+            "at": 16,
+            "size": "xl",
+            "color": "data"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: many clients multiply into a burst of requests per second."
+    },
+    {
+      "id": "why",
+      "priority": 1,
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Overload and attacks"
+      },
+      "narration": "Think of rate limiting as a ceiling on how many operations happen inside a stretch of time. The usual motive is keeping the system from being overloaded and degraded, but the same ceiling blunts a DoS attack and makes web scraping harder.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Avoid overload",
+            "body": "Cap the operations in a given amount of time.",
+            "color": "data",
+            "at": 2
+          },
+          {
+            "title": "Blunt attacks",
+            "body": "Mitigates attacks like DoS.",
+            "color": "go",
+            "at": 18
+          },
+          {
+            "title": "Limit scraping",
+            "body": "Slows wholesale content collection.",
+            "color": "control",
+            "at": 30
+          }
+        ]
+      },
+      "describe": "Three reasons to rate limit: overload, DoS attacks, web scraping."
+    },
+    {
+      "id": "math",
+      "priority": 2,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "The counter"
+      },
+      "narration": "The classic pattern is a special counter. Allow up to {=limit|int} requests per {=window|int} second, per address. Our burst is {=total|int}, so {=blocked|int} requests must be refused, about {=rejectPct|pct} of them.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "limit = {=limit|int} per {=window|int} s",
+            "at": 6,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "burst = {=total|int}",
+            "at": 15,
+            "size": "l"
+          },
+          {
+            "text": "refused = {=total|int} \u2212 {=allowed|int} = {=blocked|int}",
+            "at": 20,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=rejectPct|pct} refused",
+            "at": 27,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "counter resets each window",
+          "at": 30,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: allowed minus burst gives the refused share."
+    },
+    {
+      "id": "counter-diagram",
+      "priority": 1,
+      "teaches": "caching",
+      "recap": "A shared key-value store keeps small values by key, fast, so every server reads the same counter.",
+      "header": {
+        "tag": "04 \u00b7 the counter",
+        "title": "INCR per address"
+      },
+      "narration": "Each address gets a key. The server runs INCR on that key and sets an expiry of {=window|int} second the first time. While the count stays at or under {=limit|int}, the call goes through.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One counter per address behind the API",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client {i}",
+              "at": {
+                "col": 0,
+                "row": 1
+              },
+              "size": {
+                "cols": 20,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 8,
+                "dir": "row",
+                "pool": "clients \u00d7{n}"
+              }
+            },
+            {
+              "id": "api",
+              "kind": "service",
+              "label": "API",
+              "at": {
+                "col": 8,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "kv",
+              "kind": "cache",
+              "label": "counter store",
+              "at": {
+                "col": 9,
+                "row": 12
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c-pool",
+              "to": "api"
+            },
+            {
+              "from": "api",
+              "to": "kv"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "api",
+              "kv",
+              "c-pool->api",
+              "api->kv"
+            ],
+            "describe": "Clients reach the API, which keeps one counter in a shared store."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c-pool",
+                  "api",
+                  "kv"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "kv"
+                ],
+                "rate": "8"
+              }
+            ],
+            "highlight": [
+              "kv"
+            ],
+            "describe": "Each request increments the address's counter."
+          },
+          {
+            "at": 25,
+            "label": [
+              {
+                "id": "kv",
+                "text": "\u2264 {=limit|int} per {=window|int}s",
+                "color": "go"
+              }
+            ],
+            "meter": [
+              {
+                "id": "kv",
+                "value": "perClient/limit"
+              }
+            ],
+            "describe": "Under the limit the counter stays low and calls pass."
+          },
+          {
+            "at": 32,
+            "state": [
+              {
+                "id": "kv",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "kv",
+                "text": "over {=limit|int}",
+                "color": "data"
+              }
+            ],
+            "describe": "Past the limit the counter is over and calls are refused."
+          }
+        ]
+      },
+      "describe": "A shared counter per address, incremented per request, gates the API.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "A client keeps hammering and the service keeps refusing. Before the next step, what should the client do?",
+      "visual": {
+        "kind": "predict",
+        "question": "The service refuses your requests for being too frequent. What reduces the rate?",
+        "options": [
+          "Send the same request faster until one gets through",
+          "Reduce the rate by a factor each time, then retry",
+          "Ask the server to raise the limit"
+        ],
+        "answer": 1,
+        "explain": "With exponential backoff the client reduces its rate by a predetermined factor each time it is told it is sending too frequently, until it reaches an acceptable equilibrium.",
+        "concept": "exponential-backoff"
+      },
+      "describe": "Predict how a refused client should slow itself down."
+    },
+    {
+      "id": "backoff",
+      "priority": 2,
+      "emphasisFor": [
+        "exponential-backoff"
+      ],
+      "extra": "Each time the service says the client is sending too frequently, the client reduces its rate by a predetermined factor. That continues until the rate reaches an acceptable equilibrium.",
+      "header": {
+        "tag": "06 \u00b7 backing off",
+        "title": "Slowing down"
+      },
+      "narration": "So the client backs off. It starts at {=base_ms|int} ms and doubles on each refusal, growing {=retries|int} times, with jitter spreading {=clients|int} clients apart.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BackoffJitter",
+        "params": {
+          "clients": "{=clients}",
+          "base_ms": "{=base_ms}",
+          "retries": "{=retries}",
+          "jitter": "{=jitter}"
+        }
+      },
+      "describe": "Clients retry with exponentially growing waits plus jitter, so they spread out.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "fairness",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 tenants",
+        "title": "Fair shares"
+      },
+      "narration": "In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split {=share|int} units between {=tenants|int} tenants and each gets {=perTenant|int}.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One tenant's traffic capped by the limiter",
+          "shapes": [
+            {
+              "id": "t",
+              "kind": "client",
+              "label": "tenant",
+              "at": {
+                "col": 1,
+                "row": 0
+              },
+              "size": {
+                "cols": 22,
+                "rows": 3
+              },
+              "repeat": {
+                "count": "tenants",
+                "max": 2,
+                "dir": "column",
+                "pool": "tenants \u00d7{n}"
+              }
+            },
+            {
+              "id": "lim",
+              "kind": "service",
+              "label": "limiter",
+              "at": {
+                "col": 8,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "app",
+              "at": {
+                "col": 9,
+                "row": 12
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t-pool",
+              "to": "lim"
+            },
+            {
+              "from": "lim",
+              "to": "app"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t",
+              "lim",
+              "app",
+              "t-pool->lim",
+              "lim->app"
+            ],
+            "describe": "Every tenant's traffic passes the limiter before the app."
+          },
+          {
+            "at": 8,
+            "flows": [
+              {
+                "id": "sh",
+                "path": [
+                  "t-pool",
+                  "lim",
+                  "app"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "app"
+                ],
+                "rate": "6"
+              }
+            ],
+            "describe": "The limiter lets each tenant's share through."
+          },
+          {
+            "at": 20,
+            "label": [
+              {
+                "id": "lim",
+                "text": "{=perTenant|int} each",
+                "color": "go"
+              }
+            ],
+            "describe": "Each tenant gets its share of the total."
+          }
+        ]
+      },
+      "describe": "A limiter in front of the app enforces each tenant's share."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Rate limiting"
+      },
+      "narration": "Recap: cap operations per time window. Keep one counter per address. Clients back off with growing waits when refused. And shares can be split fairly between tenants.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Cap operations per time window",
+            "at": 2
+          },
+          {
+            "text": "One counter per address",
+            "at": 9
+          },
+          {
+            "text": "Clients back off when refused",
+            "at": 17
+          },
+          {
+            "text": "Split shares between tenants",
+            "at": 25
+          }
+        ]
+      },
+      "describe": "Four takeaways on rate limiting."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Redis: Rate limiting with INCR",
+      "url": "https://redis.io/docs/latest/commands/incr/"
+    },
+    {
+      "title": "Wikipedia: Rate limiting",
+      "url": "https://en.wikipedia.org/wiki/Rate_limiting"
+    },
+    {
+      "title": "Wikipedia: Exponential backoff",
+      "url": "https://en.wikipedia.org/wiki/Exponential_backoff"
+    },
+    {
+      "title": "MDN: Rate limit",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit"
+    },
+    {
+      "title": "Stack Exchange: What's a good rate limiting algorithm?",
+      "url": "https://stackoverflow.com/a/668327"
+    },
+    {
+      "title": "Rate Limit Policy API",
+      "url": "https://docs.nginx.com/nginx-gateway-fabric/traffic-management/rate-limit"
+    }
+  ]
+}

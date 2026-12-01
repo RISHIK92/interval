@@ -1,0 +1,724 @@
+{
+  "version": 2,
+  "concept": "deadlocks",
+  "title": "Deadlocks",
+  "family": "databases",
+  "slots": [
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "PostgreSQL",
+      "options": [
+        "postgresql",
+        "mysql",
+        "sql-server",
+        "oracle-database",
+        "sqlite"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "txn": 2,
+    "retries": 3,
+    "tables": 2,
+    "rowsPerTxn": 2,
+    "waitMs": 50
+  },
+  "derived": {
+    "pairs": "txn*(txn-1)/2",
+    "locks": "txn*rowsPerTxn",
+    "newLocks": "(txn+1)*rowsPerTxn",
+    "extraLocks": "newLocks-locks",
+    "retryExtra": "txn*retries",
+    "abortedEach": "retries+1",
+    "successOne": "1/abortedEach",
+    "rollbacks": "txn*retries/2"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Two transactions, two rows",
+      "vars": {},
+      "words": {
+        "thing": "order"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout and inventory",
+      "vars": {
+        "txn": 4,
+        "retries": 2,
+        "rowsPerTxn": 3
+      },
+      "words": {
+        "thing": "checkout"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Two players trading items",
+      "vars": {
+        "txn": 3,
+        "retries": 4,
+        "rowsPerTxn": 2,
+        "waitMs": 30
+      },
+      "words": {
+        "thing": "trade"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Transfers between accounts",
+      "vars": {
+        "txn": 6,
+        "retries": 2,
+        "rowsPerTxn": 2,
+        "waitMs": 80
+      },
+      "words": {
+        "thing": "transfer"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Each waits for the other"
+      },
+      "narration": "Two transactions, one {w:thing}. Each holds a lock the other one needs. Nothing moves until somebody gives way.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Two transactions.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Each holds what the other needs.",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "Nothing moves.",
+            "at": 11,
+            "size": "xl",
+            "color": "data"
+          }
+        ],
+        "circle": 6
+      },
+      "describe": "Hook: two transactions each waiting on a lock the other holds."
+    },
+    {
+      "id": "what-is",
+      "priority": 1,
+      "teaches": "transactions",
+      "recap": "A transaction is a group of changes that run as one unit, and locks are what keep concurrent transactions from trampling each other.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "What a deadlock is"
+      },
+      "narration": "Picture several tasks stuck in a circle: each one needs a lock that another task in the circle still holds, so none of them moves on. In a database a held lock puts another transaction on hold, and that standstill can become a deadlock.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Waiting",
+            "body": "Every task in the group is waiting on a lock",
+            "color": "muted",
+            "at": 2
+          },
+          {
+            "title": "Held",
+            "body": "The lock it needs is held by another waiting task",
+            "color": "data",
+            "at": 14
+          },
+          {
+            "title": "Forever",
+            "body": "Unless something is done, they wait forever",
+            "color": "ink",
+            "at": 32
+          }
+        ]
+      },
+      "describe": "Definition of deadlock in two waiting transactions."
+    },
+    {
+      "id": "the-math",
+      "priority": 3,
+      "levels": [
+        "deep"
+      ],
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Locks and retries"
+      },
+      "narration": "Count the lock needs. With {=txn|int} transactions each taking {=rowsPerTxn|int} locks, that is {=locks|int} locks. Allowing {=retries|int} retries per transaction gives {=abortedEach|int} attempts each.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=txn|int} transactions \u00d7 {=rowsPerTxn|int} locks",
+            "at": 2,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "= {=locks|int} locks held",
+            "at": 7,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=retries|int} retries \u2192 {=abortedEach|int} attempts each",
+            "at": 9,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 14,
+          "color": "muted"
+        }
+      },
+      "describe": "Worked math: total locks held and attempts per transaction with retries."
+    },
+    {
+      "id": "diagram-deadlock",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "Opposite order"
+      },
+      "narration": "Here transaction 1 grabs table A, then goes after a lock on table B. Meanwhile transaction 2 already holds table B, and it now reaches for table A. The two of them stall in place.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Two transactions, opposite lock order",
+          "shapes": [
+            {
+              "id": "t1",
+              "kind": "client",
+              "label": "txn 1",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "t2",
+              "kind": "client",
+              "label": "txn 2",
+              "at": {
+                "col": 19,
+                "row": 2
+              }
+            },
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "table A",
+              "at": {
+                "col": 2,
+                "row": 11
+              }
+            },
+            {
+              "id": "b",
+              "kind": "database",
+              "label": "table B",
+              "at": {
+                "col": 18,
+                "row": 11
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t1",
+              "to": "a",
+              "label": "locks"
+            },
+            {
+              "from": "t2",
+              "to": "b",
+              "label": "locks"
+            },
+            {
+              "from": "t1",
+              "to": "b",
+              "label": "wants",
+              "style": "dashed"
+            },
+            {
+              "from": "t2",
+              "to": "a",
+              "label": "wants",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t1",
+              "t2",
+              "a",
+              "b",
+              "t1->a",
+              "t2->b"
+            ],
+            "describe": "Transaction 1 locks table A; transaction 2 locks table B."
+          },
+          {
+            "at": 6,
+            "show": [
+              "t1->b",
+              "t2->a"
+            ],
+            "highlight": [
+              "t1",
+              "t2"
+            ],
+            "describe": "Each now wants the other's table and waits forever."
+          },
+          {
+            "at": 12,
+            "state": [
+              {
+                "id": "t1",
+                "state": "hot"
+              },
+              {
+                "id": "t2",
+                "state": "hot"
+              }
+            ],
+            "cross": [
+              "t1",
+              "t2"
+            ],
+            "label": [
+              {
+                "id": "a",
+                "text": "held",
+                "color": "muted"
+              }
+            ],
+            "describe": "The wait cycle is a deadlock: neither can proceed."
+          }
+        ]
+      },
+      "describe": "Two transactions lock two tables in opposite order and deadlock."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Neither transaction can proceed. What does {db} do once it detects that each is waiting for the other?",
+      "visual": {
+        "kind": "predict",
+        "question": "Both transactions wait forever. What does {db} do?",
+        "options": [
+          "It waits until both finish",
+          "It aborts one transaction so the other completes",
+          "It aborts both transactions every time"
+        ],
+        "answer": 1,
+        "explain": "PostgreSQL detects the deadlock and resolves it by aborting one of the transactions, allowing the other to complete.",
+        "concept": "deadlock-detection"
+      },
+      "describe": "Predict how the database resolves a detected deadlock."
+    },
+    {
+      "id": "resolution",
+      "priority": 1,
+      "emphasisFor": [
+        "deadlock-detection",
+        "retrying"
+      ],
+      "extra": "Exactly which transaction is aborted is hard to predict, so do not build logic that relies on it.",
+      "header": {
+        "tag": "06 \u00b7 the fix",
+        "title": "Detected and broken"
+      },
+      "narration": "When {db} spots the standstill, it kills off one of the transactions and lets the other go ahead. If yours was the one that died, run it again from the start. Budget {=retries|int} retries, so roughly {=abortedEach|int} tries each.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "The deadlock is detected and one transaction aborted",
+          "shapes": [
+            {
+              "id": "t1",
+              "kind": "client",
+              "label": "txn 1",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "t2",
+              "kind": "client",
+              "label": "txn 2",
+              "at": {
+                "col": 19,
+                "row": 2
+              }
+            },
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "table A",
+              "at": {
+                "col": 2,
+                "row": 11
+              }
+            },
+            {
+              "id": "b",
+              "kind": "database",
+              "label": "table B",
+              "at": {
+                "col": 18,
+                "row": 11
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t1",
+              "to": "a",
+              "label": "locks"
+            },
+            {
+              "from": "t2",
+              "to": "b",
+              "label": "locks"
+            },
+            {
+              "from": "t1",
+              "to": "b",
+              "label": "wants",
+              "style": "dashed"
+            },
+            {
+              "from": "t2",
+              "to": "a",
+              "label": "wants",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t1",
+              "t2",
+              "a",
+              "b",
+              "t1->a",
+              "t2->b",
+              "t1->b",
+              "t2->a"
+            ],
+            "state": [
+              {
+                "id": "t1",
+                "state": "hot"
+              },
+              {
+                "id": "t2",
+                "state": "hot"
+              }
+            ],
+            "describe": "Both transactions are stuck in the cycle."
+          },
+          {
+            "at": 6,
+            "state": [
+              {
+                "id": "t2",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "t2"
+            ],
+            "describe": "The database aborts transaction 2."
+          },
+          {
+            "at": 11,
+            "flows": [
+              {
+                "id": "done",
+                "path": [
+                  "t1",
+                  "a"
+                ],
+                "rate": "4"
+              }
+            ],
+            "label": [
+              {
+                "id": "t1",
+                "text": "completes",
+                "color": "go"
+              }
+            ],
+            "state": [
+              {
+                "id": "t1",
+                "state": "ok"
+              }
+            ],
+            "describe": "Transaction 1 now holds its locks and completes."
+          },
+          {
+            "at": 16,
+            "label": [
+              {
+                "id": "t2",
+                "text": "retry",
+                "color": "data"
+              }
+            ],
+            "state": [
+              {
+                "id": "t2",
+                "state": "ok"
+              }
+            ],
+            "flows": [
+              {
+                "id": "retry",
+                "path": [
+                  "t2",
+                  "b"
+                ],
+                "rate": "4"
+              }
+            ],
+            "describe": "The aborted transaction retries from the start."
+          }
+        ]
+      },
+      "describe": "Detection aborts one transaction; the other completes and the aborted one retries."
+    },
+    {
+      "id": "consistent-order",
+      "priority": 1,
+      "emphasisFor": [
+        "lock-ordering"
+      ],
+      "extra": "Wikipedia names this same strategy: standardize lock acquisition sequences so inter-dependent locks are always taken in a defined cascade order.",
+      "header": {
+        "tag": "07 \u00b7 avoidance",
+        "title": "One consistent order"
+      },
+      "narration": "Most of the time you simply sidestep it: agree on one order for taking locks, and every piece of code follows that order. If both transactions here had taken A before B, the standstill would never have happened.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Both transactions lock in the same order",
+          "shapes": [
+            {
+              "id": "t1",
+              "kind": "client",
+              "label": "txn 1",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "t2",
+              "kind": "client",
+              "label": "txn 2",
+              "at": {
+                "col": 19,
+                "row": 2
+              }
+            },
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "table A",
+              "at": {
+                "col": 2,
+                "row": 11
+              }
+            },
+            {
+              "id": "b",
+              "kind": "database",
+              "label": "table B",
+              "at": {
+                "col": 18,
+                "row": 11
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t1",
+              "to": "a",
+              "label": "first"
+            },
+            {
+              "from": "t1",
+              "to": "b",
+              "label": "then",
+              "style": "dashed"
+            },
+            {
+              "from": "t2",
+              "to": "a",
+              "label": "first",
+              "style": "dashed"
+            },
+            {
+              "from": "t2",
+              "to": "b",
+              "label": "then"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "t1",
+              "t2",
+              "a",
+              "b",
+              "t1->a",
+              "t2->a"
+            ],
+            "describe": "Both transactions want table A first."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "t1done",
+                "path": [
+                  "t1",
+                  "a"
+                ],
+                "rate": "4"
+              },
+              {
+                "id": "t2wait",
+                "path": [
+                  "t2",
+                  "a"
+                ],
+                "rate": "3"
+              }
+            ],
+            "label": [
+              {
+                "id": "t1",
+                "text": "holds A",
+                "color": "data"
+              }
+            ],
+            "describe": "Transaction 1 holds A; transaction 2 waits in line."
+          },
+          {
+            "at": 15,
+            "show": [
+              "t1->b",
+              "t2->b"
+            ],
+            "label": [
+              {
+                "id": "t1",
+                "text": "then B",
+                "color": "muted"
+              }
+            ],
+            "describe": "After A, both take B in the same order, so no cycle forms."
+          }
+        ]
+      },
+      "describe": "Taking locks in one consistent order prevents the cycle.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Deadlocks"
+      },
+      "narration": "Recap: a deadlock is a cycle of waiting on locks. {db} detects it and aborts one transaction. Order your locks consistently, and retry the aborted work.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "A cycle of waiting locks is a deadlock",
+            "at": 3
+          },
+          {
+            "text": "The database aborts one transaction",
+            "at": 9
+          },
+          {
+            "text": "Lock in a consistent order; retry aborts",
+            "at": 15
+          }
+        ]
+      },
+      "describe": "Three takeaways about deadlocks."
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL: Explicit locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "title": "Wikipedia: Deadlock (computer science)",
+      "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29"
+    },
+    {
+      "title": "Wikipedia: Lock (computer science)",
+      "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29"
+    },
+    {
+      "title": "Stack Exchange: What's the difference between deadlock and livelock?",
+      "url": "https://stackoverflow.com/a/6155978"
+    },
+    {
+      "title": "Stack Exchange: How to avoid MySQL 'Deadlock found when trying to get lock; try restarting transaction'",
+      "url": "https://stackoverflow.com/a/2423921"
+    }
+  ]
+}

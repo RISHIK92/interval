@@ -1,0 +1,627 @@
+{
+  "version": 2,
+  "concept": "tail-latency",
+  "title": "Tail latency",
+  "family": "system-design",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "lb",
+      "kind": "tech",
+      "default": "load balancer",
+      "options": [
+        "nginx",
+        "haproxy",
+        "envoy",
+        "traefik"
+      ]
+    },
+    {
+      "id": "obs",
+      "kind": "tech",
+      "default": "metrics dashboard",
+      "options": [
+        "prometheus",
+        "grafana",
+        "datadog",
+        "opentelemetry"
+      ]
+    }
+  ],
+  "vars": {
+    "nodes": 20,
+    "op_ms": 20,
+    "slow_pct": 1,
+    "median_ms": 80,
+    "spread": 0.4,
+    "slow_mult": 6,
+    "p95": 95,
+    "p99": 99,
+    "p999": 99.9,
+    "hundred": 100
+  },
+  "derived": {
+    "speedup": "round(nodes/500)",
+    "fan_pct": "100-(100-slow_pct)*nodes",
+    "fan_all": "round((1-slow_pct)*nodes*100)",
+    "per_call": "median_ms",
+    "slow_call": "median_ms*slow_mult",
+    "tail_share": "slow_pct/100"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Web app, many services",
+      "vars": {},
+      "words": {
+        "thing": "request",
+        "place": "a web request",
+        "event": "a traffic spike"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout fan-out",
+      "vars": {
+        "nodes": 30,
+        "op_ms": 40,
+        "slow_pct": 2
+      },
+      "words": {
+        "thing": "order",
+        "place": "a checkout",
+        "event": "a flash sale"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Match service fan-out",
+      "vars": {
+        "nodes": 60,
+        "op_ms": 10,
+        "slow_pct": 1,
+        "median_ms": 40
+      },
+      "words": {
+        "thing": "match",
+        "place": "a match start",
+        "event": "a launch night"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payment lookups",
+      "vars": {
+        "nodes": 15,
+        "op_ms": 25,
+        "slow_pct": 2,
+        "median_ms": 60
+      },
+      "words": {
+        "thing": "payment",
+        "place": "a payment check",
+        "event": "salary day"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed fan-out",
+      "vars": {
+        "nodes": 120,
+        "op_ms": 8,
+        "slow_pct": 1,
+        "median_ms": 50
+      },
+      "words": {
+        "thing": "feed load",
+        "place": "a feed refresh",
+        "event": "a viral post"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video start-up",
+      "vars": {
+        "nodes": 40,
+        "op_ms": 30,
+        "slow_pct": 3,
+        "median_ms": 90
+      },
+      "words": {
+        "thing": "video start",
+        "place": "a video start",
+        "event": "a big release"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "The slowest request"
+      },
+      "narration": "{project} serves {=nodes|int} services behind one {lb}. The average looks fine, but a few requests are very slow.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "The average looks fine.",
+            "at": 8,
+            "size": "xl"
+          },
+          {
+            "text": "A few requests are very slow.",
+            "at": 12,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 12
+      },
+      "describe": "Hook: averages hide the slowest requests."
+    },
+    {
+      "id": "percentiles",
+      "priority": 1,
+      "teaches": "latency-and-throughput",
+      "recap": "Latency is how long one request takes; throughput is how many requests finish per second.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Averages hide the tail"
+      },
+      "narration": "Lowering the average does not always improve the worst case. So engineers read the tail: the {=p95|raw}th, {=p99|raw}th and {=p999|1dp}th percentile, not the average.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "average = one number",
+            "at": 5,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "p{=p95|raw}, p{=p99|raw}, p{=p999|1dp} = slow end",
+            "at": 14,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "measure the tail, not the mean",
+          "at": 23,
+          "color": "family"
+        }
+      },
+      "describe": "Why the average response time misses the worst requests."
+    },
+    {
+      "id": "distribution",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the shape",
+        "title": "The response-time distribution"
+      },
+      "narration": "Look at the whole distribution. The y value is the fraction of requests at least that slow, so the far right is where users suffer.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "LatencyDistribution",
+        "params": {
+          "median_ms": "{=median_ms}",
+          "spread": "{=spread}",
+          "slow_pct": "{=slow_pct}",
+          "slow_mult": "{=slow_mult}"
+        }
+      },
+      "describe": "A latency distribution with a long right tail."
+    },
+    {
+      "id": "fan-out-math",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the math",
+        "title": "One slow call in many"
+      },
+      "narration": "Each call has a {=slow_pct|raw} in {=hundred|int} chance of being slow. Fan out to {=nodes|int} calls and about {=fan_pct|1dp} in {=hundred|int} of user {w:thing}s wait on a slow one.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "one call: {=slow_pct|raw} in {=hundred|int} slow",
+            "at": 4,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "fan out to {=nodes|int} calls",
+            "at": 11,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "{=hundred|int} - ({=hundred|int} - {=slow_pct|raw}) \u00d7 {=nodes|int}",
+            "at": 16,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "\u2248 {=fan_pct|1dp} in {=hundred|int} slow",
+            "at": 22,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "only {=fan_all|int} in {=hundred|int} fast all the way",
+          "at": 27,
+          "color": "family"
+        }
+      },
+      "describe": "The chance that at least one of many calls is slow."
+    },
+    {
+      "id": "fan-out",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 the mechanism",
+        "title": "Fan-out makes the tail typical"
+      },
+      "narration": "When work fans out across services, the tail of one component becomes the experience of many users. Watch every {lb} reach every service.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One request fans out to many services",
+          "shapes": [
+            {
+              "id": "cl",
+              "kind": "client",
+              "label": "{w:thing}",
+              "at": {
+                "col": 1,
+                "row": 0
+              }
+            },
+            {
+              "id": "cl2",
+              "kind": "client",
+              "label": "{w:thing}",
+              "at": {
+                "col": 5,
+                "row": 0
+              }
+            },
+            {
+              "id": "cl3",
+              "kind": "client",
+              "label": "{w:thing}",
+              "at": {
+                "col": 9,
+                "row": 0
+              }
+            },
+            {
+              "id": "cl4",
+              "kind": "client",
+              "label": "{w:thing}",
+              "at": {
+                "col": 13,
+                "row": 0
+              }
+            },
+            {
+              "id": "cl5",
+              "kind": "client",
+              "label": "{w:thing}",
+              "at": {
+                "col": 17,
+                "row": 0
+              }
+            },
+            {
+              "id": "lb",
+              "kind": "service",
+              "label": "{lb}",
+              "at": {
+                "col": 9,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "svc {i}",
+              "at": {
+                "col": 0,
+                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "nodes",
+                "max": 8,
+                "dir": "row",
+                "pool": "services \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "cl",
+              "to": "lb"
+            },
+            {
+              "from": "cl2",
+              "to": "lb"
+            },
+            {
+              "from": "cl3",
+              "to": "lb"
+            },
+            {
+              "from": "cl4",
+              "to": "lb"
+            },
+            {
+              "from": "cl5",
+              "to": "lb"
+            },
+            {
+              "from": "lb",
+              "to": "s-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "cl",
+              "cl2",
+              "cl3",
+              "cl4",
+              "cl5",
+              "lb",
+              "cl->lb",
+              "cl2->lb",
+              "cl3->lb",
+              "cl4->lb",
+              "cl5->lb",
+              "s",
+              "lb->s-pool"
+            ],
+            "describe": "Clients reach the load balancer, which fans out to every service."
+          },
+          {
+            "at": 4,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "cl",
+                  "lb",
+                  "s1"
+                ],
+                "from": [
+                  "cl",
+                  "cl2",
+                  "cl3",
+                  "cl4",
+                  "cl5"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s"
+                ],
+                "rate": "10"
+              }
+            ],
+            "describe": "Every request is split across all the services."
+          },
+          {
+            "at": 9,
+            "state": [
+              {
+                "id": "s3",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "s3",
+                "text": "slow one",
+                "color": "data"
+              }
+            ],
+            "describe": "One service call is slow: the hot one."
+          },
+          {
+            "at": 13,
+            "label": [
+              {
+                "id": "s",
+                "text": "waiting on s3",
+                "color": "data"
+              }
+            ],
+            "describe": "Every user request now waits on the slow call."
+          }
+        ]
+      },
+      "describe": "Fan-out means one slow service call slows the whole user request."
+    },
+    {
+      "id": "predict-fanout",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step, think. You double the number of services in the fan-out. What happens to the share of user requests that hit a slow call?",
+      "visual": {
+        "kind": "predict",
+        "question": "The fan-out grows from one slow call in a hundred to more services. What happens to the tail?",
+        "options": [
+          "It stays the same",
+          "It gets bigger, since more calls can be slow",
+          "It goes away, since the load is spread wider"
+        ],
+        "answer": 1,
+        "explain": "Each extra call adds another chance of being slow, so the chance that at least one call is slow rises.",
+        "concept": "fan-out amplification"
+      },
+      "describe": "Predict what more fan-out does to the tail."
+    },
+    {
+      "id": "consequence",
+      "priority": 2,
+      "emphasisFor": [
+        "tail-latency"
+      ],
+      "extra": "Resource contention, network variability, garbage collection pauses and hardware heterogeneity are the usual sources of the slow requests.",
+      "header": {
+        "tag": "07 \u00b7 the consequence",
+        "title": "Users feel the tail"
+      },
+      "narration": "Service-level objectives are often set on high-percentile latency. In search, payments and real-time services, a small tail can dominate what users perceive.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Search",
+            "body": "SLOs set on p{=p99|raw}, not the mean.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Payments",
+            "body": "The slowest {=slow_pct|raw} in {=hundred|int} is still a user.",
+            "color": "go",
+            "at": 9
+          },
+          {
+            "title": "Real-time",
+            "body": "Tail latency is the experience.",
+            "color": "control",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Why high-percentile latency is the number that matters.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "fixes",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 the fixes",
+        "title": "Taming the tail"
+      },
+      "narration": "People lessen the tail with request hedging, replication, load balancing and adaptive timeouts. All four are ways to avoid waiting on one slow component.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Hedging",
+            "body": "Send a second copy of the request.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Replication",
+            "body": "Have another replica to ask.",
+            "color": "go",
+            "at": 7
+          },
+          {
+            "title": "Load balancing",
+            "body": "Spread work across nodes.",
+            "color": "control",
+            "at": 11
+          },
+          {
+            "title": "Adaptive timeouts",
+            "body": "Give up on slow calls sooner.",
+            "color": "family",
+            "at": 15
+          }
+        ]
+      },
+      "describe": "Four techniques that reduce tail latency."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Tail latency"
+      },
+      "narration": "Recap: read the tail, not the average. Fan-out turns one slow call into many slow users. Measure p{=p95|raw}, p{=p99|raw} and p{=p999|1dp}, and watch the {obs}.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "The average hides the slow requests",
+            "at": 3
+          },
+          {
+            "text": "Fan-out makes the tail typical",
+            "at": 9
+          },
+          {
+            "text": "Measure p{=p95|raw}, p{=p99|raw} and p{=p999|1dp}",
+            "at": 17
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Latency (engineering)",
+      "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29"
+    },
+    {
+      "title": "The tail at scale - Luiz Andr\u00e9 Barroso",
+      "url": "https://www.barroso.org/publications/TheTailAtScale.pdf"
+    },
+    {
+      "title": "Hardware, OS, and Application-level Sources of Tail Latency",
+      "url": "https://drkp.net/papers/latency-socc14.pdf"
+    },
+    {
+      "title": "Tail Latency: Why the Slowest Requests Matter Most",
+      "url": "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most/"
+    },
+    {
+      "title": "Latency vs. Throughput: P50, P95 and P99 ... - Redisson",
+      "url": "https://redisson.pro/glossary/latency-vs-throughput.html"
+    }
+  ]
+}

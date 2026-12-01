@@ -1,0 +1,761 @@
+{
+  "version": 2,
+  "concept": "http-request-lifecycle",
+  "title": "HTTP request lifecycle",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "framework",
+      "kind": "tech",
+      "default": "Fastify",
+      "options": [
+        "Gin",
+        "Fastify",
+        "Flask",
+        "Hono and Koa",
+        "Echo",
+        "HTTP clients",
+        "chi",
+        "Fiber"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "hops": 3,
+    "services": 4,
+    "filters": 6,
+    "baseMs": 40,
+    "hopMs": 25,
+    "filterMs": 3,
+    "slowHopMs": 400,
+    "failAfter": 1
+  },
+  "derived": {
+    "conns": "hops+1",
+    "slowTotal": "baseMs+slowHopMs+(hops-1)*hopMs+filters*filterMs",
+    "total": "baseMs+hops*hopMs+filters*filterMs",
+    "fastTotal": "baseMs+(hops-1)*hopMs+filters*filterMs",
+    "overhead": "hops*hopMs+filters*filterMs",
+    "afterFail": "hops-failAfter",
+    "waitMs": "slowHopMs",
+    "ratio": "slowTotal/fastTotal"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Web app with a proxy",
+      "vars": {},
+      "words": {
+        "thing": "dashboard"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout behind a gateway",
+      "vars": {
+        "hops": 3,
+        "services": 5
+      },
+      "words": {
+        "thing": "checkout"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Matchmaking lookup",
+      "vars": {
+        "hops": 2,
+        "services": 3,
+        "baseMs": 20,
+        "hopMs": 15
+      },
+      "words": {
+        "thing": "matchmaking lookup"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payment status call",
+      "vars": {
+        "hops": 4,
+        "services": 6,
+        "baseMs": 50,
+        "hopMs": 30,
+        "filterMs": 4
+      },
+      "words": {
+        "thing": "payment"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed fetch",
+      "vars": {
+        "hops": 3,
+        "services": 4,
+        "baseMs": 30,
+        "hopMs": 20
+      },
+      "words": {
+        "thing": "feed"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video metadata request",
+      "vars": {
+        "hops": 2,
+        "services": 4,
+        "baseMs": 35,
+        "hopMs": 18
+      },
+      "words": {
+        "thing": "video page"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One request, many hops"
+      },
+      "narration": "One HTTP request leaves the client and heads for the origin server, but on the way it can pass through several intermediaries.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One tap.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "One request.",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "{=conns|int} connections",
+            "at": 6,
+            "size": "xl",
+            "color": "data"
+          }
+        ],
+        "circle": 2
+      },
+      "describe": "Hook: a single request travels across a chain of connections."
+    },
+    {
+      "id": "chain",
+      "priority": 1,
+      "header": {
+        "tag": "02 \u00b7 the chain",
+        "title": "Intermediaries"
+      },
+      "narration": "A message travelling the whole chain passes through {=conns|int} separate connections, with {=hops|int} intermediaries between client and origin server. Each hop may delay or alter the exchange.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Client, intermediaries, origin server",
+          "shapes": [
+            {
+              "id": "ua",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 0,
+                "row": 6
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "mid",
+              "kind": "service",
+              "label": "proxy {i}",
+              "at": {
+                "col": 6,
+                "row": 6
+              },
+              "size": {
+                "cols": 9,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "hops",
+                "max": 6,
+                "dir": "row",
+                "pool": "proxies \u00d7{n}"
+              }
+            },
+            {
+              "id": "origin",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 18,
+                "row": 6
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "ua",
+              "to": "mid-pool"
+            },
+            {
+              "from": "mid-pool",
+              "to": "origin"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "ua",
+              "mid",
+              "origin",
+              "ua->mid-pool",
+              "mid-pool->origin"
+            ],
+            "describe": "A client sends a request through the proxies to the origin server."
+          },
+          {
+            "at": 10,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "ua",
+                  "mid-pool",
+                  "origin"
+                ],
+                "rate": "3"
+              }
+            ],
+            "highlight": [
+              "mid-pool"
+            ],
+            "describe": "The dots show the request passing down the chain of intermediaries."
+          },
+          {
+            "at": 20,
+            "label": [
+              {
+                "id": "mid-pool",
+                "text": "{=hops|int} hops, {=conns|int} links",
+                "color": "data"
+              }
+            ],
+            "describe": "The chain has several hops and one more connection than hops."
+          }
+        ]
+      },
+      "describe": "A request crosses a pool of proxies on linked connections to reach the origin server."
+    },
+    {
+      "id": "the-math",
+      "priority": 2,
+      "teaches": "round-trip-time",
+      "recap": "A round trip is the time a message takes to go somewhere and an answer to come back.",
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Adding up the hops"
+      },
+      "narration": "Say the origin needs {=baseMs|int} ms, each hop adds {=hopMs|int} ms, and filters add {=filters|int} times {=filterMs|int} ms. That is {=total|int} ms in total, so {=overhead|int} ms is overhead.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "origin {=baseMs|int} ms",
+            "at": 2,
+            "size": "l"
+          },
+          {
+            "text": "+ {=hops|int} hops \u00d7 {=hopMs|int} ms",
+            "at": 5,
+            "size": "l"
+          },
+          {
+            "text": "+ {=filters|int} filters \u00d7 {=filterMs|int} ms",
+            "at": 9,
+            "size": "l"
+          },
+          {
+            "text": "= {=total|int} ms",
+            "at": 14,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "{=overhead|int} ms of overhead",
+          "at": 22,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: origin time plus hop time plus filter time gives the total."
+    },
+    {
+      "id": "round-trip",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the exchange",
+        "title": "Request then response"
+      },
+      "narration": "The client opens a connection, sends the request, and waits for the response. The request goes through the filters, is proxied upstream, and the response travels back in reverse order.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Request down, response back",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 0,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "f",
+              "kind": "service",
+              "label": "filter {i}",
+              "at": {
+                "col": 7,
+                "row": 0
+              },
+              "size": {
+                "cols": 12,
+                "rows": 6
+              },
+              "repeat": {
+                "count": "filters",
+                "max": 6,
+                "dir": "column",
+                "pool": "filters \u00d7{n}"
+              }
+            },
+            {
+              "id": "up",
+              "kind": "service",
+              "label": "upstream",
+              "at": {
+                "col": 0,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "data",
+              "at": {
+                "col": 18,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "f-pool"
+            },
+            {
+              "from": "f-pool",
+              "to": "up"
+            },
+            {
+              "from": "up",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "f",
+              "up",
+              "db",
+              "c->f-pool",
+              "f-pool->up",
+              "up->db"
+            ],
+            "describe": "Client, the filter chain, the upstream service and its data store."
+          },
+          {
+            "at": 4,
+            "flows": [
+              {
+                "id": "request",
+                "path": [
+                  "c",
+                  "f-pool",
+                  "up",
+                  "db"
+                ],
+                "rate": "2"
+              }
+            ],
+            "highlight": [
+              "f-pool"
+            ],
+            "describe": "The request is received and processed through the filters."
+          },
+          {
+            "at": 16,
+            "flows": [
+              {
+                "id": "response",
+                "path": [
+                  "db",
+                  "up",
+                  "f-pool",
+                  "c"
+                ],
+                "rate": "2",
+                "color": "go"
+              }
+            ],
+            "label": [
+              {
+                "id": "f-pool",
+                "text": "filters run again",
+                "color": "go"
+              }
+            ],
+            "describe": "The response is proxied downstream, back through the filter chain."
+          }
+        ]
+      },
+      "describe": "A request passes down through filters to the upstream; the response comes back the same way in reverse."
+    },
+    {
+      "id": "predict-slow",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "One hop slows to {=waitMs|int} ms. What does the client see?",
+      "visual": {
+        "kind": "predict",
+        "question": "One hop adds {=waitMs|int} ms. What happens?",
+        "options": [
+          "Nothing changes for the client",
+          "The client waits longer, and the whole request is slower",
+          "Only the last hop is slower"
+        ],
+        "answer": 1,
+        "explain": "The response travels back through the same chain, so a slow hop delays the exchange before the client gets an answer.",
+        "concept": "latency"
+      },
+      "describe": "Predict the effect of one slow hop on the client's wait."
+    },
+    {
+      "id": "failure",
+      "priority": 2,
+      "emphasisFor": [
+        "latency",
+        "failover"
+      ],
+      "extra": "Because each participant can handle many requests at once, a chain is shared: one slow filter delays every request that passes through it.",
+      "header": {
+        "tag": "06 \u00b7 failure",
+        "title": "One slow hop"
+      },
+      "narration": "If one hop adds {=waitMs|int} ms, the client waits for {=slowTotal|int} ms instead of {=fastTotal|int} ms. That is {=ratio|int} times the normal wait, all from one hop.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A slow hop stalls the chain",
+          "shapes": [
+            {
+              "id": "ua",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 0,
+                "row": 6
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "mid",
+              "kind": "service",
+              "label": "proxy {i}",
+              "at": {
+                "col": 6,
+                "row": 6
+              },
+              "size": {
+                "cols": 9,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "hops",
+                "max": 6,
+                "dir": "row",
+                "pool": "proxies \u00d7{n}"
+              }
+            },
+            {
+              "id": "origin",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 18,
+                "row": 6
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "ua",
+              "to": "mid-pool"
+            },
+            {
+              "from": "mid-pool",
+              "to": "origin"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "ua",
+              "mid",
+              "origin",
+              "ua->mid-pool",
+              "mid-pool->origin"
+            ],
+            "state": [
+              {
+                "id": "mid",
+                "state": "ok"
+              }
+            ],
+            "describe": "The normal chain of proxies is healthy."
+          },
+          {
+            "at": 3,
+            "state": [
+              {
+                "id": "mid2",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "mid2",
+                "text": "+{=waitMs|int} ms",
+                "color": "data"
+              }
+            ],
+            "describe": "One proxy becomes slow and now takes much longer per request."
+          },
+          {
+            "at": 12,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "ua",
+                  "mid-pool",
+                  "origin"
+                ],
+                "rate": "3"
+              }
+            ],
+            "meter": [
+              {
+                "id": "mid",
+                "value": "waitMs/slowTotal"
+              }
+            ],
+            "describe": "Requests still pass through it, so every one of them waits."
+          }
+        ]
+      },
+      "describe": "One slow proxy in the chain delays every request that crosses it."
+    },
+    {
+      "id": "design",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 using it",
+        "title": "Where to look"
+      },
+      "narration": "Knowing the lifecycle tells you where to look: the connections, the filters, and the path a response takes back. Any of them can fail before the client gets an answer.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Connection",
+            "body": "Client opens it, sends the request.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Filters",
+            "body": "Processed on the way in and on the way back.",
+            "color": "go",
+            "at": 10
+          },
+          {
+            "title": "Upstream",
+            "body": "Proxied, then the response returns.",
+            "color": "control",
+            "at": 19
+          }
+        ]
+      },
+      "describe": "The three parts of the lifecycle to inspect when a request is slow or fails."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "HTTP request lifecycle"
+      },
+      "narration": "Recap: one request can cross {=hops|int} intermediaries. The response comes back in reverse. Any hop can delay or fail the exchange.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "One request, {=conns|int} connections",
+            "at": 2
+          },
+          {
+            "text": "Response travels back in reverse",
+            "at": 8
+          },
+          {
+            "text": "Any hop can delay or fail it",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways about the HTTP request lifecycle."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+    },
+    {
+      "title": "Overview of HTTP - MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "title": "HTTP: Hypertext Transfer Protocol",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+    },
+    {
+      "title": "Life of a Request \u2014 envoy 1.41.0-dev-0c8d09 documentation",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/life_of_a_request.html"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A request with 3 intermediaries between client and origin crosses how many separate connections?",
+      "options": [
+        "Two",
+        "Four",
+        "Three",
+        "Six"
+      ],
+      "correct": 1,
+      "explain": "Each intermediary splits the path, so 3 intermediaries mean 4 connections from client to origin.",
+      "beat": "chain",
+      "citation": "The figure above shows three intermediaries (A, B, and C) between the user agent and origin server. A request or response message that travels the whole chain will pass through four separate connections."
+    },
+    {
+      "stem": "A response returns through the same filter chain. In what order do filters see it?",
+      "options": [
+        "Same as request order",
+        "Only the first filter",
+        "Random order",
+        "Reverse of request order"
+      ],
+      "correct": 3,
+      "explain": "The reply travels back through every filter, but in the reverse order from the request.",
+      "beat": "round-trip",
+      "citation": "Envoy\u2019s request lifecycle description shows a request being received, processed through filters, proxied upstream, and then the response being proxied downstream. The response travels back through the filter chain in the reverse order"
+    },
+    {
+      "stem": "A hop slows to 400 ms where each hop normally adds 25 ms. What is the main effect for the client?",
+      "options": [
+        "Only that hop's delay grows",
+        "The connection count doubles",
+        "The response skips that hop",
+        "All hops slow equally"
+      ],
+      "correct": 0,
+      "explain": "A slowdown is local to the hop that causes it; the client just waits longer for the whole exchange.",
+      "beat": "predict-slow",
+      "citation": "One hop slows to 400 ms. What does the client see?"
+    },
+    {
+      "stem": "Origin needs 40 ms and each of 3 hops adds 25 ms. What is the client's total wait?",
+      "options": [
+        "65 ms",
+        "140 ms",
+        "90 ms",
+        "115 ms"
+      ],
+      "correct": 3,
+      "explain": "The origin time plus every hop's delay sums to the client's total wait: 40 + 25 + 25 + 25 = 115 ms.",
+      "beat": "the-math",
+      "citation": "Say the origin needs 40 ms, each hop adds 25 ms, and filters add 6 times 3 ms. That is 133 ms in total, so 93 ms is overhead."
+    }
+  ]
+}

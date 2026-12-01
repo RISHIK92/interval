@@ -1,0 +1,676 @@
+{
+  "further_reading": [
+    {
+      "title": "Probing DNS at Cloudflare",
+      "url": "https://blog.cloudflare.com/probing-dns-at-cloudflare/",
+      "id": 31562
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 7,
+        "kept": 5,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 26,
+        "kept": 16,
+        "dropped": 10
+      },
+      "system-design-primer": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 23,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 10,
+        "candidates": 2,
+        "kept": 1,
+        "dropped": 1
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00015202
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "DNS",
+      "DNS resolver",
+      "DNS lookup",
+      "name resolution"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
+        "passages": 12
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-dns",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "passages": 11
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc4697.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc4183.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6854896",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/19115149",
+        "passages": 4
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.97,
+      "missing": "tradeoff",
+      "cost_usd": 3.38e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000186,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 7,
+    "scenarios": [
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.121,
+      "gaming": 0.225,
+      "fintech": 0.07,
+      "social": 0.092,
+      "media": 0.695
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.063,
+      "BackoffJitter": 0.042,
+      "HashRing": 0.036,
+      "LatencyDistribution": 0.013,
+      "QueueingCurve": 0.004,
+      "QuorumOverlap": 0.006,
+      "none": 0.835
+    },
+    "questions": 13,
+    "cost_usd": 7.49e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 204,
+    "issues": [
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"third\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 1\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 2\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 3\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 4\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 5\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 6\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "prefetch",
+        "t": 56.73,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"party 7\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      }
+    ]
+  },
+  "video_seconds": 81.3,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 12,
+    "mean_score": 0.666,
+    "min_score": 0.012,
+    "overall_accuracy": 0.498,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step: your app is about to contact a third-party domain it has never visited.",
+        "worked_example": false,
+        "score": 0.094
+      },
+      {
+        "id": "prefetch#0",
+        "beat": "prefetch",
+        "claim": "The cost lands serially before content arrives, which hurts pages with many third parties.",
+        "worked_example": false,
+        "score": 0.019
+      },
+      {
+        "id": "prefetch#1",
+        "beat": "prefetch",
+        "claim": "Browsers prefetch: they resolve names proactively, in parallel with fetching page content.",
+        "worked_example": false,
+        "score": 0.012
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Prefetch hides latency, and PTR answers the reverse question.",
+        "worked_example": false,
+        "score": 0.342
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "When your app talks to a server, it needs an address first.",
+        "worked_example": false,
+        "score": 0.97
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "your app opens a site and its name has to become an IP address.",
+        "worked_example": false,
+        "score": 0.983
+      },
+      {
+        "id": "walk#0",
+        "beat": "walk",
+        "claim": "A resolver walks the tree: it asks a root server, which points to the infrastructure top-level domain of the name; that server delegates to the zone's authoritative name servers, which hold the address record.",
+        "worked_example": false,
+        "score": 0.719
+      },
+      {
+        "id": "cache#0",
+        "beat": "cache",
+        "claim": "Each answer comes with a time to live from the zone's administrator.",
+        "worked_example": false,
+        "score": 0.867
+      },
+      {
+        "id": "cache#1",
+        "beat": "cache",
+        "claim": "Resolvers cache it, so root servers take only a small fraction of requests.",
+        "worked_example": false,
+        "score": 0.99
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step: your app is about to contact a third-party domain it has never visited.",
+        "worked_example": false,
+        "score": 0.094
+      },
+      {
+        "id": "prefetch#0",
+        "beat": "prefetch",
+        "claim": "The cost lands serially before content arrives, which hurts pages with many third parties.",
+        "worked_example": false,
+        "score": 0.019
+      },
+      {
+        "id": "prefetch#1",
+        "beat": "prefetch",
+        "claim": "Browsers prefetch: they resolve names proactively, in parallel with fetching page content.",
+        "worked_example": false,
+        "score": 0.012
+      },
+      {
+        "id": "reverse#0",
+        "beat": "reverse",
+        "claim": "The reverse lookup goes the other way, from address to name, using PTR records in a special domain.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "reverse#1",
+        "beat": "reverse",
+        "claim": "In IPv4 that domain is in-addr.arpa, with the address's octets reversed.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: names become addresses through a tree of name servers.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Prefetch hides latency, and PTR answers the reverse question.",
+        "worked_example": false,
+        "score": 0.342
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 3,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "Before the next step: your app is about to contact a third-party domain it has never visited.",
+        "cost_usd": 0.00525,
+        "supported": false,
+        "beat": "predict"
+      },
+      {
+        "claim": "The cost lands serially before content arrives, which hurts pages with many third parties.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
+        "beat": "prefetch"
+      },
+      {
+        "claim": "Browsers prefetch: they resolve names proactively, in parallel with fetching page content.",
+        "cost_usd": 0.00525,
+        "supported": true,
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
+        "beat": "prefetch"
+      }
+    ],
+    "rewrite": "reverted: the rewritten spec failed validation/QA"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00029842,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.161,
+      "math": 0.02,
+      "walk": 0.236,
+      "cache": 0.65,
+      "predict": 0.018,
+      "prefetch": 0.012,
+      "reverse": 0.708,
+      "recap": 0.01
+    },
+    "diagrams": {
+      "walk": {
+        "score": 0.745,
+        "problem": "none",
+        "problem_p": 0.873,
+        "claim": "A resolver walks the tree: it asks a root server, which points to the infrastructure top-level domain of the name; that server delegates to the zone's authoritative name servers, which hold the address record."
+      },
+      "cache": {
+        "score": 0.75,
+        "problem": "none",
+        "problem_p": 0.758,
+        "claim": "Each answer comes with a time to live from the zone's administrator. Resolvers cache it, so root servers take only a small fraction of requests."
+      },
+      "prefetch": {
+        "score": 0.686,
+        "problem": "none",
+        "problem_p": 0.644,
+        "claim": "The cost lands serially before content arrives, which hurts pages with many third parties. Browsers prefetch: they resolve names proactively, in parallel with fetching page content."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "walk": {
+        "issues": [
+          {
+            "path": "beats/walk/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.004,
+            "fact": "count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive",
+            "message": "on-screen consistency (score 0.004): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive. Narration: \"A resolver walks the tree: it asks a root server, which points to the infrastructure top-level domain of the name; that server delegates to the zone's authoritative name servers, which hold the address record.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/walk/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.009,
+            "fact": "count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive",
+            "message": "on-screen consistency (score 0.009): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive. Narration: \"A resolver walks the tree: it asks a root server, which points to the infrastructure top-level domain of the name; that server delegates to the zone's authoritative name servers, which hold the address record.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.004,
+        "b": 0.984,
+        "c": 0.009,
+        "fact": "count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 alive"
+      },
+      "cache": {
+        "issues": [],
+        "a": 0.996,
+        "b": 0.999,
+        "c": 0.997
+      },
+      "prefetch": {
+        "issues": [
+          {
+            "path": "beats/prefetch/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.043,
+            "fact": "count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive",
+            "message": "on-screen consistency (score 0.043): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive. Narration: \"The cost lands serially before content arrives, which hurts pages with many third parties. Browsers prefetch: they resolve names proactively, in parallel with fetching page content.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/prefetch/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.04,
+            "fact": "count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive",
+            "message": "on-screen consistency (score 0.04): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive. Narration: \"The cost lands serially before content arrives, which hurts pages with many third parties. Browsers prefetch: they resolve names proactively, in parallel with fetching page content.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.043,
+        "b": 0.94,
+        "c": 0.04,
+        "fact": "count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, third4, third5, third6, third7, third-more, res); 9 alive"
+      },
+      "reverse": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat cache reproduces source wording closely (p=0.65)",
+      "ING-2 rights: beat reverse reproduces source wording closely (p=0.708)",
+      "on-screen consistency: beat walk a scored 0.004 (count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a); beat walk c scored 0.009 (count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a); beat prefetch a scored 0.043 (count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th); beat prefetch c scored 0.04 (count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th)"
+    ]
+  },
+  "diagram_repaired": [],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1219,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "153d6caf92f0ded1043a78d7af1afbe8ac914fe89a19b4969370b1e110dfe651",
+        "chars": 123,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math",
+        "key": "464d9e2e113fca5f3e79a42cc31a301da94797a0d7b3ee084ad974623692ad48",
+        "chars": 128,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "walk",
+        "key": "b9db074758b7518ba70cdaed94ecf1a97f427bd534112bea772ff9b47bd3c93a",
+        "chars": 209,
+        "seconds_est": 12.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "cache",
+        "key": "fba39899201b905a0b811088b80b42294174081fa6ec5905916ae0a6ddbff25a",
+        "chars": 144,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "e9ee8102e2878e822ca9a52809756511bc65bce1e39f68072be40272f7ce85f9",
+        "chars": 113,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "prefetch",
+        "key": "e80a3fba184f773c3b80ece15ad6b7abde50d1f6ce4ad7f2a1ed64b7dc1c6261",
+        "chars": 181,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "reverse",
+        "key": "d16f0996e922d613d64b3fc7121613a0e4df6794d940d92eb5583ee9f27aaaf2",
+        "chars": 172,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "8fee12464c7c5ed5ce4189cc9397ecde77f55b2c41c9ccacdc22c743cfddf6fd",
+        "chars": 149,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "failed",
+    "error": " ReferenceError  collapseHops is not defined\n"
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 8 overlap/offcanvas issue(s) after repair budget",
+    "rights paraphrase reverted: the rewritten spec failed validation/QA",
+    "on-screen consistency: beat walk a still scored 0.004 after repair: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a",
+    "on-screen consistency: beat walk c still scored 0.009 after repair: count: group \"auth \u00d72\" (auth-pool) has 4 member shapes drawn (auth1, auth2, tld, res); 4 a",
+    "on-screen consistency: beat prefetch a still scored 0.043 after repair: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th",
+    "on-screen consistency: beat prefetch c still scored 0.04 after repair: count: group \"site \u00d740\" (third-pool) has 9 member shapes drawn (third1, third2, third3, th"
+  ]
+}

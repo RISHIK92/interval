@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 481.7,
+ "log": {
+  "concept": "tail-latency",
+  "status": "needs_review",
+  "cost_usd": 0.021701,
+  "seconds": 481.3,
+  "manifest": "examples/generated/tail-latency/manifest.json",
+  "error": null
+ }
+}

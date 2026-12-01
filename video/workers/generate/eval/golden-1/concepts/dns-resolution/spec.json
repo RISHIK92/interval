@@ -1,0 +1,630 @@
+{
+  "version": 2,
+  "concept": "dns-resolution",
+  "title": "DNS resolution",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "resolver",
+      "kind": "tech",
+      "default": "resolver",
+      "options": [
+        "systemd-resolved",
+        "unbound",
+        "bind",
+        "dnsmasq",
+        "cloudflare",
+        "google-public-dns"
+      ]
+    }
+  ],
+  "vars": {
+    "lookupMs": 120,
+    "cachedMs": 2,
+    "TTLs": 86400,
+    "pageQueries": 1,
+    "prefetchQueries": 40,
+    "authServers": 2,
+    "nothing": 0
+  },
+  "derived": {
+    "savedPerQuery": "lookupMs-cachedMs",
+    "cachedShare": "cachedMs/lookupMs",
+    "prefetchSaved": "prefetchQueries*savedPerQuery"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "First visit",
+      "vars": {},
+      "words": {
+        "thing": "site"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video page, many third parties",
+      "vars": {
+        "pageQueries": 40,
+        "prefetchQueries": 120,
+        "lookupMs": 80
+      },
+      "words": {
+        "thing": "video page"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "The phone book"
+      },
+      "narration": "When {project} talks to a server, it needs an address first. {project} opens a {w:thing} and its name has to become an IP address.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Names, not numbers.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "A {w:thing} needs a lookup.",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 6
+      },
+      "describe": "Hook: a browser needs to translate a name into an address before requesting a page."
+    },
+    {
+      "id": "math",
+      "priority": 2,
+      "header": {
+        "tag": "02 \u00b7 the math",
+        "title": "What a lookup costs"
+      },
+      "narration": "A fresh lookup takes about {=lookupMs|int} milliseconds. A cached answer takes about {=cachedMs|int}, so caching saves roughly {=savedPerQuery|int} milliseconds each time.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "fresh lookup \u2248 {=lookupMs|int} ms",
+            "at": 3,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "cached answer \u2248 {=cachedMs|int} ms",
+            "at": 9,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "saved \u2248 {=savedPerQuery|int} ms",
+            "at": 15,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "TTL decides how long the answer stays valid",
+          "at": 19,
+          "color": "data"
+        }
+      },
+      "describe": "Worked math: the millisecond gap between an uncached and a cached answer."
+    },
+    {
+      "id": "walk",
+      "priority": 1,
+      "teaches": "dns-hierarchy",
+      "recap": "Domain names form a tree, and name servers hold authoritative data for the zones of that tree.",
+      "header": {
+        "tag": "03 \u00b7 the walk",
+        "title": "Root, TLD, authority"
+      },
+      "narration": "A resolver walks the tree: it asks a root server, which points to the infrastructure top-level domain of the name; that server delegates to the zone's authoritative name servers, which hold the address record.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Following referrals down the tree",
+          "shapes": [
+            {
+              "id": "client",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 1,
+                "row": 1
+              }
+            },
+            {
+              "id": "res",
+              "kind": "service",
+              "label": "{resolver}",
+              "at": {
+                "col": 8,
+                "row": 1
+              }
+            },
+            {
+              "id": "root",
+              "kind": "service",
+              "label": "root",
+              "at": {
+                "col": 19,
+                "row": 0
+              }
+            },
+            {
+              "id": "tld",
+              "kind": "service",
+              "label": "TLD server",
+              "at": {
+                "col": 19,
+                "row": 6
+              }
+            },
+            {
+              "id": "auth",
+              "kind": "service",
+              "label": "auth {i}",
+              "at": {
+                "col": 19,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "authServers",
+                "max": 4,
+                "dir": "row",
+                "pool": true
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "client",
+              "to": "res"
+            },
+            {
+              "from": "res",
+              "to": "root"
+            },
+            {
+              "from": "root",
+              "to": "tld"
+            },
+            {
+              "from": "tld",
+              "to": "auth-pool"
+            },
+            {
+              "from": "res",
+              "to": "auth-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "client",
+              "res",
+              "client->res"
+            ],
+            "describe": "The client sends its question to a resolver."
+          },
+          {
+            "at": 5,
+            "show": [
+              "root",
+              "res->root"
+            ],
+            "describe": "The resolver asks a root server."
+          },
+          {
+            "at": 12,
+            "show": [
+              "tld",
+              "root->tld"
+            ],
+            "highlight": [
+              "root"
+            ],
+            "describe": "The root server refers the resolver to the TLD name servers."
+          },
+          {
+            "at": 20,
+            "show": [
+              "auth",
+              "tld->auth-pool"
+            ],
+            "highlight": [
+              "tld"
+            ],
+            "describe": "The TLD servers delegate to the zone's authoritative servers."
+          },
+          {
+            "at": 33,
+            "show": [
+              "res->auth-pool"
+            ],
+            "highlight": [
+              "auth"
+            ],
+            "describe": "The authoritative servers hold the answer the resolver needs."
+          }
+        ]
+      },
+      "describe": "Diagram of a resolver following referrals from root to TLD to authoritative servers."
+    },
+    {
+      "id": "cache",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 caching",
+        "title": "TTLs and cache"
+      },
+      "narration": "Each answer comes with a time to live from the zone's administrator. Resolvers cache it, so root servers take only a small fraction of requests.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Caching keeps most queries local",
+          "shapes": [
+            {
+              "id": "client",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 1,
+                "row": 1
+              }
+            },
+            {
+              "id": "res",
+              "kind": "service",
+              "label": "{resolver}",
+              "at": {
+                "col": 8,
+                "row": 1
+              }
+            },
+            {
+              "id": "cache",
+              "kind": "cache",
+              "label": "cache",
+              "at": {
+                "col": 8,
+                "row": 8
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "root",
+              "kind": "service",
+              "label": "root",
+              "at": {
+                "col": 19,
+                "row": 1
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "client",
+              "to": "res"
+            },
+            {
+              "from": "res",
+              "to": "cache"
+            },
+            {
+              "from": "res",
+              "to": "root"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "client",
+              "res",
+              "cache",
+              "client->res",
+              "res->cache"
+            ],
+            "describe": "The resolver keeps answers it has seen in a cache."
+          },
+          {
+            "at": 6,
+            "show": [
+              "root",
+              "res->root"
+            ],
+            "describe": "On a miss the resolver queries a root server again."
+          },
+          {
+            "at": 17,
+            "flows": [
+              {
+                "id": "hit",
+                "path": [
+                  "client",
+                  "res",
+                  "cache"
+                ],
+                "pick": "random-seeded",
+                "targets": [
+                  "cache"
+                ],
+                "rate": "6"
+              }
+            ],
+            "label": [
+              {
+                "id": "cache",
+                "text": "TTL \u2264 {=TTLs|int} s",
+                "color": "data"
+              }
+            ],
+            "describe": "Most queries are answered from the cached copy before it expires."
+          }
+        ]
+      },
+      "describe": "Diagram of resolver cache serving most lookups so root servers see few requests.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step: {project} is about to contact a third-party domain it has never visited. What happens first?",
+      "visual": {
+        "kind": "predict",
+        "question": "A fresh third-party domain appears on the page. What happens first?",
+        "options": [
+          "The browser fetches the resource straight away",
+          "The domain name is resolved to an IP address first",
+          "The resource is served from the resolver's cache anyway"
+        ],
+        "answer": 1,
+        "explain": "Cross-origin domain names must be resolved to an IP address before the browser can issue the request.",
+        "concept": "dns-prefetch"
+      },
+      "describe": "Predict whether resolution must happen before a cross-origin request."
+    },
+    {
+      "id": "prefetch",
+      "priority": 2,
+      "emphasisFor": [
+        "dns-prefetch"
+      ],
+      "extra": "Agents probe DNS from many places, which is how operators see a lookup before any HTTP request arrives.",
+      "header": {
+        "tag": "06 \u00b7 prefetch",
+        "title": "Hide the latency"
+      },
+      "narration": "The cost lands serially before content arrives, which hurts pages with many third parties. Browsers prefetch: they resolve names proactively, in parallel with fetching page content.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Prefetch overlaps resolution with fetching",
+          "shapes": [
+            {
+              "id": "browser",
+              "kind": "service",
+              "label": "browser",
+              "at": {
+                "col": 2,
+                "row": 1
+              }
+            },
+            {
+              "id": "res",
+              "kind": "service",
+              "label": "{resolver}",
+              "at": {
+                "col": 19,
+                "row": 1
+              }
+            },
+            {
+              "id": "third",
+              "kind": "service",
+              "label": "site {i}",
+              "at": {
+                "col": 2,
+                "row": 12
+              },
+              "size": {
+                "cols": 16,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "prefetchQueries",
+                "max": 8,
+                "dir": "row",
+                "pool": true
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "browser",
+              "to": "res"
+            },
+            {
+              "from": "res",
+              "to": "third-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "browser",
+              "res",
+              "third",
+              "browser->res"
+            ],
+            "describe": "The browser asks the resolver for names it may need."
+          },
+          {
+            "at": 15,
+            "show": [
+              "res->third-pool"
+            ],
+            "flows": [
+              {
+                "id": "pf",
+                "path": [
+                  "browser",
+                  "res",
+                  "third1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "third"
+                ],
+                "rate": "10"
+              }
+            ],
+            "describe": "Resolution happens while page content is being fetched."
+          },
+          {
+            "at": 24,
+            "label": [
+              {
+                "id": "res",
+                "text": "names early",
+                "color": "go"
+              }
+            ],
+            "describe": "The otherwise costly lookups no longer block the page."
+          }
+        ]
+      },
+      "describe": "Diagram of a browser prefetching names in parallel with fetching content."
+    },
+    {
+      "id": "reverse",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 reverse",
+        "title": "Address to name"
+      },
+      "narration": "The reverse lookup goes the other way, from address to name, using PTR records in a special domain. In IPv4 that domain is in-addr.arpa, with the address's octets reversed.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Forward",
+            "body": "Name to address, type A record.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Reverse",
+            "body": "Address to name, type PTR record.",
+            "color": "control",
+            "at": 15
+          }
+        ],
+        "footer": [
+          {
+            "text": "IPv4 reverse lookups live under in-addr.arpa",
+            "at": 24,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Cards contrasting forward A-record lookups with reverse PTR lookups under in-addr.arpa."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "DNS resolution"
+      },
+      "narration": "Recap: names become addresses through a tree of name servers. TTLs let resolvers cache. Prefetch hides latency, and PTR answers the reverse question.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Name servers walk the tree",
+            "at": 2
+          },
+          {
+            "text": "TTLs keep answers valid",
+            "at": 8
+          },
+          {
+            "text": "Prefetch hides the lookup",
+            "at": 13
+          }
+        ]
+      },
+      "describe": "Three takeaways about DNS resolution."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 1034: Domain names, concepts",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+    },
+    {
+      "title": "Wikipedia: Domain Name System",
+      "url": "https://en.wikipedia.org/wiki/Domain_Name_System"
+    },
+    {
+      "title": "Wikipedia: Reverse DNS lookup",
+      "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup"
+    },
+    {
+      "title": "MDN: Using dns-prefetch",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch"
+    },
+    {
+      "title": "MDN: X-DNS-Prefetch-Control header",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control"
+    },
+    {
+      "title": "RFC 9520: Negative Caching of DNS Resolution Failures",
+      "url": "https://www.rfc-editor.org/rfc/rfc9520.html"
+    }
+  ]
+}

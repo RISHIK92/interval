@@ -1,0 +1,435 @@
+{
+  "concept": "deadlocks",
+  "title": "Deadlocks",
+  "spec": "examples/generated/deadlocks/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.724,
+      "gaming": 0.621,
+      "fintech": 0.96,
+      "social": 0.427,
+      "media": 0.176
+    },
+    "prerequisites": [
+      {
+        "slug": "transactions",
+        "name": "Transactions",
+        "p": 0.676
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "transactions",
+        "name": "Transactions",
+        "p": 0.676
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.028
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.015,
+      "BackoffJitter": 0.042,
+      "HashRing": 0.002,
+      "LatencyDistribution": 0.002,
+      "QueueingCurve": 0.004,
+      "QuorumOverlap": 0.003,
+      "none": 0.933
+    },
+    "questions": 11,
+    "cost_usd": 4.48e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 10,
+        "kept": 3,
+        "dropped": 7
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 36,
+        "candidates": 26,
+        "kept": 12,
+        "dropped": 14
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 4,
+        "kept": 3,
+        "dropped": 1
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011798
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "deadlock",
+      "deadlock detection",
+      "lock ordering"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock_%28video_game%29",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29",
+        "passages": 8
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6155978",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/2423921",
+        "passages": 6
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.979,
+      "missing": "none",
+      "cost_usd": 2.848e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Deadlock_%28computer_science%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lock_%28computer_science%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/6155978",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/2423921",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000146,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002545,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.208,
+      "what-is": 0.927,
+      "the-math": 0.045,
+      "waits-for": 0.431,
+      "predict": 0.056,
+      "detect": 0.748,
+      "prevent": 0.927,
+      "recap": 0.04
+    },
+    "verbatim": {},
+    "diagrams": {
+      "waits-for": {
+        "score": 0.909,
+        "problem": "none",
+        "problem_p": 0.988,
+        "claim": "Transaction one locks row A, then wants row B. Transaction two already holds row B and wants row A. Each connection waits for the other to release."
+      },
+      "detect": {
+        "score": 0.738,
+        "problem": "none",
+        "problem_p": 0.424,
+        "claim": "the database detects the deadlock and aborts one transaction, letting the other complete. Which one is hard to predict, so retry the aborted one."
+      },
+      "prevent": {
+        "score": 0.829,
+        "problem": "none",
+        "problem_p": 0.866,
+        "claim": "Lock in a consistent order: if both had updated the rows in the same order, no deadlock occurs. Or retry transactions that abort."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.991
+      },
+      "what-is": {
+        "issues": [],
+        "a": 0.999
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.856
+      },
+      "waits-for": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "detect": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "prevent": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5899,
+        "tokens_out": 40,
+        "cost_usd": 0.000118
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1424,
+        "tokens_out": 2,
+        "cost_usd": 2.8e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2240,
+        "tokens_out": 11,
+        "cost_usd": 4.5e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 11856,
+        "tokens_out": 2547,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 29522,
+        "tokens_out": 5136,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 3,
+        "tokens_in": 9482,
+        "tokens_out": 45,
+        "cost_usd": 0.00019
+      },
+      "claims-search": {
+        "calls": 2,
+        "tokens_in": 215,
+        "tokens_out": 238,
+        "cost_usd": 0.01045
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 25804,
+        "tokens_out": 102,
+        "cost_usd": 0.000515
+      },
+      "repair-diagram": {
+        "calls": 1,
+        "tokens_in": 14702,
+        "tokens_out": 2640,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.011346
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 408,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 14,
+    "mean_score": 0.992,
+    "min_score": 0.961,
+    "overall_accuracy": 0.95,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 991,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/deadlocks.mp4",
+    "video_seconds": 72,
+    "wall_seconds": 177.2,
+    "cpu_seconds": 93.8,
+    "cpu_per_video_minute": 78.2,
+    "bytes": 2192784
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 72
+}

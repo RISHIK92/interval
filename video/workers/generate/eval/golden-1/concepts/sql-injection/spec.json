@@ -1,0 +1,695 @@
+{
+  "version": 2,
+  "concept": "sql-injection",
+  "title": "SQL injection",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "database",
+      "options": [
+        "postgres",
+        "mysql",
+        "sqlite",
+        "mariadb",
+        "sql-server",
+        "oracle-db"
+      ]
+    },
+    {
+      "id": "span",
+      "kind": "tech",
+      "default": "database driver",
+      "options": [
+        "node-postgres",
+        "jdbc",
+        "pdo",
+        "sqlalchemy",
+        "psycopg",
+        "prisma"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "lookups": 1000,
+    "valid": 1,
+    "injected": 1,
+    "queries": 1200,
+    "tables": 1,
+    "cost": 4,
+    "rowsPerQuery": 600,
+    "year": 2021,
+    "detected": 0.94
+  },
+  "derived": {
+    "bad": "valid+injected",
+    "share": "injected/bad",
+    "rows": "rowsPerQuery",
+    "queriesInjected": "queries*share",
+    "extra": "queries-lookups"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Login form",
+      "vars": {},
+      "words": {
+        "form": "a login form",
+        "thing": "accounts"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Order lookup",
+      "vars": {
+        "lookups": 4000,
+        "injected": 3
+      },
+      "words": {
+        "form": "an order lookup",
+        "thing": "orders"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Leaderboard search",
+      "vars": {
+        "lookups": 2500,
+        "valid": 2,
+        "injected": 4
+      },
+      "words": {
+        "form": "a leaderboard search",
+        "thing": "player profiles"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Account search",
+      "vars": {
+        "lookups": 800,
+        "injected": 1,
+        "queries": 900
+      },
+      "words": {
+        "form": "an account search",
+        "thing": "payments"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Profile search",
+      "vars": {
+        "lookups": 6000,
+        "injected": 5
+      },
+      "words": {
+        "form": "a profile search",
+        "thing": "posts"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Title search",
+      "vars": {
+        "lookups": 3000,
+        "valid": 3,
+        "injected": 2
+      },
+      "words": {
+        "form": "a title search",
+        "thing": "articles"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "{w:form}"
+      },
+      "narration": "{project} builds a query for {w:form} by pasting the user's text into the SQL string. If that text is crafted, it becomes code.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Paste the input.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "The input becomes code.",
+            "at": 5,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 5
+      },
+      "describe": "Hook: user input is pasted straight into a query and becomes SQL code."
+    },
+    {
+      "id": "data-vs-code",
+      "priority": 1,
+      "teaches": "relational-model",
+      "recap": "A relational model stores rows in tables, and queries select rows by their column values.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Data or command?"
+      },
+      "narration": "Every query carries two kinds of content. Values like a name fill in the blanks. Keywords such as where and and decide what the query does. Blend them together and the boundary disappears.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "select * from person",
+            "at": 0,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "where name = 'susan'",
+            "at": 5,
+            "size": "m",
+            "font": "mono"
+          },
+          {
+            "text": "and age = 2",
+            "at": 11,
+            "size": "m",
+            "font": "mono",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "susan is data \u00b7 the rest is command",
+          "at": 16,
+          "color": "family"
+        }
+      },
+      "describe": "A query mixes data values with command keywords."
+    },
+    {
+      "id": "concat",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "What gets run"
+      },
+      "narration": "If the app pastes a raw value into the query text, that value can smuggle in extra syntax, and the query's meaning shifts. A single crafted value can satisfy every row, returning roughly {=rows|int} rows each time.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "query = 'select ... where name = \"'",
+            "at": 0,
+            "size": "s",
+            "font": "mono"
+          },
+          {
+            "text": "+ input + '\"'",
+            "at": 5,
+            "size": "s",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "input: ' or 1=1 --",
+            "at": 10,
+            "size": "m",
+            "font": "mono",
+            "color": "go"
+          },
+          {
+            "text": "~ {=rows|int} rows per query",
+            "at": 18,
+            "size": "l"
+          }
+        ],
+        "callout": {
+          "text": "untrusted input changes the logic",
+          "at": 21,
+          "color": "data"
+        }
+      },
+      "describe": "Concatenation lets crafted input alter the query's logic."
+    },
+    {
+      "id": "diagram",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "Input flows into SQL"
+      },
+      "narration": "Here is the path. The browser sends the field, the app concatenates it into a query string, and the {db} parses the whole string as one statement. The parser cannot tell data from command.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Untrusted input concatenated into a query",
+          "shapes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 1,
+                "row": 1
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "app",
+              "kind": "service",
+              "label": "app code",
+              "at": {
+                "col": 9,
+                "row": 1
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "{db}",
+              "at": {
+                "col": 17,
+                "row": 1
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "q",
+              "kind": "note",
+              "label": "query built as one string",
+              "at": {
+                "col": 1,
+                "row": 9
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "p",
+              "kind": "note",
+              "label": "parser sees SQL code",
+              "at": {
+                "col": 13,
+                "row": 9
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "u",
+              "to": "app"
+            },
+            {
+              "from": "app",
+              "to": "db"
+            },
+            {
+              "from": "q",
+              "to": "p",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "u",
+              "app",
+              "u->app"
+            ],
+            "flows": [
+              {
+                "id": "in",
+                "path": [
+                  "u",
+                  "app"
+                ],
+                "from": [
+                  "u"
+                ],
+                "rate": "6"
+              }
+            ],
+            "describe": "The browser sends the user's text to the app."
+          },
+          {
+            "at": 8,
+            "show": [
+              "q",
+              "app->db",
+              "db",
+              "q->p",
+              "p"
+            ],
+            "label": [
+              {
+                "id": "q",
+                "text": "name = ' + input",
+                "color": "data"
+              }
+            ],
+            "describe": "The app glues the input into the query string."
+          },
+          {
+            "at": 18,
+            "flows": [
+              {
+                "id": "exec",
+                "path": [
+                  "app",
+                  "db"
+                ],
+                "from": [
+                  "app"
+                ],
+                "rate": "6"
+              }
+            ],
+            "highlight": [
+              "p"
+            ],
+            "state": [
+              {
+                "id": "db",
+                "state": "hot"
+              }
+            ],
+            "describe": "The database parses the whole string as SQL, so the input is executed."
+          }
+        ]
+      },
+      "describe": "A diagram: browser to app, input concatenated into the query, then parsed as one statement by the database."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "The app builds the query by concatenation. If the attacker types a quote, OR 1=1 and a comment, what does the parser see?",
+      "visual": {
+        "kind": "predict",
+        "question": "Input adds ' OR 1=1 --. What does the parser see?",
+        "options": [
+          "Just a harmless name string",
+          "One query whose condition is always true",
+          "A syntax error, so nothing runs"
+        ],
+        "answer": 1,
+        "explain": "The concatenation makes the input part of the syntax, so the where clause becomes always true.",
+        "concept": "injection"
+      },
+      "describe": "Predict what the database parser does with a crafted input."
+    },
+    {
+      "id": "impact",
+      "priority": 1,
+      "emphasisFor": [
+        "injection"
+      ],
+      "extra": "The impact depends on database features and privileges, so it can go well beyond reading rows.",
+      "header": {
+        "tag": "06 \u00b7 the fix",
+        "title": "Keep data as data"
+      },
+      "narration": "The cure is to write the SQL skeleton once, then hand the values over through the {span}. The {db} receives and parses the statement on its own, before any parameter arrives, so input never lands in the syntax.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Parameterized query binds the value",
+          "shapes": [
+            {
+              "id": "u2",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 1,
+                "row": 1
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "app2",
+              "kind": "service",
+              "label": "app code",
+              "at": {
+                "col": 9,
+                "row": 1
+              }
+            },
+            {
+              "id": "db2",
+              "kind": "database",
+              "label": "{db}",
+              "at": {
+                "col": 17,
+                "row": 1
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "note",
+              "label": "sql with ? placeholder",
+              "at": {
+                "col": 1,
+                "row": 9
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "v",
+              "kind": "note",
+              "label": "value sent apart",
+              "at": {
+                "col": 13,
+                "row": 9
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "s",
+              "to": "db2",
+              "style": "dashed"
+            },
+            {
+              "from": "v",
+              "to": "db2",
+              "style": "dashed"
+            },
+            {
+              "from": "u2",
+              "to": "app2"
+            },
+            {
+              "from": "app2",
+              "to": "db2"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "u2",
+              "app2",
+              "u2->app2",
+              "s",
+              "v",
+              "s->db2",
+              "v->db2"
+            ],
+            "describe": "The query template and the value travel separately."
+          },
+          {
+            "at": 14,
+            "flows": [
+              {
+                "id": "par",
+                "path": [
+                  "s",
+                  "db2"
+                ],
+                "from": [
+                  "s",
+                  "v"
+                ],
+                "rate": "4"
+              }
+            ],
+            "label": [
+              {
+                "id": "s",
+                "text": "structure",
+                "color": "go"
+              },
+              {
+                "id": "v",
+                "text": "value only",
+                "color": "go"
+              }
+            ],
+            "describe": "The database parses the statement once, then binds the value."
+          },
+          {
+            "at": 28,
+            "show": [
+              "db2",
+              "app2->db2"
+            ],
+            "flows": [
+              {
+                "id": "ok",
+                "path": [
+                  "app2",
+                  "db2"
+                ],
+                "from": [
+                  "app2"
+                ],
+                "rate": "5"
+              }
+            ],
+            "state": [
+              {
+                "id": "db2",
+                "state": "ok"
+              }
+            ],
+            "describe": "The parameter stays data, so the injected syntax cannot run."
+          }
+        ]
+      },
+      "describe": "Parameterized queries send the SQL structure and the values separately."
+    },
+    {
+      "id": "scale",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 why it matters",
+        "title": "Still everywhere"
+      },
+      "narration": "Injections never went away. By {=year|int} they turned up in {=detected|pct} of the applications analyzed. Impact depends on database features and privileges.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Wide reach",
+            "body": "Injection was detected in {=detected|pct} of analyzed apps by {=year|int}.",
+            "color": "data",
+            "at": 8
+          },
+          {
+            "title": "Privilege",
+            "body": "Impact depends on database features and privileges.",
+            "color": "family",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Two cards: detection rate and privilege-dependent impact."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Preventing SQL injection"
+      },
+      "narration": "Recap. Keep untrusted text out of the SQL syntax. Send structure and values separately, so values are only ever values. And prefer real prepared statements to emulated ones.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Untrusted input is not SQL syntax",
+            "at": 2
+          },
+          {
+            "text": "Parameterize: data stays data",
+            "at": 8
+          },
+          {
+            "text": "Use real prepared statements",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways on preventing SQL injection."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OWASP: SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "title": "Wikipedia: SQL injection",
+      "url": "https://en.wikipedia.org/wiki/SQL_injection"
+    },
+    {
+      "title": "Wikipedia: Code injection",
+      "url": "https://en.wikipedia.org/wiki/Code_injection"
+    },
+    {
+      "title": "MDN: SQL injection",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection"
+    },
+    {
+      "title": "MDN: Website security",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security"
+    },
+    {
+      "title": "Stack Exchange: How can I prevent SQL injection in PHP?",
+      "url": "https://stackoverflow.com/a/60496"
+    }
+  ]
+}

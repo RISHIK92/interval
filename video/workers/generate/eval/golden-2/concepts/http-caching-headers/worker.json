@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 604.2,
+ "log": {
+  "concept": "http-caching-headers",
+  "status": "ready",
+  "cost_usd": 0.01151,
+  "seconds": 602.6,
+  "manifest": "examples/generated/http-caching-headers/manifest.json",
+  "error": null
+ }
+}
