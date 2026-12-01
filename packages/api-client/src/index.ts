@@ -458,3 +458,88 @@ export const AgentStatus = z.object({
   suggestions: z.array(AgentSuggestion).max(3),
 });
 export type AgentStatus = z.infer<typeof AgentStatus>;
+
+// ADR-0064 (owner, 2026-12-01): Reels, a vertical feed of concept videos played live
+// from their published spec and audio, with a quiz card closing each window of 4 to 6.
+// A session is one visit to Reels: the client makes its id, kept for a reload.
+export const ReelSession = z.uuid();
+
+// One reel: its concept and the published version, all under `base`
+// (`/media/videos/<slug>/<version>/`): spec.json, timing.json when voiced, and the
+// files listed (clips/*.clip.json, audio/<beat>.mp3).
+export const Reel = z.object({
+  slug: z.string(),
+  name: z.string(),
+  version: z.string(),
+  seconds: z.number().positive(),
+  base: z.string(),
+  files: z.array(z.string()),
+});
+export type Reel = z.infer<typeof Reel>;
+
+// GET /api/reels?session=<uuid>: the feed in order, and after which reels (0-based
+// indices) a quiz card comes, from the session's seed: every 4 to 6, the same on a
+// reload of the session.
+export const ReelsResponse = z.object({
+  reels: z.array(Reel),
+  quizAfter: z.array(z.number().int().nonnegative()),
+});
+export type ReelsResponse = z.infer<typeof ReelsResponse>;
+
+// POST /api/reels/view: what the viewer has watched of a reel so far this session,
+// sent as it plays and when it's left. `played`: seconds actually played (each moment
+// once, seeking skipped); `reached`: the furthest second. `event` names what happened
+// (DB-5): started once, finished at the end, skipped when left before qualifying.
+export const ReelViewBody = z.object({
+  session: ReelSession,
+  slug: z.string(),
+  version: z.string(),
+  played: z.number().nonnegative(),
+  reached: z.number().nonnegative(),
+  event: z.enum(["progress", "started", "finished", "skipped"]),
+});
+export type ReelViewBody = z.infer<typeof ReelViewBody>;
+// Watched: 60% of it played and 80% reached (owner, 2026-12-01).
+export const ReelViewResult = z.object({ qualified: z.boolean() });
+export type ReelViewResult = z.infer<typeof ReelViewResult>;
+
+// POST /api/reels/quiz: the quiz card at `slot` (which card of the session, from 0),
+// for the reels of the window it closes. One question from those watched, never one
+// the viewer has answered right; null when there's none (no card: the next window
+// starts).
+export const ReelQuizBody = z.object({
+  session: ReelSession,
+  slot: z.number().int().nonnegative(),
+  slugs: z.array(z.string()).min(1).max(6),
+});
+export type ReelQuizBody = z.infer<typeof ReelQuizBody>;
+export const ReelQuestion = z.object({
+  key: z.string(),
+  slug: z.string(),
+  conceptName: z.string(),
+  stem: z.string(),
+  options: z.array(z.string()).min(2).max(4),
+});
+export type ReelQuestion = z.infer<typeof ReelQuestion>;
+export const ReelQuizResponse = z.object({ question: ReelQuestion.nullable() });
+export type ReelQuizResponse = z.infer<typeof ReelQuizResponse>;
+
+// POST /api/reels/answer: a quiz card's answer (`slot` set) or a pause-and-predict
+// beat's inside a reel (`slot` null). Practice for its concept either way (ADR-0064).
+// A quiz card's key is the one its question came with; a predict beat's is
+// `<slug>:p:<beat id>` (reelPredictKey).
+export const ReelAnswerBody = z.object({
+  session: ReelSession,
+  slot: z.number().int().nonnegative().nullable(),
+  key: z.string(),
+  chosen: z.number().int().min(0).max(3),
+});
+export type ReelAnswerBody = z.infer<typeof ReelAnswerBody>;
+export const ReelAnswerResult = z.object({
+  correct: z.boolean(),
+  correctOption: z.number().int().nonnegative(),
+  explain: z.string(),
+});
+export type ReelAnswerResult = z.infer<typeof ReelAnswerResult>;
+export const reelPredictKey = (slug: string, beatId: string): string =>
+  `${slug}:p:${beatId}`;
