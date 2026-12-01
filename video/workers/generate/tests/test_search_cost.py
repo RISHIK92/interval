@@ -82,3 +82,14 @@ def test_at_most_one_paid_search_after_free_steps_fail(monkeypatch: pytest.Monke
     w = _W(); w.spec_path = Path("/dev/null")  # type: ignore[attr-defined]
     stages.ground_weak_claims(w, [], [], {"weak_claims": weak}, "decisions")  # type: ignore[arg-type]
     assert [x for x in searched if x.startswith("paid")] == ["paid:c0"]  # the weakest only
+
+
+def test_search_off_makes_no_paid_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Owner, 2026-12-01: VIDEO_SEARCH_MODEL=none relies on the free layers only.
+    monkeypatch.setattr(S, "CACHE_DIR", tmp_path)
+    monkeypatch.setenv("SEARCH_MODEL", "none")
+    called = []
+    monkeypatch.setattr(S, "_claim_search_live", lambda *a: called.append(1) or ([], {}))
+    monkeypatch.setattr(S, "_web_search_live", lambda *a: called.append(1) or ([], {}))
+    assert S.claim_search(None, "TLS", "x")[0] == [] and S.web_search(None, {"name": "TLS"}, "none")[0] == []
+    assert called == []

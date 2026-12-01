@@ -47,6 +47,17 @@ def load_set(name: str) -> list[dict]:
     return data["concepts"]
 
 
+def select_from(run_dir: Path, statuses: set[str]) -> list[str]:
+    """Concepts an earlier eval run left in one of `statuses` (e.g. golden-4 re-runs what
+    golden-3 did not get ready)."""
+    out = []
+    for f in sorted((run_dir / "concepts").glob("*/worker.json")):
+        log = json.loads(f.read_text()).get("log") or {}
+        if log.get("status") in statuses:
+            out.append(f.parent.name)
+    return out
+
+
 # ---- running ---------------------------------------------------------------------------------
 def run_one(slug: str, out: Path, timeout: int) -> dict:
     log = out / "logs" / f"{slug}.log"
@@ -246,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--set", default="golden"); r.add_argument("--parallel", type=int, default=3); r.add_argument("--max-usd", type=float, default=1.0, help="stop starting concepts once the run has spent this much (default $1)")
     r.add_argument("--label", default=None); r.add_argument("--limit", type=int, default=None)
     r.add_argument("--concept", action="append", help="only these slugs (repeatable)")
+    r.add_argument("--from-run", default=None, help="only concepts an earlier run (label) left in --statuses")
+    r.add_argument("--statuses", default="needs_review,failed,skipped", help="with --from-run (comma list)")
     r.add_argument("--timeout", type=int, default=1800, help="seconds per concept before it is killed")
     s = sub.add_parser("score"); s.add_argument("label")
     c = sub.add_parser("compare"); c.add_argument("a"); c.add_argument("b")
@@ -259,6 +272,9 @@ def main(argv: list[str] | None = None) -> int:
     items = load_set(a.set)
     if a.concept:
         items = [c for c in items if c["slug"] in a.concept]
+    if a.from_run:
+        keep = set(select_from(EVAL_DIR / a.from_run, set(a.statuses.split(","))))
+        items = [c for c in items if c["slug"] in keep]
     if a.limit:
         items = items[: a.limit]
     label = a.label or time.strftime("%Y%m%d-%H%M%S")

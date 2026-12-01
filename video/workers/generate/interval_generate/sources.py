@@ -558,6 +558,8 @@ def needs_search(enough: float, kept_sources: int) -> bool:
 # Paid searches (Sonar, about $0.005 each) are cached like page fetches: golden runs repeat the
 # same concepts and paid for the same searches every time (owner, 2026-12-01: 76% of spend).
 def _cached_search(kind: str, key: list[str], live: Any) -> tuple[list[dict], dict]:
+    if model_for("SEARCH_MODEL").strip().lower() in ("none", "off", ""):
+        return [], {"skipped": "search off (VIDEO_SEARCH_MODEL=none)", "cost_usd": 0.0}
     path = CACHE_DIR / f"search-{kind}-{hashlib.sha256(json.dumps([model_for('SEARCH_MODEL'), *key]).encode()).hexdigest()[:32]}.json"
     try:
         c = json.loads(path.read_text())
