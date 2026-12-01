@@ -131,6 +131,27 @@ def normalize_spec(spec: dict) -> tuple[dict, list[str]]:
     second arrow joining the same pair of shapes is merged into the first (a response rides
     its request's arrow back), its label kept and steps pointed at the survivor."""
     changes: list[str] = []
+    # A scenario word written as a slot ({thing} for {w:thing}) is rewritten everywhere.
+    words = {k for sc in spec.get("scenarios") or [] if isinstance(sc, dict) for k in (sc.get("words") or {})}
+    slots = {sl.get("id") for sl in spec.get("slots") or [] if isinstance(sl, dict)}
+    misused = words - slots
+    if misused:
+        pat = re.compile(r"\{(" + "|".join(map(re.escape, sorted(misused))) + r")\}")
+
+        def fix(x: object) -> object:
+            if isinstance(x, str):
+                for m in pat.finditer(x):
+                    changes.append(f"{{{m.group(1)}}} -> {{w:{m.group(1)}}}")
+                return pat.sub(r"{w:\1}", x)
+            if isinstance(x, list):
+                return [fix(i) for i in x]
+            if isinstance(x, dict):
+                return {k: fix(v) for k, v in x.items()}
+            return x
+
+        spec["beats"] = fix(spec.get("beats") or [])
+        if isinstance(spec.get("quiz"), list):
+            spec["quiz"] = fix(spec["quiz"])
     for b in spec.get("beats") or []:
         v = b.get("visual") if isinstance(b, dict) else None
         if not isinstance(v, dict) or v.get("kind") != "diagram" or not isinstance(v.get("diagram"), dict):

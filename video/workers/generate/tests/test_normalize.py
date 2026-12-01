@@ -30,3 +30,13 @@ def test_a_clean_spec_is_unchanged() -> None:
     spec = _spec([{"from": "a", "to": "b", "label": "ok"}], ["a->b"])
     _, changes = normalize_spec(spec)
     assert changes == []
+
+
+def test_a_scenario_word_written_as_a_slot_becomes_a_word_placeholder() -> None:
+    # websockets wrote {thing} for the scenario word {w:thing}: 13 identical errors.
+    spec = {"slots": [{"id": "project"}], "scenarios": [{"domain": "general", "words": {"thing": "chat app"}}],
+            "beats": [{"id": "b", "narration": "{project} needs a {thing} that talks first.", "visual": {"kind": "hook", "lines": [{"text": "a {thing}"}]}}]}
+    out, changes = normalize_spec(spec)
+    assert out["beats"][0]["narration"] == "{project} needs a {w:thing} that talks first."
+    assert out["beats"][0]["visual"]["lines"][0]["text"] == "a {w:thing}"
+    assert changes
