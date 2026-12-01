@@ -153,6 +153,45 @@ QUOTA_EXIT = 3  # a provider refused for money: the batch stops, nothing is mark
 CONFIG_EXIT = 2  # a setting is wrong: nothing was generated
 
 
+def _manifest_path(concept: str) -> Path:
+    return REPO / "examples/generated" / concept / "manifest.json"
+
+
+def review_list() -> int:
+    """needs_review videos with their reasons and MP4, for the owner to watch and decide."""
+    for f in sorted((REPO / "examples/generated").glob("*/manifest.json")):
+        m = json.loads(f.read_text())
+        if m.get("status") != "needs_review":
+            continue
+        print(f"{f.parent.name}\n  video: {f.parent / (f.parent.name + '.mp4')}")
+        for r in dict.fromkeys(m.get("status_reasons") or []):
+            print(f"  - {r[:200]}")
+        run = f.parent / "run.json"
+        weak = (json.loads(run.read_text()).get("factcheck") or {}).get("weak_claims") or [] if run.exists() else []
+        for c in weak:  # what to judge: the claim and how well the sources support it
+            print(f"    weak claim ({c.get('score')}): \"{c.get('claim', '')[:180]}\"")
+    return 0
+
+
+def review_decide(concept: str, *, approve: bool, note: str) -> int:
+    """The owner approves (ready) or rejects a needs_review video; who, when, why and what it
+    was flagged for stay in the manifest."""
+    f = _manifest_path(concept)
+    if not f.exists():
+        print(f"no generated video for {concept!r}")
+        return 1
+    m = json.loads(f.read_text())
+    if m.get("status") != "needs_review":
+        print(f"{concept} is {m.get('status')!r}; only needs_review videos are reviewed")
+        return 1
+    m["review"] = {"decision": "approved" if approve else "rejected", "by": "owner", "note": note,
+                   "at": datetime.now(timezone.utc).isoformat(), "was": {"status": m["status"], "reasons": m.get("status_reasons") or []}}
+    m["status"] = "ready" if approve else "rejected"
+    f.write_text(json.dumps(m, indent=2) + "\n")
+    log(event="review", concept=concept, decision=m["review"]["decision"])
+    return 0
+
+
 def check_settings() -> str | None:
     """Settings that would only fail at the end of a video are checked before any work
     (golden-4: an unparsed VIDEO_TTS_PROVIDER failed 12 videos after full generation)."""
@@ -313,7 +352,16 @@ def main(argv=None) -> int:
     v.add_argument("--concept", default=None); v.add_argument("--ready", action="store_true", help="every ready video")
     v.add_argument("--max", type=int, default=None, help="at most N videos"); v.add_argument("--language", default="en"); v.add_argument("--skip-render", action="store_true")
     sub.add_parser("status")
+    rv = sub.add_parser("review", help="the owner's decisions on needs_review videos (Q-P4.5-03)")
+    rv.add_argument("action", choices=["list", "approve", "reject"]); rv.add_argument("concept", nargs="?")
+    rv.add_argument("--note", default="", help="why (kept in the manifest)")
     a = ap.parse_args(argv)
+    if a.cmd == "review":
+        if a.action == "list":
+            return review_list()
+        if not a.concept:
+            raise SystemExit("give the concept to approve or reject")
+        return review_decide(a.concept, approve=a.action == "approve", note=a.note)
     if a.cmd == "due":
         for c in due(a.limit):
             print(f"{c['slug']:32} tagged={c['n_items']:<4} {c['reason']:17} newest={c['newest']}")
