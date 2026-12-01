@@ -1,440 +1,165 @@
 {
   "further_reading": [],
   "sources_report": {
-    "layers_tried": [
-      "allowlist",
-      "wikipedia",
-      "system-design-primer",
-      "mdn",
-      "rfc",
-      "stackexchange",
-      "search"
-    ],
-    "layers": {
-      "allowlist": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "wikipedia": {
-        "sources": 4,
-        "raw_passages": 42,
-        "candidates": 37,
-        "kept": 15,
-        "dropped": 22
-      },
-      "system-design-primer": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "mdn": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "rfc": {
-        "sources": 2,
-        "raw_passages": 2,
-        "candidates": 2,
-        "kept": 2,
-        "dropped": 0
-      },
-      "stackexchange": {
-        "sources": 2,
-        "raw_passages": 10,
-        "candidates": 1,
-        "kept": 1,
-        "dropped": 0
-      },
-      "search": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      }
-    },
-    "gate": [
-      {
-        "layer": "free layers",
-        "candidates": 40,
-        "kept": 13,
-        "dropped": 27,
-        "cost_usd": 0.00013644
-      },
-      {
-        "layer": "search",
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0,
-        "cost_usd": 0.0
-      }
-    ],
-    "search_ran": true,
-    "search_enabled": true,
-    "aliases": [
-      "circuit breaker",
-      "circuit-breaker",
-      "half-open",
-      "Hystrix"
-    ],
-    "candidates": [
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
-        "passages": 12
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Distribution_board",
-        "passages": 10
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
-        "passages": 12
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Solitaire",
-        "passages": 8
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
-        "passages": 1
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
-        "passages": 1
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/78681483",
-        "passages": 5
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/27092332",
-        "passages": 5
-      }
-    ],
-    "sufficiency": {
-      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
-      "fallback": null,
-      "enough": 0.095,
-      "missing": "definition",
-      "cost_usd": 3.204e-05
-    },
-    "search_would_run": true,
-    "search": {
-      "skipped": "search off (VIDEO_SEARCH_MODEL=none)",
-      "cost_usd": 0.0
-    },
-    "kept_sources": [
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
-        "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Residual-current_device",
-        "license": "CC BY-SA 4.0",
-        "passages": 4
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc8084.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 1
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc8083.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 1
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/27092332",
-        "license": "CC BY-SA 3.0",
-        "passages": 1
-      }
-    ],
-    "kept_passages": 13,
-    "dropped_passages": 27,
-    "cost_usd": 0.000168,
-    "skip_reason": null
+    "skip_reason": null,
+    "cost_usd": 0.0,
+    "resumed": true
   },
-  "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "tech_slots": [],
-    "tech_candidates": 25,
-    "scenarios": [
-      "ecommerce",
-      "gaming",
-      "fintech",
-      "social",
-      "media"
-    ],
-    "scenario_probabilities": {
-      "ecommerce": 0.893,
-      "gaming": 0.735,
-      "fintech": 0.98,
-      "social": 0.94,
-      "media": 0.878
-    },
-    "prerequisites": [
-      {
-        "slug": "timeouts",
-        "name": "Timeouts",
-        "p": 0.659
-      }
-    ],
-    "prerequisite_candidates": [
-      {
-        "slug": "timeouts",
-        "name": "Timeouts",
-        "p": 0.659
-      },
-      {
-        "slug": "http-request-lifecycle",
-        "name": "HTTP request lifecycle",
-        "p": 0.498
-      }
-    ],
-    "manim_scene": "BackoffJitter",
-    "manim_probabilities": {
-      "BTreeSplit": 0.016,
-      "BackoffJitter": 0.46,
-      "HashRing": 0.005,
-      "LatencyDistribution": 0.031,
-      "QueueingCurve": 0.096,
-      "QuorumOverlap": 0.004,
-      "none": 0.388
-    },
-    "questions": 33,
-    "cost_usd": 9.408e-05
-  },
-  "normalized": [
-    "{thing} -> {w:thing}"
-  ],
-  "layout_solver": [
-    {
-      "round": 0,
-      "stage": "draft",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 1,
-      "stage": "repair",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 2,
-      "stage": "repair",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 3,
-      "stage": "repair",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 4,
-      "stage": "repair-claims",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 5,
-      "stage": "repair-claims",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 6,
-      "stage": "repair-claims",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 7,
-      "stage": "repair-rights",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 8,
-      "stage": "repair-diagram",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 9,
-      "stage": "repair-diagram",
-      "changes": [],
-      "unsolved": []
-    }
-  ],
-  "repair_rounds": 3,
+  "resumed": true,
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 648,
+    "frames": 576,
     "issues": []
   },
-  "video_seconds": 83.5,
+  "video_seconds": 86.1,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 13,
-    "mean_score": 0.817,
-    "min_score": 0.139,
-    "overall_accuracy": 0.638,
+    "claims": 10,
+    "not_claims": 3,
+    "mean_score": 0.988,
+    "min_score": 0.957,
+    "overall_accuracy": 0.683,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "Uncontrolled calls can let the failure spread.",
-        "context": "One API call to a downstream service fails N of the time in your app.",
-        "score": 0.273
-      },
-      {
-        "id": "spread#2",
-        "beat": "spread",
-        "claim": "One is dead, and its calls are lost.",
-        "context": "With no circuit breaker, N clients each fire N retries, so N calls a second hit three of N replicas.",
-        "score": 0.139
-      },
-      {
-        "id": "predict#0",
-        "beat": "predict",
-        "claim": "The fault is cleared and the breaker resets.",
-        "context": "",
-        "score": 0.475
-      }
-    ],
+    "passed": true,
+    "weak_claims": [],
     "detail": [
       {
         "id": "hook#1",
         "beat": "hook",
-        "claim": "Uncontrolled calls can let the failure spread.",
+        "claim": "Congestion without control can lead to uncontrolled packet loss.",
         "context": "One API call to a downstream service fails N of the time in your app.",
-        "score": 0.273
+        "score": 0.991,
+        "general": 0.986
       },
       {
         "id": "spread#0",
         "beat": "spread",
         "claim": "Congestion leads to packet loss.",
         "context": "",
-        "score": 0.971
+        "score": 0.963,
+        "general": 0.987
       },
       {
         "id": "spread#2",
         "beat": "spread",
         "claim": "One is dead, and its calls are lost.",
         "context": "With no circuit breaker, N clients each fire N retries, so N calls a second hit three of N replicas.",
-        "score": 0.139
+        "score": 0.129,
+        "general": 0.147
       },
       {
         "id": "states#0",
         "beat": "states",
         "claim": "The circuit breaker must first detect a fault condition.",
         "context": "",
-        "score": 1.0
+        "score": 1.0,
+        "general": 0.999
       },
       {
         "id": "states#1",
         "beat": "states",
         "claim": "A circuit breaker is rated by the maximum short-circuit current it can safely interrupt, its interrupting capacity.",
         "context": "The circuit breaker must first detect a fault condition.",
-        "score": 0.994
+        "score": 0.993,
+        "general": 0.998
       },
       {
         "id": "predict#0",
         "beat": "predict",
-        "claim": "The fault is cleared and the breaker resets.",
+        "claim": "A small circuit breaker has a manual control lever.",
         "context": "",
-        "score": 0.475
+        "score": 0.998,
+        "general": 0.998
       },
       {
         "id": "recovery#0",
         "beat": "recovery",
         "claim": "Most small circuit breaker units carry a hand lever: pull it to cut the circuit, or to clear a trip.",
         "context": "",
-        "score": 0.949
+        "score": 0.957,
+        "general": 0.901
       },
       {
         "id": "recovery#1",
         "beat": "recovery",
         "claim": "Bigger units trip by solenoid, then a motor recharges the springs.",
         "context": "Most small circuit breaker units carry a hand lever: pull it to cut the circuit, or to clear a trip.",
-        "score": 0.987
+        "score": 0.991,
+        "general": 0.996
       },
       {
         "id": "backoff#0",
         "beat": "backoff",
         "claim": "A breaker is needed when traffic is not congestion controlled.",
         "context": "",
-        "score": 0.997
+        "score": 0.996,
+        "general": 0.995
       },
       {
         "id": "monitor#0",
         "beat": "monitor",
         "claim": "Connect a monitoring system that polls the breaker status and the ratio of successful and unsuccessful calls, so you can see when it trips and when it recovers.",
         "context": "",
-        "score": 0.872
+        "score": 0.928,
+        "general": 0.295
       },
       {
         "id": "recap#0",
         "beat": "recap",
         "claim": "Recap: a breaker detects a fault and interrupts the circuit.",
         "context": "",
-        "score": 0.997
+        "score": 0.997,
+        "general": 0.999
       },
       {
         "id": "recap#1",
         "beat": "recap",
         "claim": "It is rated by the maximum current it can safely interrupt.",
         "context": "Recap: a breaker detects a fault and interrupts the circuit.",
-        "score": 0.997
+        "score": 0.998,
+        "general": 0.999
       },
       {
         "id": "recap#2",
         "beat": "recap",
         "claim": "Poll its status and call ratio to see it.",
         "context": "It is rated by the maximum current it can safely interrupt.",
-        "score": 0.972
+        "score": 0.933,
+        "general": 0.3
       }
     ]
   },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair-diagram",
+      "changes": [
+        {
+          "beat": "spread",
+          "strategy": "line-through-text",
+          "shape": "cl",
+          "reason": "an arrow ran through text near cl; moved cl from col 0, row 0 to col 0, row 1"
+        }
+      ],
+      "unsolved": []
+    }
+  ],
   "claim_grounding": {
     "steps": [
-      "rewrote or cut 9 claim(s)",
-      "wikipedia: 0 source(s) for 2 claim(s)",
-      "paid search (live): 0 source(s)"
+      "rewrote or cut 2 claim(s)"
     ],
     "sources_added": [
       "https://en.wikipedia.org/wiki/Circuit_breaker",
@@ -446,7 +171,7 @@
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00026122,
+    "cost_usd": 0.00027828,
     "predict": {
       "beat": "predict",
       "picked": "B",
@@ -459,69 +184,51 @@
       }
     },
     "rights": {
-      "hook": 0.057,
-      "spread": 0.158,
-      "the-math": 0.021,
-      "states": 0.985,
-      "predict": 0.027,
-      "recovery": 0.187,
-      "backoff": 0.319,
-      "monitor": 0.817,
-      "recap": 0.519
+      "hook": 0.457,
+      "spread": 0.139,
+      "the-math": 0.025,
+      "states": 0.971,
+      "predict": 0.683,
+      "recovery": 0.248,
+      "backoff": 0.17,
+      "monitor": 0.843,
+      "recap": 0.568
     },
     "verbatim": {},
     "diagrams": {
       "spread": {
-        "score": 0.1,
+        "score": 0.895,
         "problem": "none",
-        "problem_p": 0.603,
+        "problem_p": 0.961,
         "claim": "Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a second hit three of 4 replicas. One is dead, and its calls are lost."
       },
       "states": {
-        "score": 0.786,
+        "score": 0.865,
         "problem": "none",
-        "problem_p": 0.807,
+        "problem_p": 0.912,
         "claim": "The circuit breaker must first detect a fault condition. A circuit breaker is rated by the maximum short-circuit current it can safely interrupt, its interrupting capacity."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.975
+        "a": 0.919
       },
       "spread": {
-        "issues": [
-          {
-            "path": "beats/spread/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.123,
-            "fact": "count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
-            "message": "on-screen consistency (score 0.123): a number on screen contradicts the narration or another number. The fact most in conflict: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot). Narration: \"Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a second hit three of 4 replicas. One is dead, and its calls are lost.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/spread/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.051,
-            "fact": "count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
-            "message": "on-screen consistency (score 0.051): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot). Narration: \"Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a second hit three of 4 replicas. One is dead, and its calls are lost.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.123,
-        "b": 0.943,
-        "c": 0.051,
-        "fact": "count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)"
+        "issues": [],
+        "a": 0.988,
+        "b": 0.999,
+        "c": 0.997
       },
       "the-math": {
         "issues": [],
-        "a": 0.942
+        "a": 0.966
       },
       "states": {
         "issues": [],
-        "a": 0.995,
-        "b": 0.981,
-        "c": 0.988
+        "a": 0.992,
+        "b": 0.982,
+        "c": 0.998
       },
       "monitor": {
         "issues": [],
@@ -532,25 +239,10 @@
         "a": 0.998
       }
     },
-    "spec_changes": [
-      {
-        "beat": "recovery",
-        "priority": [
-          1,
-          3
-        ],
-        "p": 0.826
-      }
-    ],
-    "needs_review": true,
-    "reasons": [
-      "diagram meaning: beat spread scored 0.1 (none)",
-      "on-screen consistency: beat spread a scored 0.123 (count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)); beat spread c scored 0.051 (count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot))"
-    ]
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
   },
-  "rights_paraphrased": [
-    "recovery"
-  ],
   "diagram_repaired": [
     "spread"
   ],
@@ -558,44 +250,13 @@
     "status": "ok",
     "reasons": [],
     "valid": 4,
-    "rounds": 1,
-    "cost_usd": 1.9e-05,
+    "rounds": 4,
+    "cost_usd": 2.1e-05,
     "questions": [
       {
-        "stem": "In a circuit breaker, what does the ampere interrupting capacity (AIC) rating represent?",
-        "beat": "states",
-        "correct": 0,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.982,
-          "picked": "A",
-          "probabilities": {
-            "A": 0.982,
-            "B": 0.013,
-            "C": 0.001,
-            "D": 0.004
-          }
-        },
-        "concept_p": 0.832,
-        "problems": [],
-        "citation": "Circuit breakers are rated both by the normal current that they are expected to carry, and the maximum short-circuit current that they can safely interrupt. This latter figure is the ampere interrupting capacity (AIC) of the breaker."
-      },
-      {
-        "stem": "Before a breaker trips, a service's error rate is 5% and the trip limit is 50%. Do calls pass?",
+        "stem": "Error rate is 5% and the breaker's threshold is 50%. What happens to calls?",
         "beat": "the-math",
-        "correct": 3,
+        "correct": 2,
         "checks": {
           "shape": true,
           "size": true,
@@ -610,21 +271,52 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.994,
-          "picked": "D",
+          "p_key": 0.988,
+          "picked": "C",
           "probabilities": {
-            "A": 0.001,
-            "B": 0.003,
-            "C": 0.001,
-            "D": 0.994
+            "A": 0.002,
+            "B": 0.009,
+            "C": 0.988,
+            "D": 0.002
           }
         },
-        "concept_p": 0.995,
+        "concept_p": 0.973,
         "problems": [],
         "citation": "Before the breaker trips, the error rate is 5%. The limit is 50%, so 5% is under it and calls still go through."
       },
       {
-        "stem": "Why is a breaker needed for traffic that is not congestion controlled?",
+        "stem": "On a small breaker, what does the manual control lever let you do to a tripped breaker?",
+        "beat": "predict",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.996,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.002,
+            "C": 0.996,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.962,
+        "problems": [],
+        "citation": "A small circuit breaker typically has a manual control lever to switch the circuit off or reset a tripped breaker"
+      },
+      {
+        "stem": "When is a network transport circuit breaker needed?",
         "beat": "backoff",
         "correct": 0,
         "checks": {
@@ -641,23 +333,23 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.994,
+          "p_key": 0.964,
           "picked": "A",
           "probabilities": {
-            "A": 0.994,
-            "B": 0.004,
-            "C": 0.0,
-            "D": 0.001
+            "A": 0.964,
+            "B": 0.026,
+            "C": 0.004,
+            "D": 0.006
           }
         },
-        "concept_p": 0.946,
+        "concept_p": 0.809,
         "problems": [],
         "citation": "A breaker is needed when traffic is not congestion controlled. 6 clients with 5 retries each can send 3k calls to a network already under congestion."
       },
       {
-        "stem": "A breaker trips on an overloaded queue. It is reset after the fault clears. What does it do?",
-        "beat": "predict",
-        "correct": 3,
+        "stem": "A breaker is rated by its interrupting capacity (AIC). What does that figure measure?",
+        "beat": "states",
+        "correct": 0,
         "checks": {
           "shape": true,
           "size": true,
@@ -672,25 +364,151 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.999,
-          "picked": "D",
+          "p_key": 0.988,
+          "picked": "A",
           "probabilities": {
-            "A": 0.0,
-            "B": 0.001,
-            "C": 0.0,
-            "D": 0.999
+            "A": 0.988,
+            "B": 0.01,
+            "C": 0.001,
+            "D": 0.001
           }
         },
-        "concept_p": 0.992,
+        "concept_p": 0.836,
         "problems": [],
-        "citation": "The fault is cleared and the breaker resets. What happens to the calls?"
+        "citation": "Circuit breakers are rated both by the normal current that they are expected to carry, and the maximum short-circuit current that they can safely interrupt. This latter figure is the ampere interrupting capacity (AIC) of the breaker."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "A breaker's interrupting capacity (AIC) rating specifies what it can safely do?",
+            "beat": "states",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 43 chars and the longest other is 29: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          },
+          {
+            "stem": "A non-congestion-controlled streaming service has no breaker. What risk is this?",
+            "beat": "backoff",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 47 chars and the longest other is 31: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A breaker's interrupting capacity (AIC) rating specifies what it can safely do?",
+            "beat": "states",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 1 is 55 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 2 is 54 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 3 is 55 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "When is a circuit breaker needed for network transport?",
+            "beat": "backoff",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 74 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 1 is 64 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 2 is 67 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 3 is 66 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 2,
+        "passed": 1,
+        "failed": [
+          {
+            "stem": "A breaker's interrupting capacity (AIC) rating specifies what?",
+            "beat": "the-math",
+            "correct": 3,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": false,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "beat \"the-math\" is already checked by another question: each question must check a different beat (this video has 8)"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "written": 1,
+        "passed": 1,
         "failed": []
       }
     ]
@@ -714,17 +532,13 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
-    "video_seconds": 83.5,
-    "wall_seconds": 353.1,
-    "cpu_seconds": 111.0,
+    "video_seconds": 86.1,
+    "wall_seconds": 98.8,
+    "cpu_seconds": 96.4,
     "has_audio": false,
-    "cpu_per_video_minute": 79.8,
-    "bytes": 2750553
+    "cpu_per_video_minute": 67.1,
+    "bytes": 2844926
   },
-  "status": "needs_review",
-  "status_reasons": [
-    "diagram meaning: beat spread still scored 0.1 (none) after repair: Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 ",
-    "on-screen consistency: beat spread a still scored 0.123 after repair: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
-    "on-screen consistency: beat spread c still scored 0.051 after repair: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)"
-  ]
+  "status": "ready",
+  "status_reasons": []
 }

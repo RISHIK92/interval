@@ -7,328 +7,33 @@
     }
   ],
   "sources_report": {
-    "layers_tried": [
-      "allowlist",
-      "wikipedia",
-      "system-design-primer",
-      "mdn",
-      "rfc",
-      "stackexchange"
-    ],
-    "layers": {
-      "allowlist": {
-        "sources": 1,
-        "raw_passages": 12,
-        "candidates": 7,
-        "kept": 5,
-        "dropped": 2
-      },
-      "wikipedia": {
-        "sources": 3,
-        "raw_passages": 34,
-        "candidates": 26,
-        "kept": 16,
-        "dropped": 10
-      },
-      "system-design-primer": {
-        "sources": 1,
-        "raw_passages": 1,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "mdn": {
-        "sources": 2,
-        "raw_passages": 23,
-        "candidates": 5,
-        "kept": 3,
-        "dropped": 2
-      },
-      "rfc": {
-        "sources": 3,
-        "raw_passages": 10,
-        "candidates": 2,
-        "kept": 1,
-        "dropped": 1
-      },
-      "stackexchange": {
-        "sources": 2,
-        "raw_passages": 5,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      }
-    },
-    "gate": [
-      {
-        "layer": "free layers",
-        "candidates": 40,
-        "kept": 21,
-        "dropped": 19,
-        "cost_usd": 0.00015202
-      }
-    ],
-    "search_ran": false,
-    "search_enabled": true,
-    "aliases": [
-      "DNS",
-      "DNS resolver",
-      "DNS lookup",
-      "name resolution"
-    ],
-    "candidates": [
-      {
-        "layer": "allowlist",
-        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
-        "passages": 12
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
-        "passages": 12
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
-        "passages": 10
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
-        "passages": 12
-      },
-      {
-        "layer": "system-design-primer",
-        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-dns",
-        "passages": 1
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
-        "passages": 11
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
-        "passages": 12
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
-        "passages": 8
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc4697.html",
-        "passages": 1
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc4183.html",
-        "passages": 1
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/6854896",
-        "passages": 1
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/19115149",
-        "passages": 4
-      }
-    ],
-    "sufficiency": {
-      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
-      "fallback": null,
-      "enough": 0.97,
-      "missing": "tradeoff",
-      "cost_usd": 3.38e-05
-    },
-    "search_would_run": false,
-    "kept_sources": [
-      {
-        "layer": "allowlist",
-        "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 5
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
-        "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup",
-        "license": "CC BY-SA 4.0",
-        "passages": 4
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS",
-        "license": "CC BY-SA 4.0",
-        "passages": 2
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch",
-        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 1
-      },
-      {
-        "layer": "mdn",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control",
-        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
-        "passages": 2
-      },
-      {
-        "layer": "rfc",
-        "url": "https://www.rfc-editor.org/rfc/rfc9520.html",
-        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 1
-      }
-    ],
-    "kept_passages": 21,
-    "dropped_passages": 19,
-    "cost_usd": 0.000186,
-    "skip_reason": null
+    "skip_reason": null,
+    "cost_usd": 0.0,
+    "resumed": true
   },
-  "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "tech_slots": [],
-    "tech_candidates": 7,
-    "scenarios": [
-      "media"
-    ],
-    "scenario_probabilities": {
-      "ecommerce": 0.121,
-      "gaming": 0.225,
-      "fintech": 0.07,
-      "social": 0.092,
-      "media": 0.695
-    },
-    "prerequisites": [],
-    "prerequisite_candidates": [],
-    "manim_scene": "none",
-    "manim_probabilities": {
-      "BTreeSplit": 0.063,
-      "BackoffJitter": 0.042,
-      "HashRing": 0.036,
-      "LatencyDistribution": 0.013,
-      "QueueingCurve": 0.004,
-      "QuorumOverlap": 0.006,
-      "none": 0.835
-    },
-    "questions": 13,
-    "cost_usd": 7.49e-05
-  },
-  "normalized": [
-    "{site} -> {w:site}"
+  "resumed": true,
+  "citations_dropped": [
+    "https://en.wikipedia.org/wiki/Comparison_of_DNS_server_software"
   ],
-  "layout_solver": [
-    {
-      "round": 0,
-      "stage": "draft",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 1,
-      "stage": "repair",
-      "changes": [],
-      "unsolved": [
-        {
-          "beat": "resolvers",
-          "kind": "unreadable",
-          "message": "text \"name server 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        },
-        {
-          "beat": "resolvers",
-          "kind": "unreadable",
-          "message": "text \"name server 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        }
-      ]
-    },
-    {
-      "round": 2,
-      "stage": "repair",
-      "changes": [],
-      "unsolved": [
-        {
-          "beat": "resolvers",
-          "kind": "unreadable",
-          "message": "text \"name server 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        },
-        {
-          "beat": "resolvers",
-          "kind": "unreadable",
-          "message": "text \"name server 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        }
-      ]
-    },
-    {
-      "round": 3,
-      "stage": "repair",
-      "changes": [],
-      "unsolved": [
-        {
-          "beat": "resolvers",
-          "kind": "unreadable",
-          "message": "text \"name server 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        },
-        {
-          "beat": "resolvers",
-          "kind": "unreadable",
-          "message": "text \"name server 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-        }
-      ]
-    },
-    {
-      "round": 4,
-      "stage": "repair-qa",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 5,
-      "stage": "repair-claims",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 6,
-      "stage": "repair-rights",
-      "changes": [],
-      "unsolved": []
-    },
-    {
-      "round": 7,
-      "stage": "repair-diagram",
-      "changes": [],
-      "unsolved": []
-    }
-  ],
-  "repair_rounds": 4,
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 204,
+    "frames": 170,
     "issues": []
   },
-  "video_seconds": 87.6,
+  "video_seconds": 86.5,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
     "claims": 16,
-    "mean_score": 0.776,
-    "min_score": 0.063,
-    "overall_accuracy": 0.595,
+    "not_claims": 0,
+    "mean_score": 0.871,
+    "min_score": 0.053,
+    "overall_accuracy": 0.639,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
@@ -336,30 +41,26 @@
       {
         "id": "latency#0",
         "beat": "latency",
-        "claim": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request.",
+        "claim": "To fetch anything from another origin, the browser first turns that domain into an IP address.",
         "context": "",
-        "score": 0.308
+        "score": 0.656,
+        "general": 0.978
       },
       {
         "id": "latency#1",
         "beat": "latency",
-        "claim": "Caching softens this, yet lookup time can still weigh on page loading.",
-        "context": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request.",
-        "score": 0.085
-      },
-      {
-        "id": "negative#0",
-        "beat": "negative",
-        "claim": "A resolution may end in one of three ways: a response with the data, a response saying the data does not exist, or a non-response due to a resolution failure.",
-        "context": "",
-        "score": 0.383
+        "claim": "That step is DNS resolution, and it can add noticeable latency to the request.",
+        "context": "To fetch anything from another origin, the browser first turns that domain into an IP address.",
+        "score": 0.673,
+        "general": 0.996
       },
       {
         "id": "negative#1",
         "beat": "negative",
-        "claim": "Negative caching concerns only the third type.",
-        "context": "A resolution may end in one of three ways: a response with the data, a response saying the data does not exist, or a non-response due to a resolution failure.",
-        "score": 0.063
+        "claim": "Negative caching covers only the case where the resolver receives no useful information about the data.",
+        "context": "Resolvers cache to cut latency for users and load on authoritative servers.",
+        "score": 0.053,
+        "general": 0.994
       }
     ],
     "detail": [
@@ -368,120 +69,150 @@
         "beat": "hook",
         "claim": "Before a browser can request a page from your app, it must translate the hostname into an IP address.",
         "context": "",
-        "score": 0.899
+        "score": 0.833,
+        "general": 0.924
       },
       {
         "id": "hook#1",
         "beat": "hook",
         "claim": "That translation is DNS resolution.",
         "context": "Before a browser can request a page from your app, it must translate the hostname into an IP address.",
-        "score": 0.979
+        "score": 0.957,
+        "general": 0.991
       },
       {
         "id": "tree#0",
         "beat": "tree",
         "claim": "DNS has a tree-structured name space with resource records at its nodes.",
         "context": "",
-        "score": 0.989
+        "score": 0.986,
+        "general": 0.999
       },
       {
         "id": "tree#1",
         "beat": "tree",
         "claim": "A query names the domain and the type of data wanted, such as address records for a host.",
         "context": "DNS has a tree-structured name space with resource records at its nodes.",
-        "score": 0.994
+        "score": 0.994,
+        "general": 0.997
       },
       {
         "id": "resolvers#0",
         "beat": "resolvers",
         "claim": "A resolver initiates and sequences the queries that lead to a full resolution.",
         "context": "",
-        "score": 0.999
+        "score": 0.999,
+        "general": 0.999
       },
       {
         "id": "resolvers#1",
         "beat": "resolvers",
         "claim": "Name servers hold information about parts of the tree and can point to other name servers that lead further.",
         "context": "A resolver initiates and sequences the queries that lead to a full resolution.",
-        "score": 0.997
+        "score": 0.996,
+        "general": 0.999
       },
       {
         "id": "the-math#0",
         "beat": "the-math",
         "claim": "Caching cuts both latency and load on authoritative servers.",
         "context": "",
-        "score": 0.798
+        "score": 0.907,
+        "general": 0.998
       },
       {
         "id": "caching#0",
         "beat": "caching",
         "claim": "Every query result carries a time to live, from seconds to weeks, set by the zone's administrator.",
         "context": "",
-        "score": 0.961
+        "score": 0.968,
+        "general": 0.998
       },
       {
         "id": "caching#1",
         "beat": "caching",
         "claim": "Without caching, every resolution would start at the root.",
         "context": "Every query result carries a time to live, from seconds to weeks, set by the zone's administrator.",
-        "score": 0.968
+        "score": 0.959,
+        "general": 0.998
       },
       {
         "id": "predict-ttl#0",
         "beat": "predict-ttl",
         "claim": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed.",
         "context": "",
-        "score": 0.998
+        "score": 0.999,
+        "general": 0.999
       },
       {
         "id": "latency#0",
         "beat": "latency",
-        "claim": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request.",
+        "claim": "To fetch anything from another origin, the browser first turns that domain into an IP address.",
         "context": "",
-        "score": 0.308
+        "score": 0.656,
+        "general": 0.978
       },
       {
         "id": "latency#1",
         "beat": "latency",
-        "claim": "Caching softens this, yet lookup time can still weigh on page loading.",
-        "context": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request.",
-        "score": 0.085
+        "claim": "That step is DNS resolution, and it can add noticeable latency to the request.",
+        "context": "To fetch anything from another origin, the browser first turns that domain into an IP address.",
+        "score": 0.673,
+        "general": 0.996
       },
       {
         "id": "negative#0",
         "beat": "negative",
-        "claim": "A resolution may end in one of three ways: a response with the data, a response saying the data does not exist, or a non-response due to a resolution failure.",
+        "claim": "Resolvers cache to cut latency for users and load on authoritative servers.",
         "context": "",
-        "score": 0.383
+        "score": 0.967,
+        "general": 0.997
       },
       {
         "id": "negative#1",
         "beat": "negative",
-        "claim": "Negative caching concerns only the third type.",
-        "context": "A resolution may end in one of three ways: a response with the data, a response saying the data does not exist, or a non-response due to a resolution failure.",
-        "score": 0.063
+        "claim": "Negative caching covers only the case where the resolver receives no useful information about the data.",
+        "context": "Resolvers cache to cut latency for users and load on authoritative servers.",
+        "score": 0.053,
+        "general": 0.994
       },
       {
         "id": "recap#0",
         "beat": "recap",
         "claim": "Recap: resolvers sequence queries across a tree of name servers.",
         "context": "",
-        "score": 0.998
+        "score": 0.998,
+        "general": 0.998
       },
       {
         "id": "recap#1",
         "beat": "recap",
         "claim": "Authority beats cache, but cache and TTL keep most work away from the root.",
         "context": "Recap: resolvers sequence queries across a tree of name servers.",
-        "score": 0.995
+        "score": 0.995,
+        "general": 0.998
       }
     ]
   },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
   "claim_grounding": {
     "steps": [
-      "rewrote or cut 6 claim(s)",
-      "wikipedia: 1 source(s) for 4 claim(s)",
-      "paid search (live): 0 source(s)"
+      "rewrote or cut 4 claim(s)",
+      "wikipedia: 1 source(s) for 3 claim(s)",
+      "paid search (skipped (search off)): 0 source(s)"
     ],
     "sources_added": [
       "https://www.rfc-editor.org/rfc/rfc1034.html",
@@ -496,7 +227,7 @@
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0003068,
+    "cost_usd": 0.0003063,
     "predict": {
       "beat": "predict-ttl",
       "picked": "B",
@@ -509,34 +240,34 @@
       }
     },
     "rights": {
-      "hook": 0.216,
-      "tree": 0.852,
+      "hook": 0.198,
+      "tree": 0.856,
       "resolvers": 0.918,
-      "the-math": 0.01,
-      "caching": 0.673,
-      "predict-ttl": 0.915,
+      "the-math": 0.011,
+      "caching": 0.718,
+      "predict-ttl": 0.908,
       "latency": 0.006,
-      "negative": 0.106,
-      "recap": 0.009
+      "negative": 0.116,
+      "recap": 0.004
     },
     "verbatim": {},
     "diagrams": {
       "tree": {
-        "score": 0.747,
+        "score": 0.716,
         "problem": "none",
-        "problem_p": 0.82,
+        "problem_p": 0.769,
         "claim": "DNS has a tree-structured name space with resource records at its nodes. A query names the domain and the type of data wanted, such as address records for a host."
       },
       "resolvers": {
-        "score": 0.893,
+        "score": 0.869,
         "problem": "none",
-        "problem_p": 0.933,
+        "problem_p": 0.88,
         "claim": "A resolver initiates and sequences the queries that lead to a full resolution. Name servers hold information about parts of the tree and can point to other name servers that lead further."
       },
       "caching": {
-        "score": 0.821,
+        "score": 0.805,
         "problem": "none",
-        "problem_p": 0.774,
+        "problem_p": 0.796,
         "claim": "Every query result carries a time to live, from seconds to weeks, set by the zone's administrator. Without caching, every resolution would start at the root."
       }
     },
@@ -548,23 +279,23 @@
       "tree": {
         "issues": [],
         "a": 0.999,
-        "b": 0.907,
+        "b": 0.912,
         "c": 0.998
       },
       "resolvers": {
         "issues": [],
         "a": 0.999,
-        "b": 0.938,
+        "b": 0.947,
         "c": 0.999
       },
       "the-math": {
         "issues": [],
-        "a": 0.829
+        "a": 0.802
       },
       "caching": {
         "issues": [],
-        "a": 0.982,
-        "b": 0.996,
+        "a": 0.992,
+        "b": 0.997,
         "c": 0.998
       },
       "latency": {
@@ -576,67 +307,24 @@
         "a": 1.0
       }
     },
-    "spec_changes": [
-      {
-        "beat": "tree",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.715
-      },
-      {
-        "beat": "resolvers",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.743
-      },
-      {
-        "beat": "caching",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.712
-      }
-    ],
+    "spec_changes": [],
     "needs_review": false,
     "reasons": []
   },
   "rights_paraphrased": [
     "latency"
   ],
-  "diagram_repaired": [
-    "tree",
-    "resolvers"
-  ],
   "quiz": {
     "status": "ok",
     "reasons": [],
     "valid": 4,
-    "rounds": 3,
-    "cost_usd": 2.6e-05,
+    "rounds": 2,
+    "cost_usd": 1.9e-05,
     "questions": [
       {
-        "stem": "In DNS, what does a resolver do?",
-        "beat": "resolvers",
-        "correct": 2,
+        "stem": "A browser must resolve 'api.example.com' before making an HTTP request. What does DNS resolution return?",
+        "beat": "hook",
+        "correct": 0,
         "checks": {
           "shape": true,
           "size": true,
@@ -651,22 +339,22 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.997,
-          "picked": "C",
+          "p_key": 0.99,
+          "picked": "A",
           "probabilities": {
-            "A": 0.001,
-            "B": 0.002,
-            "C": 0.997,
+            "A": 0.99,
+            "B": 0.008,
+            "C": 0.001,
             "D": 0.001
           }
         },
-        "concept_p": 0.999,
+        "concept_p": 0.996,
         "problems": [],
-        "citation": "A resolver initiates and sequences the queries that lead to a full resolution."
+        "citation": "Before a browser can request a page from your app, it must translate the hostname into an IP address. That translation is DNS resolution."
       },
       {
-        "stem": "What does a DNS record's TTL control?",
-        "beat": "caching",
+        "stem": "How does the domain name space in DNS organize names?",
+        "beat": "tree",
         "correct": 2,
         "checks": {
           "shape": true,
@@ -682,53 +370,22 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.997,
+          "p_key": 0.994,
           "picked": "C",
           "probabilities": {
-            "A": 0.0,
-            "B": 0.002,
-            "C": 0.997,
-            "D": 0.0
+            "A": 0.001,
+            "B": 0.003,
+            "C": 0.994,
+            "D": 0.002
           }
         },
-        "concept_p": 0.999,
+        "concept_p": 0.998,
         "problems": [],
-        "citation": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed."
+        "citation": "DNS has a tree-structured name space with resource records at its nodes."
       },
       {
-        "stem": "A browser must fetch a script from a new third-party domain. How does DNS affect page load?",
-        "beat": "latency",
-        "correct": 1,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.999,
-          "picked": "B",
-          "probabilities": {
-            "A": 0.0,
-            "B": 0.999,
-            "C": 0.0,
-            "D": 0.0
-          }
-        },
-        "concept_p": 0.999,
-        "problems": [],
-        "citation": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request."
-      },
-      {
-        "stem": "A day brings 1,000 lookups; 85% are cache hits at 5 ms, the rest fresh at 180 ms. Total lookup time?",
-        "beat": "the-math",
+        "stem": "If a DNS record's TTL is reduced, what happens to cached copies?",
+        "beat": "caching",
         "correct": 3,
         "checks": {
           "shape": true,
@@ -744,18 +401,49 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.777,
+          "p_key": 0.998,
           "picked": "D",
           "probabilities": {
-            "A": 0.15,
-            "B": 0.008,
-            "C": 0.065,
-            "D": 0.777
+            "A": 0.0,
+            "B": 0.001,
+            "C": 0.0,
+            "D": 0.998
           }
         },
-        "concept_p": 0.976,
+        "concept_p": 0.999,
         "problems": [],
-        "citation": "Say 1,000 lookups a day, 85% answered from cache at 5 ms, the rest fresh at 180 ms."
+        "citation": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed."
+      },
+      {
+        "stem": "In DNS, what is the role of a resolver?",
+        "beat": "resolvers",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.989,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.989,
+            "B": 0.006,
+            "C": 0.002,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.946,
+        "problems": [],
+        "citation": "A resolver is responsible for initiating and sequencing the queries that ultimately lead to a full resolution (translation) of the resource sought"
       }
     ],
     "rounds_log": [
@@ -765,67 +453,29 @@
         "passed": 3,
         "failed": [
           {
-            "stem": "A site gets {lookups} lookups/day; {cachedPct}% hit cache at {cachedMs} ms, rest take {freshMs} ms. What is daily DNS time?",
-            "beat": "the-math",
-            "correct": 2,
-            "checks": {
-              "shape": true,
-              "size": false,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": true,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true
-            },
-            "blind": null,
-            "concept_p": null,
-            "problems": [
-              "stem is 123 chars; max 110: cut the setup, keep the question"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 1,
-        "written": 1,
-        "passed": 0,
-        "failed": [
-          {
-            "stem": "A site gets 1,000 lookups/day, 85% cached; how much time does caching save daily?",
-            "beat": "the-math",
-            "correct": 0,
+            "stem": "In DNS, what is the role of a resolver?",
+            "beat": "resolvers",
+            "correct": 1,
             "checks": {
               "shape": true,
               "size": true,
               "stand_alone": true,
               "citation": true,
               "banned_options": true,
-              "length_giveaway": true,
+              "length_giveaway": false,
               "beat": true,
-              "stem_unique": true,
-              "blind": false,
-              "concept": true
+              "stem_unique": true
             },
-            "blind": {
-              "p_key": 0.357,
-              "picked": "A",
-              "probabilities": {
-                "A": 0.357,
-                "B": 0.32,
-                "C": 0.043,
-                "D": 0.28
-              }
-            },
-            "concept_p": 0.875,
+            "blind": null,
+            "concept_p": null,
             "problems": [
-              "a reader answering from the stem and options alone picked A (p=0.36) and gave the keyed option A only p=0.36: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+              "the correct option is 31 chars and the longest other is 20: it gives itself away; make the wrong options as long and as detailed as the right one"
             ]
           }
         ]
       },
       {
-        "round": 2,
+        "round": 1,
         "written": 1,
         "passed": 1,
         "failed": []
@@ -848,12 +498,12 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/dns-resolution.mp4",
-    "video_seconds": 87.6,
-    "wall_seconds": 368.9,
-    "cpu_seconds": 116.8,
+    "video_seconds": 86.5,
+    "wall_seconds": 98.3,
+    "cpu_seconds": 96.2,
     "has_audio": false,
-    "cpu_per_video_minute": 80.0,
-    "bytes": 2704858
+    "cpu_per_video_minute": 66.8,
+    "bytes": 2666471
   },
   "status": "ready",
   "status_reasons": []

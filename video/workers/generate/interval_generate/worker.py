@@ -29,7 +29,7 @@ STATE_DIR = Path(__file__).resolve().parents[1] / "state"
 DB_PATH = STATE_DIR / "explainers.db"
 LOCK_PATH = STATE_DIR / "daily.lock"
 TAG_MIN = 0.6
-MIN_SOURCES = 2
+MIN_SOURCES = 1  # owner, 2026-12-01: one relevant source is enough (was 2)
 RETRY_HOURS = 6
 
 

@@ -637,7 +637,7 @@
         "tag": "07 \u00b7 consequence",
         "title": "It costs time"
       },
-      "narration": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request. Caching softens this, yet lookup time can still weigh on page loading.",
+      "narration": "To fetch anything from another origin, the browser first turns that domain into an IP address. That step is DNS resolution, and it can add noticeable latency to the request.",
       "visual": {
         "kind": "cards",
         "cards": [
@@ -651,13 +651,13 @@
             "title": "Extra latency",
             "body": "Resolution can add significant latency to requests.",
             "color": "ink",
-            "at": 12
+            "at": 18
           },
           {
             "title": "Prefetch",
             "body": "Browsers can resolve links and referenced URLs ahead of time, in parallel.",
             "color": "go",
-            "at": 22
+            "at": 24
           }
         ]
       },
@@ -677,12 +677,12 @@
         "tag": "08 \u00b7 deeper",
         "title": "Negative caching"
       },
-      "narration": "A resolution may end in one of three ways: a response with the data, a response saying the data does not exist, or a non-response due to a resolution failure. Negative caching concerns only the third type.",
+      "narration": "Resolvers cache to cut latency for users and load on authoritative servers. Negative caching covers only the case where the resolver receives no useful information about the data.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Data found",
+            "title": "Cached data",
             "body": "A response contains the requested data.",
             "color": "go",
             "at": 0
@@ -691,17 +691,17 @@
             "title": "Data absent",
             "body": "A response says the data does not exist.",
             "color": "data",
-            "at": 9
+            "at": 10
           },
           {
             "title": "No response",
-            "body": "A failure returns nothing useful; negative caching covers this case.",
+            "body": "A resolution failure returns nothing useful; negative caching covers this.",
             "color": "family",
             "at": 19
           }
         ]
       },
-      "describe": "Three kinds of resolution outcome, with negative caching for failures."
+      "describe": "Resolvers cache to cut latency and load; negative caching covers resolution failures."
     },
     {
       "id": "recap",
@@ -767,56 +767,56 @@
   ],
   "quiz": [
     {
-      "stem": "In DNS, what does a resolver do?",
+      "stem": "A browser must resolve 'api.example.com' before making an HTTP request. What does DNS resolution return?",
       "options": [
-        "Stores all domain records",
-        "Caches results permanently",
-        "Sequences queries to resolve names",
-        "Encrypts DNS traffic"
+        "An IP address",
+        "A domain name",
+        "A MAC address",
+        "An HTTP status code"
       ],
-      "correct": 2,
-      "explain": "A resolver initiates and sequences queries across name servers to fully resolve a name.",
-      "beat": "resolvers",
-      "citation": "A resolver initiates and sequences the queries that lead to a full resolution."
+      "correct": 0,
+      "explain": "DNS resolution translates a hostname like api.example.com into an IP address that the browser can connect to.",
+      "beat": "hook",
+      "citation": "Before a browser can request a page from your app, it must translate the hostname into an IP address. That translation is DNS resolution."
     },
     {
-      "stem": "What does a DNS record's TTL control?",
+      "stem": "How does the domain name space in DNS organize names?",
       "options": [
-        "The IP address returned",
-        "The number of name servers",
-        "How long cached data is valid",
-        "The query type allowed"
+        "As a set of hashes",
+        "As a flat list of names",
+        "As a tree of nodes",
+        "As a ring of servers"
       ],
       "correct": 2,
-      "explain": "TTL sets how long a cached result stays valid before it must be discarded or refreshed.",
+      "explain": "DNS uses a tree-structured name space, with resource records at nodes; a query specifies the domain and record type.",
+      "beat": "tree",
+      "citation": "DNS has a tree-structured name space with resource records at its nodes."
+    },
+    {
+      "stem": "If a DNS record's TTL is reduced, what happens to cached copies?",
+      "options": [
+        "They are shared globally",
+        "They are never cached",
+        "They are kept longer",
+        "They become invalid sooner"
+      ],
+      "correct": 3,
+      "explain": "A shorter TTL means cached data expires faster and must be refreshed or discarded sooner.",
       "beat": "caching",
       "citation": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed."
     },
     {
-      "stem": "A browser must fetch a script from a new third-party domain. How does DNS affect page load?",
+      "stem": "In DNS, what is the role of a resolver?",
       "options": [
-        "It caches the script content",
-        "It resolves the name first, adding delay",
-        "It speeds up the actual download",
-        "It eliminates the need for requests"
+        "Sequencing queries toward a full resolution",
+        "Setting each record's TTL value",
+        "Storing zone data as an authority",
+        "Holding the root zone's pointers"
       ],
-      "correct": 1,
-      "explain": "DNS resolution must happen before the browser can request the script, and it adds latency.",
-      "beat": "latency",
-      "citation": "Fetching anything from a third-party origin means its name has to become an IP address before the browser sends the request."
-    },
-    {
-      "stem": "A day brings 1,000 lookups; 85% are cache hits at 5 ms, the rest fresh at 180 ms. Total lookup time?",
-      "options": [
-        "About 15,300 ms",
-        "About 180,000 ms",
-        "About 27,000 ms",
-        "About 31,250 ms"
-      ],
-      "correct": 3,
-      "explain": "Hits cost 850\u00d75=4,250 ms; misses cost 150\u00d7180=27,000 ms; together about 31,250 ms.",
-      "beat": "the-math",
-      "citation": "Say 1,000 lookups a day, 85% answered from cache at 5 ms, the rest fresh at 180 ms."
+      "correct": 0,
+      "explain": "A resolver initiates and sequences queries across name servers; it does not itself serve authoritative zone data.",
+      "beat": "resolvers",
+      "citation": "A resolver is responsible for initiating and sequencing the queries that ultimately lead to a full resolution (translation) of the resource sought"
     }
   ]
 }

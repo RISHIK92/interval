@@ -571,34 +571,34 @@
     },
     {
       "id": "cost",
-      "priority": 3,
+      "priority": 2,
       "levels": [
         "core",
         "deep"
       ],
       "header": {
         "tag": "07 \u00b7 why it costs",
-        "title": "Asymmetric work"
+        "title": "Handshake keys"
       },
-      "narration": "The TLS handshake is where the server and client establish session keys. The encryption and signature of the handshake messages use asymmetric keys, which need more computational power than the symmetric cryptography of session data.",
+      "narration": "Key setup happens here: client and server derive symmetric session keys, good for that session only. All later application data travels encrypted under those same symmetric keys.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
             "title": "Handshake",
-            "body": "Asymmetric: signatures and key exchange.",
+            "body": "Establishes the session keys.",
             "color": "data",
-            "at": 6
+            "at": 4
           },
           {
             "title": "Session data",
-            "body": "Symmetric: cheap for every record.",
+            "body": "Encrypted with symmetric keys.",
             "color": "go",
-            "at": 14
+            "at": 11
           }
         ]
       },
-      "describe": "Asymmetric work in the handshake versus symmetric session data."
+      "describe": "The handshake establishes session keys used to encrypt session data."
     },
     {
       "id": "recap",
@@ -656,56 +656,56 @@
   ],
   "quiz": [
     {
-      "stem": "Which message in TLS 1.3 is a MAC over the entire handshake?",
+      "stem": "In TLS, why is the handshake needed before any application data is sent?",
       "options": [
-        "ClientHello",
-        "Finished",
-        "ServerHello",
-        "Certificate"
+        "To compress the data",
+        "To pick a session key and cipher",
+        "To assign an IP address",
+        "To cache the web pages"
       ],
       "correct": 1,
-      "explain": "Finished is a MAC over the handshake that provides key confirmation and binds the endpoint's identity.",
-      "beat": "mechanism",
-      "citation": "Finished: A MAC (Message Authentication Code) over the entire handshake."
-    },
-    {
-      "stem": "A client reconnects and presents a PSK identity. What does the server do?",
-      "options": [
-        "Falls back to TLS 1.2 session tickets",
-        "Requests a new certificate from the client",
-        "Ignores the PSK and always does a full handshake",
-        "Skips the full exchange and uses the PSK"
-      ],
-      "correct": 3,
-      "explain": "A valid PSK identity lets the server resume, skipping the full handshake and saving a round trip.",
-      "beat": "predict",
-      "citation": "If the server accepts the PSK, then the security context of the new connection is cryptographically tied to the original connection and the key derived from the initial handshake is used to bootstrap the cryptographic state instead of a full handshake."
-    },
-    {
-      "stem": "Why does TLS use asymmetric crypto during the handshake itself?",
-      "options": [
-        "It is cheaper than symmetric",
-        "It compresses the messages",
-        "No shared key exists yet",
-        "It avoids certificates entirely"
-      ],
-      "correct": 2,
-      "explain": "The two sides have no shared key at the start, so they must use slower asymmetric crypto to establish the session key.",
-      "beat": "cost",
+      "explain": "No shared key or cipher exists yet, so the handshake must establish a session key and agree on a cipher before traffic can be encrypted.",
+      "beat": "problem",
       "citation": "The client and server have no shared key and no agreed cipher. The handshake must establish a session key with an asymmetric cipher, then encrypt further traffic symmetrically."
     },
     {
-      "stem": "A full TLS 1.3 handshake costs 2 round trips. A resumed session costs how many?",
+      "stem": "After a TLS handshake, what protects the later application data?",
       "options": [
-        "Two round trips",
-        "One round trip",
-        "Four round trips",
-        "Three round trips"
+        "A fresh asymmetric exchange",
+        "Symmetric session keys",
+        "The PSK identity string",
+        "The server's certificate key"
       ],
       "correct": 1,
-      "explain": "Resuming with a PSK skips the full exchange and needs only 1 round trip, half the full handshake's 2.",
-      "beat": "the-math",
-      "citation": "A full TLS 1.3 handshake takes 2 round trips; here that is 50 ms plus 50 ms, so 100 ms before data. A resumed session needs 1 round trip, only 50 ms."
+      "explain": "The handshake derives symmetric session keys, and all later application data travels encrypted under those same symmetric keys.",
+      "beat": "cost",
+      "citation": "Key setup happens here: client and server derive symmetric session keys, good for that session only. All later application data travels encrypted under those same symmetric keys."
+    },
+    {
+      "stem": "A client sends a PSK identity from an earlier connection. What does it skip?",
+      "options": [
+        "Deriving any session keys",
+        "The full certificate exchange",
+        "All encryption of the session",
+        "Sending a ClientHello at all"
+      ],
+      "correct": 1,
+      "explain": "If the server accepts the PSK, the new connection is tied to the original handshake, so a full handshake and its certificate exchange are skipped.",
+      "beat": "resumption",
+      "citation": "If the server accepts the PSK, then the security context of the new connection is cryptographically tied to the original connection and the key derived from the initial handshake is used to bootstrap the cryptographic state instead of a full handshake."
+    },
+    {
+      "stem": "In TLS 1.3, what is CertificateVerify for?",
+      "options": [
+        "Establishes the symmetric session key",
+        "Encrypts the later application data",
+        "Proves the server holds its private key",
+        "Confirms a resumed PSK was accepted"
+      ],
+      "correct": 2,
+      "explain": "CertificateVerify is a signature over the handshake using the private key matching the certificate, so it binds the server's identity to the exchange.",
+      "beat": "mechanism",
+      "citation": "CertificateVerify: A signature over the entire handshake using the private key corresponding to the public key in the Certificate message."
     }
   ]
 }

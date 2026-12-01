@@ -24,10 +24,11 @@ def test_citations_unchanged_when_already_right() -> None:
     assert dropped == []
 
 
-def test_too_few_sources_triggers_search_even_when_judged_enough() -> None:
-    assert needs_search(enough=0.9, kept_sources=1)
+def test_no_source_triggers_search_even_when_judged_enough() -> None:
+    # Owner, 2026-12-01: one relevant source is enough to generate from; none is not.
+    assert needs_search(enough=0.9, kept_sources=0)
     assert needs_search(enough=0.4, kept_sources=3)
-    assert not needs_search(enough=0.9, kept_sources=2)
+    assert not needs_search(enough=0.9, kept_sources=1)
 
 
 def test_citations_never_exceed_the_schema_limit() -> None:

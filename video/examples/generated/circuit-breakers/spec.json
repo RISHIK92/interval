@@ -129,7 +129,7 @@
         "tag": "01 \u00b7 hook",
         "title": "A slow dependency"
       },
-      "narration": "One {w:thing} to a downstream service fails {=badShare|pct} of the time in {project}. Uncontrolled calls can let the failure spread.",
+      "narration": "One {w:thing} to a downstream service fails {=badShare|pct} of the time in {project}. Congestion without control can lead to uncontrolled packet loss.",
       "visual": {
         "kind": "hook",
         "lines": [
@@ -171,39 +171,22 @@
           "title": "No breaker: retries overload the replicas",
           "shapes": [
             {
-              "id": "c1",
+              "id": "cl",
               "kind": "client",
-              "label": "client 1",
+              "label": "client {i}",
               "at": {
-                "col": 1,
-                "row": 0
-              }
-            },
-            {
-              "id": "c2",
-              "kind": "client",
-              "label": "client 2",
-              "at": {
-                "col": 6,
-                "row": 0
-              }
-            },
-            {
-              "id": "c3",
-              "kind": "client",
-              "label": "client 3",
-              "at": {
-                "col": 11,
-                "row": 0
-              }
-            },
-            {
-              "id": "c4",
-              "kind": "client",
-              "label": "client 4",
-              "at": {
-                "col": 16,
-                "row": 0
+                "col": 0,
+                "row": 1
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 8,
+                "dir": "row",
+                "pool": "clients \u00d7{n}"
               }
             },
             {
@@ -228,19 +211,7 @@
           ],
           "arrows": [
             {
-              "from": "c1",
-              "to": "b-pool"
-            },
-            {
-              "from": "c2",
-              "to": "b-pool"
-            },
-            {
-              "from": "c3",
-              "to": "b-pool"
-            },
-            {
-              "from": "c4",
+              "from": "cl-pool",
               "to": "b-pool"
             }
           ]
@@ -249,17 +220,13 @@
           {
             "at": 0,
             "show": [
-              "c1",
-              "c2",
-              "c3",
-              "c4",
+              "cl",
               "b",
-              "c1->b-pool",
-              "c2->b-pool",
-              "c3->b-pool",
-              "c4->b-pool"
+              "cl-pool",
+              "b-pool",
+              "cl-pool->b-pool"
             ],
-            "describe": "Clients send calls to a pool of replicas, with no breaker in front."
+            "describe": "{=clients|int} clients send calls to a pool of {=backends|int} replicas, with no breaker in front."
           },
           {
             "at": 8,
@@ -267,14 +234,12 @@
               {
                 "id": "rty",
                 "path": [
-                  "c1",
+                  "cl-pool",
+                  "b-pool",
                   "b1"
                 ],
                 "from": [
-                  "c1",
-                  "c2",
-                  "c3",
-                  "c4"
+                  "cl-pool"
                 ],
                 "pick": "round-robin",
                 "targets": [
@@ -285,12 +250,17 @@
             ],
             "label": [
               {
+                "id": "cl-pool",
+                "text": "{=clients|int} clients",
+                "color": "muted"
+              },
+              {
                 "id": "b-pool",
                 "text": "{=retryLoad|k} calls/s",
                 "color": "data"
               }
             ],
-            "describe": "Each client retries, so calls pile onto the pool."
+            "describe": "Each client retries, so calls pile onto the replica pool."
           },
           {
             "at": 16,
@@ -300,7 +270,7 @@
                 "state": "dead"
               }
             ],
-            "describe": "One replica dies under the uncontrolled load."
+            "describe": "One of the {=backends|int} replicas dies under the uncontrolled load."
           },
           {
             "at": 20,
@@ -310,11 +280,29 @@
             "label": [
               {
                 "id": "b2",
-                "text": "packet loss",
+                "text": "calls lost",
                 "color": "data"
               }
             ],
-            "describe": "Calls to the dead replica are lost, with nothing to hold them back."
+            "flows": [
+              {
+                "id": "rty2",
+                "path": [
+                  "cl-pool",
+                  "b-pool",
+                  "b1"
+                ],
+                "from": [
+                  "cl-pool"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "b"
+                ],
+                "rate": "8"
+              }
+            ],
+            "describe": "The dead replica is crossed out; retries keep going to the surviving replicas."
           }
         ]
       },
@@ -532,7 +520,7 @@
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "The fault is cleared and the breaker resets. What happens to the calls?",
+      "narration": "A small {breaker} has a manual control lever. What can that lever do to a tripped breaker?",
       "visual": {
         "kind": "predict",
         "question": "After a reset, what happens?",
@@ -759,7 +747,7 @@
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "Circuit breaker"
@@ -809,56 +797,56 @@
   ],
   "quiz": [
     {
-      "stem": "In a circuit breaker, what does the ampere interrupting capacity (AIC) rating represent?",
+      "stem": "Error rate is 5% and the breaker's threshold is 50%. What happens to calls?",
       "options": [
-        "Maximum current it can safely interrupt",
-        "Time it takes to reset",
-        "Normal load current it carries",
-        "Voltage it can isolate"
+        "Only 4% are allowed",
+        "All calls are dropped",
+        "They still go through",
+        "Breaker trips immediately"
       ],
-      "correct": 0,
-      "explain": "A breaker is rated by both normal current and the maximum short-circuit current it can safely interrupt, which is its AIC.",
-      "beat": "states",
-      "citation": "Circuit breakers are rated both by the normal current that they are expected to carry, and the maximum short-circuit current that they can safely interrupt. This latter figure is the ampere interrupting capacity (AIC) of the breaker."
-    },
-    {
-      "stem": "Before a breaker trips, a service's error rate is 5% and the trip limit is 50%. Do calls pass?",
-      "options": [
-        "Yes, only after a retry",
-        "No, retries are blocked",
-        "No, the breaker is open",
-        "Yes, 5% is under the limit"
-      ],
-      "correct": 3,
-      "explain": "The error rate stays below the 50% limit, so the breaker stays closed and calls keep going through.",
+      "correct": 2,
+      "explain": "5% is below the 50% limit, so the breaker stays closed and calls continue to pass.",
       "beat": "the-math",
       "citation": "Before the breaker trips, the error rate is 5%. The limit is 50%, so 5% is under it and calls still go through."
     },
     {
-      "stem": "Why is a breaker needed for traffic that is not congestion controlled?",
+      "stem": "On a small breaker, what does the manual control lever let you do to a tripped breaker?",
       "options": [
-        "Retries can flood congested links",
-        "It retries every failed call",
-        "It compresses packets",
-        "It raises the service error limit"
+        "Extinguish the internal arc",
+        "Raise its interrupting capacity",
+        "Reset it after tripping",
+        "Poll its call ratio"
+      ],
+      "correct": 2,
+      "explain": "A small breaker's manual lever switches the circuit off or resets a tripped breaker; it doesn't change ratings.",
+      "beat": "predict",
+      "citation": "A small circuit breaker typically has a manual control lever to switch the circuit off or reset a tripped breaker"
+    },
+    {
+      "stem": "When is a network transport circuit breaker needed?",
+      "options": [
+        "Congestion-uncontrolled traffic",
+        "Traffic below link capacity",
+        "Idle tunnels with no traffic",
+        "Fully congestion-controlled flows"
       ],
       "correct": 0,
-      "explain": "Many clients retrying multiply load on an already congested network, so a breaker stops the flood.",
+      "explain": "A breaker is needed when traffic is not congestion controlled, so excess load can be stopped before it overloads the network.",
       "beat": "backoff",
       "citation": "A breaker is needed when traffic is not congestion controlled. 6 clients with 5 retries each can send 3k calls to a network already under congestion."
     },
     {
-      "stem": "A breaker trips on an overloaded queue. It is reset after the fault clears. What does it do?",
+      "stem": "A breaker is rated by its interrupting capacity (AIC). What does that figure measure?",
       "options": [
-        "Drops all future calls",
-        "Locks until restarted",
-        "Stays open forever",
-        "Resumes allowing calls through"
+        "Max short-circuit current it can interrupt",
+        "Normal load current it carries",
+        "Time to reset a tripped breaker",
+        "Voltage it can safely insulate"
       ],
-      "correct": 3,
-      "explain": "Resetting a tripped breaker closes the circuit again, letting calls flow once the fault is cleared.",
-      "beat": "predict",
-      "citation": "The fault is cleared and the breaker resets. What happens to the calls?"
+      "correct": 0,
+      "explain": "The AIC is the maximum short-circuit current the breaker can safely interrupt, separate from its normal current rating.",
+      "beat": "states",
+      "citation": "Circuit breakers are rated both by the normal current that they are expected to carry, and the maximum short-circuit current that they can safely interrupt. This latter figure is the ampere interrupting capacity (AIC) of the breaker."
     }
   ]
 }

@@ -441,7 +441,7 @@
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "B-tree indexes"
@@ -483,64 +483,60 @@
     {
       "title": "Wikipedia: Bitmap index",
       "url": "https://en.wikipedia.org/wiki/Bitmap_index"
-    },
-    {
-      "title": "Wikipedia: Radix tree",
-      "url": "https://en.wikipedia.org/wiki/Radix_tree"
     }
   ],
   "quiz": [
     {
-      "stem": "In a B-tree index, why does high fanout reduce the number of page reads to find a key?",
+      "stem": "A 1M-row table has 200 rows per page. Why does an index scan beat a full scan?",
       "options": [
-        "It stores more keys per page",
-        "It makes the tree shallower",
-        "It sorts the keys in memory",
-        "It links leaves into a list"
+        "It avoids reading the table entirely",
+        "It touches all pages but caches them",
+        "It reads fewer pages via a shallow tree",
+        "It uses faster disk hardware"
+      ],
+      "correct": 2,
+      "explain": "A full scan reads all 5,000 pages; a B-tree walks only a few pages, reducing I/O.",
+      "beat": "scan-problem",
+      "citation": "A plain scan touches all 1M rows. That is 5,000 pages if a page holds 200 rows."
+    },
+    {
+      "stem": "With 1M keys, 200 per leaf, and about 100 children per internal page, how deep is the B-tree?",
+      "options": [
+        "About 5,000 pages deep",
+        "About 3 pages deep",
+        "About 10 pages deep",
+        "About 100 pages deep"
       ],
       "correct": 1,
-      "explain": "High fanout means each internal page points to many children, so the tree has fewer levels and a root-to-leaf walk touches fewer pages.",
+      "explain": "High fanout makes the tree shallow: root, one internal level, and leaves give ~3 levels.",
       "beat": "height-math",
       "citation": "Each internal page points to about 100 children. With 1M keys and 200 per leaf, the tree is only about 3 pages deep."
     },
     {
-      "stem": "A B-tree index page of order 3 is full and one more key arrives. What happens?",
+      "stem": "A B-tree page of order 3 is full. A new key is inserted. What happens?",
       "options": [
-        "The page is discarded and rebuilt",
         "The page splits and the middle key moves up",
-        "The new key is added and the page overflows",
-        "The new key is added to a sibling page"
-      ],
-      "correct": 1,
-      "explain": "When a B-tree page is full, it splits into two and the middle key is promoted to the parent page to maintain balance.",
-      "beat": "predict-split",
-      "citation": "Insert keys into a page of order 3. When a page is full, it splits and the middle key moves up to the parent."
-    },
-    {
-      "stem": "A query needs all rows with keys between 100 and 200. Why is a B-tree index efficient for this range?",
-      "options": [
-        "Leaf pages are linked in sorted order",
-        "Each leaf page is a hash table",
-        "Internal pages store the exact rows",
-        "The root page contains the whole range"
+        "The new key is placed in the root",
+        "The new key is rejected until space is freed",
+        "The page merges with a sibling page"
       ],
       "correct": 0,
-      "explain": "B-tree leaves are sorted and linked, so a range scan walks directly along the leaves without scanning the whole table.",
-      "beat": "range-scan",
-      "citation": "Leaves stay sorted and their keys are in total order, so a range query just walks the linked leaves."
+      "explain": "When a page overflows, it splits and the middle key is promoted to the parent, keeping the tree balanced.",
+      "beat": "insert-split",
+      "citation": "When a page is full, it splits and the middle key moves up to the parent."
     },
     {
-      "stem": "Finding one row among 1M records: why is scanning all 1M rows slower than walking the B-tree index?",
+      "stem": "Which query benefits most from a B-tree index on a column?",
       "options": [
-        "The scan skips the index's linked leaves",
-        "The scan reads every page of rows",
-        "The scan rebuilds the index first",
-        "The scan must lock each page"
+        "WHERE col IS NULL",
+        "WHERE col LIKE '%abc'",
+        "WHERE col = 5 OR col = 10",
+        "WHERE col BETWEEN 10 AND 20"
       ],
-      "correct": 1,
-      "explain": "A full scan touches every row page; the tree walks only a few pages from root to leaf.",
-      "beat": "scan-problem",
-      "citation": "A plain scan touches all 1M rows. That is 5,000 pages if a page holds 200 rows."
+      "correct": 3,
+      "explain": "B-tree leaves are sorted and linked, so range queries walk the leaves efficiently. Leading-wildcard LIKE cannot use the index.",
+      "beat": "range-scan",
+      "citation": "Leaves stay sorted and their keys are in total order, so a range query just walks the linked leaves."
     }
   ]
 }

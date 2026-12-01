@@ -431,7 +431,7 @@
             {
               "id": "cs",
               "kind": "group",
-              "label": "{w:shared} + {lock}",
+              "label": "{w:shared} + lock",
               "at": {
                 "col": 14,
                 "row": 4
@@ -600,68 +600,60 @@
     {
       "title": "Stack Exchange: What is a race condition?",
       "url": "https://stackoverflow.com/a/34550"
-    },
-    {
-      "title": "Wikipedia: 2021 Abu Dhabi Grand Prix",
-      "url": "https://en.wikipedia.org/wiki/2021_Abu_Dhabi_Grand_Prix"
-    },
-    {
-      "title": "Wikipedia: United States Medical Licensing Examination",
-      "url": "https://en.wikipedia.org/wiki/United_States_Medical_Licensing_Examination"
     }
   ],
   "quiz": [
     {
-      "stem": "Two threads each withdraw 30 from a $100 balance. Both check balance and act, so both succeed. Final balance?",
+      "stem": "What primarily makes race conditions hard to reproduce?",
+      "options": [
+        "They always cause crashes",
+        "They depend on timing",
+        "They require special hardware",
+        "They only occur in old systems"
+      ],
+      "correct": 1,
+      "explain": "Race conditions are nondeterministic because they depend on the relative timing of threads, so they may not show up consistently.",
+      "beat": "debug",
+      "citation": "These bugs are hard to reproduce. The result is nondeterministic, so it can vanish under a debugger or extra logging, a Heisenbug."
+    },
+    {
+      "stem": "Two threads each withdraw 30 from a shared balance of 100, without locking. Final balance is?",
       "options": [
         "70",
         "100",
-        "-60",
-        "40"
+        "40",
+        "30"
       ],
-      "correct": 3,
-      "explain": "Both threads see $100 and withdraw, so $60 is taken from $100, leaving $40.",
+      "correct": 2,
+      "explain": "Both threads read 100, subtract 30, and write 70; the second write overwrites the first, leaving 40 instead of 70.",
       "beat": "math",
-      "citation": "Two of them act, taking 30 each, that is 60 out of 100. The value ends at 40, over by -40."
+      "citation": "Each thread checks the balance is 100, then acts. Two of them act, taking 30 each, that is 60 out of 100. The value ends at 40, over by -40."
     },
     {
-      "stem": "Adding a lock around read and write of shared balance ensures\u2026",
+      "stem": "In a check-then-use gap, what can happen between checking and using?",
       "options": [
-        "the scheduler runs in order",
-        "only one thread inside at a time",
-        "the balance is never zero",
-        "both threads run concurrently"
+        "State changes unexpectedly",
+        "Use is delayed",
+        "Check result is cached",
+        "Check is repeated"
       ],
-      "correct": 1,
-      "explain": "A lock makes the critical section mutually exclusive, so only one thread executes it at a time.",
-      "beat": "fix",
-      "citation": "Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
-    },
-    {
-      "stem": "A file's permissions are checked, then it is opened. An attacker swaps the file between those steps. This is\u2026",
-      "options": [
-        "Heisenbug",
-        "TOCTOU race",
-        "data race",
-        "deadlock"
-      ],
-      "correct": 1,
-      "explain": "The gap between checking and using state allows it to change, a time-of-check to time-of-use bug.",
+      "correct": 0,
+      "explain": "TOCTOU bugs occur when the state changes after the check but before the use, making the check result invalid.",
       "beat": "toctou",
       "citation": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it. The state can change in between."
     },
     {
-      "stem": "A race condition bug often disappears when you add logging or run under a debugger because\u2026",
+      "stem": "How does a lock around shared data prevent race conditions?",
       "options": [
-        "timing changes, hiding the bug",
-        "threads run faster",
-        "the debugger adds locks",
-        "logging fixes the bug"
+        "It serializes access to the data",
+        "It prevents thread scheduling changes",
+        "It makes all operations atomic",
+        "It eliminates all timing dependencies"
       ],
       "correct": 0,
-      "explain": "Extra logging or a debugger alters timing, so the nondeterministic bug may not reproduce\u2014a Heisenbug.",
-      "beat": "debug",
-      "citation": "Problems of this nature can therefore disappear when running in debug mode, adding extra logging, or attaching a debugger."
+      "explain": "A lock ensures only one thread at a time executes the critical section, preventing interleaving.",
+      "beat": "fix",
+      "citation": "Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
     }
   ]
 }

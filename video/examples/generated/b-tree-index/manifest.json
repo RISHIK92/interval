@@ -2,209 +2,18 @@
   "concept": "b-tree-index",
   "title": "B-tree indexes",
   "spec": "examples/generated/b-tree-index/spec.json",
-  "status": "needs_review",
-  "status_reasons": [
-    "factcheck (decisions) mean 0.943 (threshold 0.8), 1 weak claim(s)"
-  ],
-  "plan": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "tech_slots": [
-      {
-        "options": [
-          "PostgreSQL"
-        ],
-        "probabilities": {
-          "PostgreSQL": 0.852
-        }
-      }
-    ],
-    "tech_candidates": 4,
-    "scenarios": [
-      "fintech",
-      "social"
-    ],
-    "scenario_probabilities": {
-      "ecommerce": 0.552,
-      "gaming": 0.309,
-      "fintech": 0.634,
-      "social": 0.629,
-      "media": 0.375
-    },
-    "prerequisites": [
-      {
-        "slug": "indexes",
-        "name": "Indexes",
-        "p": 0.805
-      }
-    ],
-    "prerequisite_candidates": [
-      {
-        "slug": "indexes",
-        "name": "Indexes",
-        "p": 0.805
-      },
-      {
-        "slug": "relational-model",
-        "name": "Relational model",
-        "p": 0.377
-      }
-    ],
-    "manim_scene": "BTreeSplit",
-    "manim_probabilities": {
-      "BTreeSplit": 0.998,
-      "BackoffJitter": 0.001,
-      "HashRing": 0.0,
-      "LatencyDistribution": 0.0,
-      "QueueingCurve": 0.0,
-      "QuorumOverlap": 0.0,
-      "none": 0.001
-    },
-    "questions": 12,
-    "cost_usd": 6.528e-05
-  },
+  "status": "ready",
+  "status_reasons": [],
+  "plan": null,
   "sources": {
-    "layers_tried": [
-      "allowlist",
-      "wikipedia",
-      "system-design-primer",
-      "mdn",
-      "rfc",
-      "stackexchange"
-    ],
-    "layers": {
-      "allowlist": {
-        "sources": 1,
-        "raw_passages": 11,
-        "candidates": 10,
-        "kept": 5,
-        "dropped": 5
-      },
-      "wikipedia": {
-        "sources": 3,
-        "raw_passages": 27,
-        "candidates": 27,
-        "kept": 19,
-        "dropped": 8
-      },
-      "system-design-primer": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "mdn": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "rfc": {
-        "sources": 0,
-        "raw_passages": 0,
-        "candidates": 0,
-        "kept": 0,
-        "dropped": 0
-      },
-      "stackexchange": {
-        "sources": 1,
-        "raw_passages": 8,
-        "candidates": 3,
-        "kept": 0,
-        "dropped": 3
-      }
-    },
-    "gate": [
-      {
-        "layer": "free layers",
-        "candidates": 40,
-        "kept": 18,
-        "dropped": 22,
-        "cost_usd": 0.00012868
-      }
-    ],
-    "search_ran": false,
-    "search_enabled": true,
-    "aliases": [
-      "B-tree",
-      "B-trees",
-      "B+ tree",
-      "B+tree",
-      "btree",
-      "B tree"
-    ],
-    "candidates": [
-      {
-        "layer": "allowlist",
-        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
-        "passages": 11
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/B-tree",
-        "passages": 12
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
-        "passages": 12
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
-        "passages": 3
-      },
-      {
-        "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/7306456",
-        "passages": 8
-      }
-    ],
-    "sufficiency": {
-      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "perplexity/pplx-decider-v1.2",
-      "fallback": null,
-      "enough": 0.878,
-      "missing": "tradeoff",
-      "cost_usd": 3.362e-05
-    },
-    "search_would_run": false,
-    "kept_sources": [
-      {
-        "layer": "allowlist",
-        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
-        "license": "PostgreSQL Licence (docs)",
-        "passages": 5
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/B-tree",
-        "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
-        "license": "CC BY-SA 4.0",
-        "passages": 6
-      },
-      {
-        "layer": "wikipedia",
-        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
-        "license": "CC BY-SA 4.0",
-        "passages": 1
-      }
-    ],
-    "kept_passages": 18,
-    "dropped_passages": 22,
-    "cost_usd": 0.000162,
-    "skip_reason": null
+    "skip_reason": null,
+    "cost_usd": 0.0,
+    "resumed": true
   },
   "further_reading": [],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00023554,
+    "cost_usd": 0.00023188,
     "predict": {
       "beat": "predict-split",
       "picked": "B",
@@ -218,21 +27,21 @@
     },
     "rights": {
       "hook": 0.035,
-      "scan-problem": 0.02,
-      "tree-shape": 0.381,
-      "height-math": 0.073,
-      "insert-split": 0.122,
-      "predict-split": 0.013,
-      "range-scan": 0.662,
+      "scan-problem": 0.029,
+      "tree-shape": 0.423,
+      "height-math": 0.097,
+      "insert-split": 0.095,
+      "predict-split": 0.018,
+      "range-scan": 0.649,
       "sorted-order": 0.707,
-      "recap": 0.019
+      "recap": 0.017
     },
     "verbatim": {},
     "diagrams": {
       "tree-shape": {
-        "score": 0.773,
+        "score": 0.805,
         "problem": "none",
-        "problem_p": 0.807,
+        "problem_p": 0.853,
         "claim": "A B-tree index breaks the table into fixed-size pages. The root points into internal pages, which point into leaf pages. Finding a key walks root to leaf."
       }
     },
@@ -247,13 +56,13 @@
       },
       "tree-shape": {
         "issues": [],
-        "a": 0.997,
-        "b": 0.96,
-        "c": 0.998
+        "a": 0.999,
+        "b": 0.947,
+        "c": 0.999
       },
       "height-math": {
         "issues": [],
-        "a": 0.962
+        "a": 0.966
       },
       "range-scan": {
         "issues": [],
@@ -270,51 +79,12 @@
     },
     "spec_changes": [
       {
-        "beat": "scan-problem",
+        "beat": "recap",
         "priority": [
           1,
           2
         ],
-        "p": 0.731
-      },
-      {
-        "beat": "height-math",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.813
-      },
-      {
-        "beat": "insert-split",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.731
-      },
-      {
-        "beat": "range-scan",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.786
-      },
-      {
-        "beat": "sorted-order",
-        "priority": [
-          3,
-          2
-        ],
-        "p": 0.87
+        "p": 0.718
       }
     ],
     "needs_review": false,
@@ -324,13 +94,13 @@
     "status": "ok",
     "reasons": [],
     "valid": 4,
-    "rounds": 3,
-    "cost_usd": 2.8e-05,
+    "rounds": 1,
+    "cost_usd": 2e-05,
     "questions": [
       {
-        "stem": "In a B-tree index, why does high fanout reduce the number of page reads to find a key?",
-        "beat": "height-math",
-        "correct": 1,
+        "stem": "A 1M-row table has 200 rows per page. Why does an index scan beat a full scan?",
+        "beat": "scan-problem",
+        "correct": 2,
         "checks": {
           "shape": true,
           "size": true,
@@ -346,21 +116,21 @@
         },
         "blind": {
           "p_key": 0.988,
-          "picked": "B",
+          "picked": "C",
           "probabilities": {
-            "A": 0.01,
-            "B": 0.988,
-            "C": 0.001,
-            "D": 0.001
+            "A": 0.004,
+            "B": 0.006,
+            "C": 0.988,
+            "D": 0.002
           }
         },
         "concept_p": 0.998,
         "problems": [],
-        "citation": "Each internal page points to about 100 children. With 1M keys and 200 per leaf, the tree is only about 3 pages deep."
+        "citation": "A plain scan touches all 1M rows. That is 5,000 pages if a page holds 200 rows."
       },
       {
-        "stem": "A B-tree index page of order 3 is full and one more key arrives. What happens?",
-        "beat": "predict-split",
+        "stem": "With 1M keys, 200 per leaf, and about 100 children per internal page, how deep is the B-tree?",
+        "beat": "height-math",
         "correct": 1,
         "checks": {
           "shape": true,
@@ -376,22 +146,22 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.992,
+          "p_key": 0.98,
           "picked": "B",
           "probabilities": {
-            "A": 0.002,
-            "B": 0.992,
-            "C": 0.003,
-            "D": 0.002
+            "A": 0.003,
+            "B": 0.98,
+            "C": 0.012,
+            "D": 0.004
           }
         },
-        "concept_p": 0.996,
+        "concept_p": 0.994,
         "problems": [],
-        "citation": "Insert keys into a page of order 3. When a page is full, it splits and the middle key moves up to the parent."
+        "citation": "Each internal page points to about 100 children. With 1M keys and 200 per leaf, the tree is only about 3 pages deep."
       },
       {
-        "stem": "A query needs all rows with keys between 100 and 200. Why is a B-tree index efficient for this range?",
-        "beat": "range-scan",
+        "stem": "A B-tree page of order 3 is full. A new key is inserted. What happens?",
+        "beat": "insert-split",
         "correct": 0,
         "checks": {
           "shape": true,
@@ -407,23 +177,23 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.993,
+          "p_key": 0.99,
           "picked": "A",
           "probabilities": {
-            "A": 0.993,
-            "B": 0.006,
+            "A": 0.99,
+            "B": 0.008,
             "C": 0.001,
             "D": 0.001
           }
         },
-        "concept_p": 0.996,
+        "concept_p": 0.998,
         "problems": [],
-        "citation": "Leaves stay sorted and their keys are in total order, so a range query just walks the linked leaves."
+        "citation": "When a page is full, it splits and the middle key moves up to the parent."
       },
       {
-        "stem": "Finding one row among 1M records: why is scanning all 1M rows slower than walking the B-tree index?",
-        "beat": "scan-problem",
-        "correct": 1,
+        "stem": "Which query benefits most from a B-tree index on a column?",
+        "beat": "range-scan",
+        "correct": 3,
         "checks": {
           "shape": true,
           "size": true,
@@ -438,90 +208,25 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.996,
-          "picked": "B",
+          "p_key": 0.927,
+          "picked": "D",
           "probabilities": {
-            "A": 0.002,
-            "B": 0.996,
-            "C": 0.001,
-            "D": 0.002
+            "A": 0.001,
+            "B": 0.003,
+            "C": 0.068,
+            "D": 0.927
           }
         },
         "concept_p": 0.998,
         "problems": [],
-        "citation": "A plain scan touches all 1M rows. That is 5,000 pages if a page holds 200 rows."
+        "citation": "Leaves stay sorted and their keys are in total order, so a range query just walks the linked leaves."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 3,
-        "failed": [
-          {
-            "stem": "A table has {keys} rows. A full scan reads all rows; a B-tree index with {fanout} children per internal page and {leaves} leaves has height {height}. What is the main I/O saving for a point lookup?",
-            "beat": "recap",
-            "correct": 1,
-            "checks": {
-              "shape": true,
-              "size": false,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": true,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true
-            },
-            "blind": null,
-            "concept_p": null,
-            "problems": [
-              "stem is 197 chars; max 110: cut the setup, keep the question"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 1,
-        "written": 1,
-        "passed": 0,
-        "failed": [
-          {
-            "stem": "With {keys} rows and {pageRows} rows per page, how many pages does a full scan read?",
-            "beat": "scan-problem",
-            "correct": 2,
-            "checks": {
-              "shape": true,
-              "size": true,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": true,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true,
-              "blind": false,
-              "concept": true
-            },
-            "blind": {
-              "p_key": 0.331,
-              "picked": "A",
-              "probabilities": {
-                "A": 0.431,
-                "B": 0.186,
-                "C": 0.331,
-                "D": 0.051
-              }
-            },
-            "concept_p": 0.817,
-            "problems": [
-              "a reader answering from the stem and options alone picked A (p=0.43) and gave the keyed option C only p=0.33: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 2,
-        "written": 1,
-        "passed": 1,
+        "passed": 4,
         "failed": []
       }
     ]
@@ -563,100 +268,57 @@
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 6434,
-        "tokens_out": 40,
-        "cost_usd": 0.000129
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 1681,
-        "tokens_out": 2,
-        "cost_usd": 3.4e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 3264,
-        "tokens_out": 12,
-        "cost_usd": 6.5e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 13137,
-        "tokens_out": 2624,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 2,
-        "tokens_in": 32028,
-        "tokens_out": 5333,
-        "cost_usd": 0.0
-      },
       "factcheck": {
-        "calls": 3,
-        "tokens_in": 11384,
-        "tokens_out": 37,
-        "cost_usd": 0.000228
-      },
-      "repair-claims": {
         "calls": 1,
-        "tokens_in": 15928,
-        "tokens_out": 2684,
-        "cost_usd": 0.0
+        "tokens_in": 4798,
+        "tokens_out": 23,
+        "cost_usd": 9.6e-05
       },
       "review": {
         "calls": 2,
-        "tokens_in": 11777,
+        "tokens_in": 11594,
         "tokens_out": 46,
-        "cost_usd": 0.000235
+        "cost_usd": 0.000231
       },
       "quiz": {
-        "calls": 3,
-        "tokens_in": 10337,
-        "tokens_out": 989,
+        "calls": 1,
+        "tokens_in": 3150,
+        "tokens_out": 618,
         "cost_usd": 0.0
       },
       "quiz-judge": {
-        "calls": 3,
-        "tokens_in": 1380,
-        "tokens_out": 10,
-        "cost_usd": 2.8e-05
+        "calls": 1,
+        "tokens_in": 1022,
+        "tokens_out": 8,
+        "cost_usd": 2e-05
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000719
+    "total": 0.000347
   },
-  "repair_rounds": 2,
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 261,
+    "frames": 252,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 11,
-    "mean_score": 0.943,
-    "min_score": 0.532,
-    "overall_accuracy": 0.865,
+    "claims": 10,
+    "not_claims": 1,
+    "mean_score": 0.976,
+    "min_score": 0.918,
+    "overall_accuracy": 0.833,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "predict-split#1",
-        "beat": "predict-split",
-        "claim": "The page is full and one more key arrives.",
-        "context": "Stop and predict.",
-        "score": 0.532
-      }
-    ]
+    "passed": true,
+    "weak_claims": []
   },
   "geometry": {
     "beats": 1,
@@ -674,11 +336,11 @@
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
     "video_seconds": 83.4,
-    "wall_seconds": 235.4,
-    "cpu_seconds": 111.1,
+    "wall_seconds": 95.7,
+    "cpu_seconds": 95.4,
     "has_audio": false,
-    "cpu_per_video_minute": 79.9,
-    "bytes": 2953227
+    "cpu_per_video_minute": 68.6,
+    "bytes": 2954409
   },
   "critic": null,
   "checks": {
