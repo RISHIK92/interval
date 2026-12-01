@@ -329,27 +329,32 @@ def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict
 
 
 # ---- c'. factcheck by decisions ------------------------------------------------------------
-def _claims(w: Work) -> list[dict]:
-    """Narration sentences to fact-check, from the spec (not the resolved text), so a figure
-    that comes from {=expr} is known to be the explainer's own worked example: it becomes
-    "N" and only the statement around it is judged (owner, 2026-11-30: "600 requests" was
-    scored as an unsupported claim). Such sentences are illustrations, not claims about the world, so they are not fact-checked."""
-    spec = w.spec()
+def claim_sentences(spec: dict) -> list[dict]:
+    """Narration sentences to fact-check, each with the sentence before it as context: a
+    fragment like "No common parameters can be negotiated." is only checkable after the
+    sentence it follows (golden-2, tls-handshake). Taken from the spec, not the resolved
+    text, so a figure from {=expr} is known to be the explainer's own worked example: such
+    sentences are illustrations, checked by their expressions, not fact-checked (owner,
+    2026-11-30: "600 requests" was scored as an unsupported claim)."""
     general = next((sc for sc in spec.get("scenarios", []) if sc.get("domain") == "general"), {})
     words = general.get("words", {}) or {}
     out = []
     for b in spec["beats"]:
+        prev = ""
         for i, raw in enumerate(x for x in re.split(r"(?<=[.!?])\s+", b.get("narration", "").strip()) if x):
             worked = "{=" in raw
             t = re.sub(r"\{=[^}]*\}", "N", raw)
             t = re.sub(r"\{w:(\w+)\}", lambda m: str(words.get(m.group(1), m.group(1))), t)
             t = _resolve_text(spec, t)
-            if len(t.split()) < 5 or t.rstrip().endswith("?") or t.lower().startswith("pause"):
+            context, prev = prev, t
+            if len(t.split()) < 5 or t.rstrip().endswith("?") or t.lower().startswith("pause") or worked:
                 continue
-            if worked:
-                continue  # the explainer's own worked example: its maths is checked by the expressions
-            out.append({"id": f"{b['id']}#{i}", "beat": b["id"], "claim": t, "worked_example": worked})
+            out.append({"id": f"{b['id']}#{i}", "beat": b["id"], "claim": t, "context": context})
     return out
+
+
+def _claims(w: Work) -> list[dict]:
+    return claim_sentences(w.spec())
 
 
 _ACCURACY = ["Mostly unsupported or wrong", "Several claims unsupported", "Mostly supported with gaps", "Supported with minor gaps", "Fully supported by the passages"]
@@ -359,7 +364,7 @@ def factcheck(w: Work, sources: list[dict], mode: str = "decisions") -> dict:
     if mode == "llm":
         return factcheck_llm(w, sources)
     claims = _claims(w)
-    q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\" (N stands for an illustrative figure from the explainer's own worked example: judge only the general statement, never the figure)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
+    q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\"" + (f" (it follows: \"{c['context']}\", read it in that context)" if c.get("context") else "") + f" (N stands for an illustrative figure from the explainer's own worked example: judge only the general statement, never the figure)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
     q["overall"] = {"type": "score", "instructions": "Overall, how accurate is this explainer narration against the source passages?\nNarration:\n" + "\n".join(c["claim"] for c in claims), "criteria": _ACCURACY}
     d = decide(ledger=w.ledger, stage="factcheck", state=_state(w, sources), questions=q)
     for c in claims: c["score"] = round(d.noul(c["id"]), 3)
@@ -499,6 +504,25 @@ def review(w: Work, sources: list[dict]) -> dict:
     return out
 
 
+def repair_until_clean(w: Work, base: list[dict], issues: list[dict], stage: str, sources: list[dict], calls: int = 4) -> list[dict]:
+    """Repair until the spec validates and passes QA, or the round's own budget runs out;
+    returns what is left. The layout solver runs inside each call (_spec_call). Rounds used
+    to make one repair and one retry, then revert (golden-2: distributed-tracing's diagram
+    fix never landed)."""
+    left = [calls]
+    try:
+        while issues and left[0] > 0:
+            repair(w, base, issues, stage, left)
+            issues = validate(w, sources)
+            if not issues:
+                qr = qa(w)
+                if not qr["ok"]:
+                    issues = qa_issues(w, qr) or [{"path": "(qa)", "message": f"{len(qr['issues'])} QA issue(s)"}]
+    except (ModelError, ValueError) as e:
+        return [{"path": f"({stage})", "message": str(e)}]
+    return issues
+
+
 # ---- c3. weak claims: search, else rewrite or cut -----------------------------------------
 MAX_CLAIM_SEARCHES = 3  # owner, 2026-12-01: the largest cost; the rest are rewritten or cut
 
@@ -530,16 +554,8 @@ def ground_weak_claims(w: Work, base: list[dict], sources: list[dict], fc: dict,
         print(f"[claims] rewriting/cutting {len(still)} unsupported claim(s)", flush=True)
         backup = w.spec_path.read_text()
         issues = [{"path": f"beats/{c['beat']}/narration", "message": f"this statement is not supported by the source passages: \"{c['claim']}\". Rewrite it so it says only what the passages support, or cut the sentence. Keep {{=expr}}/{{slot}} placeholders and every `at` anchor inside the narration's word count."} for c in still]
-        left = [2]
-        try:
-            repair(w, base, issues, "repair-claims", left)
-            iss = validate(w, sources)
-            if iss and left[0] > 0:
-                repair(w, base, iss, "repair-claims", left)
-                iss = validate(w, sources)
-        except (ModelError, ValueError) as e:
-            iss = [{"path": "(claims)", "message": str(e)}]
-        if iss or not qa(w)["ok"]:
+        iss = repair_until_clean(w, base, issues, "repair-claims", sources)
+        if iss:
             w.spec_path.write_text(backup)
             out["rewrite"] = "reverted: the rewritten spec failed validation/QA"
         else:
@@ -783,16 +799,8 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
             print(f"[rights] paraphrasing {', '.join(flagged)}", flush=True)
             backup = w.spec_path.read_text()
             para = [{"path": f"beats/{b}/narration", "message": "copies a source passage word for word (ING-2). Rewrite this beat's narration in your own words: new sentence structure and phrasing, same meaning, same {=expr}/{slot} placeholders, about the same word count. Keep every `at` anchor in its visual inside the new narration's word count."} for b in flagged]
-            plft = [2]
-            try:
-                repair(w, base, para, "repair-rights", plft)
-                iss = validate(w, sources)
-                if iss and plft[0] > 0:
-                    repair(w, base, iss, "repair-rights", plft)
-                    iss = validate(w, sources)
-            except (ModelError, ValueError) as e:
-                iss = [{"path": "(rights)", "message": str(e)}]
-            if iss or not qa(w)["ok"]:
+            iss = repair_until_clean(w, base, para, "repair-rights", sources)
+            if iss:
                 w.spec_path.write_text(backup)
                 reasons.append("rights paraphrase reverted: the rewritten spec failed validation/QA")
             else:
@@ -808,25 +816,9 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         if bad or sbad:
             print(f"[diagram] repairing {', '.join(dict.fromkeys([*bad, *sbad]))}", flush=True)
             backup = w.spec_path.read_text()
-            fixes = [{"path": f"beats/{b}/visual", "message": f"the diagram does not depict the narration (reviewer score {v['score']}, problem: {v['problem']}). Narration claim: \"{v['claim']}\". Redraw this beat's diagram so every step shows exactly what the narration says: redundancy means every client and every service can reach every replica (draw all those arrows); a failure marks the component dead (state dead, cross) and the next step reroutes flows through the survivors to all services; no arrow or flow may use a dead component as the active path. Keep every shape and arrow id used in steps.show, keep the narration and its `at` anchors valid."} for b, v in bad.items()]
+            fixes = [{"path": f"beats/{b}/visual", "message": f"the diagram does not depict the narration (reviewer score {v['score']}, problem: {v['problem']}). Narration claim: \"{v['claim']}\". Redraw this beat's diagram so every step shows exactly what the narration says: redundancy means every client and every service can reach every replica: draw the replicas as a pool and connect the pool, never a full mesh of arrows; a failure marks the component dead (state dead, cross) and the next step reroutes flows through the survivors to all services; no arrow or flow may use a dead component as the active path. Keep every shape and arrow id used in steps.show, keep the narration and its `at` anchors valid."} for b, v in bad.items()]
             fixes += [{"path": i["path"], "message": i["message"]} for r in sbad.values() for i in r["issues"]]
-            dlft = [2]
-            try:
-                repair(w, base, fixes, "repair-diagram", dlft)
-                iss = validate(w, sources)
-                if iss and dlft[0] > 0:
-                    repair(w, base, iss, "repair-diagram", dlft)
-                    iss = validate(w, sources)
-                if not iss:
-                    qr = qa(w)
-                    if not qr["ok"] and dlft[0] > 0:
-                        repair(w, base, qa_issues(w, qr), "repair-diagram", dlft)
-                        iss = validate(w, sources)
-                        qr = qa(w) if not iss else qr
-                    if not iss and not qr["ok"]:
-                        iss = [{"path": "(qa)", "message": f"{len(qr['issues'])} QA issue(s)"}]
-            except (ModelError, ValueError) as e:
-                iss = [{"path": "(diagram)", "message": str(e)}]
+            iss = repair_until_clean(w, base, fixes, "repair-diagram", sources)
             if iss:
                 w.spec_path.write_text(backup)
                 status = "needs_review"
