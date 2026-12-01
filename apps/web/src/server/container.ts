@@ -495,8 +495,8 @@ export function matches(): Matches {
   return kyselyMatches(db());
 }
 
-// P5-W32 (Q-P5-19): what an LLD battle is made from, and the casual queue's unrated
-// 1v1s on a random problem, banded by 1v1 battle rating.
+// P5-W32 (Q-P5-19): what an LLD battle is made from, and the casual queue's 1v1s on a
+// random problem, banded by 1v1 battle rating (rated since ADR-0065).
 export function battleDeps(): Parameters<typeof startBattle>[0] {
   return {
     store: problems(),
@@ -515,7 +515,8 @@ export function casualBattles(battleMode: BattleMode): Matchmaking {
         0,
         await randomProblem(problems(), battleMode),
         players,
-        { unrated: true, battleMode },
+        // ADR-0065 (owner, 2026-12-01): casual battles are rated, by accuracy.
+        { unrated: false, battleMode },
       ),
     Date.now,
     casualBattlePrefix(battleMode),
@@ -605,14 +606,14 @@ export function hldDeps(): HldDeps {
     random: Math.random,
   };
 }
-// The casual HLD queue (MATCH-7): unrated 1v1s, banded by HLD 1v1 rating, apart from
-// LLD's.
+// The casual HLD queue (MATCH-7): 1v1s, banded by HLD 1v1 rating, apart from LLD's;
+// rated by accuracy (ADR-0065, owner, 2026-12-01).
 export function casualHld(battleMode: BattleMode): Matchmaking {
   return valkeyMatchmaking(
     valkeyClient(),
     async (players) =>
       startHldMatch(hldDeps(), players, battleMode, {
-        unrated: true,
+        unrated: false,
         windowAt: null,
       }),
     Date.now,

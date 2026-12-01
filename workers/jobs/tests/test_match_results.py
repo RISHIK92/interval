@@ -19,6 +19,7 @@ from interval_jobs.adapters.postgres import PostgresMatchResults
 from interval_jobs.match_results import (
     FairPlaySignal,
     MatchResult,
+    PlayerResult,
     parse_result,
     relay,
 )
@@ -37,6 +38,18 @@ def test_the_game_servers_result_is_a_result() -> None:
     assert result.winner == "user-1"
     assert [p.played_as for p in result.players] == ["user-1", "user-2"]
     assert result.players[0].answers[0].ms == 2950
+    # ADR-0065: a quick game's players carry no test counts.
+    assert all(p.tests_total is None for p in result.players)
+
+
+def test_the_battle_golden_file_parses_with_its_test_counts() -> None:
+    raw = (GOLDEN / "battle_finished.json").read_bytes()
+    result = parse_result(raw)
+    assert result is not None
+    assert [(p.tests_passed, p.tests_total, p.hint_cost) for p in result.players] == [
+        (12, 12, 0),
+        (7, 12, 40),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -329,7 +342,9 @@ def test_a_finished_match_is_rated_once(conn: psycopg.Connection) -> None:
         "where match_id = %s order by user_id",
         (match_id,),
     ).fetchall()
-    assert history == [("lra", 1500.0, 1.0), ("lrb", 1500.0, 0.0)]
+    # ADR-0065: accuracy against the opponent's, over the match's 2 rounds (fastest
+    # finger): 1 of 2 right is 0.5, none is 0, so 0.75 and 0.25.
+    assert history == [("lra", 1500.0, 0.75), ("lrb", 1500.0, 0.25)]
     assert conn.execute(
         "select rated_at is not null from game_match where id = %s", (match_id,)
     ).fetchone() == (True,)
@@ -341,7 +356,9 @@ def test_a_finished_match_is_rated_once(conn: psycopg.Connection) -> None:
 @pytest.mark.parametrize(
     ("outcome", "winner", "abandoned", "up", "down"),
     [
-        ("finished", None, set[str](), set[str](), set[str]()),  # a tie: no movement
+        # A tie on the scoreboard: accuracy still decides (ADR-0065), and lra
+        # answered a round right where lrb answered none.
+        ("finished", None, set[str](), {"lra"}, {"lrb"}),
         ("abandoned", "lrb", {"guest-1"}, {"lrb"}, {"lra"}),  # the leaver loses
         ("abandoned", None, {"guest-1", "lrb"}, set[str](), {"lra", "lrb"}),
     ],
@@ -1271,3 +1288,179 @@ def test_hints_that_are_not_levels_are_refused(hints: dict[str, object]) -> None
     body = json.loads((GOLDEN / "match_finished.json").read_bytes())
     body["players"][0] |= hints
     assert parse_result(json.dumps(body).encode()) is None
+
+
+def _answers(conn: psycopg.Connection, right: int, wrong: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "round": n + 1,
+            "question_id": _question(conn),
+            "choice": 0,
+            "correct": n < right,
+            "ms": 1000,
+        }
+        for n in range(right + wrong)
+    ]
+
+
+# ADR-0065 (owner, 2026-12-01): a sprint is rated by accuracy over the larger number
+# either player answered, a wrong answer costing half a right one. More right answers
+# bought with many wrong ones lose to fewer, careful ones.
+def test_a_sprint_is_rated_by_accuracy_not_by_the_count_of_right_answers(
+    conn: psycopg.Connection,
+) -> None:
+    a_user(conn, "aca")
+    a_user(conn, "acb")
+    match_id = _match(conn, [("aca", None), ("acb", None)])
+    conn.execute("update game_match set mode = 'sprint' where id = %s", (match_id,))
+    result = MatchResult.model_validate(
+        {
+            "match_id": match_id,
+            "finished_at": "2026-12-01T12:05:00Z",
+            "outcome": "finished",
+            "winner": "aca",  # 10 right beat 8 on the scoreboard
+            "players": [
+                {
+                    "played_as": "aca",
+                    "total": 10,
+                    "time_ms": 60_000,
+                    "abandoned": False,
+                    "answers": _answers(conn, 10, 10),
+                },
+                {
+                    "played_as": "acb",
+                    "total": 8,
+                    "time_ms": 60_000,
+                    "abandoned": False,
+                    "answers": _answers(conn, 8, 0),
+                },
+            ],
+        }
+    )
+    assert PostgresMatchResults(conn).record(result)
+    scores = dict(
+        conn.execute(
+            "select user_id, score from rating_history where match_id = %s",
+            (match_id,),
+        ).fetchall()
+    )
+    # Over 20: aca (10 - 10/2) / 20 = 0.25, acb 8 / 20 = 0.4.
+    assert scores["acb"] == pytest.approx(0.575)
+    assert scores["aca"] == pytest.approx(0.425)
+    rated = dict(
+        conn.execute(
+            "select user_id, rating from player_rating where user_id in ('aca', 'acb')"
+        ).fetchall()
+    )
+    assert rated["acb"] > 1500 > rated["aca"]
+
+
+# ADR-0065 (owner, 2026-12-01): a 1v1 battle is rated by its tests passed, a failed
+# test costing nothing (it isn't a guess), less what its hints cost of 1000. The
+# winner on points can lose rating.
+def test_a_battle_is_rated_by_its_tests_less_its_hints(
+    conn: psycopg.Connection,
+) -> None:
+    for user in ("bta", "btb"):
+        a_user(conn, user)
+    match_id = a_battle(conn, ["bta", "btb"])
+    result = _battle_result(
+        match_id, "finished", "btb", [("bta", 800, False), ("btb", 900, False)]
+    )
+    result = result.model_copy(
+        update={
+            "players": [
+                p.model_copy(
+                    update={
+                        "tests_passed": passed,
+                        "tests_total": 10,
+                        "hint_cost": hints,
+                    }
+                )
+                for p, passed, hints in zip(
+                    result.players, (8, 5), (0, 100), strict=True
+                )
+            ]
+        }
+    )
+    assert PostgresMatchResults(conn).record(result)
+    scores = dict(
+        conn.execute(
+            "select user_id, score from battle_rating_history where match_id = %s",
+            (match_id,),
+        ).fetchall()
+    )
+    # bta 8 / 10 = 0.8; btb, the winner on points, 5 / 10 - 100 / 1000 = 0.4.
+    assert scores["bta"] == pytest.approx(0.7)
+    assert scores["btb"] == pytest.approx(0.3)
+    rated = _battle_ratings(conn, ["bta", "btb"])
+    assert rated["bta"][0] > 1500 > rated["btb"][0]
+
+
+def test_tests_counts_come_both_or_neither_and_never_past_the_total() -> None:
+    base = {"played_as": "a", "total": 0, "time_ms": 0, "abandoned": False}
+    for counts in ({"tests_passed": 3}, {"tests_passed": 11, "tests_total": 10}):
+        with pytest.raises(ValueError, match="tests"):
+            PlayerResult.model_validate({**base, "answers": [], **counts})
+
+
+# ADR-0065: against a bot or a ghost, the human's score is accuracy against the
+# replay's, when the replay answered at all; a replay with no verdict anywhere (only
+# unanswered rounds) scores as a win or loss, as before.
+@pytest.mark.parametrize(
+    ("bot_answered", "score"),
+    [(True, 0.625), (False, 0.0)],
+)
+def test_a_bot_match_is_rated_by_accuracy_when_the_bot_answered(
+    conn: psycopg.Connection, bot_answered: bool, score: float
+) -> None:
+    a_user(conn, "gsa")
+    q1, q2 = _question(conn), _question(conn)
+    match_id = _match(conn, [("gsa", None)])
+    conn.execute(
+        "update game_match set replay_seat = 'bot', replay_rating = 1500,"
+        " replay_rd = 350, replay_volatility = 0.06 where id = %s",
+        (match_id,),
+    )
+
+    def answer(round_: int, question: int, correct: bool | None) -> dict[str, Any]:
+        return {
+            "round": round_,
+            "question_id": question,
+            "choice": None if correct is None else 0,
+            "correct": correct,
+            "ms": None if correct is None else 2000,
+        }
+
+    result = MatchResult.model_validate(
+        {
+            "match_id": match_id,
+            "finished_at": "2026-12-01T12:05:00Z",
+            "outcome": "finished",
+            "winner": "bot",
+            "players": [
+                {
+                    "played_as": "gsa",
+                    "total": 1,
+                    "time_ms": 4000,
+                    "abandoned": False,
+                    "answers": [answer(1, q1, True), answer(2, q2, None)],
+                },
+                {
+                    "played_as": "bot",
+                    "total": 1,
+                    "time_ms": 3000,
+                    "abandoned": False,
+                    "answers": [
+                        answer(1, q1, False if bot_answered else None),
+                        answer(2, q2, True if bot_answered else None),
+                    ],
+                },
+            ],
+        }
+    )
+    assert PostgresMatchResults(conn).record(result)
+    # gsa 1 of 2 rounds = 0.5; the bot (1 - 1/2) / 2 = 0.25.
+    assert conn.execute(
+        "select score from rating_history where match_id = %s", (match_id,)
+    ).fetchone() == (pytest.approx(score),)

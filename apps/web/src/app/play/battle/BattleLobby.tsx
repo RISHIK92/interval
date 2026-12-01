@@ -296,10 +296,11 @@ export function BattleLobbyView({
         <li>
           <LobbyCard
             title="Casual battle"
-            meta="Unrated"
+            meta="Rated"
             art={CODE}
             tint="bg-(--distributed-systems-tint) text-(--distributed-systems-right)"
-            body="Unrated 1v1, any time. Nobody within a minute, and you play solo against the reference pace."
+            // ADR-0065: rated by accuracy; the solo fallback stays unrated.
+            body="Rated 1v1, any time. Nobody within a minute, and you play solo against the reference pace, unrated."
           >
             <Button
               type="button"

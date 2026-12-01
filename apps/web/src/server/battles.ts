@@ -50,7 +50,8 @@ export async function startBattle(
   serverId: number,
   slug: string,
   players: string[],
-  // P5-W32: a casual or solo battle is unrated (Q-P5-19); P5-W33: its battle mode (Q-P5-20).
+  // P5-W32: a solo battle is unrated (Q-P5-19; casual is rated since ADR-0065); P5-W33:
+  // its battle mode (Q-P5-20).
   options?: { unrated?: boolean; battleMode?: BattleMode },
 ): Promise<string> {
   // C-03: a 1v1 or a room of up to 4; one alone for solo play (P5-W32).

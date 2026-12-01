@@ -700,7 +700,8 @@ export interface Matches {
   ): Promise<LiveMatch | null>;
   // P5-W31-S02b-2b (§6.5): an LLD battle on a loaded problem, for the game server's
   // battle actor; its id. Its result is stored like any match's; ratings come in W32.
-  // P5-W32: unrated, as a casual or solo battle is (Q-P5-19); P5-W33: its battle mode.
+  // P5-W32: unrated, as a solo battle is (Q-P5-19; casual is rated since ADR-0065);
+  // P5-W33: its battle mode.
   // ADR-0048: `practice`, a practice session (mode 'practice'), always unrated.
   createBattle(
     serverId: number,
@@ -2320,6 +2321,9 @@ export type HldSeat = {
   submittedAt: Date | null;
   autoSubmitted: boolean;
   simulationPoints: number | null;
+  // ADR-0065: the scenarios the design met, of the spec's; null before it was kept.
+  scenariosPassed: number | null;
+  scenariosTotal: number | null;
   baselinePassed: boolean | null;
   speedPoints: number | null;
   judgementId: string | null;
@@ -2330,6 +2334,8 @@ export type HldSeat = {
 type HldSubmission = {
   design: Design;
   simulationPoints: number;
+  scenariosPassed: number;
+  scenariosTotal: number;
   baselinePassed: boolean;
   speedPoints: number;
   auto: boolean;

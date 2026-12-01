@@ -771,6 +771,8 @@ class HldMatchPlayer(TypedDict):
     judgement_id: UUID | None
     total: Decimal | None
     place: int | None
+    scenarios_passed: int | None
+    scenarios_total: int | None
 
 
 class HldPracticeDesign(TypedDict):

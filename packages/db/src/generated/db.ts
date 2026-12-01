@@ -771,6 +771,8 @@ export interface HldMatchPlayer {
   judgement_id: string | null;
   match_id: string;
   place: number | null;
+  scenarios_passed: number | null;
+  scenarios_total: number | null;
   simulation_points: Numeric | null;
   speed_points: Numeric | null;
   submitted_at: Timestamp | null;

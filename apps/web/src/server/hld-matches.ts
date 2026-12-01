@@ -147,6 +147,10 @@ async function record(
   return deps.matches.submit(match.id, userId, {
     design,
     simulationPoints: result.points,
+    // ADR-0065: what rates a 1v1 by accuracy; the total is the spec's, the same for
+    // both players.
+    scenariosPassed: result.scenarios.filter((s) => s.targetsMet).length,
+    scenariosTotal: problem.scenarios.length,
     baselinePassed: result.baselinePassed,
     speedPoints: speedPoints(
       match.startedAt,

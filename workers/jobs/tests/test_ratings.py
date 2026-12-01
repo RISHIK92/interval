@@ -3,7 +3,13 @@ the Glicko-2 system", 2013, section 3)."""
 
 import pytest
 
-from interval_jobs.ratings import Glicko, season_reset, update
+from interval_jobs.ratings import (
+    Glicko,
+    accuracy_score,
+    performance,
+    season_reset,
+    update,
+)
 
 
 def test_glickmans_worked_example() -> None:
@@ -56,3 +62,19 @@ def test_a_season_reset_keeps_three_quarters_of_the_distance(
 def test_a_season_reset_widens_a_narrow_rd_and_keeps_volatility() -> None:
     assert season_reset(Glicko(1500, 80, 0.07)) == Glicko(1500, 150, 0.07)
     assert season_reset(Glicko(1500, 300, 0.05)).rd == 300
+
+
+# ADR-0065 (owner, 2026-12-01): a game's result is accuracy against the opponent's.
+def test_performance_counts_a_wrong_answer_as_half_a_right_one() -> None:
+    assert performance(8, 0, 10) == 0.8
+    assert performance(8, 2, 10) == 0.7
+    assert performance(1, 9, 10) == 0.0  # never below 0
+    assert performance(0, 0, 0) == 0.0  # nothing asked
+
+
+def test_accuracy_score_is_even_at_equal_accuracy_and_sums_to_one() -> None:
+    assert accuracy_score(0.6, 0.6) == 0.5
+    assert accuracy_score(1.0, 0.0) == 1.0
+    assert accuracy_score(0.0, 1.0) == 0.0
+    assert accuracy_score(0.7, 0.5) + accuracy_score(0.5, 0.7) == 1.0
+    assert accuracy_score(0.7, 0.5) == pytest.approx(0.6)

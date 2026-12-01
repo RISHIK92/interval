@@ -134,7 +134,15 @@ from interval_jobs.ports import (
 )
 from interval_jobs.questions import ESTIMATE_PROMPT_VERSION
 from interval_jobs.questions import PROMPT_VERSION as QUESTIONS_PROMPT_VERSION
-from interval_jobs.ratings import REPLAY_WEIGHT, START, Glicko, season_reset, update
+from interval_jobs.ratings import (
+    REPLAY_WEIGHT,
+    START,
+    Glicko,
+    accuracy_score,
+    performance,
+    season_reset,
+    update,
+)
 from interval_jobs.room_ratings import (
     SKILL_START,
     Placed,
@@ -3020,13 +3028,50 @@ class PostgresSnapshots:
         )
 
 
+def _performances(result: MatchResult, mode: str) -> dict[str, float] | None:
+    """ADR-0065 (owner, 2026-12-01): each seat's performance, 0 to 1, out of a total
+    both share. A quick game's wrong answer costs half a right one, so guessing
+    doesn't pay; its total is fastest finger's rounds, or a sprint's larger number
+    answered, so answering few buys no accuracy. A battle is its tests passed (a
+    failed test is no guess, so it costs nothing), less its hints' cost of 1000
+    (Q-WD-17). None when the result doesn't say (a battle from an older game server,
+    nothing asked)."""
+    seats = result.players
+    if mode == "battle":
+        out: dict[str, float] = {}
+        for p in seats:
+            if p.tests_passed is None or p.tests_total is None or p.tests_total == 0:
+                return None
+            out[p.played_as] = max(
+                0.0,
+                performance(p.tests_passed, 0, p.tests_total) - p.hint_cost / 1000,
+            )
+        return out
+    answered = {
+        p.played_as: [a.correct for a in p.answers if a.correct is not None]
+        for p in seats
+    }
+    total = (
+        max((a.round for p in seats for a in p.answers), default=0)
+        if mode == "fastest_finger"
+        else max((len(given) for given in answered.values()), default=0)
+    )
+    if total <= 0:
+        return None
+    return {
+        seat: performance(sum(given), len(given) - sum(given), total)
+        for seat, given in answered.items()
+    }
+
+
 def _duel(
-    result: MatchResult, players: dict[str, str]
+    result: MatchResult, players: dict[str, str], mode: str
 ) -> list[tuple[str, float]] | None:
-    """MATCH-1: a 1v1's two users and each one's score: 1 a win, 0.5 a draw, 0 a loss.
-    An abandon is a loss for the leaver and a win for the stayer, both gone a loss each
-    (owner, 2026-11-02). None when there aren't two players to rate (a guest who signed
-    up into its own opponent's account), logged."""
+    """MATCH-1: a 1v1's two users and each one's score, 0 to 1: their accuracy against
+    the other's (ADR-0065), or, when the result doesn't say, 1 a win, 0.5 a draw, 0 a
+    loss. An abandon is a loss for the leaver and a win for the stayer, both gone a
+    loss each (owner, 2026-11-02). None when there aren't two players to rate (a guest
+    who signed up into its own opponent's account), logged."""
     seats = [
         (players[p.played_as], p) for p in result.players if p.played_as in players
     ]
@@ -3040,9 +3085,15 @@ def _duel(
         log.error("game: result refused", reason="abandoned with nobody leaving")
         return None
 
+    played = _performances(result, mode)
+    other = {seats[0][1].played_as: seats[1][1].played_as}
+    other[seats[1][1].played_as] = seats[0][1].played_as
+
     def score(played_as: str, abandoned: bool) -> float:
         if result.outcome == "abandoned":
             return 0.0 if abandoned else 1.0
+        if played is not None:
+            return accuracy_score(played[played_as], played[other[played_as]])
         if result.winner is None:
             return 0.5
         return 1.0 if played_as == result.winner else 0.0
@@ -3298,7 +3349,7 @@ class PostgresMatchResults:
                 if not done[6]:
                     self._rate_battle(result, players, str(done[7]))
                 return True
-            before = {} if done[6] else self._rate(result, players, replay)
+            before = {} if done[6] else self._rate(result, players, replay, mode)
             if result.outcome == "finished":
                 self._keep_runs(result, players, mode, before)
         return True
@@ -3363,6 +3414,7 @@ class PostgresMatchResults:
         result: MatchResult,
         players: dict[str, str],
         replay: tuple[str, Glicko] | None,
+        mode: str,
     ) -> dict[str, Glicko]:
         """MATCH-1, ADR-0034: both players' Glicko-2 ratings, once (this runs only with
         the result's first recording). An abandon is a loss for the leaver and a win
@@ -3373,8 +3425,8 @@ class PostgresMatchResults:
         if result.outcome not in ("finished", "abandoned"):
             return {}
         if replay is not None:
-            return self._rate_against_replay(result, players, replay[1])
-        duel = _duel(result, players)
+            return self._rate_against_replay(result, players, replay[1], mode)
+        duel = _duel(result, players, mode)
         if duel is None:
             return {}
         users = sorted(user for user, _ in duel)
@@ -3466,7 +3518,7 @@ class PostgresMatchResults:
         if len(result.players) > 2:
             self._rate_room(result, players, battle_mode)
             return
-        duel = _duel(result, players)
+        duel = _duel(result, players, "battle")
         if duel is None:
             return
         conn = self._conn
@@ -3585,7 +3637,11 @@ class PostgresMatchResults:
         )
 
     def _rate_against_replay(
-        self, result: MatchResult, players: dict[str, str], opponent: Glicko
+        self,
+        result: MatchResult,
+        players: dict[str, str],
+        opponent: Glicko,
+        mode: str,
     ) -> dict[str, Glicko]:
         """BOT-4: the human's rating moves half as far as Glicko-2 would move it against
         the ghost's or bot's rating; RD and volatility take Glicko-2's values (what the
@@ -3604,8 +3660,20 @@ class PostgresMatchResults:
             )
             return {}
         user, played = seat
+        # ADR-0065: accuracy against the replay's, when the replay's seat answered.
+        performances = _performances(result, mode)
+        rival = next((p for p in result.players if p is not played), None)
         if result.outcome == "abandoned":
             points = 0.0 if played.abandoned else 1.0
+        elif (
+            performances is not None
+            and rival is not None
+            # Answered at all: an unanswered round is kept with no verdict.
+            and any(a.correct is not None for a in rival.answers)
+        ):
+            points = accuracy_score(
+                performances[played.played_as], performances[rival.played_as]
+            )
         elif result.winner is None:
             points = 0.5
         else:
@@ -5211,17 +5279,25 @@ class PostgresHldMatches:
         if match is None:
             return False
         battle_mode = str(match[0])
-        placed = {
-            str(user): int(place)
-            for user, place in conn.execute(
-                "select user_id, place from hld_match_player"
-                " where match_id = %s::uuid and place is not null",
-                (match_id,),
-            ).fetchall()
-        }
+        rows = conn.execute(
+            "select user_id, place, scenarios_passed, scenarios_total"
+            " from hld_match_player where match_id = %s::uuid and place is not null",
+            (match_id,),
+        ).fetchall()
+        placed = {str(user): int(place) for user, place, _, _ in rows}
+        # ADR-0065: each design's scenarios met, when the web app stored them.
+        performances = (
+            None
+            if any(met is None or total is None for *_, met, total in rows)
+            else {
+                # A scenario missed is no guess: it costs nothing.
+                str(user): performance(int(met), 0, int(total))
+                for user, _, met, total in rows
+            }
+        )
         users = sorted(placed)
         if len(users) == 2:
-            self._rate_duel(match_id, battle_mode, users, placed)
+            self._rate_duel(match_id, battle_mode, users, placed, performances)
         elif len(users) in (3, 4):
             self._rate_room(match_id, battle_mode, users, placed)
         conn.execute(
@@ -5230,7 +5306,12 @@ class PostgresHldMatches:
         return len(users) >= 2
 
     def _rate_duel(
-        self, match_id: str, battle_mode: str, users: list[str], placed: dict[str, int]
+        self,
+        match_id: str,
+        battle_mode: str,
+        users: list[str],
+        placed: dict[str, int],
+        performances: dict[str, float] | None,
     ) -> None:
         conn = self._conn
         conn.execute(
@@ -5251,7 +5332,17 @@ class PostgresHldMatches:
         a, b = users
         for user, other in ((a, b), (b, a)):
             ahead, behind = placed[user], placed[other]
-            score = 1.0 if ahead < behind else 0.5 if ahead == behind else 0.0
+            # ADR-0065: accuracy against the other's; by place for a match scored
+            # before the scenarios were kept.
+            score = (
+                accuracy_score(performances[user], performances[other])
+                if performances is not None
+                else 1.0
+                if ahead < behind
+                else 0.5
+                if ahead == behind
+                else 0.0
+            )
             after = update(before[user], [(before[other], score)])
             conn.execute(
                 "update hld_rating set rating = %s, rd = %s, volatility = %s, "

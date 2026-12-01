@@ -2,6 +2,7 @@
 the web app set, in HLD's own tables, once."""
 
 import psycopg
+import pytest
 
 from interval_jobs.adapters.postgres import PostgresHldMatches
 
@@ -76,3 +77,27 @@ def test_unrated_or_solo_matches_are_left_alone(conn: psycopg.Connection) -> Non
     assert conn.execute(
         "select rated_at is not null from hld_match where id = %s::uuid", (solo,)
     ).fetchone() == (True,)
+
+
+# ADR-0065 (owner, 2026-12-01): a 1v1 is rated by the scenarios each design met, a
+# missed one costing nothing; the place no longer decides.
+def test_a_duel_with_scenario_counts_is_rated_by_accuracy(
+    conn: psycopg.Connection,
+) -> None:
+    id_ = match(conn, {"hlsa": 2, "hlsb": 1})
+    for user, passed in (("hlsa", 4), ("hlsb", 3)):
+        conn.execute(
+            "update hld_match_player set scenarios_passed = %s, scenarios_total = 5"
+            " where match_id = %s::uuid and user_id = %s",
+            (passed, id_, user),
+        )
+    assert PostgresHldMatches(conn).rate(id_)
+    scores = dict(
+        conn.execute(
+            "select user_id, score from hld_rating_history where match_id = %s::uuid",
+            (id_,),
+        ).fetchall()
+    )
+    # hlsa 4 / 5 = 0.8, hlsb 3 / 5 = 0.6.
+    assert scores["hlsa"] == pytest.approx(0.6)
+    assert scores["hlsb"] == pytest.approx(0.4)

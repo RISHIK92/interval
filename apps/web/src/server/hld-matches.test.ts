@@ -62,6 +62,8 @@ function fakes(clock: { now: Date }) {
           submittedAt: null,
           autoSubmitted: false,
           simulationPoints: null,
+          scenariosPassed: null,
+          scenariosTotal: null,
           baselinePassed: null,
           speedPoints: null,
           judgementId: null,
@@ -96,6 +98,8 @@ function fakes(clock: { now: Date }) {
         submittedAt: s.at,
         autoSubmitted: s.auto,
         simulationPoints: s.simulationPoints,
+        scenariosPassed: s.scenariosPassed,
+        scenariosTotal: s.scenariosTotal,
         baselinePassed: s.baselinePassed,
         speedPoints: s.speedPoints,
         design: s.design,
@@ -292,6 +296,13 @@ describe("an HLD match", () => {
     const row = world.rows.get(id);
     expect(row?.match.closedAt).not.toBeNull();
     expect(row?.match.scoredAt).toBeNull(); // the judgements are pending
+    // ADR-0065: each design's scenarios met, of the spec's, for the rating.
+    const [adaSeat, bobSeat] = row?.seats ?? [];
+    expect(adaSeat?.scenariosTotal).toBeGreaterThan(0);
+    expect(bobSeat?.scenariosTotal).toBe(adaSeat?.scenariosTotal);
+    expect(adaSeat?.scenariosPassed).toBeGreaterThan(
+      bobSeat?.scenariosPassed ?? 0,
+    );
     expect(enqueue).toHaveBeenCalledWith(
       "judge_hld",
       expect.objectContaining({}),

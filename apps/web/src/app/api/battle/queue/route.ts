@@ -10,7 +10,7 @@ import { sameOrigin } from "../../../../server/same-origin";
 
 export const dynamic = "force-dynamic";
 
-// P5-W32 (§6.6, MATCH-7; Q-P5-19): the casual battle queue, always open: unrated 1v1s
+// P5-W32 (§6.6, MATCH-7; Q-P5-19): the casual battle queue, always open: 1v1s (rated, ADR-0065)
 // on a random problem, banded by 1v1 battle rating. As the quick-game queue: POST joins,
 // PUT polls (and pairs), DELETE leaves. After 60 s unmatched the page plays solo
 // (/api/battle/solo).

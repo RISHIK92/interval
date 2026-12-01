@@ -20,6 +20,20 @@ START = Glicko(1500, 350, 0.06)  # owner, 2026-11-02: Glickman's defaults
 REPLAY_WEIGHT = 0.5  # BOT-4: half the rating change against a ghost or a bot
 
 
+def performance(correct: int, incorrect: int, total: int) -> float:
+    """ADR-0065 (owner, 2026-12-01): how well a player did, 0 to 1: a wrong answer
+    costs half a right one, so guessing doesn't pay; 0 when nothing was asked."""
+    if total <= 0:
+        return 0.0
+    return max(0.0, correct - incorrect / 2) / total
+
+
+def accuracy_score(mine: float, theirs: float) -> float:
+    """ADR-0065: a game's result, 0 to 1, from the two players' performances: 0.5 when
+    even, and the two players' results add up to 1."""
+    return 0.5 + (mine - theirs) / 2
+
+
 def _g(phi: float) -> float:
     return 1 / math.sqrt(1 + 3 * phi**2 / math.pi**2)
 

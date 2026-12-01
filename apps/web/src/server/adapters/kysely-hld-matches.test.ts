@@ -63,6 +63,8 @@ const variant = {
 const submission = (at: Date) => ({
   design: starterDesign("1.0"),
   simulationPoints: 40,
+  scenariosPassed: 3,
+  scenariosTotal: 5,
   baselinePassed: true,
   speedPoints: 7.5,
   judgementId: null,
@@ -97,6 +99,10 @@ test("versions count up while the match is open and the player hasn't submitted"
     expect((await matches.versions(id, 1)).map((v) => v.version)).toEqual([2]);
     expect(await matches.submit(id, ada, submission(new Date()))).toBe(true);
     expect(await matches.submit(id, ada, submission(new Date()))).toBe(false);
+    // ADR-0065: the scenarios met are kept with the seat, for the rating.
+    expect(
+      (await matches.get(id))?.seats.find((s) => s.userId === ada),
+    ).toMatchObject({ scenariosPassed: 3, scenariosTotal: 5 });
     expect(
       await matches.saveVersion(id, ada, starterDesign("1.0"), 2),
     ).toBeNull(); // submitted

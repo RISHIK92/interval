@@ -99,11 +99,27 @@ class PlayerResult(_Strict):
         default_factory=list[int], max_length=3
     )
     hint_cost: int = Field(default=0, ge=0, le=100)
+    # ADR-0065: a battle player's tests passed and the battle's tests, which rate it by
+    # accuracy; none for quick games, or from a game server older than it.
+    tests_passed: int | None = Field(default=None, ge=0)
+    tests_total: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _each_hint_once(self) -> Self:
         if len(set(self.hints)) != len(self.hints):
             raise ValueError("a hint level opened twice")
+        return self
+
+    @model_validator(mode="after")
+    def _tests_counted_whole(self) -> Self:
+        if (self.tests_passed is None) != (self.tests_total is None):
+            raise ValueError("tests passed and tests total come together")
+        if (
+            self.tests_passed is not None
+            and self.tests_total is not None
+            and self.tests_passed > self.tests_total
+        ):
+            raise ValueError("more tests passed than there are")
         return self
 
 

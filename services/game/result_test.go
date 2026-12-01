@@ -184,3 +184,38 @@ func TestTheResultMatchesItsGoldenFile(t *testing.T) {
 		t.Fatalf("the result's shape changed:\n%s\nwant:\n%s", got, want)
 	}
 }
+
+// ADR-0065: a battle's result carries each player's tests passed and total (and its
+// hints), as the worker reads them; pinned for both sides like the quick game's.
+func TestABattleResultMatchesItsGoldenFile(t *testing.T) {
+	ada, passed, partly, total := "user-1", 12, 7, 12
+	r := result{
+		MatchID:    "7a2d3c9f-4e5b-4f60-8b1c-2d3e4f5a6b7c",
+		FinishedAt: "2026-12-01T21:45:00Z",
+		Outcome:    "finished",
+		Winner:     &ada,
+		Players: []playerResult{
+			{PlayedAs: "user-1", Total: 1000, TimeMs: 1_800_000, Answers: []answerRec{}, Signals: []fairPlaySignal{},
+				TestsPassed: &passed, TestsTotal: &total},
+			{PlayedAs: "user-2", Total: 520, TimeMs: 2_700_000, Answers: []answerRec{}, Signals: []fairPlaySignal{},
+				Hints: []int{1, 2}, HintCost: 40, TestsPassed: &partly, TestsTotal: &total},
+		},
+	}
+	got, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = append(got, '\n')
+	if os.Getenv("UPDATE_GOLDEN") == "1" {
+		if err := os.WriteFile("testdata/battle_finished.json", got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile("testdata/battle_finished.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("the result's shape changed:\n%s\nwant:\n%s", got, want)
+	}
+}

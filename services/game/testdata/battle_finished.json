@@ -1,0 +1,33 @@
+{
+  "match_id": "7a2d3c9f-4e5b-4f60-8b1c-2d3e4f5a6b7c",
+  "finished_at": "2026-12-01T21:45:00Z",
+  "outcome": "finished",
+  "winner": "user-1",
+  "players": [
+    {
+      "played_as": "user-1",
+      "total": 1000,
+      "time_ms": 1800000,
+      "abandoned": false,
+      "answers": [],
+      "signals": [],
+      "tests_passed": 12,
+      "tests_total": 12
+    },
+    {
+      "played_as": "user-2",
+      "total": 520,
+      "time_ms": 2700000,
+      "abandoned": false,
+      "answers": [],
+      "signals": [],
+      "hints": [
+        1,
+        2
+      ],
+      "hint_cost": 40,
+      "tests_passed": 7,
+      "tests_total": 12
+    }
+  ]
+}

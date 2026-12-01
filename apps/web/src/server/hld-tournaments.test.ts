@@ -44,6 +44,8 @@ function world(players: string[], universities: Record<string, string>) {
     submittedAt: null,
     autoSubmitted: false,
     simulationPoints: null,
+    scenariosPassed: null,
+    scenariosTotal: null,
     baselinePassed: null,
     speedPoints: null,
     judgementId: null,

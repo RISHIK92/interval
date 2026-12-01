@@ -13,7 +13,7 @@ import { useWindowTime } from "../../windowTime";
 import { Button } from "../../ui/Button";
 import { setWindowRegistration } from "../../play/windowRegistration";
 
-// P6-W42 (MATCH-7, §6.2; Q-P6-06): the casual HLD queue (an unrated 1v1, polled each
+// P6-W42 (MATCH-7, §6.2; Q-P6-06): the casual HLD queue (a 1v1, rated since ADR-0065, polled each
 // second; after 60 s unmatched, a solo match instead) and the next ranked window (rooms
 // of up to 4 by HLD rating, at LLD's times, registered apart).
 const POLL_MS = 1_000;
@@ -227,7 +227,7 @@ export function HldLobby({
         <li className={LEAGUES_AND_RANKED_SHOWN ? undefined : "sm:col-span-2"}>
           <LobbyCard
             title="Casual battle"
-            meta="Unrated"
+            meta="Rated"
             art={CUBE}
             tint="bg-(--system-design-tint)"
             body={
@@ -237,8 +237,10 @@ export function HldLobby({
               >
                 {state === "idle" ? (
                   <p>
-                    An unrated 1v1, about 30 minutes. Nobody within a minute?
-                    You design alone.
+                    {/* ADR-0065: rated by accuracy; designing alone stays
+                      unrated. */}
+                    Rated 1v1, about 30 minutes. Nobody within a minute? You
+                    design alone, unrated.
                   </p>
                 ) : state === "waiting" ? (
                   <>

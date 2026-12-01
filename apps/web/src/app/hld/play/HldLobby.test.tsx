@@ -286,3 +286,22 @@ test("with ranked hidden, the lobby has no ranked window and opens no room", () 
     root.unmount();
   });
 });
+
+// ADR-0065 (owner, 2026-12-01): a casual 1v1 is rated, by accuracy; playing alone isn't.
+test("the casual card says it's rated and that a solo game isn't", () => {
+  const html = renderToString(
+    <HldLobby
+      window={{
+        at: new Date(Date.now() + 3_600_000).toISOString(),
+        status: "open",
+        registered: false,
+        battleMode: null,
+        matchId: null,
+      }}
+    />,
+  );
+  expect(html).toContain(
+    "Rated 1v1, about 30 minutes. Nobody within a minute? You design alone, unrated.",
+  );
+  expect(html).not.toContain(">Unrated<");
+});

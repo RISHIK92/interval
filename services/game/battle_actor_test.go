@@ -168,8 +168,15 @@ func TestABattleRunsSubmitsRevealsAndEndsWhenEveryoneIsPerfect(t *testing.T) {
 	if final["winner"] != "ada" { // equal points: ada reached them first
 		t.Fatalf("%v", final)
 	}
-	if r := resultOf(t, store); r.Outcome != "finished" || r.Players[0].Total != 1000 {
+	r := resultOf(t, store)
+	if r.Outcome != "finished" || r.Players[0].Total != 1000 {
 		t.Fatalf("the result: %+v", r)
+	}
+	// ADR-0065: each player's tests passed of the battle's, which rate it by accuracy.
+	for _, p := range r.Players {
+		if p.TestsPassed == nil || p.TestsTotal == nil || *p.TestsTotal == 0 || *p.TestsPassed != *p.TestsTotal {
+			t.Fatalf("every test passed, and it says so: %+v", p)
+		}
 	}
 }
 
@@ -210,6 +217,14 @@ func TestEveryoneAwayEndsTheBattleAndNoSubmissionMeansAbandoned(t *testing.T) {
 	r := resultOf(t, store)
 	if r.Outcome != "abandoned" || r.Players[0].Abandoned || !r.Players[1].Abandoned || r.Winner == nil || *r.Winner != "ada" {
 		t.Fatalf("bob never submitted and never came back: %+v", r)
+	}
+	// ADR-0065: ended before the reveal, the total is the tests judged so far, short of
+	// the extension's; failing code and no code both passed none.
+	before, after := a.def.Battle.tests(false), a.def.Battle.tests(true)
+	for _, p := range r.Players {
+		if p.TestsPassed == nil || *p.TestsPassed != 0 || p.TestsTotal == nil || *p.TestsTotal != before || before >= after {
+			t.Fatalf("no test passed, of %d (%d with the extension): %+v", before, after, p)
+		}
 	}
 }
 

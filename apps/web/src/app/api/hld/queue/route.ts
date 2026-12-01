@@ -10,7 +10,7 @@ import { sameOrigin } from "../../../../server/same-origin";
 
 export const dynamic = "force-dynamic";
 
-// P6-W42 (MATCH-7; Q-P6-06): the casual HLD queue, always open: unrated 1v1s on a pooled
+// P6-W42 (MATCH-7; Q-P6-06): the casual HLD queue, always open: 1v1s (rated, ADR-0065) on a pooled
 // variant, banded by HLD 1v1 rating, apart from LLD's. POST joins, PUT polls (and
 // pairs), DELETE leaves. After 60 s unmatched the page plays solo (/api/hld/solo).
 async function player(

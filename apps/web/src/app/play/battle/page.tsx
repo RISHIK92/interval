@@ -18,7 +18,7 @@ import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 export const dynamic = "force-dynamic";
 
 // P5-W32 (§6.6, MATCH-7; Q-P5-12, Q-P5-19): where battles start. The casual queue is
-// always open (an unrated 1v1, or solo after 60 s); ranked play is in windows, nightly
+// always open (a 1v1, rated since ADR-0065, or an unrated solo after 60 s); ranked play is in windows, nightly
 // at 21:00 plus 11:00 at weekends, registered for until 5 minutes before.
 export default async function BattleLobbyPage() {
   const actor = await sessionReader().current(await headers());

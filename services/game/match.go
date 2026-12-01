@@ -549,6 +549,10 @@ type playerResult struct {
 	// Total (already taken off it).
 	Hints    []int `json:"hints,omitempty"`
 	HintCost int   `json:"hint_cost,omitempty"`
+	// ADR-0065: a battle player's tests passed of the battle's, which rate it by
+	// accuracy; none for quick games.
+	TestsPassed *int `json:"tests_passed,omitempty"`
+	TestsTotal  *int `json:"tests_total,omitempty"`
 }
 
 type bestCode struct {
@@ -590,6 +594,10 @@ func (a *actor) hand(p *play, outcome, won string) {
 		if b := p.battle; b != nil && len(b.hints[player]) > 0 {
 			played.Hints = b.hints[player]
 			played.HintCost = a.def.Battle.hintCost(b.hints[player])
+		}
+		if b := p.battle; b != nil {
+			passed, total := b.best[player].Passed, a.def.Battle.tests(b.revealed)
+			played.TestsPassed, played.TestsTotal = &passed, &total
 		}
 		r.Players = append(r.Players, played)
 	}
