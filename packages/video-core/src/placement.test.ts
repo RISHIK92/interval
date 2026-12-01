@@ -10,7 +10,7 @@ import { inflate, rectsOverlap, segHitsRect, textRect, trimSeg } from "./place";
 import type { Node } from "./display";
 
 // The example has no arrow labels, so give every other arrow one (long enough to be awkward).
-const spec = Explainer.parse(JSON.parse(readFileSync(new URL("../../../examples/load-balancer.json", import.meta.url), "utf8")));
+const spec = Explainer.parse(JSON.parse(readFileSync(new URL("../../../video/examples/load-balancer.json", import.meta.url), "utf8")));
 for (const b of spec.beats) if (b.visual.kind === "diagram") b.visual.diagram.arrows.forEach((a, i) => { if (i % 2 === 0) a.label ??= ["auth, rate limits", "20k/s", "round robin"][(i / 2) % 3]; });
 
 function* walk(ns: Node[]): Generator<Node> {

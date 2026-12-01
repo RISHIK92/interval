@@ -11,15 +11,16 @@
     "schema": "tsx scripts/schema.ts"
   },
   "dependencies": {
-    "@interval/diagrams": "file:../../../packages/diagrams",
-    "@interval/tokens": "file:../../../packages/tokens",
+    "@interval/diagrams": "workspace:*",
+    "@interval/tokens": "workspace:*",
     "roughjs": "4.6.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/node": "22.20.5",
     "fontkit": "3.0.0",
-    "tsx": "^4.23.15",
-    "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
   }
 }

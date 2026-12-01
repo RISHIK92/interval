@@ -1,4 +1,4 @@
-"""Validate explainer/learner JSON against the schemas generated from packages/core/src/spec.ts.
+"""Validate explainer/learner JSON against the schemas generated from packages/video-core/src/spec.ts.
 
 The zod schema is the only definition. `npm run schema` in packages/core writes the
 JSON Schema files; this package only loads them and runs Draft 2020-12 validation.
@@ -11,8 +11,11 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-# Default: <repo>/packages/core/schema. Override with INTERVAL_SCHEMA_DIR.
-_DEFAULT_SCHEMA_DIR = Path(__file__).resolve().parents[4] / "packages" / "core" / "schema"
+# Default: <monorepo>/packages/video-core/schema (ADR-0064). Override with
+# INTERVAL_SCHEMA_DIR.
+_DEFAULT_SCHEMA_DIR = (
+    Path(__file__).resolve().parents[5] / "packages" / "video-core" / "schema"
+)
 
 
 def schema_dir() -> Path:

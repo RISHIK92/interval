@@ -237,7 +237,7 @@ describe("diagram labels", () => {
 
 describe("examples", () => {
   for (const name of ["load-balancer", "consistent-hashing"]) {
-    const ex = Explainer.parse(JSON.parse(readFileSync(new URL(`../../../examples/${name}.json`, import.meta.url), "utf8")));
+    const ex = Explainer.parse(JSON.parse(readFileSync(new URL(`../../../video/examples/${name}.json`, import.meta.url), "utf8")));
     it(`${name} personalizes for every scenario, level and tech without throwing`, () => {
       for (const sc of ex.scenarios) {
         for (const level of ["intro", "core", "deep"] as const) {
@@ -251,7 +251,7 @@ describe("examples", () => {
     });
   }
   it("resolves {=servers-1|int} and {=perAfter|k} in load-balancer", () => {
-    const ex = Explainer.parse(JSON.parse(readFileSync(new URL("../../../examples/load-balancer.json", import.meta.url), "utf8")));
+    const ex = Explainer.parse(JSON.parse(readFileSync(new URL("../../../video/examples/load-balancer.json", import.meta.url), "utf8")));
     const r = personalize(ex, learner());
     const b = r.beats.find((x) => x.id === "health-checks")!;
     expect(b.narration).toMatch(/\b5\b/);

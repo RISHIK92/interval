@@ -9,7 +9,7 @@ import type { GeometryClip, Resolved, Timing } from "./resolved";
 
 // Every examples/assets/*.clip.json (written by workers/manim) must parse as a GeometryClip
 // (packages/core/src/resolved.ts, display.ts) and play through frame().
-const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../examples/assets");
+const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../video/examples/assets");
 
 const Paint = z.strictObject({
   stroke: z.string().optional(), strokeWidth: z.number().optional(), fill: z.string().optional(),

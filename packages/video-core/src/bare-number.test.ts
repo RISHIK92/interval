@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 // golden-4 (2026-12-01): jwt failed on "base64" read as a bare number 64. Digits inside a word
 // (base64, SHA256, HTTP2, IPv6, L4) are part of a name; a standalone figure still is not allowed.
 function issues(narration: string): string {
-  const spec = JSON.parse(readFileSync(new URL("../../../examples/load-balancer.json", import.meta.url), "utf8"));
+  const spec = JSON.parse(readFileSync(new URL("../../../video/examples/load-balancer.json", import.meta.url), "utf8"));
   spec.beats[0].narration = narration;
   const f = join(mkdtempSync(join(tmpdir(), "bare-")), "s.json");
   writeFileSync(f, JSON.stringify(spec));

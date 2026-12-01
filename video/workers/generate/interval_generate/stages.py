@@ -19,7 +19,7 @@ from interval_video_spec import validate_explainer
 from . import gateway, prompts, quiz as quizrules, screen, voice
 from .gateway import REPO, Ledger, ModelError, complete, decide, list_models, model_for, parse_json
 
-CORE = REPO / "packages/core"
+CORE = REPO.parent / "packages/video-core"  # in the monorepo workspace (ADR-0064)
 REMOTION = REPO / "packages/remotion"
 MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))

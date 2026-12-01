@@ -7,7 +7,7 @@ import { expandDiagram, repeatPlan } from "./repeat";
 import { Explainer, Learner, type Beat } from "./spec";
 import { estimateTiming } from "./timing";
 
-const example = JSON.parse(readFileSync(new URL("../../../examples/load-balancer.json", import.meta.url), "utf8"));
+const example = JSON.parse(readFileSync(new URL("../../../video/examples/load-balancer.json", import.meta.url), "utf8"));
 const lb = Explainer.parse(example);
 const learner = (domain: string) => Learner.parse({ level: "core", domain });
 type D = Extract<Beat["visual"], { kind: "diagram" }>;

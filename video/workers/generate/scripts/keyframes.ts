@@ -1,6 +1,6 @@
-// `npx tsx workers/generate/scripts/keyframes.ts <spec.json>` (run with cwd packages/core): per beat, its start/end in
+// `npx tsx workers/generate/scripts/keyframes.ts <spec.json>` (run with cwd packages/video-core): per beat, its start/end in
 // the video and, for diagram beats, the time of each step and whether the step marks a failure or state change.
-// Used by interval_generate/critic.py to pick frames to look at. Read-only use of packages/core.
+// Used by interval_generate/critic.py to pick frames to look at. Read-only use of packages/video-core.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 const core = resolve(process.cwd(), "src/index.ts");

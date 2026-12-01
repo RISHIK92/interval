@@ -27,7 +27,7 @@ from pathlib import Path
 from .gateway import REPO, Ledger, ModelError, complete, load_env_var, parse_json
 
 REMOTION = REPO / "packages/remotion"
-CORE = REPO / "packages/core"
+CORE = REPO.parent / "packages/video-core"  # in the monorepo workspace (ADR-0064)
 KEYFRAMES_TS = Path(__file__).resolve().parents[1] / "scripts/keyframes.ts"
 MAX_FRAMES = 8
 FRAME_WIDTH = 540

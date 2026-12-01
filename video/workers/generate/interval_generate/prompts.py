@@ -43,7 +43,7 @@ def scene_params_text(scene: str) -> str:
 
 
 def contract() -> str:
-    return (REPO / "packages/core/src/spec.ts").read_text()
+    return (REPO.parent / "packages/video-core/src/spec.ts").read_text()
 
 
 def few_shots() -> str:

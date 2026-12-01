@@ -12,8 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@interval/video-core": "*",
-    "@interval/video-render-web": "*",
+    "@interval/video-core": "file:../../../packages/video-core",
+    "@interval/video-render-web": "file:../../../packages/video-render-web",
     "@remotion/cli": "4.0.547",
     "remotion": "4.0.547",
     "react": "19.1.0",

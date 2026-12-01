@@ -67,8 +67,13 @@ A. ADR-0062 already plans `packages/video-core` beside `packages/diagrams`. Appr
 - Concept state: reel answers write the same evidence that Quiz me's answers write.
 - Events added to `packages/events/events.json`.
 
+Answers (owner, 2026-12-01, later):
+
+- A qualifying watch with no quiz marks its concept explored. Only a quiz answer counts as practice and feeds spaced review.
+- Guests can watch reels. A guest's views and answers are kept on the guest account, like their games. A signed-out visitor goes to /join.
+- A session is one visit to Reels: a new seed each time Reels opens, and the same seed on a reload of that visit.
+- The ready videos are published to the local media bucket for development (`./worker publish --ready`, no model calls).
+
 ## Open questions
 
-- Does watching alone, with no quiz, move concept state (explored)?
-- Sessions: does a new window seed start per visit to Reels, or per day?
-- Guests: do reels need an account (ADR-0029: guests only play)?
+- None open.

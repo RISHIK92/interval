@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Explainer, runQa, solveLayout } from "./index";
 
 type Sh = { id: string; kind: string; label: string; at: { col: number; row: number }; size?: { cols: number; rows: number }; repeat?: object };
-const base = JSON.parse(readFileSync(new URL("../../../examples/load-balancer.json", import.meta.url), "utf8"));
+const base = JSON.parse(readFileSync(new URL("../../../video/examples/load-balancer.json", import.meta.url), "utf8"));
 const BEAT = "one-server";
 
 // The load-balancer example with one beat's diagram replaced; step 0 shows everything.

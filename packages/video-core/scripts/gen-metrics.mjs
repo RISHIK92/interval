@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import * as fontkit from "fontkit";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const fonts = join(here, "../../../assets/fonts");
+const fonts = join(here, "../../../video/assets/fonts");
 const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("") + "→←÷≈✓×·…♥–—’“”%≤≥±";
 
 function widths(file, wght) {

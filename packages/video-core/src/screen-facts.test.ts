@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 // three videos went to review for a count that was right.
 describe("resolve.ts --screen-facts pool counts", () => {
   it("reports copies shown, the overflow marker's share and the total, and nothing else", () => {
-    const spec = JSON.parse(readFileSync(new URL("../../../examples/load-balancer.json", import.meta.url), "utf8"));
+    const spec = JSON.parse(readFileSync(new URL("../../../video/examples/load-balancer.json", import.meta.url), "utf8"));
     spec.scenarios = spec.scenarios.slice(0, 1);
     const b = spec.beats.find((x: { visual: { kind: string } }) => x.visual.kind === "diagram");
     spec.beats = [b];

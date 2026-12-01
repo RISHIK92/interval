@@ -18,7 +18,7 @@ from typing import Iterator
 from . import voice, worker
 from .gateway import load_env_var
 
-# Mirror packages/core estimateTiming / timingFromWords.
+# Mirror packages/video-core estimateTiming / timingFromWords.
 MIN_BEAT, BEAT_GAP, PREDICT_EXTRA = 3.0, 0.25, 4.0
 
 
