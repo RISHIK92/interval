@@ -1,0 +1,10 @@
+{
+  "specPath": "specs/generated/consistent-hashing.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {
+    "HashRing": "specs/generated/consistent-hashing.the-ring.clip.json",
+    "the-ring": "specs/generated/consistent-hashing.the-ring.clip.json"
+  }
+}

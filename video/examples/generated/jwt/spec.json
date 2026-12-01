@@ -5,49 +5,45 @@
   "family": "backend",
   "slots": [
     {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
       "id": "lib",
       "kind": "tech",
       "default": "JWT libraries",
       "options": [
         "JWT libraries"
       ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
     }
   ],
   "vars": {
-    "requests": 200000,
-    "dbPerReq": 5,
-    "dbCapacity": 40000,
-    "claimBytes": 300,
-    "headerBytes": 36,
-    "sigBytes": 43,
-    "secretBytes": 32,
-    "ttlMin": 15,
-    "rerequests": 60000
+    "claims": 3,
+    "ttl": 3600,
+    "signs": 1000,
+    "signCost": 4,
+    "verifyCost": 1,
+    "users": 20000,
+    "sessions": 4
   },
   "derived": {
-    "dbLoad": "requests*dbPerReq",
-    "saved": "round(requests-dbLoad/dbPerReq*0)",
-    "tokenBytes": "headerBytes+claimBytes+sigBytes",
-    "savedQueries": "requests-dbPerReq/dbPerReq*0",
-    "afterMin": "ttlMin/60",
-    "tokenK": "ceil((headerBytes+claimBytes+sigBytes)/1024)",
-    "dbNow": "round(dbLoad/dbPerReq*0)",
-    "lookups": "requests-dbLoad/dbPerReq*0",
-    "perSec": "requests/1000"
+    "maxPerHour": "floor(3600000/signCost)",
+    "loadPct": "min(signs*maxPerHour/maxPerHour,1)",
+    "verifyTotal": "signs*verifyCost",
+    "saved": "signs*verifyCost-signs*verifyCost",
+    "invalidated": "sessions",
+    "headerBytes": "ceil(claims*8)",
+    "tokenSecs": "ttl/60"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Signed-in users",
+      "label": "Logged-in web app",
       "vars": {},
       "words": {
-        "thing": "profile"
+        "app": "your app"
       }
     },
     {
@@ -55,59 +51,69 @@
       "domain": "ecommerce",
       "label": "Checkout sessions",
       "vars": {
-        "requests": 300000,
-        "ttlMin": 20
+        "claims": 4,
+        "ttl": 1800,
+        "signs": 1200,
+        "signCost": 5
       },
       "words": {
-        "thing": "cart"
+        "app": "the storefront"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Game logins",
+      "label": "Game login tokens",
       "vars": {
-        "requests": 150000,
-        "ttlMin": 10
+        "claims": 2,
+        "ttl": 900,
+        "signs": 2000,
+        "signCost": 3
       },
       "words": {
-        "thing": "player"
+        "app": "the game"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payment API",
+      "label": "Banking API tokens",
       "vars": {
-        "requests": 90000,
-        "ttlMin": 5
+        "claims": 6,
+        "ttl": 600,
+        "signs": 800,
+        "signCost": 6
       },
       "words": {
-        "thing": "account"
+        "app": "the banking API"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Feed requests",
+      "label": "Feed API sessions",
       "vars": {
-        "requests": 500000,
-        "ttlMin": 30
+        "claims": 3,
+        "ttl": 7200,
+        "signs": 1500,
+        "signCost": 4
       },
       "words": {
-        "thing": "feed"
+        "app": "the feed"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Stream playback",
+      "label": "Streaming app sign-in",
       "vars": {
-        "requests": 250000,
-        "ttlMin": 25
+        "claims": 3,
+        "ttl": 2400,
+        "signs": 900,
+        "signCost": 4
       },
       "words": {
-        "thing": "playlist"
+        "app": "the streaming app"
       }
     }
   ],
@@ -117,368 +123,454 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "Logged in once"
+        "title": "Logged in, everywhere"
       },
-      "narration": "After a successful login, a JSON Web Token is often returned. Then {=requests|k} requests a minute arrive, and each one has to prove who it is.",
+      "narration": "{project} signs {=users|k} users in. After each login the server hands back a single compact string, and every later request carries it.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Login once.",
+            "text": "One login.",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "Prove it every time.",
-            "at": 4,
-            "size": "l",
-            "color": "data"
+            "text": "One compact string.",
+            "at": 3,
+            "size": "l"
           },
           {
-            "text": "{=requests|k} requests a minute",
+            "text": "{=users|k} users",
             "at": 8,
-            "size": "m",
-            "color": "muted"
+            "size": "xl",
+            "color": "data"
           }
         ],
-        "circle": 2
+        "circle": 1
       },
-      "describe": "Hook: after login, every request must prove its identity."
+      "describe": "Hook: a login returns one compact token string."
     },
     {
-      "id": "problem",
-      "priority": 1,
+      "id": "why-stateful",
+      "priority": 2,
       "teaches": "authentication-vs-authorization",
-      "recap": "Authentication checks who you are; authorization checks what you may do.",
+      "recap": "Authentication proves who a user is; authorization decides what that user may do.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "Server memory"
+        "title": "Server-side sessions"
       },
-      "narration": "The most common model is centralized session management, where the user's session state is stored in the server. Here that is {=requests|k} requests a minute hitting that stored state.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Every request asks the server",
-          "shapes": [
-            {
-              "id": "c",
-              "kind": "client",
-              "label": "user",
-              "at": {
-                "col": 1,
-                "row": 0
-              }
-            },
-            {
-              "id": "svc",
-              "kind": "service",
-              "label": "server",
-              "at": {
-                "col": 10,
-                "row": 6
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "store",
-              "kind": "database",
-              "label": "sessions",
-              "at": {
-                "col": 20,
-                "row": 12
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "c",
-              "to": "svc"
-            },
-            {
-              "from": "svc",
-              "to": "store"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "c",
-              "svc",
-              "store",
-              "c->svc"
-            ],
-            "describe": "A user sends a request to the server."
-          },
-          {
-            "at": 8,
-            "show": [
-              "svc->store"
-            ],
-            "flows": [
-              {
-                "id": "lookup",
-                "path": [
-                  "svc",
-                  "store"
-                ],
-                "rate": "6",
-                "color": "control"
-              }
-            ],
-            "describe": "The server checks stored session state on every request."
-          },
-          {
-            "at": 16,
-            "label": [
-              {
-                "id": "store",
-                "text": "{=requests|k}/min",
-                "color": "data"
-              }
-            ],
-            "meter": [
-              {
-                "id": "store",
-                "value": "0.7"
-              }
-            ],
-            "describe": "The session store carries the full request rate."
-          }
-        ]
-      },
-      "describe": "Central session state means a lookup per request."
-    },
-    {
-      "id": "predict",
-      "priority": 2,
-      "header": {
-        "tag": "03 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "If the client held a signed copy of its claims, what happens to the session lookup?",
-      "visual": {
-        "kind": "predict",
-        "question": "The client holds a signed token. What happens to the server's session lookup?",
-        "options": [
-          "It stays, one per request",
-          "It disappears, because the claims travel with the request",
-          "It doubles"
-        ],
-        "answer": 1,
-        "explain": "Decentralized session management keeps the state as a signed object in the client.",
-        "concept": "stateless-auth"
-      },
-      "describe": "Predict what holding the session in the client changes."
-    },
-    {
-      "id": "token",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the fix",
-        "title": "A signed token"
-      },
-      "narration": "A JWT is the session state as a JSON object, digitally signed by the server and stored in the client. The server can verify it with the signature alone.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "A signed token in the client",
-          "shapes": [
-            {
-              "id": "iss",
-              "kind": "service",
-              "label": "server",
-              "at": {
-                "col": 1,
-                "row": 0
-              }
-            },
-            {
-              "id": "tok",
-              "kind": "note",
-              "label": "header.payload.sig",
-              "at": {
-                "col": 9,
-                "row": 6
-              },
-              "size": {
-                "cols": 7,
-                "rows": 2
-              }
-            },
-            {
-              "id": "cl",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 19,
-                "row": 12
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "iss",
-              "to": "tok",
-              "label": "signs"
-            },
-            {
-              "from": "tok",
-              "to": "cl",
-              "label": "stored"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "iss",
-              "tok",
-              "iss->tok"
-            ],
-            "describe": "The server assembles the claims into a token."
-          },
-          {
-            "at": 8,
-            "label": [
-              {
-                "id": "tok",
-                "text": "{=tokenBytes|int} bytes",
-                "color": "data"
-              }
-            ],
-            "describe": "Header, claims and signature make a compact token."
-          },
-          {
-            "at": 14,
-            "show": [
-              "cl",
-              "tok->cl"
-            ],
-            "describe": "The signed token is stored in the client."
-          },
-          {
-            "at": 18,
-            "highlight": [
-              "tok"
-            ],
-            "describe": "The claims travel with the token, so the server needs no stored session."
-          }
-        ]
-      },
-      "describe": "The server signs a compact token that lives in the client."
-    },
-    {
-      "id": "math",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 the math",
-        "title": "Lookups saved"
-      },
-      "narration": "Decentralized session management keeps one signed object in the client, so the server skips that lookup per request. At {=requests|k} requests a minute, that is {=requests|k} lookups less every minute.",
+      "narration": "One model for session management is centralized: the user's session state is stored in the server. Every protected request is then a lookup of that state, for {=signs|k} requests an hour.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "{=requests|k} requests/min",
-            "at": 4,
+            "text": "{=signs|k} protected requests an hour",
+            "at": 10,
             "size": "l"
           },
           {
-            "text": "central: session lookup each time",
-            "at": 8,
+            "text": "each holds state on the server",
+            "at": 14,
             "size": "m",
             "color": "muted"
-          },
-          {
-            "text": "decentralized: {=tokenBytes|int}-byte token",
-            "at": 13,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "= no lookup per request",
-            "at": 19,
-            "size": "l",
-            "color": "go"
           }
         ],
         "callout": {
-          "text": "state sits in the client",
-          "at": 23,
-          "color": "family"
+          "text": "another database lookup",
+          "at": 16,
+          "color": "data"
         }
       },
-      "describe": "One signed token replaces a per-request session lookup.",
+      "describe": "Centralized sessions mean a server-side lookup per request."
+    },
+    {
+      "id": "decentralized",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the model",
+        "title": "Decentralized sessions"
+      },
+      "narration": "Decentralized session management keeps the session state as a digitally signed object in the client, typically a JSON Web Token. The server can verify it on its own.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Centralized",
+            "body": "Session state lives on the server.",
+            "color": "muted",
+            "at": 5
+          },
+          {
+            "title": "Decentralized",
+            "body": "Signed state lives in the client.",
+            "color": "go",
+            "at": 12
+          }
+        ],
+        "footer": [
+          {
+            "text": "A JWT is that signed object",
+            "at": 20,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Two session models: server state versus a signed client object."
+    },
+    {
+      "id": "three-parts",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the format",
+        "title": "Header, payload, signature"
+      },
+      "narration": "A JWT is a JWS compact serialization: an encoded JOSE header, an encoded JWT Claims Set, and a signature, joined by periods. The claims ride in the payload.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Three base64url parts joined by periods",
+          "shapes": [
+            {
+              "id": "h",
+              "kind": "note",
+              "label": "header",
+              "at": {
+                "col": 2,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "p",
+              "kind": "note",
+              "label": "claims",
+              "at": {
+                "col": 9,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "note",
+              "label": "signature",
+              "at": {
+                "col": 16,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 10,
+                "row": 12
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "h",
+              "to": "p",
+              "label": "."
+            },
+            {
+              "from": "p",
+              "to": "s",
+              "label": "."
+            },
+            {
+              "from": "c",
+              "to": "s",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "h"
+            ],
+            "describe": "The encoded JOSE header comes first."
+          },
+          {
+            "at": 9,
+            "show": [
+              "p",
+              "h->p"
+            ],
+            "describe": "Then the encoded claims set, the payload."
+          },
+          {
+            "at": 14,
+            "show": [
+              "s",
+              "p->s"
+            ],
+            "describe": "Then the signature, all joined by periods."
+          },
+          {
+            "at": 27,
+            "show": [
+              "c",
+              "c->s"
+            ],
+            "describe": "The client holds the whole compact string."
+          }
+        ]
+      },
+      "describe": "A JWT has three period-joined parts: header, payload and signature.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "verify",
+      "id": "signing",
       "priority": 1,
       "header": {
-        "tag": "06 \u00b7 verification",
-        "title": "Ours or not"
+        "tag": "05 \u00b7 signing",
+        "title": "Sign, then verify"
       },
-      "narration": "Signing exists so an attacker cannot change a token or mint one with someone else's privileges. Decentralized session management relies on that digitally signed object in the client.",
+      "narration": "The server signs the token with its own private key, so any party can verify whether the token is legitimate if it has the matching public key.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Verify, then trust",
+          "title": "The server signs, other parties verify",
+          "shapes": [
+            {
+              "id": "srv",
+              "kind": "service",
+              "label": "server",
+              "at": {
+                "col": 2,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "rp",
+              "kind": "service",
+              "label": "verifier",
+              "at": {
+                "col": 16,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "tok",
+              "kind": "note",
+              "label": "signed token",
+              "at": {
+                "col": 10,
+                "row": 11
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "srv",
+              "to": "tok",
+              "label": "signs"
+            },
+            {
+              "from": "tok",
+              "to": "rp",
+              "label": "verifies"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "srv"
+            ],
+            "describe": "The server holds the private key."
+          },
+          {
+            "at": 6,
+            "show": [
+              "tok",
+              "srv->tok"
+            ],
+            "describe": "It signs the token with that private key."
+          },
+          {
+            "at": 20,
+            "show": [
+              "rp",
+              "tok->rp"
+            ],
+            "describe": "Any party with the public key verifies the token."
+          }
+        ]
+      },
+      "describe": "The server signs with its private key; others verify.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "claims",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 claims",
+        "title": "Registered claim names"
+      },
+      "narration": "The claims set holds name and value pairs. Registered names include iss, sub, aud, exp, nbf, iat and jti. A sample token here carries {=claims|int} such claims.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "iss, sub, aud",
+            "body": "Who issued, who the subject is, who it is for.",
+            "color": "data",
+            "at": 14
+          },
+          {
+            "title": "exp, nbf, iat, jti",
+            "body": "Expiry, not-before, issued-at, and a unique id.",
+            "color": "go",
+            "at": 26
+          },
+          {
+            "title": "Sample",
+            "body": "{=claims|int} claims in this token.",
+            "color": "family",
+            "at": 26
+          }
+        ]
+      },
+      "describe": "Registered claim names and a sample claim count.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict-stateless",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Here is the question. If project requirements allow session invalidation before the token expires, can a protected route still trust the token assertions by the token alone?",
+      "visual": {
+        "kind": "predict",
+        "question": "If session invalidation is allowed before token expiry, can a route trust the token alone?",
+        "options": [
+          "Yes, the signature is enough",
+          "No, the assertions must be checked against a data store",
+          "Only if the token has no signature"
+        ],
+        "answer": 1,
+        "explain": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store, which makes them no longer stateless.",
+        "concept": "stateless-authentication"
+      },
+      "describe": "Predict what a stateless token can and cannot reveal.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "tradeoff",
+      "priority": 1,
+      "emphasisFor": [
+        "stateless-authentication"
+      ],
+      "extra": "MDN notes the JWT format allows tokens without a signature, and some verification libraries have accepted them in the past, so verification must require the signature.",
+      "header": {
+        "tag": "08 \u00b7 the trade-off",
+        "title": "Stateless has a cost"
+      },
+      "narration": "Protected routes check for a valid token and trust its claims, with no session lookup. But if the requirements demand early revocation, assertions must be checked against a data store, and the tokens are no longer stateless.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Token-only check versus a revocation store",
           "shapes": [
             {
               "id": "cl",
               "kind": "client",
               "label": "client",
               "at": {
-                "col": 0,
-                "row": 0
-              }
-            },
-            {
-              "id": "gw",
-              "kind": "service",
-              "label": "verify",
-              "at": {
-                "col": 9,
-                "row": 6
+                "col": 2,
+                "row": 2
               },
               "size": {
-                "cols": 5,
+                "cols": 6,
                 "rows": 2
               }
             },
             {
-              "id": "db",
-              "kind": "database",
-              "label": "data",
+              "id": "api",
+              "kind": "service",
+              "label": "api",
               "at": {
-                "col": 19,
-                "row": 12
+                "col": 16,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "st",
+              "kind": "database",
+              "label": "data store",
+              "at": {
+                "col": 9,
+                "row": 11
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
               "from": "cl",
-              "to": "gw",
+              "to": "api",
               "label": "token"
             },
             {
-              "from": "gw",
-              "to": "db",
-              "label": "valid"
+              "from": "api",
+              "to": "st",
+              "style": "dashed",
+              "label": "revocation"
             }
           ]
         },
@@ -487,118 +579,86 @@
             "at": 0,
             "show": [
               "cl",
-              "gw",
-              "cl->gw"
+              "api",
+              "cl->api"
             ],
-            "describe": "The client presents its signed token."
+            "describe": "The client sends the token to a protected route."
           },
           {
-            "at": 8,
-            "pulse": [
-              {
-                "from": "gw",
-                "to": [
-                  "cl"
-                ],
-                "color": "control",
-                "every": 2
-              }
-            ],
-            "describe": "The server checks the signature."
-          },
-          {
-            "at": 16,
-            "show": [
-              "db",
-              "gw->db"
-            ],
-            "flows": [
-              {
-                "id": "ok",
-                "path": [
-                  "gw",
-                  "db"
-                ],
-                "rate": "5",
-                "color": "go"
-              }
-            ],
-            "describe": "Only a valid token reaches protected data."
-          },
-          {
-            "at": 24,
-            "state": [
-              {
-                "id": "gw",
-                "state": "ok"
-              }
-            ],
+            "at": 9,
             "highlight": [
-              "gw"
+              "api"
             ],
-            "describe": "Verification passes before any claim is trusted."
+            "describe": "The route verifies the signature and expiry, with no lookup."
+          },
+          {
+            "at": 22,
+            "show": [
+              "st",
+              "api->st"
+            ],
+            "describe": "Requiring early revocation adds a data store check."
           }
         ]
       },
-      "describe": "The signature is checked before claims are trusted.",
+      "describe": "Skipping the session lookup versus consulting a revocation store.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "caveat",
-      "priority": 2,
+      "id": "verification-risks",
+      "priority": 3,
       "levels": [
-        "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 the catch",
-        "title": "No easy revocation"
+        "tag": "09 \u00b7 depth",
+        "title": "Verify the details"
       },
-      "narration": "One catch: the signed object lives with the client. If requirements allow invalidating a session before the token expires, checking revocation needs a data store, and the token is no longer stateless.",
+      "narration": "Two details matter. Claim names must be unique. And duplicate names are rejected, or the lexically last one wins, depending on the parser.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Stateless",
-            "body": "Verify from the signature alone.",
-            "color": "go",
-            "at": 5
+            "title": "Unique claims",
+            "body": "Claim Names within a set must be unique.",
+            "color": "data",
+            "at": 3
           },
           {
-            "title": "Revocation",
-            "body": "Checking revocation needs a data store.",
-            "color": "data",
-            "at": 20
+            "title": "Duplicates",
+            "body": "Parsers reject them or keep the last one.",
+            "color": "control",
+            "at": 12
           }
         ]
       },
-      "describe": "Stateless verification, but revocation breaks it."
+      "describe": "Claim uniqueness and duplicate-name handling."
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
-        "title": "JSON Web Tokens"
+        "title": "JWTs"
       },
-      "narration": "Recap: a JWT is session state as a signed object in the client. The server verifies the signature instead of a stored session. Revoking early sends you back to a data store.",
+      "narration": "Recap: claims are signed into a compact token. The server verifies it without session state. And early revocation turns stateless back into a lookup.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Session state as a signed object",
-            "at": 3
+            "text": "Claims signed into one compact token",
+            "at": 2
           },
           {
-            "text": "Signature verified, not a stored session",
-            "at": 9
+            "text": "Verified without server-side session state",
+            "at": 8
           },
           {
             "text": "Early revocation needs a data store",
-            "at": 17
+            "at": 16
           }
         ]
       },
@@ -627,12 +687,12 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9068.html"
     },
     {
-      "title": "Stack Exchange: JWT automatic prolongation of expiration",
+      "title": "Stack Exchange: JWT (JSON Web Token) automatic prolongation of expiration",
       "url": "https://stackoverflow.com/a/26834685"
     },
     {
-      "title": "JWT authentication explained: Format, claims, use cases | Proton",
-      "url": "https://proton.me/authenticator/types-of-authentication/jwt-authentication"
+      "title": "Session management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management?"
     }
   ]
 }

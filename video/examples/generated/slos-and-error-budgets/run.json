@@ -74,7 +74,7 @@
         "candidates": 4,
         "kept": 4,
         "dropped": 0,
-        "cost_usd": 1.322e-05
+        "cost_usd": 1.246e-05
       }
     ],
     "search_ran": true,
@@ -136,33 +136,33 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.0056,
+      "cost_usd": 0.00555,
       "citations": [
-        "https://sre.google/sre-book/service-level-objectives/",
+        "https://sre.google/workbook/error-budget-policy/",
+        "https://sre.google/sre-book/service-best-practices/",
+        "https://www.pagerduty.com/resources/digital-operations/learn/what-is-slo-sla-sli/",
+        "https://cloud.google.com/monitoring/service-monitoring/",
+        "https://grafana.com/docs/grafana-cloud/observe-and-act/alert-and-measure-reliability/slo/introduction/",
         "https://sre.google/resources/practices-and-processes/measuring-reliability/",
-        "https://sre.google/workbook/implementing-slos/",
-        "https://docs.aws.amazon.com/solutions/latest/performance-testing/defining-success.md",
-        "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring",
-        "https://www.servicenow.com/docs/r/it-operations-management/sr-create-slo-sli.html?contentId=WGFaJY1~hGRU2kNbspdZpQ",
+        "https://sre.google/workbook/team-lifecycles/",
+        "https://www.motadata.com/blog/slo-vs-sla-sli",
         "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf",
-        "https://docs.datadoghq.com/service_level_objectives/",
-        "https://docs.cloud.google.com/service-mesh/v1.30/docs/observability/design-slo",
+        "https://clickhouse.com/resources/engineering/slo-sli-sla",
         "https://cloud.google.com/blog/products/management-tools/sre-error-budgets-and-maintenance-windows",
-        "https://nalar.dev/using-error-budgets-to-balance-reliability-and-change/",
-        "https://sre.google/workbook/slo-document/",
-        "https://www.usenix.org/conference/srecon15/program/presentation/alvidrez",
-        "https://coralogix.com/guides/service-level-indicators/",
-        "https://astrogeology.usgs.gov/pygeoapi/handbook.gitlab.com/handbook/engineering/error-budgets/"
+        "https://sre.google/workbook/implementing-slos/?authuser=1&hl=zh-cn",
+        "https://sre.google/workbook/engagement-model/",
+        "https://www.dynatrace.com/knowledge-base/slo/",
+        "https://sre.google/workbook/slo-document/"
       ],
       "urls_cited_not_returned": [
+        "https://www.pagerduty.com/resources/digital-operations/learn/what-is-slo-sla-sli/",
+        "https://grafana.com/docs/grafana-cloud/observe-and-act/alert-and-measure-reliability/slo/introduction/",
         "https://sre.google/resources/practices-and-processes/measuring-reliability/",
-        "https://docs.aws.amazon.com/solutions/latest/performance-testing/defining-success.md",
-        "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring",
-        "https://www.servicenow.com/docs/r/it-operations-management/sr-create-slo-sli.html?contentId=WGFaJY1~hGRU2kNbspdZpQ",
-        "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf",
-        "https://docs.datadoghq.com/service_level_objectives/",
+        "https://sre.google/workbook/team-lifecycles/",
+        "https://www.motadata.com/blog/slo-vs-sla-sli",
+        "https://clickhouse.com/resources/engineering/slo-sli-sla",
         "https://cloud.google.com/blog/products/management-tools/sre-error-budgets-and-maintenance-windows",
-        "https://nalar.dev/using-error-budgets-to-balance-reliability-and-change/"
+        "https://sre.google/workbook/implementing-slos/?authuser=1&hl=zh-cn"
       ]
     },
     "kept_sources": [
@@ -180,38 +180,38 @@
       },
       {
         "layer": "search",
-        "url": "https://sre.google/sre-book/service-level-objectives/",
+        "url": "https://sre.google/sre-book/service-best-practices/",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://sre.google/workbook/implementing-slos/",
+        "url": "https://sre.google/workbook/error-budget-policy/",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://docs.cloud.google.com/service-mesh/v1.30/docs/observability/design-slo",
+        "url": "https://cloud.google.com/monitoring/service-monitoring/",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://www.usenix.org/conference/srecon15/program/presentation/alvidrez",
+        "url": "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       }
     ],
     "kept_passages": 12,
     "dropped_passages": 22,
-    "cost_usd": 0.005741,
+    "cost_usd": 0.005691,
     "skip_reason": null
   },
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
-    "tech_candidates": 3,
+    "tech_candidates": 7,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -220,166 +220,193 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.97,
-      "gaming": 0.939,
-      "fintech": 0.987,
-      "social": 0.996,
-      "media": 0.994
+      "ecommerce": 0.965,
+      "gaming": 0.936,
+      "fintech": 0.986,
+      "social": 0.995,
+      "media": 0.995
     },
     "prerequisites": [
       {
         "slug": "availability-and-nines",
         "name": "Availability and the nines",
-        "p": 0.583
+        "p": 0.577
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "availability-and-nines",
         "name": "Availability and the nines",
-        "p": 0.583
+        "p": 0.577
       }
     ],
     "manim_scene": "LatencyDistribution",
     "manim_probabilities": {
       "BTreeSplit": 0.005,
-      "BackoffJitter": 0.018,
+      "BackoffJitter": 0.016,
       "HashRing": 0.002,
-      "LatencyDistribution": 0.861,
-      "QueueingCurve": 0.015,
+      "LatencyDistribution": 0.887,
+      "QueueingCurve": 0.011,
       "QuorumOverlap": 0.002,
-      "none": 0.098
+      "none": 0.078
     },
-    "questions": 10,
-    "cost_usd": 5.098e-05
+    "questions": 14,
+    "cost_usd": 5.934e-05
   },
-  "repair_rounds": 1,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 504,
+    "frames": 468,
     "issues": []
   },
-  "video_seconds": 84.6,
+  "video_seconds": 83.9,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
     "claims": 10,
-    "mean_score": 0.965,
-    "min_score": 0.831,
-    "overall_accuracy": 0.86,
+    "mean_score": 0.997,
+    "min_score": 0.983,
+    "overall_accuracy": 0.958,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
     "weak_claims": [],
     "detail": [
       {
-        "id": "hook#0",
+        "id": "hook#1",
         "beat": "hook",
-        "claim": "your app promises to be up.",
+        "claim": "An SLO is a target value for a service level, measured by an SLI.",
         "worked_example": false,
-        "score": 0.831
+        "score": 0.999
       },
       {
-        "id": "hook#2",
-        "beat": "hook",
-        "claim": "An SLI is the measurement, an SLO is the target, and the gap is your error budget.",
-        "worked_example": false,
-        "score": 0.996
-      },
-      {
-        "id": "definitions#0",
-        "beat": "definitions",
-        "claim": "Picture a meter for one behaviour, such as good calls out of every valid call.",
-        "worked_example": false,
-        "score": 0.908
-      },
-      {
-        "id": "definitions#1",
-        "beat": "definitions",
-        "claim": "That meter is your SLI.",
-        "worked_example": false,
-        "score": 0.991
-      },
-      {
-        "id": "definitions#2",
-        "beat": "definitions",
-        "claim": "Name the number you want from it and you have an SLO.",
+        "id": "sli#0",
+        "beat": "sli",
+        "claim": "An SLI is just a measurement: for a simple web service, successful responses divided by valid requests.",
         "worked_example": false,
         "score": 0.997
       },
       {
-        "id": "measure#0",
-        "beat": "measure",
-        "claim": "your app looks fine in the median but slow requests hurt users.",
+        "id": "sli#1",
+        "beat": "sli",
+        "claim": "SLOs are built from user-facing measurements, not internal machine metrics.",
+        "worked_example": false,
+        "score": 1.0
+      },
+      {
+        "id": "slo-target#0",
+        "beat": "slo-target",
+        "claim": "An SLO is a target value for that SLI, measured over a period.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "measure#1",
-        "beat": "measure",
-        "claim": "Look at the whole latency distribution: the tail holds the slow requests, and they count against the SLO.",
+        "id": "budget#0",
+        "beat": "budget",
+        "claim": "The error budget is simply one minus the SLO.",
         "worked_example": false,
-        "score": 0.931
+        "score": 1.0
+      },
+      {
+        "id": "predict-burn#0",
+        "beat": "predict-burn",
+        "claim": "Suppose API starts faring badly and the budget is consumed far too fast.",
+        "worked_example": false,
+        "score": 0.983
+      },
+      {
+        "id": "tail#0",
+        "beat": "tail",
+        "claim": "SLOs are user-centric: for latency, what users feel is the slow tail.",
+        "worked_example": false,
+        "score": 0.999
       },
       {
         "id": "policy#0",
         "beat": "policy",
-        "claim": "The stricter the target, the smaller the slack for experimentation and releases.",
+        "claim": "The trade-off: teams spend the budget on change while staying within the target.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "policy#1",
-        "beat": "policy",
-        "claim": "Too small a budget makes teams conservative; too large allows too much user-visible unreliability.",
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: an SLI measures, the SLO is the target, and the error budget is one minus the SLO.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.999
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "When it is spent, constrain change.",
+        "claim": "Spend it on change; slow down when it burns.",
         "worked_example": false,
-        "score": 0.999
+        "score": 0.996
       }
     ]
   },
   "claim_grounding": {
     "searched": 3,
     "sources_added": [
-      "https://redis.io/blog/p95-latency/"
+      "https://sre.google/workbook/implementing-slos/"
     ],
     "log": [
       {
-        "claim": "your app promises to be up.",
-        "cost_usd": 0.00524,
+        "claim": "That is not a feeling.",
+        "cost_usd": 0.00526,
         "supported": false,
         "beat": "hook"
       },
       {
-        "claim": "your app looks fine in the median but slow requests hurt users.",
-        "cost_usd": 0.00525,
-        "supported": true,
-        "url": "https://redis.io/blog/p95-latency/",
-        "beat": "measure"
+        "claim": "It is a number somebody chose, and wrote down.",
+        "cost_usd": 0.00523,
+        "supported": false,
+        "beat": "hook"
       },
       {
-        "claim": "Watch the latency distribution: the tail is where the budget goes.",
-        "cost_usd": 0.00527,
+        "claim": "SLOs are user-centric: for latency, what users feel is the slow tail.",
+        "cost_usd": 0.00524,
         "supported": true,
         "url": "https://sre.google/workbook/implementing-slos/",
-        "beat": "measure"
+        "beat": "tail"
       }
     ],
-    "rewrite": "1 claim(s) rewritten or cut"
+    "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00019728,
+    "cost_usd": 0.00017414,
     "predict": {
       "beat": "predict-burn",
       "picked": "B",
@@ -388,91 +415,74 @@
       "probabilities": {
         "A": 0.001,
         "B": 0.999,
-        "C": 0.0
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.117,
-      "definitions": 0.092,
-      "budget-math": 0.022,
-      "budget-in-time": 0.067,
-      "measure": 0.148,
-      "predict-burn": 0.012,
-      "consequence": 0.007,
-      "policy": 0.079,
-      "recap": 0.108
+      "hook": 0.581,
+      "sli": 0.519,
+      "slo-target": 0.313,
+      "budget": 0.582,
+      "predict-burn": 0.25,
+      "tail": 0.424,
+      "policy": 0.842,
+      "recap": 0.413
     },
+    "verbatim": {},
     "diagrams": {
-      "consequence": {
-        "score": 0.842,
+      "budget": {
+        "score": 0.664,
         "problem": "none",
-        "problem_p": 0.922,
-        "claim": "The monitoring stack shows 78% of this period's budget used. The SLI now sits at 99.9%, and 0.0 minutes remain."
+        "problem_p": 0.711,
+        "claim": "The error budget is simply one minus the SLO. That 0.1% slice of attempts is the tolerated failure margin: 1k failures, roughly 6 minutes of downtime in a 100-minute month."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.999
+        "a": 0.962
       },
-      "definitions": {
+      "sli": {
         "issues": [],
-        "a": 0.999
+        "a": 0.996
       },
-      "budget-math": {
-        "issues": [
-          {
-            "path": "beats/budget-math/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.025,
-            "fact": "math line: \"= 0% of requests allowed to fail\"",
-            "message": "on-screen consistency (score 0.025): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 0% of requests allowed to fail\". Narration: \"Take 20M requests over 28 days at an SLO of 99.9%. The allowed bad share is 0%, so 20k requests may fail, and 20M must succeed.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.025,
-        "fact": "math line: \"= 0% of requests allowed to fail\""
-      },
-      "budget-in-time": {
-        "issues": [
-          {
-            "path": "beats/budget-in-time/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.139,
-            "fact": "math line: \"\u00d7 0% bad share\"",
-            "message": "on-screen consistency (score 0.139): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u00d7 0% bad share\". Narration: \"In time, 28 days is 40.3k minutes. Multiply by the bad share and the budget is 40.3 minutes of allowed noncompliance.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.139,
-        "fact": "math line: \"\u00d7 0% bad share\""
-      },
-      "consequence": {
+      "slo-target": {
         "issues": [],
-        "a": 0.856,
-        "b": 0.996,
-        "c": 0.996
+        "a": 0.993
+      },
+      "budget": {
+        "issues": [],
+        "a": 0.869,
+        "b": 0.915,
+        "c": 0.93
+      },
+      "policy": {
+        "issues": [],
+        "a": 0.998
       },
       "recap": {
         "issues": [],
         "a": 1.0
       }
     },
-    "spec_changes": [],
-    "needs_review": true,
-    "reasons": [
-      "on-screen consistency: beat budget-math a scored 0.025 (math line: \"= 0% of requests allowed to fail\"); beat budget-in-time a scored 0.139 (math line: \"\u00d7 0% bad share\")"
-    ]
+    "spec_changes": [
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.741
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
   },
-  "rights_paraphrased": [
-    "definitions"
-  ],
-  "diagram_repaired": [],
   "geometry": {
     "beats": 1,
     "clips": {
-      "LatencyDistribution": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/assets/measure.clip.json",
-      "measure": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/assets/measure.clip.json"
+      "LatencyDistribution": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/assets/tail.clip.json",
+      "tail": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/assets/tail.clip.json"
     },
     "cost_usd": 0.0
   },
@@ -480,71 +490,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1124,
+    "characters": 1168,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "706a106bec48fc04b69690af490ab7ee817da34d387d1270087c938f3b132d6e",
-        "chars": 154,
-        "seconds_est": 11.5,
+        "key": "dd3cde82536aae3b2e2c936d8c81e5d9c2765b40e8bddd2961421ed87fc5cdb4",
+        "chars": 115,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "definitions",
-        "key": "87f6c11b343fb8cea78307f9ba37e93fb225399a5bf749174b2a8a286bc6a809",
-        "chars": 222,
-        "seconds_est": 15.9,
+        "beat": "sli",
+        "key": "8942c6a59c3d4759c32b73bc1b61754d632d388bf0840397ff01c0d99811494e",
+        "chars": 179,
+        "seconds_est": 10.0,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "budget-math",
-        "key": "90171b8e2ca6c19fde7d49e3d241b339ae17990766275dd9a2fb7cba2e58b941",
-        "chars": 127,
-        "seconds_est": 9.6,
+        "beat": "slo-target",
+        "key": "2495782dd06810983847e85c15bad79dbaaff97bca28341012a30460ad8870e0",
+        "chars": 150,
+        "seconds_est": 11.1,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "budget-in-time",
-        "key": "dc55abff44710c95467ff480ec21071923601905ba0579707cd1446fb57ab70b",
-        "chars": 117,
-        "seconds_est": 7.8,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "measure",
-        "key": "0339a693959ee9ee9d5435e9983d0e1ade87b7dcbf77d720c20d661238ff26e1",
-        "chars": 169,
+        "beat": "budget",
+        "key": "b895ebb64efaf0e2ba1a53a1994b58047e0deb4b1f501f3af2ac8ff9377e85b2",
+        "chars": 172,
         "seconds_est": 11.1,
         "audio": null,
         "cached": false
       },
       {
         "beat": "predict-burn",
-        "key": "131f8de26648244c0241c7a543e9e762fba5afc0f278d9ceaf36013db5d6aea0",
-        "chars": 87,
-        "seconds_est": 5.9,
+        "key": "a7abf9e6f373616388b609b2d8031a62072bcc4e362dffbde799132520e5c78f",
+        "chars": 102,
+        "seconds_est": 7.0,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "consequence",
-        "key": "ae5851ce4dea35064b527defdf9c7daf7b6102640ac21f0a3ee9e67f915fe1d5",
-        "chars": 111,
-        "seconds_est": 7.4,
+        "beat": "tail",
+        "key": "1ee60fd9e046c9eafe7dec35011fd21bb0f98d1d76ef0a731ab10a36080739bb",
+        "chars": 133,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "policy",
+        "key": "23b6333bf059a97a7e8f8bb83fa985e075d9e2b19915a05966a2cb22b23a7d77",
+        "chars": 183,
+        "seconds_est": 11.1,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "288687f2852c47de4ee00344903d877e492d7a06e671b6a3a016e1ae0c71da09",
-        "chars": 137,
-        "seconds_est": 9.6,
+        "key": "bca5b9ee13a60874b08e9213c0c0def7e69857304f69bd26c0fd7a944e54599d",
+        "chars": 134,
+        "seconds_est": 10.0,
         "audio": null,
         "cached": false
       }
@@ -554,15 +564,219 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
-    "video_seconds": 84.6,
-    "wall_seconds": 149.5,
-    "cpu_seconds": 103.8,
-    "cpu_per_video_minute": 73.6,
-    "bytes": 2535414
+    "video_seconds": 83.9,
+    "wall_seconds": 506.9,
+    "cpu_seconds": 111.1,
+    "cpu_per_video_minute": 79.5,
+    "bytes": 2428919
   },
-  "status": "needs_review",
-  "status_reasons": [
-    "on-screen consistency: beat budget-math a still scored 0.025 after repair: math line: \"= 0% of requests allowed to fail\"",
-    "on-screen consistency: beat budget-in-time a still scored 0.139 after repair: math line: \"\u00d7 0% bad share\""
-  ]
+  "status": "ready",
+  "status_reasons": [],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 2.5e-05,
+    "questions": [
+      {
+        "stem": "A web service has an SLO of 99.9% over 1M requests. What is its error budget?",
+        "beat": "slo-target",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.99,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.99,
+            "B": 0.005,
+            "C": 0.001,
+            "D": 0.004
+          }
+        },
+        "concept_p": 0.916,
+        "problems": [],
+        "citation": "The error budget is simply one minus the SLO. That 0.1% slice of attempts is the tolerated failure margin: 1k failures"
+      },
+      {
+        "stem": "A team's error budget is being consumed far too quickly. What should they do?",
+        "beat": "predict-burn",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.996,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.996,
+            "B": 0.003,
+            "C": 0.0,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.995,
+        "problems": [],
+        "citation": "when the budget is being consumed too quickly, teams should slow down changes and focus on reliability work"
+      },
+      {
+        "stem": "For a user-facing latency SLO, which measurement matters most?",
+        "beat": "tail",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.993,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.993,
+            "B": 0.003,
+            "C": 0.002,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.944,
+        "problems": [],
+        "citation": "SLOs are user-centric: for latency, what users feel is the slow tail."
+      },
+      {
+        "stem": "A team proposes an SLO built from average CPU load and queue depth. Why is this a poor SLO?",
+        "beat": "sli",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.988,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.009,
+            "C": 0.988,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.996,
+        "problems": [],
+        "citation": "SLOs are built from user-facing measurements, not internal machine metrics."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "An SLI for a web service is successful responses divided by:",
+            "beat": "sli",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.007,
+              "picked": "D",
+              "probabilities": {
+                "A": 0.003,
+                "B": 0.007,
+                "C": 0.001,
+                "D": 0.99
+              }
+            },
+            "concept_p": 0.994,
+            "problems": [
+              "a reader answering from the stem and options alone picked D (p=0.99) and gave the keyed option B only p=0.01: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A web service's SLO is 99.9% over 1M requests. How many failures does the error budget allow?",
+            "beat": "slo-target",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": false,
+              "stem_unique": false
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "beat \"slo-target\" is already checked by another question: each question must check a different beat (this video has 8)",
+              "the stem is nearly the same as \"A web service has an SLO of 99.9% over 1M requests\": ask about a different part of the concept"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  }
 }

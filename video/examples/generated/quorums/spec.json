@@ -12,77 +12,81 @@
     {
       "id": "db",
       "kind": "tech",
-      "default": "distributed database",
+      "default": "replicated store",
       "options": [
         "cassandra",
         "dynamodb",
         "etcd",
-        "riak",
-        "mongodb"
+        "mongodb",
+        "cockroachdb"
       ]
     }
   ],
   "vars": {
     "n": 5,
-    "w": 3,
     "r": 3,
-    "nodesDown": 2
+    "w": 3,
+    "rk": 1,
+    "wk": 1
   },
   "derived": {
     "overlap": "r+w-n",
-    "needW": "ceil((n+1)/2)",
-    "needR": "ceil((n+1)/2)",
-    "alive": "n-nodesDown"
+    "rw": "r+w",
+    "full": "n+n",
+    "minN": "r+w-1",
+    "missPct": "overlap/r"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Five replicas",
+      "label": "Five replicas, 3 and 3",
       "vars": {},
       "words": {
-        "thing": "record"
+        "thing": "record",
+        "op": "write"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Order store, five replicas",
+      "label": "Cassandra order cart",
       "vars": {
         "n": 5,
-        "w": 3,
-        "r": 3
+        "r": 2,
+        "w": 2
       },
       "words": {
-        "thing": "order"
+        "thing": "cart",
+        "op": "update"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Player profiles, three replicas",
+      "label": "Player profile store",
       "vars": {
-        "n": 3,
-        "w": 2,
-        "r": 2,
-        "nodesDown": 1
+        "n": 7,
+        "r": 4,
+        "w": 4
       },
       "words": {
-        "thing": "player profile"
+        "thing": "profile",
+        "op": "save"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Ledger, seven replicas",
+      "label": "Ledger balance",
       "vars": {
-        "n": 7,
-        "w": 4,
-        "r": 4,
-        "nodesDown": 2
+        "n": 5,
+        "r": 3,
+        "w": 3
       },
       "words": {
-        "thing": "ledger entry"
+        "thing": "balance",
+        "op": "post"
       }
     }
   ],
@@ -92,175 +96,119 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "Enough votes to decide"
+        "title": "A write on one side"
       },
-      "narration": "A quorum is the minimum number of votes a distributed transaction needs before it may proceed. In {project}, {=n|int} replicas hold each {w:thing}. How many must agree?",
+      "narration": "A {=n|int}-node cluster stores your {w:thing}. The {w:op} reaches half the nodes and the next read asks a different half. Does the reader see the new value?",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Enough votes to decide.",
+            "text": "Write here.",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "{=n|int} replicas per {w:thing}",
-            "at": 10,
-            "size": "l",
+            "text": "Read there.",
+            "at": 3,
+            "size": "xl",
             "color": "data"
           },
           {
-            "text": "How many must agree?",
-            "at": 16,
-            "size": "m",
+            "text": "Did it arrive?",
+            "at": 6,
+            "size": "l",
             "color": "muted"
           }
         ],
         "circle": 1
       },
-      "describe": "Hook: a quorum is the minimum votes a distributed transaction needs."
+      "describe": "Hook: a write lands on some nodes, a read asks others."
     },
     {
       "id": "problem",
       "priority": 1,
-      "teaches": "replication",
-      "recap": "Replication keeps copies of the same data on several nodes so the data survives a node failing.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "Split groups"
+        "title": "Partitions split the vote"
       },
-      "narration": "Copies of the {w:thing} are spread over many machines. Nothing stops an update from landing on some of them while a later lookup asks a different handful entirely, so that lookup never sees the new version.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Two groups that never meet",
-          "shapes": [
-            {
-              "id": "n",
-              "kind": "database",
-              "label": "node {i}",
-              "at": {
-                "col": 2,
-                "row": 2
-              },
-              "size": {
-                "cols": 20,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "n",
-                "max": 9,
-                "dir": "row"
-              }
-            }
-          ],
-          "arrows": []
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "n"
-            ],
-            "describe": "Each replica of the record lives on one node."
-          },
-          {
-            "at": 9,
-            "state": [
-              {
-                "id": "n1",
-                "state": "hot"
-              },
-              {
-                "id": "n2",
-                "state": "hot"
-              }
-            ],
-            "label": [
-              {
-                "id": "n1",
-                "text": "write here",
-                "color": "data"
-              },
-              {
-                "id": "n2",
-                "text": "write here",
-                "color": "data"
-              }
-            ],
-            "describe": "A write lands on one group of nodes."
-          },
-          {
-            "at": 18,
-            "label": [
-              {
-                "id": "n4",
-                "text": "read here",
-                "color": "go"
-              },
-              {
-                "id": "n5",
-                "text": "read here",
-                "color": "go"
-              }
-            ],
-            "describe": "A later read lands on a separate group and can miss the new value."
-          }
-        ]
-      },
-      "describe": "A write and a read that touch disjoint node groups may miss the new value."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "Stickers on nodes"
-      },
-      "narration": "Picture labels instead. The update tags {=w|int} machines, the lookup tags {=r|int}. With {=r+w|int} tags to hand out and room for only {=n|int}, somebody gets tagged twice: {=overlap|int} machine at least.",
+      "narration": "In a partition, sites cannot reach each other. A transaction must have the same fate at every site, so a quorum-based technique lets it run only if a majority of sites vote to execute it.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "write \u2192 {=w|int} nodes",
+            "text": "N = {=n|int} nodes",
             "at": 3,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "write \u2192 W \u2265 {=w|int}",
+            "at": 9,
             "size": "l",
             "color": "data"
           },
           {
-            "text": "read \u2192 {=r|int} nodes",
-            "at": 7,
+            "text": "read \u2192 R \u2265 {=r|int}",
+            "at": 14,
             "size": "l",
             "color": "go"
-          },
-          {
-            "text": "{=r+w|int} stickers, {=n|int} nodes",
-            "at": 11,
-            "size": "l"
-          },
-          {
-            "text": "overlap = {=r+w|int} \u2212 {=n|int} = {=overlap|int}",
-            "at": 18,
-            "size": "l",
-            "color": "family"
           }
         ],
         "callout": {
-          "text": "R + W > N",
+          "text": "same fate at every site",
           "at": 24,
           "color": "family"
         }
       },
-      "describe": "Pigeonhole arithmetic: more stickers than nodes forces one node to serve both."
+      "describe": "Quorums as the majority vote that keeps outcomes consistent."
     },
     {
-      "id": "ring",
+      "id": "pw",
       "priority": 1,
       "header": {
-        "tag": "04 \u00b7 the overlap",
+        "tag": "03 \u00b7 the rule",
+        "title": "R + W > N"
+      },
+      "narration": "There are {=n|int} nodes. A write contacts at least W, a read at least R. That is {=rw|int} stickers for {=n|int} nodes, so at least one node has both and returns the latest write.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "R + W > N",
+            "at": 0,
+            "size": "xl",
+            "font": "mono",
+            "color": "family"
+          },
+          {
+            "text": "{=r|int} + {=w|int} = {=rw|int} > {=n|int}",
+            "at": 8,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "one node sees both",
+            "at": 19,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "R + W must exceed N",
+          "at": 26,
+          "color": "data"
+        }
+      },
+      "describe": "The sticker argument: R plus W exceeds N, so read and write overlap."
+    },
+    {
+      "id": "overlap",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
         "title": "Read set meets write set"
       },
-      "narration": "Once the two sets are forced to share a member, that machine has seen the update itself, so the lookup can hand back the freshest version.",
+      "narration": "Draw the {=n|int} replicas. A write stickers W of them, a read stickers R. The sets overlap by {=overlap|int} nodes, shown lit, and each of those can hand the latest value back.",
       "visual": {
         "kind": "geometry",
         "scene": "QuorumOverlap",
@@ -270,55 +218,105 @@
           "w": "{=w}"
         }
       },
-      "describe": "Two sets of nodes, the read quorum and the write quorum, overlap."
+      "describe": "Overlap of read and write quorums on N replicas."
     },
     {
-      "id": "predict",
+      "id": "predict-overlap",
       "priority": 2,
       "header": {
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "The write quorum is {=w|int} of {=n|int} nodes. What must the read quorum be so that the read and write sets always meet?",
+      "narration": "If you raise R to {=rw|int}, the read and write sets still overlap by at least {=w|int} nodes on {=n|int} nodes.",
       "visual": {
         "kind": "predict",
-        "question": "With N = {=n|int} and W = {=w|int}, what must R be so that R + W > N?",
+        "question": "R = {=rw|int} and W = {=w|int} on {=n|int} nodes. What happens?",
         "options": [
-          "{=r-1|int}",
-          "{=r|int}",
-          "{=n|int}"
+          "Read and write sets may never overlap",
+          "They overlap by at least {=w|int} nodes",
+          "Writes stop working"
         ],
         "answer": 1,
-        "explain": "With N = {=n|int} and W = {=w|int}, R + W > N needs R greater than {=n-w|int}, so R = {=r|int} works.",
-        "concept": "read-write-quorum"
+        "explain": "{=rw|int} + {=w|int} = {=rw+w|int} over {=n|int} nodes; the overlap is at least {=w|int}.",
+        "concept": "read-write-quorum-overlap"
       },
-      "describe": "Predict the read quorum that guarantees overlap."
+      "describe": "Predict what happens when the read quorum exceeds N.",
+      "levels": [
+        "deep"
+      ]
     },
     {
-      "id": "partition",
+      "id": "limits",
       "priority": 2,
       "emphasisFor": [
-        "partition",
-        "availability"
+        "quorum-limits"
       ],
-      "extra": "A quorum protocol cannot guarantee progress: during a partition it can find no majority and the system either stalls or stops early.",
+      "extra": "When a partition occurs the quorum protocol activates, but it can loop with no progress, so the system does not run normally or exits early and sacrifices consistency or availability.",
       "header": {
-        "tag": "06 \u00b7 when nodes fail",
-        "title": "Losing the majority"
+        "tag": "06 \u00b7 the limit",
+        "title": "No free progress"
       },
-      "narration": "Only {=alive|int} of {=n|int} nodes still answer. A write needs {=needW|int} votes and {=r|int} reads still overlap it, but below {=needW|int} the write quorum cannot form.",
+      "narration": "It is not free. When a partition occurs the protocol activates but can loop with no progress, so the system exits early and sacrifices consistency or availability.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Overlap",
+            "body": "At least one node has both stickers.",
+            "color": "go",
+            "at": 5
+          },
+          {
+            "title": "No progress",
+            "body": "A partition can stall the vote.",
+            "color": "data",
+            "at": 11
+          },
+          {
+            "title": "Trade-off",
+            "body": "Exit early: lose consistency or availability.",
+            "color": "family",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Quorums overlap, but a partition can stop progress and force a trade-off."
+    },
+    {
+      "id": "choose",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "teaches": "replication",
+      "recap": "Replication keeps copies of the same data on several nodes, so one node failing does not lose it.",
+      "header": {
+        "tag": "07 \u00b7 choosing",
+        "title": "Picking R and W"
+      },
+      "narration": "Replication puts the value on {=n|int} nodes. With R {=r|int} and W {=w|int} you overlap by {=overlap|int}. Push W to {=n|int} and a read from all nodes only ever needs R of {=r|int}.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Quorum lost after failures",
+          "title": "One replica set, read by a client",
           "shapes": [
             {
-              "id": "c",
+              "id": "cl",
               "kind": "client",
               "label": "client",
               "at": {
-                "col": 11,
-                "row": 0
+                "col": 0,
+                "row": 7
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 0,
+                "row": 3
               }
             },
             {
@@ -326,24 +324,28 @@
               "kind": "database",
               "label": "node {i}",
               "at": {
-                "col": 2,
-                "row": 8
+                "col": 8,
+                "row": 0
               },
               "size": {
-                "cols": 20,
-                "rows": 2
+                "cols": 16,
+                "rows": 15
               },
               "repeat": {
                 "count": "n",
-                "max": 9,
+                "max": 2,
                 "dir": "row",
-                "pool": "nodes x{n}"
+                "pool": "replicas \u00d7{n}"
               }
             }
           ],
           "arrows": [
             {
-              "from": "c",
+              "from": "cl",
+              "to": "n-pool"
+            },
+            {
+              "from": "c2",
               "to": "n-pool"
             }
           ]
@@ -352,111 +354,118 @@
           {
             "at": 0,
             "show": [
-              "c",
+              "cl",
+              "c2",
               "n",
-              "c->n-pool"
+              "cl->n-pool",
+              "c2->n-pool"
             ],
-            "describe": "A client writes to the whole pool of replicas."
+            "describe": "Two clients in front of a replica set that stands for all {=n|int} nodes."
           },
           {
             "at": 3,
-            "state": [
-              {
-                "id": "n3",
-                "state": "dead"
-              },
-              {
-                "id": "n4",
-                "state": "dead"
-              },
-              {
-                "id": "n5",
-                "state": "dead"
-              }
-            ],
-            "cross": [
-              "n3",
-              "n4",
-              "n5"
-            ],
-            "describe": "Three of the nodes crash and are crossed out."
-          },
-          {
-            "at": 9,
             "flows": [
               {
-                "id": "w",
+                "id": "wr",
                 "path": [
-                  "c",
-                  "n-pool"
+                  "cl",
+                  "n1"
                 ],
                 "pick": "round-robin",
                 "targets": [
                   "n"
                 ],
-                "rate": "5"
-              }
-            ],
-            "describe": "The write spreads over the survivors: only two remain."
-          },
-          {
-            "at": 15,
-            "label": [
-              {
-                "id": "n1",
-                "text": "{=alive|int} alive",
+                "rate": "6",
                 "color": "data"
               }
             ],
-            "highlight": [
-              "n1",
-              "n2"
-            ],
-            "meter": [
+            "label": [
               {
                 "id": "n-pool",
-                "value": "alive/needW"
+                "text": "W = {=w|int} of {=n|int}",
+                "color": "data"
               }
             ],
-            "describe": "Two live nodes is below the write quorum of three, so no write can commit."
-          }
-        ]
-      },
-      "describe": "With three of five nodes down only two answer, below the write quorum, so no write can form.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "all-level",
-      "priority": 3,
-      "levels": [
-        "deep"
-      ],
-      "header": {
-        "tag": "07 \u00b7 the extreme",
-        "title": "Read and write all"
-      },
-      "narration": "The widest setting is R equal to N and W equal to N. Every node takes both stickers, and nothing clever is needed.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "R = W = {=n|int}",
-            "body": "Write to all {=n|int} nodes, read from all {=n|int}.",
-            "color": "data",
-            "at": 8
+            "describe": "A write stickers the pool with W of {=n|int} nodes."
           },
           {
-            "title": "R + W = {=2*n|int}",
-            "body": "The most you can have, since a quorum can never exceed {=n|int} nodes.",
-            "color": "go",
-            "at": 14
+            "at": 12,
+            "flows": [
+              {
+                "id": "rd",
+                "path": [
+                  "c2",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "6",
+                "color": "go"
+              }
+            ],
+            "label": [
+              {
+                "id": "n-pool",
+                "text": "R = {=r|int}, W = {=w|int}"
+              }
+            ],
+            "highlight": [
+              "n-pool"
+            ],
+            "describe": "All nodes are read candidates, so the read meets the write in at least {=overlap|int} node."
+          },
+          {
+            "at": 19,
+            "label": [
+              {
+                "id": "n-pool",
+                "text": "W = {=n|int}, R = {=r|int}"
+              }
+            ],
+            "state": [
+              {
+                "id": "n1",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "n1"
+            ],
+            "flows": [
+              {
+                "id": "wr",
+                "path": [
+                  "cl",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "4",
+                "color": "data"
+              },
+              {
+                "id": "rd",
+                "path": [
+                  "c2",
+                  "n1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "n"
+                ],
+                "rate": "4",
+                "color": "go"
+              }
+            ],
+            "describe": "Pushing W to {=n|int} still needs only R of {=r|int}; a dead node is skipped and traffic reaches the survivors."
           }
         ]
       },
-      "describe": "The all-nodes consistency level, the maximum possible quorum."
+      "describe": "A replica set reached by every client; writes to W and reads from R overlap in at least one node, and a dead node is skipped."
     },
     {
       "id": "recap",
@@ -465,25 +474,25 @@
         "tag": "recap",
         "title": "Quorums"
       },
-      "narration": "Recap: a quorum is the minimum votes to act. Read and write sets must overlap, and that overlap of {=overlap|int} node is what carries the latest value.",
+      "narration": "Recap: a quorum is a minimum number of votes. Keep R plus W above N so read and write always share a node. A partition can still stop the vote.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "A quorum is the minimum votes to act",
+            "text": "A quorum is a minimum vote count",
             "at": 2
           },
           {
-            "text": "R + W > N forces one shared node",
-            "at": 10
+            "text": "R + W > N gives one shared node",
+            "at": 9
           },
           {
-            "text": "No majority means no progress",
-            "at": 18
+            "text": "A partition can stall the vote",
+            "at": 17
           }
         ]
       },
-      "describe": "Three takeaways about quorums."
+      "describe": "Three takeaways."
     }
   ],
   "sources": [
@@ -496,11 +505,11 @@
       "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29"
     },
     {
-      "title": "Stack Exchange: R + W > N in Cassandra clusters",
+      "title": "Stack Exchange: What are the implications of R + W > N for Cassandra clusters?",
       "url": "https://stackoverflow.com/a/7823201"
     },
     {
-      "title": "Stack Exchange: Do quorum protocols circumvent CAP?",
+      "title": "Stack Exchange: Does quorum protocols circumvent fundamental limitations posed by the CAP theorem?",
       "url": "https://softwareengineering.stackexchange.com/a/455824"
     }
   ]

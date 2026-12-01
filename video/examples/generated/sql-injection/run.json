@@ -214,24 +214,45 @@
     "questions": 10,
     "cost_usd": 4.936e-05
   },
-  "repair_rounds": 3,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: packages/core/src/personalize.ts:223:18)\n    at <anonymous> (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:238:12)\n    at Array.map (<anonymous>)\n    at fillVisual (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:236:27)\n"
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 522,
+    "frames": 702,
     "issues": []
   },
-  "video_seconds": 95.4,
+  "video_seconds": 105.1,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 16,
-    "mean_score": 0.962,
-    "min_score": 0.843,
-    "overall_accuracy": 0.835,
+    "claims": 15,
+    "mean_score": 0.989,
+    "min_score": 0.934,
+    "overall_accuracy": 0.892,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -240,112 +261,105 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "your app builds a query for a login form by pasting the user's text into the SQL string.",
-        "worked_example": false,
-        "score": 0.898
-      },
-      {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "If that text is crafted, it becomes code.",
-        "worked_example": false,
-        "score": 0.984
-      },
-      {
-        "id": "data-vs-code#0",
-        "beat": "data-vs-code",
-        "claim": "Every query carries two kinds of content.",
-        "worked_example": false,
-        "score": 0.983
-      },
-      {
-        "id": "data-vs-code#1",
-        "beat": "data-vs-code",
-        "claim": "Values like a name fill in the blanks.",
-        "worked_example": false,
-        "score": 0.966
-      },
-      {
-        "id": "data-vs-code#2",
-        "beat": "data-vs-code",
-        "claim": "Keywords such as where and and decide what the query does.",
-        "worked_example": false,
-        "score": 0.96
-      },
-      {
-        "id": "data-vs-code#3",
-        "beat": "data-vs-code",
-        "claim": "Blend them together and the boundary disappears.",
-        "worked_example": false,
-        "score": 0.914
-      },
-      {
-        "id": "concat#0",
-        "beat": "concat",
-        "claim": "If the app pastes a raw value into the query text, that value can smuggle in extra syntax, and the query's meaning shifts.",
-        "worked_example": false,
-        "score": 0.994
-      },
-      {
-        "id": "diagram#1",
-        "beat": "diagram",
-        "claim": "The browser sends the field, the app concatenates it into a query string, and the database parses the whole string as one statement.",
-        "worked_example": false,
-        "score": 0.903
-      },
-      {
-        "id": "diagram#2",
-        "beat": "diagram",
-        "claim": "The parser cannot tell data from command.",
-        "worked_example": false,
-        "score": 0.843
-      },
-      {
-        "id": "predict#0",
-        "beat": "predict",
-        "claim": "The app builds the query by concatenation.",
-        "worked_example": false,
-        "score": 0.984
-      },
-      {
-        "id": "impact#0",
-        "beat": "impact",
-        "claim": "The cure is to write the SQL skeleton once, then hand the values over through the database driver.",
-        "worked_example": false,
-        "score": 0.994
-      },
-      {
-        "id": "impact#1",
-        "beat": "impact",
-        "claim": "The database receives and parses the statement on its own, before any parameter arrives, so input never lands in the syntax.",
+        "claim": "your app looks up records in its database by gluing whatever a user typed into the query string.",
         "worked_example": false,
         "score": 0.972
       },
       {
-        "id": "scale#2",
-        "beat": "scale",
-        "claim": "Impact depends on database features and privileges.",
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "One input field is all an attacker needs.",
         "worked_example": false,
-        "score": 0.999
+        "score": 0.979
       },
       {
-        "id": "recap#1",
-        "beat": "recap",
-        "claim": "Keep untrusted text out of the SQL syntax.",
+        "id": "data-vs-command#0",
+        "beat": "data-vs-command",
+        "claim": "A SQL statement mixes data with commands.",
         "worked_example": false,
-        "score": 0.997
+        "score": 0.996
       },
       {
-        "id": "recap#2",
-        "beat": "recap",
-        "claim": "Send structure and values separately, so values are only ever values.",
+        "id": "data-vs-command#1",
+        "beat": "data-vs-command",
+        "claim": "In the statement select star from person where name equals susan, the value susan is data and the rest is command.",
+        "worked_example": false,
+        "score": 0.934
+      },
+      {
+        "id": "concatenation#0",
+        "beat": "concatenation",
+        "claim": "Concatenating the name parameter into the query lets an attacker enter SQL code, and the application takes that code and runs it on the database.",
+        "worked_example": false,
+        "score": 0.987
+      },
+      {
+        "id": "impact#0",
+        "beat": "impact",
+        "claim": "Depending on privileges, an attacker can read data, modify or delete it, or recover files.",
         "worked_example": false,
         "score": 0.998
       },
       {
-        "id": "recap#3",
+        "id": "mechanism#0",
+        "beat": "mechanism",
+        "claim": "Here the web app sends its query to the database.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "mechanism#1",
+        "beat": "mechanism",
+        "claim": "The input arrives as part of the SQL, so the database parser treats it as code, not as a value.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "fix#0",
+        "beat": "fix",
+        "claim": "The fix is to define the SQL structure separately and bind the values through the database driver.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "fix#1",
+        "beat": "fix",
+        "claim": "The statement is parsed first, so data stays data.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "consequence#0",
+        "beat": "consequence",
+        "claim": "Separating the data from SQL means data is never read as commands, so a malicious value cannot change the query logic.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "consequence#1",
+        "beat": "consequence",
+        "claim": "Stored procedures and input validation are other mitigations.",
+        "worked_example": false,
+        "score": 1.0
+      },
+      {
+        "id": "depth#1",
+        "beat": "depth",
+        "claim": "The risk stays because legacy code still concatenates untrusted input, which is what the fix prevents.",
+        "worked_example": false,
+        "score": 0.992
+      },
+      {
+        "id": "recap#0",
         "beat": "recap",
-        "claim": "And prefer real prepared statements to emulated ones.",
+        "claim": "Recap: untrusted data must never become SQL syntax.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Define the structure separately and bind the values.",
         "worked_example": false,
         "score": 0.997
       }
@@ -353,102 +367,151 @@
   },
   "claim_grounding": {
     "searched": 1,
-    "sources_added": [],
+    "sources_added": [
+      "https://community.owasp.org/attacks/SQL_Injection"
+    ],
     "log": [
       {
-        "claim": "Before the next step, think.",
-        "cost_usd": 0.00523,
-        "supported": false,
-        "beat": "predict"
+        "claim": "Here the web app sends its query to the database.",
+        "cost_usd": 0.0052,
+        "supported": true,
+        "url": "https://community.owasp.org/attacks/SQL_Injection",
+        "beat": "mechanism"
       }
-    ],
-    "rewrite": "1 claim(s) rewritten or cut"
+    ]
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002218,
+    "cost_usd": 0.00025658,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
       "top_probability": 0.999,
       "probabilities": {
-        "A": 0.0,
+        "A": 0.001,
         "B": 0.999,
         "C": 0.0
       }
     },
     "rights": {
-      "hook": 0.127,
-      "data-vs-code": 0.15,
-      "concat": 0.061,
-      "diagram": 0.1,
-      "predict": 0.034,
-      "impact": 0.145,
-      "scale": 0.697,
-      "recap": 0.399
+      "hook": 0.131,
+      "data-vs-command": 0.663,
+      "concatenation": 0.729,
+      "impact": 0.357,
+      "mechanism": 0.204,
+      "predict": 0.045,
+      "fix": 0.759,
+      "consequence": 0.537,
+      "depth": 0.712,
+      "recap": 0.832
     },
+    "verbatim": {},
     "diagrams": {
-      "diagram": {
-        "score": 0.871,
+      "mechanism": {
+        "score": 0.681,
         "problem": "none",
-        "problem_p": 0.978,
-        "claim": "Here is the path. The browser sends the field, the app concatenates it into a query string, and the database parses the whole string as one statement. The parser cannot tell data from command."
+        "problem_p": 0.779,
+        "claim": "Here the web app sends its query to the database. The input arrives as part of the SQL, so the database parser treats it as code, not as a value."
       },
-      "impact": {
-        "score": 0.823,
+      "fix": {
+        "score": 0.831,
         "problem": "none",
-        "problem_p": 0.841,
-        "claim": "The cure is to write the SQL skeleton once, then hand the values over through the database driver. The database receives and parses the statement on its own, before any parameter arrives, so input never lands in the syntax."
+        "problem_p": 0.879,
+        "claim": "The fix is to define the SQL structure separately and bind the values through the database driver. The statement is parsed first, so data stays data."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.999
+        "a": 0.995
       },
-      "data-vs-code": {
+      "data-vs-command": {
         "issues": [],
-        "a": 0.996
+        "a": 0.99
       },
-      "concat": {
+      "concatenation": {
         "issues": [],
-        "a": 0.999
-      },
-      "diagram": {
-        "issues": [],
-        "a": 1.0,
-        "b": 0.999,
-        "c": 0.999
+        "a": 1.0
       },
       "impact": {
         "issues": [],
+        "a": 0.997
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.998,
+        "c": 0.999
+      },
+      "fix": {
+        "issues": [],
         "a": 1.0,
         "b": 0.999,
         "c": 0.999
       },
-      "scale": {
+      "consequence": {
         "issues": [],
-        "a": 0.989
+        "a": 1.0
+      },
+      "depth": {
+        "issues": [],
+        "a": 1.0
       },
       "recap": {
         "issues": [],
         "a": 1.0
       }
     },
-    "spec_changes": [],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat scale reproduces source wording closely (p=0.697)"
-    ]
+    "spec_changes": [
+      {
+        "beat": "impact",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.797
+      },
+      {
+        "beat": "consequence",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.807
+      },
+      {
+        "beat": "depth",
+        "levels": [
+          [
+            "core",
+            "deep"
+          ],
+          [
+            "deep"
+          ]
+        ],
+        "p": 0.886
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.724
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
   },
-  "rights_paraphrased": [
-    "data-vs-code",
-    "concat",
-    "impact",
-    "scale",
-    "recap"
-  ],
   "geometry": {
     "beats": 0,
     "clips": {},
@@ -458,71 +521,79 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1373,
+    "characters": 1328,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "67dd771bc0dfb646f33e2e3539203248ffc216ac441004240b17969006393e0e",
-        "chars": 130,
+        "key": "e7c30149be0b8a79d1d71ae821a29537e508e496a24b3806034dd0c743a64c14",
+        "chars": 138,
         "seconds_est": 9.6,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "data-vs-code",
-        "key": "fa2efeb42f9ffd39669f4c0935947711dbfb05411249d6243fdc00ca8c61224d",
-        "chars": 188,
-        "seconds_est": 12.2,
+        "beat": "data-vs-command",
+        "key": "f91a596e0f8c5f316f006daa9e7462d2d2698cbfe3cb23da26c3cb09ba1c77d8",
+        "chars": 156,
+        "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "concat",
-        "key": "7b5ccba1c33433dacd179c5fe237cf240382ce64cdfb65ce3ea9a1d70b2d720a",
-        "chars": 206,
-        "seconds_est": 13.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "diagram",
-        "key": "98ca8ae2af2259c52ed412e00ff64f2577c453a3f694c2119b7d5f0da37b4d14",
-        "chars": 192,
-        "seconds_est": 12.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "a657a48c4a8a516426688e5c560c1ef8395d92e918909aa674d35a129025e49c",
-        "chars": 121,
-        "seconds_est": 8.5,
+        "beat": "concatenation",
+        "key": "42d0e4988f68e1e57c7f6d1c5a6f8524066d1e16765ac08a02f8dd9f25427254",
+        "chars": 145,
+        "seconds_est": 9.3,
         "audio": null,
         "cached": false
       },
       {
         "beat": "impact",
-        "key": "a7a90b57fa3970a9094cf4b34051ed132fa5f8b04c729ac6e7966b39abb1b1c6",
-        "chars": 223,
-        "seconds_est": 14.4,
+        "key": "70a0481bf0d7e2d5247576d3c7391cec3783d7ce97999421b7e0c4d4e1b2b2df",
+        "chars": 156,
+        "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "scale",
-        "key": "02dfbd91c26ca79bd5375f137870f1db0a7657ceb628745570c6ac70ca8ab78f",
-        "chars": 140,
-        "seconds_est": 8.1,
+        "beat": "mechanism",
+        "key": "99df9303e5e2b0b89386715857efcba8183f7bd6fd0488df9d78022b9ab14096",
+        "chars": 145,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "a4fecd0ba6229c3aca9df9cc7f8003adfa5cb58e5ad2ae090432c26f7184b15e",
+        "chars": 138,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "fix",
+        "key": "aff2727e61193d548fbe8aeb756c487f0524c395e6f13471d9655a850584fab1",
+        "chars": 149,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "cce8a92e4094f9c79ee2f7169e8e39bb415dbd0001ca3bd0df7fe8520c9c1fa4",
+        "chars": 180,
+        "seconds_est": 10.7,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "c6b7052ce6ce8a100509d832df1ae29ee2f5fe8bcd0bce5ea68d66783e260fea",
-        "chars": 173,
-        "seconds_est": 10.4,
+        "key": "a4ca8fa6c264c47535503907f4fed1a40b1876a7d1e28d7da1dbec82adffbcc4",
+        "chars": 121,
+        "seconds_est": 7.0,
         "audio": null,
         "cached": false
       }
@@ -532,11 +603,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/sql-injection.mp4",
-    "video_seconds": 95.4,
-    "wall_seconds": 175.3,
-    "cpu_seconds": 116.6,
-    "cpu_per_video_minute": 73.3,
-    "bytes": 2858218
+    "video_seconds": 94.1,
+    "wall_seconds": 411.0,
+    "cpu_seconds": 123.3,
+    "cpu_per_video_minute": 78.6,
+    "bytes": 3214276
   },
   "status": "ready",
   "status_reasons": []

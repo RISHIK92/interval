@@ -2,9 +2,15 @@
   "concept": "rate-limiting",
   "title": "Rate limiting",
   "spec": "examples/generated/rate-limiting/spec.json",
-  "status": "failed",
+  "status": "needs_review",
   "status_reasons": [
-    "spec still invalid after repair budget"
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat counter-diagram scored 0.548 (none): Each address gets a key. The server runs INCR on that key and sets an expiry of ",
+    "on-screen consistency: beat counter-diagram a scored 0.424: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
+    "on-screen consistency: beat counter-diagram c scored 0.244: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)",
+    "on-screen consistency: beat fairness c scored 0.32: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive",
+    "diagram meaning: beat counter-diagram scored 0.548 (none)",
+    "on-screen consistency: beat counter-diagram a scored 0.424 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat counter-diagram c scored 0.244 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat fairness c scored 0.32 (count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive)"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -219,7 +225,119 @@
       "id": 31655
     }
   ],
-  "review": null,
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00024086,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.995,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.995,
+        "C": 0.004
+      }
+    },
+    "rights": {
+      "hook": 0.026,
+      "why": 0.233,
+      "math": 0.221,
+      "counter-diagram": 0.156,
+      "predict": 0.023,
+      "backoff": 0.021,
+      "fairness": 0.316,
+      "recap": 0.018
+    },
+    "verbatim": {},
+    "diagrams": {
+      "counter-diagram": {
+        "score": 0.548,
+        "problem": "none",
+        "problem_p": 0.568,
+        "claim": "Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through."
+      },
+      "fairness": {
+        "score": 0.77,
+        "problem": "none",
+        "problem_p": 0.886,
+        "claim": "In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split 100 units between 4 tenants and each gets 25."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.998
+      },
+      "why": {
+        "issues": [],
+        "a": 1.0
+      },
+      "math": {
+        "issues": [],
+        "a": 0.998
+      },
+      "counter-diagram": {
+        "issues": [
+          {
+            "path": "beats/counter-diagram/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.424,
+            "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive",
+            "message": "on-screen consistency (score 0.424): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/counter-diagram/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.244,
+            "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive",
+            "message": "on-screen consistency (score 0.244): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key and sets an expiry of 1 second the first time. While the count stays at or under 10, the call goes through.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.424,
+        "b": 0.989,
+        "c": 0.244,
+        "fact": "count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive"
+      },
+      "fairness": {
+        "issues": [
+          {
+            "path": "beats/fairness/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.32,
+            "fact": "count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive",
+            "message": "on-screen consistency (score 0.32): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive. Narration: \"In a data center the limiter controls each tenant's share of resources, per the service level agreement. Split 100 units between 4 tenants and each gets 25.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.764,
+        "b": 0.994,
+        "c": 0.32,
+        "fact": "count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive"
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.719
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat counter-diagram scored 0.548 (none)",
+      "on-screen consistency: beat counter-diagram a scored 0.424 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat counter-diagram c scored 0.244 (count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api)); beat fairness c scored 0.32 (count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive)"
+    ]
+  },
   "models": {
     "draft": "DeepSeek-V4.1-Flash-1017",
     "factcheck": "perplexity/pplx-decider-v1.2",
@@ -227,12 +345,20 @@
     "review": "perplexity/pplx-decider-v1.2",
     "sources-gate": "perplexity/pplx-decider-v1.2",
     "sources-sufficiency": "perplexity/pplx-decider-v1.2",
-    "repair": "DeepSeek-V4.1-Flash-1017"
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "claims-search": "perplexity/sonar",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
@@ -262,58 +388,135 @@
       "draft": {
         "calls": 1,
         "tokens_in": 11824,
-        "tokens_out": 2453,
+        "tokens_out": 2688,
         "cost_usd": 0.0
       },
       "repair": {
+        "calls": 1,
+        "tokens_in": 14634,
+        "tokens_out": 2641,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14597,
+        "tokens_out": 2638,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
         "calls": 3,
-        "tokens_in": 44267,
-        "tokens_out": 7766,
+        "tokens_in": 7117,
+        "tokens_out": 36,
+        "cost_usd": 0.000142
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 106,
+        "tokens_out": 85,
+        "cost_usd": 0.00519
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 24003,
+        "tokens_out": 90,
+        "cost_usd": 0.00048
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 29443,
+        "tokens_out": 5455,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29901,
+        "tokens_out": 5468,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000189
+    "total": 0.006001
   },
-  "repair_rounds": 3,
+  "repair_rounds": 2,
   "validation": {
-    "ok": false,
-    "issues": [
-      {
-        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
-        "message": "flow calls: hop gw -> c1 has no arrow gw->c1; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
-        "message": "flow calls: hop gw -> c2 has no arrow gw->c2; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
-        "message": "flow calls: hop gw -> c3 has no arrow gw->c3; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
-        "message": "flow calls: hop gw -> c4 has no arrow gw->c4; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/counter-diagram/visual/steps/2/flows/ok",
-        "message": "flow ok: hop gw -> gw has no arrow gw->gw; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      }
-    ]
+    "ok": true,
+    "issues": []
   },
-  "qa": null,
-  "factcheck": null,
-  "geometry": null,
-  "voice": null,
-  "render": null,
+  "qa": {
+    "ok": true,
+    "frames": 522,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 11,
+    "mean_score": 0.993,
+    "min_score": 0.983,
+    "overall_accuracy": 0.86,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1245,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 89.8,
+    "wall_seconds": 376.0,
+    "cpu_seconds": 115.8,
+    "cpu_per_video_minute": 77.4,
+    "bytes": 2975702
+  },
   "critic": null,
   "checks": {
-    "findings": [],
-    "qa_ran": false,
-    "screen_ran": false
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "counter-diagram",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.424): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR on that key a",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "counter-diagram",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.244): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"clients \u00d76\" (c-pool) has 7 member shapes drawn (c1, c2, c3, c4, c5, c6, api); 7 alive. Narration: \"Each address gets a key. The server runs INCR",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "fairness",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.32): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"tenants \u00d74\" (t-pool) has 3 member shapes drawn (t1, t-more, lim); 3 alive. Narration: \"In a data center the limiter controls each tenant's share ",
+        "source": "screen"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
   },
   "provisional": null,
-  "rights_paraphrased": null,
-  "video_seconds": null
+  "rights_paraphrased": [
+    "fairness",
+    "why"
+  ],
+  "video_seconds": 89.8
 }

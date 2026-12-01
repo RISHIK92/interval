@@ -2,9 +2,9 @@
   "concept": "tls-handshake",
   "title": "TLS handshake",
   "spec": "examples/generated/tls-handshake/spec.json",
-  "status": "failed",
+  "status": "needs_review",
   "status_reasons": [
-    "spec still invalid after repair budget"
+    "factcheck (decisions) mean 0.843 (threshold 0.8), 1 weak claim(s)"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -104,10 +104,10 @@
         "dropped": 1
       },
       "search": {
-        "sources": 3,
-        "raw_passages": 3,
-        "candidates": 3,
-        "kept": 3,
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
         "dropped": 0
       }
     },
@@ -121,10 +121,10 @@
       },
       {
         "layer": "search",
-        "candidates": 3,
-        "kept": 3,
+        "candidates": 4,
+        "kept": 4,
         "dropped": 0,
-        "cost_usd": 7.18e-06
+        "cost_usd": 1.05e-05
       }
     ],
     "search_ran": true,
@@ -188,13 +188,13 @@
       },
       {
         "layer": "stackexchange",
-        "url": "https://softwareengineering.stackexchange.com/a/376767",
-        "passages": 7
+        "url": "https://stackoverflow.com/a/30302235",
+        "passages": 3
       },
       {
         "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/30302235",
-        "passages": 3
+        "url": "https://softwareengineering.stackexchange.com/a/376767",
+        "passages": 7
       }
     ],
     "sufficiency": {
@@ -209,33 +209,33 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.00545,
+      "cost_usd": 0.0055,
       "citations": [
-        "https://www.rfc-editor.org/rfc/rfc9846.html",
-        "https://www.rfc-editor.org/rfc/rfc8446.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc5246.html",
-        "https://www.rfc-editor.org/rfc/rfc2246.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc9846.html",
         "https://www.rfc-editor.org/info/rfc9846/",
-        "https://datatracker.ietf.org/doc/html/rfc8446/",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc8446.html",
-        "https://www.rfc-editor.org/info/rfc8446/",
         "https://datatracker.ietf.org/doc/html/rfc4346",
-        "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/",
-        "https://datatracker.ietf.org/doc/html/rfc9846",
+        "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.rfc-editor.org/rfc/rfc9001.xml",
+        "https://www.rfc-editor.org/rfc/rfc5246.html",
+        "https://datatracker.ietf.org/doc/html/rfc5246",
         "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
-        "https://www.encryptionconsulting.com/education-center/tls-handshake/",
-        "https://docs.kernel.org/networking/tls-handshake.html"
+        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
+        "https://www.rfc-editor.org/rfc/rfc9846.xml",
+        "https://www.rfc-editor.org/info/rfc2246/",
+        "https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/tls.html",
+        "https://github.com/halfrost/Halfrost-Field/blob/master/contents-en/Protocol/TLS_1.3_Handshake_Protocol.md",
+        "https://datatracker.ietf.org/doc/html/rfc8446"
       ],
       "urls_cited_not_returned": [
-        "https://www.rfc-editor.org/rfc/rfc9846.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc5246.html",
-        "https://www.rfc-editor.org/rfc/rfc2246.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc9846.html",
-        "https://datatracker.ietf.org/doc/html/rfc8446/",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc8446.html",
-        "https://www.rfc-editor.org/info/rfc8446/",
-        "https://datatracker.ietf.org/doc/html/rfc4346"
+        "https://www.rfc-editor.org/info/rfc9846/",
+        "https://datatracker.ietf.org/doc/html/rfc4346",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.rfc-editor.org/rfc/rfc9001.xml",
+        "https://www.rfc-editor.org/rfc/rfc5246.html",
+        "https://datatracker.ietf.org/doc/html/rfc5246",
+        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
+        "https://www.rfc-editor.org/rfc/rfc9846.xml"
       ]
     },
     "kept_sources": [
@@ -271,13 +271,19 @@
       },
       {
         "layer": "search",
-        "url": "https://www.rfc-editor.org/info/rfc9846/",
+        "url": "https://datatracker.ietf.org/doc/html/rfc8446",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/",
+        "url": "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
@@ -288,13 +294,71 @@
         "passages": 1
       }
     ],
-    "kept_passages": 18,
+    "kept_passages": 19,
     "dropped_passages": 25,
-    "cost_usd": 0.005665,
+    "cost_usd": 0.005718,
     "skip_reason": null
   },
   "further_reading": [],
-  "review": null,
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00017372,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.084,
+      "what-it-does": 0.201,
+      "message-flow": 0.372,
+      "math": 0.019,
+      "predict": 0.032,
+      "resumption": 0.317
+    },
+    "verbatim": {},
+    "diagrams": {
+      "message-flow": {
+        "score": 0.677,
+        "problem": "none",
+        "problem_p": 0.688,
+        "claim": "The client sends ClientHello with a list of supported cipher suites. The web server answers ServerHello, then its Certificate and a CertificateVerify signature."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "what-it-does": {
+        "issues": [],
+        "a": 0.999
+      },
+      "message-flow": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.972,
+        "c": 0.998
+      },
+      "math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "resumption": {
+        "issues": [],
+        "a": 0.977
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
     "sources-sufficiency": "perplexity/pplx-decider-v1.2",
@@ -302,7 +366,12 @@
     "sources-gate-search": "perplexity/pplx-decider-v1.2",
     "plan": "perplexity/pplx-decider-v1.2",
     "draft": "DeepSeek-V4.1-Flash-1017",
-    "repair": "DeepSeek-V4.1-Flash-1017"
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -335,14 +404,14 @@
       "sources-search": {
         "calls": 1,
         "tokens_in": 105,
-        "tokens_out": 343,
-        "cost_usd": 0.00545
+        "tokens_out": 395,
+        "cost_usd": 0.0055
       },
       "sources-gate-search": {
         "calls": 1,
-        "tokens_in": 359,
-        "tokens_out": 3,
-        "cost_usd": 7e-06
+        "tokens_in": 525,
+        "tokens_out": 4,
+        "cost_usd": 1e-05
       },
       "plan": {
         "calls": 1,
@@ -352,99 +421,110 @@
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 13737,
-        "tokens_out": 3081,
+        "tokens_in": 13881,
+        "tokens_out": 2157,
         "cost_usd": 0.0
       },
       "repair": {
+        "calls": 2,
+        "tokens_in": 32242,
+        "tokens_out": 4244,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
         "calls": 3,
-        "tokens_in": 51419,
-        "tokens_out": 9271,
+        "tokens_in": 10463,
+        "tokens_out": 24,
+        "cost_usd": 0.00021
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 108,
+        "tokens_out": 111,
+        "cost_usd": 0.00522
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 32260,
+        "tokens_out": 4292,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 17392,
+        "tokens_out": 66,
+        "cost_usd": 0.000347
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 32404,
+        "tokens_out": 4452,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.005732
+    "total": 0.011562
   },
-  "repair_rounds": 3,
+  "repair_rounds": 2,
   "validation": {
-    "ok": false,
-    "issues": [
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 315,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 7,
+    "mean_score": 0.843,
+    "min_score": 0.015,
+    "overall_accuracy": 0.546,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
       {
-        "path": "personalize(general,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(general,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(general,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(ecommerce,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(ecommerce,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(ecommerce,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(fintech,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(fintech,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(fintech,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(social,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(social,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(social,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(media,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(media,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(media,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "No common parameters can be negotiated.",
+        "worked_example": false,
+        "score": 0.015
       }
     ]
   },
-  "qa": null,
-  "factcheck": null,
-  "geometry": null,
-  "voice": null,
-  "render": null,
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 748,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
+    "video_seconds": 51.5,
+    "wall_seconds": 298.0,
+    "cpu_seconds": 73.0,
+    "cpu_per_video_minute": 85.1,
+    "bytes": 1774822
+  },
   "critic": null,
   "checks": {
     "findings": [],
-    "qa_ran": false,
-    "screen_ran": false
+    "qa_ran": true,
+    "screen_ran": true
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": null
+  "video_seconds": 51.5
 }

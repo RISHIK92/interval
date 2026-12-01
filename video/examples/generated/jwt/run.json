@@ -233,6 +233,32 @@
     "questions": 15,
     "cost_usd": 8.758e-05
   },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
   "repair_rounds": 1,
   "validation": {
     "ok": true,
@@ -240,233 +266,247 @@
   },
   "qa": {
     "ok": true,
-    "frames": 612,
+    "frames": 702,
     "issues": []
   },
-  "video_seconds": 88,
+  "video_seconds": 99.3,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 12,
-    "mean_score": 0.822,
-    "min_score": 0.203,
-    "overall_accuracy": 0.62,
+    "claims": 16,
+    "mean_score": 0.937,
+    "min_score": 0.363,
+    "overall_accuracy": 0.771,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
     "weak_claims": [
       {
-        "id": "problem#0",
-        "beat": "problem",
-        "claim": "The most common model is centralized session management, where the user's session state is stored in the server.",
+        "id": "why-stateful#0",
+        "beat": "why-stateful",
+        "claim": "One model for session management is centralized: the user's session state is stored in the server.",
         "worked_example": false,
-        "score": 0.203
-      },
-      {
-        "id": "math#0",
-        "beat": "math",
-        "claim": "Decentralized session management keeps one signed object in the client, so the server skips that lookup per request.",
-        "worked_example": false,
-        "score": 0.648
-      },
-      {
-        "id": "verify#0",
-        "beat": "verify",
-        "claim": "Signing exists so an attacker cannot change a token or mint one with someone else's privileges.",
-        "worked_example": false,
-        "score": 0.607
+        "score": 0.363
       }
     ],
     "detail": [
       {
-        "id": "hook#0",
+        "id": "hook#1",
         "beat": "hook",
-        "claim": "After a successful login, a JSON Web Token is often returned.",
+        "claim": "After each login the server hands back a single compact string, and every later request carries it.",
+        "worked_example": false,
+        "score": 0.969
+      },
+      {
+        "id": "why-stateful#0",
+        "beat": "why-stateful",
+        "claim": "One model for session management is centralized: the user's session state is stored in the server.",
+        "worked_example": false,
+        "score": 0.363
+      },
+      {
+        "id": "decentralized#0",
+        "beat": "decentralized",
+        "claim": "Decentralized session management keeps the session state as a digitally signed object in the client, typically a JSON Web Token.",
+        "worked_example": false,
+        "score": 0.806
+      },
+      {
+        "id": "decentralized#1",
+        "beat": "decentralized",
+        "claim": "The server can verify it on its own.",
+        "worked_example": false,
+        "score": 0.96
+      },
+      {
+        "id": "three-parts#0",
+        "beat": "three-parts",
+        "claim": "A JWT is a JWS compact serialization: an encoded JOSE header, an encoded JWT Claims Set, and a signature, joined by periods.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "three-parts#1",
+        "beat": "three-parts",
+        "claim": "The claims ride in the payload.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "signing#0",
+        "beat": "signing",
+        "claim": "The server signs the token with its own private key, so any party can verify whether the token is legitimate if it has the matching public key.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "claims#0",
+        "beat": "claims",
+        "claim": "The claims set holds name and value pairs.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "claims#1",
+        "beat": "claims",
+        "claim": "Registered names include iss, sub, aud, exp, nbf, iat and jti.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "tradeoff#0",
+        "beat": "tradeoff",
+        "claim": "Protected routes check for a valid token and trust its claims, with no session lookup.",
         "worked_example": false,
         "score": 0.993
       },
       {
-        "id": "problem#0",
-        "beat": "problem",
-        "claim": "The most common model is centralized session management, where the user's session state is stored in the server.",
+        "id": "tradeoff#1",
+        "beat": "tradeoff",
+        "claim": "But if the requirements demand early revocation, assertions must be checked against a data store, and the tokens are no longer stateless.",
         "worked_example": false,
-        "score": 0.203
+        "score": 0.957
       },
       {
-        "id": "token#0",
-        "beat": "token",
-        "claim": "A JWT is the session state as a JSON object, digitally signed by the server and stored in the client.",
+        "id": "verification-risks#1",
+        "beat": "verification-risks",
+        "claim": "Claim names must be unique.",
         "worked_example": false,
-        "score": 0.935
+        "score": 0.999
       },
       {
-        "id": "token#1",
-        "beat": "token",
-        "claim": "The server can verify it with the signature alone.",
+        "id": "verification-risks#2",
+        "beat": "verification-risks",
+        "claim": "And duplicate names are rejected, or the lexically last one wins, depending on the parser.",
         "worked_example": false,
-        "score": 0.927
-      },
-      {
-        "id": "math#0",
-        "beat": "math",
-        "claim": "Decentralized session management keeps one signed object in the client, so the server skips that lookup per request.",
-        "worked_example": false,
-        "score": 0.648
-      },
-      {
-        "id": "verify#0",
-        "beat": "verify",
-        "claim": "Signing exists so an attacker cannot change a token or mint one with someone else's privileges.",
-        "worked_example": false,
-        "score": 0.607
-      },
-      {
-        "id": "verify#1",
-        "beat": "verify",
-        "claim": "Decentralized session management relies on that digitally signed object in the client.",
-        "worked_example": false,
-        "score": 0.82
-      },
-      {
-        "id": "caveat#0",
-        "beat": "caveat",
-        "claim": "One catch: the signed object lives with the client.",
-        "worked_example": false,
-        "score": 0.867
-      },
-      {
-        "id": "caveat#1",
-        "beat": "caveat",
-        "claim": "If requirements allow invalidating a session before the token expires, checking revocation needs a data store, and the token is no longer stateless.",
-        "worked_example": false,
-        "score": 0.951
+        "score": 0.998
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: a JWT is session state as a signed object in the client.",
+        "claim": "Recap: claims are signed into a compact token.",
         "worked_example": false,
-        "score": 0.98
+        "score": 0.997
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "The server verifies the signature instead of a stored session.",
+        "claim": "The server verifies it without session state.",
         "worked_example": false,
-        "score": 0.991
+        "score": 0.995
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Revoking early sends you back to a data store.",
+        "claim": "And early revocation turns stateless back into a lookup.",
         "worked_example": false,
-        "score": 0.948
+        "score": 0.969
       }
     ]
   },
   "claim_grounding": {
-    "searched": 3,
+    "searched": 2,
     "sources_added": [
-      "https://proton.me/authenticator/types-of-authentication/jwt-authentication"
+      "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management?"
     ],
     "log": [
       {
-        "claim": "Your login is checked once.",
-        "cost_usd": 0.00522,
+        "claim": "The common model keeps session state on the server.",
+        "cost_usd": 0.00521,
         "supported": true,
-        "url": "https://proton.me/authenticator/types-of-authentication/jwt-authentication",
-        "beat": "hook"
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management?",
+        "beat": "why-stateful"
       },
       {
-        "claim": "Centralized session management keeps session state on the server, so each request means another lookup.",
-        "cost_usd": 0.00523,
-        "supported": true,
-        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management",
-        "beat": "problem"
-      },
-      {
-        "claim": "Before the next step, predict.",
+        "claim": "Before the next step: a user logs out early.",
         "cost_usd": 0.00521,
         "supported": false,
-        "beat": "predict"
+        "beat": "predict-stateless"
       }
     ],
-    "rewrite": "4 claim(s) rewritten or cut"
+    "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00026822,
+    "cost_usd": 0.00027306,
     "predict": {
-      "beat": "predict",
+      "beat": "predict-stateless",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.995,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.0
+        "A": 0.004,
+        "B": 0.995,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.45,
-      "problem": 0.081,
-      "predict": 0.039,
-      "token": 0.285,
-      "math": 0.039,
-      "verify": 0.06,
-      "caveat": 0.443,
-      "recap": 0.013
+      "hook": 0.085,
+      "why-stateful": 0.083,
+      "decentralized": 0.111,
+      "three-parts": 0.531,
+      "signing": 0.878,
+      "claims": 0.311,
+      "predict-stateless": 0.933,
+      "tradeoff": 0.928,
+      "verification-risks": 0.174,
+      "recap": 0.017
     },
+    "verbatim": {},
     "diagrams": {
-      "problem": {
-        "score": 0.92,
+      "three-parts": {
+        "score": 0.669,
         "problem": "none",
-        "problem_p": 0.988,
-        "claim": "The most common model is centralized session management, where the user's session state is stored in the server. Here that is 200k requests a minute hitting that stored state."
+        "problem_p": 0.726,
+        "claim": "A JWT is a JWS compact serialization: an encoded JOSE header, an encoded JWT Claims Set, and a signature, joined by periods. The claims ride in the payload."
       },
-      "token": {
-        "score": 0.87,
+      "signing": {
+        "score": 0.719,
         "problem": "none",
-        "problem_p": 0.919,
-        "claim": "A JWT is the session state as a JSON object, digitally signed by the server and stored in the client. The server can verify it with the signature alone."
+        "problem_p": 0.761,
+        "claim": "The server signs the token with its own private key, so any party can verify whether the token is legitimate if it has the matching public key."
       },
-      "verify": {
-        "score": 0.733,
+      "tradeoff": {
+        "score": 0.962,
         "problem": "none",
-        "problem_p": 0.768,
-        "claim": "Signing exists so an attacker cannot change a token or mint one with someone else's privileges. Decentralized session management relies on that digitally signed object in the client."
+        "problem_p": 0.998,
+        "claim": "Protected routes check for a valid token and trust its claims, with no session lookup. But if the requirements demand early revocation, assertions must be checked against a data store, and the tokens are no longer stateless."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.998
+        "a": 0.993
       },
-      "problem": {
+      "why-stateful": {
         "issues": [],
-        "a": 0.994,
-        "b": 0.994,
-        "c": 0.997
+        "a": 0.995
       },
-      "token": {
+      "decentralized": {
         "issues": [],
-        "a": 0.998,
-        "b": 0.953,
-        "c": 0.998
+        "a": 0.999
       },
-      "math": {
-        "issues": [],
-        "a": 0.997
-      },
-      "verify": {
+      "three-parts": {
         "issues": [],
         "a": 0.999,
-        "b": 0.973,
+        "b": 0.94,
+        "c": 0.995
+      },
+      "signing": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.984,
         "c": 0.999
       },
-      "caveat": {
+      "claims": {
         "issues": [],
-        "a": 1.0
+        "a": 0.999
+      },
+      "tradeoff": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
       },
       "recap": {
         "issues": [],
@@ -475,7 +515,7 @@
     },
     "spec_changes": [
       {
-        "beat": "math",
+        "beat": "three-parts",
         "levels": [
           [
             "intro",
@@ -487,18 +527,10 @@
             "deep"
           ]
         ],
-        "p": 0.701
+        "p": 0.736
       },
       {
-        "beat": "math",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.726
-      },
-      {
-        "beat": "verify",
+        "beat": "signing",
         "levels": [
           [
             "intro",
@@ -510,20 +542,28 @@
             "deep"
           ]
         ],
-        "p": 0.773
+        "p": 0.723
       },
       {
-        "beat": "caveat",
-        "priority": [
-          3,
-          2
+        "beat": "predict-stateless",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
         ],
-        "p": 0.869
+        "p": 0.778
       }
     ],
     "needs_review": false,
     "reasons": []
   },
+  "diagram_repaired": [],
   "geometry": {
     "beats": 0,
     "clips": {},
@@ -533,71 +573,79 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1282,
+    "characters": 1465,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "0fc409a3e850ff85161d790b0fd286eb84c529eee18e7ec2a195c6ae2dc0957e",
-        "chars": 134,
-        "seconds_est": 9.6,
+        "key": "cb1a2960234228ac3c9f323f73746a1a901014c2f1c05cf8e62340f3e2cf3dd5",
+        "chars": 128,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "problem",
-        "key": "e95d0398b83d44aeed182d5428600c6e74adabeab7a46c9ef34a07e40804d0ac",
-        "chars": 175,
-        "seconds_est": 10.7,
+        "beat": "why-stateful",
+        "key": "8e478cd0d6d83b3ddcd11506590e29abd2c50abf77ac82795e224b9841ff8b8c",
+        "chars": 179,
+        "seconds_est": 11.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "predict",
-        "key": "73eacbeb3914cacc90453ed06a30aaa1464b1ef5dccaa3be9d91b52ba92f7455",
-        "chars": 83,
-        "seconds_est": 5.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "token",
-        "key": "e8baa6dbfbfef89a8cae99db86e0693591ffa2ff3eca42bd77edee68f9629c65",
-        "chars": 152,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "math",
-        "key": "191a6d18de94cbafbe236d2caa335c210bbcae5fc4e33ee0eaebc142d47cdc38",
-        "chars": 183,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "verify",
-        "key": "ff66c577779c7eb53b390d8c30403601f5003bdc9a6d0ac08a88bb547af25fdf",
-        "chars": 182,
+        "beat": "decentralized",
+        "key": "7286446b3b790f1bfa17d7aa8e3217d26de1b0452b2d4031921da165a3fe5436",
+        "chars": 165,
         "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "caveat",
-        "key": "b7c04c11a7203bac8f0b01f1b3e9c949df3eadf404f72ba85338635d1f581398",
-        "chars": 200,
-        "seconds_est": 11.9,
+        "beat": "three-parts",
+        "key": "664faa8e86493e2cc194f32437ad3cd36b49b79b0d8409452837e7909da5a8ed",
+        "chars": 156,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "signing",
+        "key": "b396c9eb2537eef6818d32c3998b6948b86475613726630cfa20457188425d38",
+        "chars": 143,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "claims",
+        "key": "0a503d799138ae6a66f7b63490445ccdc5ef07fa928e83bc8b3ce50d89557ab0",
+        "chars": 148,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-stateless",
+        "key": "78ebb77c9e836475d337b43224cbade3c71adc897f2126675a57d6da6b83b3c0",
+        "chars": 173,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "tradeoff",
+        "key": "e1b1e7e4146f17db727c7fbd05c67f9802195359111f5686fbf84160b723cb02",
+        "chars": 224,
+        "seconds_est": 13.7,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "97bbd278e452316435c40a10a2941bdf39b07c09f4127721e7da174f7b403ddb",
-        "chars": 173,
-        "seconds_est": 11.9,
+        "key": "65ef07c022e7a1debc468ececb178054d13b0f1b73795586a66c88958575bec0",
+        "chars": 149,
+        "seconds_est": 8.9,
         "audio": null,
         "cached": false
       }
@@ -607,11 +655,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/jwt.mp4",
-    "video_seconds": 88,
-    "wall_seconds": 152.4,
-    "cpu_seconds": 123.0,
-    "cpu_per_video_minute": 83.9,
-    "bytes": 2426240
+    "video_seconds": 99.3,
+    "wall_seconds": 376.2,
+    "cpu_seconds": 129.5,
+    "cpu_per_video_minute": 78.2,
+    "bytes": 2650374
   },
   "status": "ready",
   "status_reasons": []

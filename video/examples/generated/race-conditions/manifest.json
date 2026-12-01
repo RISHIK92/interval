@@ -4,16 +4,13 @@
   "spec": "examples/generated/race-conditions/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "QA still has 2 overlap/offcanvas issue(s) after repair budget",
-    "rights paraphrase reverted: the rewritten spec failed validation/QA",
     "diagram repair reverted: the redrawn spec failed validation/QA",
-    "on-screen consistency: beat check-then-act c scored 0.509: ",
-    "factcheck (decisions) mean 0.91 (threshold 0.8), 2 weak claim(s)",
-    "ING-2 rights: beat what-it-is reproduces source wording closely (p=0.614)",
-    "ING-2 rights: beat heisenbug reproduces source wording closely (p=0.742)",
-    "ING-2 rights: beat mutual-exclusion reproduces source wording closely (p=0.785)",
-    "ING-2 rights: beat atomic reproduces source wording closely (p=0.993)",
-    "on-screen consistency: beat check-then-act c scored 0.509"
+    "diagram meaning: beat shared-state-diagram scored 0.419 (none): Problems often occur when one thread does a check-then-act and another changes t",
+    "on-screen consistency: beat hook a scored 0.278: line: \"Got 3\"",
+    "on-screen consistency: beat lost-update a scored 0.152: math line: \"= 3, not 3\"",
+    "on-screen consistency: beat shared-state-diagram a scored 0.539: status label under st (\"shared counter\"): \"3 after writes\"",
+    "diagram meaning: beat shared-state-diagram scored 0.419 (none)",
+    "on-screen consistency: beat hook a scored 0.278 (line: \"Got 3\"); beat lost-update a scored 0.152 (math line: \"= 3, not 3\"); beat shared-state-diagram a scored 0.539 (status label under st (\"shared counter\"): \"3 after writes\")"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -211,85 +208,101 @@
   "further_reading": [],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00026414,
+    "cost_usd": 0.00022146,
     "predict": {
-      "beat": "predict",
+      "beat": "predict-toctou",
       "picked": "B",
       "expected": "B",
       "top_probability": 0.999,
       "probabilities": {
-        "A": 0.001,
+        "A": 0.0,
         "B": 0.999,
         "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.181,
-      "what-it-is": 0.614,
-      "the-math": 0.115,
-      "check-then-act": 0.473,
-      "predict": 0.016,
-      "heisenbug": 0.742,
-      "mutual-exclusion": 0.785,
-      "atomic": 0.993,
-      "recap": 0.104
+      "hook": 0.083,
+      "what-is": 0.898,
+      "lost-update": 0.058,
+      "shared-state-diagram": 0.78,
+      "predict-toctou": 0.014,
+      "the-fix": 0.808,
+      "heisenbug": 0.976,
+      "recap": 0.034
     },
+    "verbatim": {},
     "diagrams": {
-      "check-then-act": {
-        "score": 0.647,
+      "shared-state-diagram": {
+        "score": 0.419,
         "problem": "none",
-        "problem_p": 0.58,
-        "claim": "The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer."
+        "problem_p": 0.461,
+        "claim": "Problems often occur when one thread does a check-then-act and another changes the value in between. Without a a lock, both threads enter the same critical section."
       },
-      "mutual-exclusion": {
-        "score": 0.866,
+      "the-fix": {
+        "score": 0.828,
         "problem": "none",
-        "problem_p": 0.959,
-        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a lock around the shared data so only one thread is inside at a time, and the final value is 102 as expected."
+        "problem_p": 0.921,
+        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a a lock around the shared data so only one thread runs that section at a time."
       }
     },
     "screen": {
       "hook": {
-        "issues": [],
-        "a": 0.841
-      },
-      "what-it-is": {
-        "issues": [],
-        "a": 0.999
-      },
-      "the-math": {
-        "issues": [],
-        "a": 0.984
-      },
-      "check-then-act": {
         "issues": [
           {
-            "path": "beats/check-then-act/visual",
-            "check": "c",
+            "path": "beats/hook/visual",
+            "check": "a",
             "kind": "contradiction",
-            "score": 0.509,
-            "fact": null,
-            "message": "on-screen consistency (score 0.509): a count drawn does not match the count stated in a label or in the narration. Narration: \"The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+            "score": 0.278,
+            "fact": "line: \"Got 3\"",
+            "message": "on-screen consistency (score 0.278): a number on screen contradicts the narration or another number. The fact most in conflict: line: \"Got 3\". Narration: \"Two threads each add one to a shared counter that starts at 1. Run it twice and you can get 3 instead of 3.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
           }
         ],
-        "a": 0.694,
-        "b": 0.985,
-        "c": 0.509,
-        "fact": null
+        "a": 0.278,
+        "fact": "line: \"Got 3\""
+      },
+      "what-is": {
+        "issues": [],
+        "a": 0.998
+      },
+      "lost-update": {
+        "issues": [
+          {
+            "path": "beats/lost-update/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.152,
+            "fact": "math line: \"= 3, not 3\"",
+            "message": "on-screen consistency (score 0.152): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 3, not 3\". Narration: \"Each thread reads 1, adds one, and writes back. If both read before either writes, the second write erases the first: 1 increment is lost.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.152,
+        "fact": "math line: \"= 3, not 3\""
+      },
+      "shared-state-diagram": {
+        "issues": [
+          {
+            "path": "beats/shared-state-diagram/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.539,
+            "fact": "status label under st (\"shared counter\"): \"3 after writes\"",
+            "message": "on-screen consistency (score 0.539): a number on screen contradicts the narration or another number. The fact most in conflict: status label under st (\"shared counter\"): \"3 after writes\". Narration: \"Problems often occur when one thread does a check-then-act and another changes the value in between. Without a a lock, both threads enter the same critical section.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.539,
+        "b": 0.956,
+        "c": 0.971,
+        "fact": "status label under st (\"shared counter\"): \"3 after writes\""
+      },
+      "the-fix": {
+        "issues": [],
+        "a": 0.981,
+        "b": 0.991,
+        "c": 0.994
       },
       "heisenbug": {
         "issues": [],
-        "a": 0.999
-      },
-      "mutual-exclusion": {
-        "issues": [],
-        "a": 0.904,
-        "b": 0.988,
-        "c": 0.661
-      },
-      "atomic": {
-        "issues": [],
-        "a": 1.0
+        "a": 0.992
       },
       "recap": {
         "issues": [],
@@ -298,7 +311,7 @@
     },
     "spec_changes": [
       {
-        "beat": "check-then-act",
+        "beat": "shared-state-diagram",
         "levels": [
           [
             "intro",
@@ -310,10 +323,10 @@
             "deep"
           ]
         ],
-        "p": 0.753
+        "p": 0.754
       },
       {
-        "beat": "heisenbug",
+        "beat": "the-fix",
         "levels": [
           [
             "intro",
@@ -325,39 +338,13 @@
             "deep"
           ]
         ],
-        "p": 0.769
-      },
-      {
-        "beat": "mutual-exclusion",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.792
-      },
-      {
-        "beat": "atomic",
-        "priority": [
-          3,
-          2
-        ],
-        "p": 0.746
+        "p": 0.828
       }
     ],
     "needs_review": true,
     "reasons": [
-      "ING-2 rights: beat what-it-is reproduces source wording closely (p=0.614)",
-      "ING-2 rights: beat heisenbug reproduces source wording closely (p=0.742)",
-      "ING-2 rights: beat mutual-exclusion reproduces source wording closely (p=0.785)",
-      "ING-2 rights: beat atomic reproduces source wording closely (p=0.993)",
-      "on-screen consistency: beat check-then-act c scored 0.509"
+      "diagram meaning: beat shared-state-diagram scored 0.419 (none)",
+      "on-screen consistency: beat hook a scored 0.278 (line: \"Got 3\"); beat lost-update a scored 0.152 (math line: \"= 3, not 3\"); beat shared-state-diagram a scored 0.539 (status label under st (\"shared counter\"): \"3 after writes\")"
     ]
   },
   "models": {
@@ -410,109 +397,59 @@
       "draft": {
         "calls": 1,
         "tokens_in": 11870,
-        "tokens_out": 2821,
+        "tokens_out": 2715,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 3,
-        "tokens_in": 45067,
-        "tokens_out": 8438,
+        "calls": 1,
+        "tokens_in": 14699,
+        "tokens_out": 2763,
         "cost_usd": 0.0
       },
       "factcheck": {
-        "calls": 2,
-        "tokens_in": 6450,
-        "tokens_out": 34,
-        "cost_usd": 0.000129
-      },
-      "claims-search": {
-        "calls": 3,
-        "tokens_in": 334,
-        "tokens_out": 350,
-        "cost_usd": 0.01568
-      },
-      "repair-claims": {
         "calls": 1,
-        "tokens_in": 14932,
-        "tokens_out": 2900,
-        "cost_usd": 0.0
+        "tokens_in": 2591,
+        "tokens_out": 11,
+        "cost_usd": 5.2e-05
       },
       "review": {
         "calls": 2,
-        "tokens_in": 13207,
-        "tokens_out": 52,
-        "cost_usd": 0.000265
-      },
-      "repair-rights": {
-        "calls": 2,
-        "tokens_in": 30062,
-        "tokens_out": 5904,
-        "cost_usd": 0.0
+        "tokens_in": 11073,
+        "tokens_out": 47,
+        "cost_usd": 0.000222
       },
       "repair-diagram": {
         "calls": 2,
-        "tokens_in": 29766,
-        "tokens_out": 5758,
+        "tokens_in": 30018,
+        "tokens_out": 5794,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.016263
+    "total": 0.000463
   },
-  "repair_rounds": 3,
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": false,
-    "frames": 612,
-    "issues": [
-      {
-        "beat": "check-then-act",
-        "t": 35.38,
-        "scenario": "ecommerce",
-        "level": "intro",
-        "kind": "line-through-text",
-        "message": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it"
-      },
-      {
-        "beat": "mutual-exclusion",
-        "t": 68.65,
-        "scenario": "ecommerce",
-        "level": "intro",
-        "kind": "line-through-text",
-        "message": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it"
-      }
-    ]
+    "ok": true,
+    "frames": 540,
+    "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 16,
-    "mean_score": 0.91,
-    "min_score": 0.241,
-    "overall_accuracy": 0.729,
+    "claims": 10,
+    "mean_score": 0.989,
+    "min_score": 0.92,
+    "overall_accuracy": 0.879,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "your app, during a quick burst of traffic.",
-        "worked_example": false,
-        "score": 0.518
-      },
-      {
-        "id": "predict#0",
-        "beat": "predict",
-        "claim": "Before the next step, guess.",
-        "worked_example": false,
-        "score": 0.241
-      }
-    ]
+    "passed": true,
+    "weak_claims": []
   },
   "geometry": {
     "beats": 0,
@@ -522,7 +459,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1440,
+    "characters": 1190,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -530,37 +467,37 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
-    "video_seconds": 99,
-    "wall_seconds": 153.3,
-    "cpu_seconds": 118.7,
-    "cpu_per_video_minute": 71.9,
-    "bytes": 3015252
+    "video_seconds": 84.6,
+    "wall_seconds": 216.3,
+    "cpu_seconds": 108.9,
+    "cpu_per_video_minute": 77.3,
+    "bytes": 2574908
   },
   "critic": null,
   "checks": {
     "findings": [
       {
         "severity": "blocker",
-        "kind": "collision",
-        "beat": "check-then-act",
-        "t": 35.38,
-        "explanation": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it",
-        "source": "qa:line-through-text"
-      },
-      {
-        "severity": "blocker",
-        "kind": "collision",
-        "beat": "mutual-exclusion",
-        "t": 68.65,
-        "explanation": "the outline of shape t1 runs through the label of shape t-pool; move shape t-pool one column away from it",
-        "source": "qa:line-through-text"
+        "kind": "contradiction",
+        "beat": "hook",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.278): a number on screen contradicts the narration or another number. The fact most in conflict: line: \"Got 3\". Narration: \"Two threads each add one to a shared counter that starts at 1. Run it twice and you can get 3 instead of 3.\". Change the drawn labels, values or ",
+        "source": "screen"
       },
       {
         "severity": "blocker",
         "kind": "contradiction",
-        "beat": "check-then-act",
+        "beat": "lost-update",
         "t": 0.0,
-        "explanation": "on-screen consistency (score 0.509): a count drawn does not match the count stated in a label or in the narration. Narration: \"The classic shape is check-then-act. One thread checks the value, another changes it in between, then the first acts on the stale answer.\". Change the drawn labels, values o",
+        "explanation": "on-screen consistency (score 0.152): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 3, not 3\". Narration: \"Each thread reads 1, adds one, and writes back. If both read before either writes, the second write erases the first: 1 increment is lo",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "shared-state-diagram",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.539): a number on screen contradicts the narration or another number. The fact most in conflict: status label under st (\"shared counter\"): \"3 after writes\". Narration: \"Problems often occur when one thread does a check-then-act and another changes the value in between.",
         "source": "screen"
       }
     ],
@@ -569,5 +506,5 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 99
+  "video_seconds": 84.6
 }

@@ -246,381 +246,62 @@
     "questions": 31,
     "cost_usd": 0.0001072
   },
-  "repair_rounds": 3,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
+    },
+    {
+      "round": 3,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 5,
   "validation": {
-    "ok": true,
-    "issues": []
-  },
-  "qa": {
-    "ok": true,
-    "frames": 408,
-    "issues": []
-  },
-  "video_seconds": 99,
-  "factcheck": {
-    "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 13,
-    "mean_score": 0.908,
-    "min_score": 0.065,
-    "overall_accuracy": 0.609,
-    "threshold": 0.8,
-    "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
+    "ok": false,
+    "issues": [
       {
-        "id": "tradeoffs#0",
-        "beat": "tradeoffs",
-        "claim": "WebSocket requires a new WebSocket server to handle the protocol, and SSE has features WebSocket lacks by design, such as automatic reconnection.",
-        "worked_example": false,
-        "score": 0.065
-      }
-    ],
-    "detail": [
-      {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "your app needs a chat that updates the moment something happens.",
-        "worked_example": false,
-        "score": 0.909
+        "path": "beats/3/visual/diagram/arrows/1/label",
+        "message": "Too big: expected string to have <=20 characters"
       },
       {
-        "id": "polling-problem#1",
-        "beat": "polling-problem",
-        "claim": "The server also keeps a fresh TCP connection for every exchange it needs.",
-        "worked_example": false,
-        "score": 0.878
-      },
-      {
-        "id": "single-connection#0",
-        "beat": "single-connection",
-        "claim": "Think of a WebSocket as a single pipe between two machines that carries traffic both ways.",
-        "worked_example": false,
-        "score": 0.989
-      },
-      {
-        "id": "single-connection#1",
-        "beat": "single-connection",
-        "claim": "Once the handshake finishes, either side can keep writing while that pipe stays up.",
-        "worked_example": false,
-        "score": 0.994
-      },
-      {
-        "id": "handshake#0",
-        "beat": "handshake",
-        "claim": "Opening a socket begins with a normal HTTP request that carries an upgrade instruction.",
-        "worked_example": false,
-        "score": 0.995
-      },
-      {
-        "id": "the-push#0",
-        "beat": "the-push",
-        "claim": "Now the server can push content without the client asking.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "tradeoffs#0",
-        "beat": "tradeoffs",
-        "claim": "WebSocket requires a new WebSocket server to handle the protocol, and SSE has features WebSocket lacks by design, such as automatic reconnection.",
-        "worked_example": false,
-        "score": 0.065
-      },
-      {
-        "id": "tradeoffs#1",
-        "beat": "tradeoffs",
-        "claim": "WebSocket does not support backpressure either.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "capacity#0",
-        "beat": "capacity",
-        "claim": "Picture events landing quicker than the code can consume them.",
-        "worked_example": false,
-        "score": 0.991
-      },
-      {
-        "id": "capacity#1",
-        "beat": "capacity",
-        "claim": "Memory fills with the waiting queue, or the processor pins at full load.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "recap#0",
-        "beat": "recap",
-        "claim": "Recap: WebSocket is a two-way channel over one TCP connection.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "recap#1",
-        "beat": "recap",
-        "claim": "A handshake upgrades HTTP, then both sides send freely.",
-        "worked_example": false,
-        "score": 0.995
-      },
-      {
-        "id": "recap#2",
-        "beat": "recap",
-        "claim": "It has no backpressure, so watch fast messages.",
-        "worked_example": false,
-        "score": 0.998
+        "path": "beats/3/visual/diagram",
+        "message": "browser and srv are joined twice"
       }
     ]
   },
-  "claim_grounding": {
-    "searched": 2,
-    "sources_added": [
-      "https://web.dev/articles/eventsource-basics?hl=en"
-    ],
-    "log": [
-      {
-        "claim": "Before the next step, think.",
-        "cost_usd": 0.00519,
-        "supported": false,
-        "beat": "predict"
-      },
-      {
-        "claim": "WebSocket needs its own server handling the protocol, and SSE has features it lacks such as automatic reconnection.",
-        "cost_usd": 0.00524,
-        "supported": true,
-        "url": "https://web.dev/articles/eventsource-basics?hl=en",
-        "beat": "tradeoffs"
-      }
-    ],
-    "rewrite": "2 claim(s) rewritten or cut"
-  },
-  "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0003125,
-    "predict": {
-      "beat": "predict",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.999,
-      "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.0
-      }
-    },
-    "rights": {
-      "hook": 0.044,
-      "polling-problem": 0.395,
-      "single-connection": 0.101,
-      "handshake": 0.37,
-      "predict": 0.13,
-      "the-push": 0.046,
-      "tradeoffs": 0.034,
-      "capacity": 0.101,
-      "recap": 0.003
-    },
-    "diagrams": {
-      "single-connection": {
-        "score": 0.817,
-        "problem": "none",
-        "problem_p": 0.949,
-        "claim": "Think of a WebSocket as a single pipe between two machines that carries traffic both ways. Once the handshake finishes, either side can keep writing while that pipe stays up."
-      },
-      "handshake": {
-        "score": 0.609,
-        "problem": "none",
-        "problem_p": 0.643,
-        "claim": "Opening a socket begins with a normal HTTP request that carries an upgrade instruction. The reply is 101 Switching Protocols, and from that point the two sides exchange messages."
-      },
-      "the-push": {
-        "score": 0.715,
-        "problem": "none",
-        "problem_p": 0.697,
-        "claim": "Now the server can push content without the client asking. Both sides send on the same connection, so 50k clients need 50k open connections, not 25k requests a second."
-      }
-    },
-    "screen": {
-      "hook": {
-        "issues": [],
-        "a": 0.998
-      },
-      "polling-problem": {
-        "issues": [],
-        "a": 0.989
-      },
-      "single-connection": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.997,
-        "c": 0.997
-      },
-      "handshake": {
-        "issues": [],
-        "a": 0.998,
-        "b": 0.788,
-        "c": 0.998
-      },
-      "the-push": {
-        "issues": [
-          {
-            "path": "beats/the-push/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.59,
-            "fact": "status label under u1 (\"client 1\"): \"50k open\"",
-            "message": "on-screen consistency (score 0.59): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: status label under u1 (\"client 1\"): \"50k open\". Narration: \"Now the server can push content without the client asking. Both sides send on the same connection, so 50k clients need 50k open connections, not 25k requests a second.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.628,
-        "b": 0.96,
-        "c": 0.59,
-        "fact": "status label under u1 (\"client 1\"): \"50k open\""
-      },
-      "tradeoffs": {
-        "issues": [],
-        "a": 0.891
-      },
-      "capacity": {
-        "issues": [],
-        "a": 0.723
-      },
-      "recap": {
-        "issues": [],
-        "a": 1.0
-      }
-    },
-    "spec_changes": [
-      {
-        "beat": "tradeoffs",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.706
-      }
-    ],
-    "needs_review": true,
-    "reasons": [
-      "on-screen consistency: beat the-push c scored 0.59 (status label under u1 (\"client 1\"): \"50k open\")"
-    ]
-  },
-  "rights_paraphrased": [
-    "single-connection",
-    "handshake",
-    "capacity"
-  ],
-  "citations_dropped": [
-    "https://web.dev/articles/eventsource-basics"
-  ],
-  "diagram_repaired": [
-    "single-connection",
-    "handshake",
-    "the-push"
-  ],
-  "geometry": {
-    "beats": 0,
-    "clips": {},
-    "cost_usd": 0.0
-  },
-  "voice": {
-    "provider": "stub",
-    "voice": "none",
-    "language": "en",
-    "characters": 1477,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "261699479901b638695d772858c31f45c7e364499beb049e350afed10bda409c",
-        "chars": 148,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "polling-problem",
-        "key": "4fe9a78bd3356cf340bef839c820b938b4a4803a6108bca1d376a8f1678bd209",
-        "chars": 149,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "single-connection",
-        "key": "8192e828480faac278665ff1ca7eaec42431662aa054f349addb8c725fa081b3",
-        "chars": 174,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "handshake",
-        "key": "d71b2f750973243a2e81bb305cd8c424640e050659522cc84e611b9f4555c0c6",
-        "chars": 178,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "0ae4f0b73ea557be4aa4914708fad3c7c42d9413cf0e907a99c970b9d0e675b8",
-        "chars": 111,
-        "seconds_est": 7.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-push",
-        "key": "4de4e840ad5fa1ffdd16e898e045f4f921f39a22bb8bc0cbc63459dd6c32ed92",
-        "chars": 167,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "tradeoffs",
-        "key": "e10c950384ceda0248e1d5e215c31a61fe32a0cd57b678632b98920728c39b2f",
-        "chars": 193,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "capacity",
-        "key": "28407156815a6742ab89d650d86d74f1473fc4c1776deabf166f6b6928a1313c",
-        "chars": 191,
-        "seconds_est": 13.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "e0753ea5dbc5b0e43552e6279aba65962a8966d1c1df77233085ea19eb08951f",
-        "chars": 166,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
-      }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
-  },
-  "render": {
-    "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/websockets/websockets.mp4",
-    "video_seconds": 99,
-    "wall_seconds": 218.9,
-    "cpu_seconds": 126.8,
-    "cpu_per_video_minute": 76.8,
-    "bytes": 3248983
-  },
-  "status": "needs_review",
+  "status": "failed",
   "status_reasons": [
-    "on-screen consistency: beat the-push c still scored 0.59 after repair: status label under u1 (\"client 1\"): \"50k open\""
-  ]
+    "spec still invalid after repair budget"
+  ],
+  "qa": null
 }

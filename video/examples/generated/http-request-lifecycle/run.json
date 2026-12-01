@@ -54,7 +54,7 @@
         "dropped": 0
       },
       "search": {
-        "sources": 3,
+        "sources": 4,
         "raw_passages": 4,
         "candidates": 4,
         "kept": 4,
@@ -74,7 +74,7 @@
         "candidates": 4,
         "kept": 4,
         "dropped": 0,
-        "cost_usd": 1.034e-05
+        "cost_usd": 1.088e-05
       }
     ],
     "search_ran": true,
@@ -122,7 +122,7 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.00548,
+      "cost_usd": 0.00549,
       "citations": [
         "https://howhttpworks.com/guides/request-lifecycle.md",
         "https://completesystemdesign.dev/topic/request-response-lifecycle",
@@ -132,13 +132,13 @@
         "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
         "https://devopsbeast.com/courses/networking-fundamentals/http-https/http-request-response",
         "https://enterno.io/en/articles/http-request-lifecycle",
-        "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
         "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol",
+        "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
         "https://networkspy.app/blog/http-request-response-lifecycle-rest-api",
-        "https://statuscodefyi.com/guides/http-request-lifecycle-guide/",
         "https://docs.tashanto.com/docs/backend/request-response",
+        "https://statuscodefyi.com/guides/http-request-lifecycle-guide/",
         "https://byui-cse.github.io/cse340-course/unit/1/learn/req-res-cycle.html",
-        "https://learn.microsoft.com/en-us/microsoft-cloud/dev/dev-proxy/concepts/http-5xx-api-errors"
+        "https://http.dev/explained"
       ],
       "urls_cited_not_returned": [
         "https://completesystemdesign.dev/topic/request-response-lifecycle",
@@ -148,7 +148,7 @@
         "https://devopsbeast.com/courses/networking-fundamentals/http-https/http-request-response",
         "https://enterno.io/en/articles/http-request-lifecycle",
         "https://dev.to/ayka_code/the-complete-developers-guide-to-the-http-requestresponse-lifecycle-24na",
-        "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol"
+        "https://networkspy.app/blog/http-request-response-lifecycle-rest-api"
       ]
     },
     "kept_sources": [
@@ -162,11 +162,11 @@
         "layer": "search",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 2
+        "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://learn.microsoft.com/en-us/microsoft-cloud/dev/dev-proxy/concepts/http-5xx-api-errors",
+        "url": "https://http.dev/explained",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
@@ -175,11 +175,17 @@
         "url": "https://howhttpworks.com/guides/request-lifecycle.md",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://adamdjellouli.com/articles/backend_engineers_guide/02_network_communications/03_http_protocol",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
       }
     ],
     "kept_passages": 10,
     "dropped_passages": 22,
-    "cost_usd": 0.005568,
+    "cost_usd": 0.005579,
     "skip_reason": null
   },
   "plan": {
@@ -188,19 +194,27 @@
       {
         "options": [
           "Gin",
-          "HTTP clients",
+          "Fastify",
           "Echo",
-          "chi"
+          "HTTP clients",
+          "Hono and Koa",
+          "chi",
+          "Flask",
+          "Fiber"
         ],
         "probabilities": {
-          "Gin": 0.857,
-          "HTTP clients": 0.837,
-          "Echo": 0.837,
-          "chi": 0.833
+          "Gin": 0.921,
+          "Fastify": 0.907,
+          "Echo": 0.892,
+          "HTTP clients": 0.877,
+          "Hono and Koa": 0.876,
+          "chi": 0.869,
+          "Flask": 0.856,
+          "Fiber": 0.841
         }
       }
     ],
-    "tech_candidates": 13,
+    "tech_candidates": 12,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -209,110 +223,104 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.952,
-      "gaming": 0.809,
-      "fintech": 0.934,
-      "social": 0.993,
-      "media": 0.99
+      "ecommerce": 0.949,
+      "gaming": 0.82,
+      "fintech": 0.912,
+      "social": 0.995,
+      "media": 0.989
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.008,
-      "BackoffJitter": 0.226,
-      "HashRing": 0.005,
-      "LatencyDistribution": 0.149,
-      "QueueingCurve": 0.04,
+      "BTreeSplit": 0.009,
+      "BackoffJitter": 0.145,
+      "HashRing": 0.006,
+      "LatencyDistribution": 0.153,
+      "QueueingCurve": 0.043,
       "QuorumOverlap": 0.003,
-      "none": 0.569
+      "none": 0.641
     },
-    "questions": 19,
-    "cost_usd": 5.392e-05
+    "questions": 18,
+    "cost_usd": 5.256e-05
   },
-  "repair_rounds": 3,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [
+        {
+          "beat": "diagram",
+          "strategy": "label",
+          "shape": "db",
+          "reason": "label of db needs 3 columns to stay readable (20px); widened from 2"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "diagram",
+          "strategy": "line-through-text",
+          "shape": "req",
+          "reason": "an arrow ran through text near req; moved req from col 2, row 7 to col 3, row 7"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-rights",
+      "changes": [
+        {
+          "beat": "failures",
+          "strategy": "label",
+          "shape": "cc",
+          "reason": "label of cc needs 4 columns to stay readable (20px); widened from 3"
+        }
+      ],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": false,
+    "ok": true,
     "frames": 576,
-    "issues": [
-      {
-        "beat": "diagram",
-        "t": 37.97,
-        "scenario": "ecommerce",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"storefront gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "failure",
-        "t": 62.66,
-        "scenario": "ecommerce",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"storefront gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "diagram",
-        "t": 37.97,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"matchmaking gateway\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "failure",
-        "t": 62.66,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"matchmaking gateway\" is drawn at 14px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "diagram",
-        "t": 37.97,
-        "scenario": "fintech",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"banking gateway\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "failure",
-        "t": 62.66,
-        "scenario": "fintech",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"banking gateway\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "diagram",
-        "t": 37.97,
-        "scenario": "media",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"streaming gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "failure",
-        "t": 62.66,
-        "scenario": "media",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"streaming gateway\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      }
-    ]
+    "issues": []
   },
-  "video_seconds": 93.5,
+  "video_seconds": 95.8,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 13,
-    "mean_score": 0.978,
-    "min_score": 0.795,
-    "overall_accuracy": 0.822,
+    "claims": 15,
+    "mean_score": 0.999,
+    "min_score": 0.997,
+    "overall_accuracy": 0.966,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -321,253 +329,219 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "You type a URL and press enter.",
+        "claim": "A client sends a request for a page and the server answers with a response.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.997
       },
       {
-        "id": "hook#2",
+        "id": "hook#1",
         "beat": "hook",
-        "claim": "Each one can add delay or fail.",
+        "claim": "Before that response arrives, several steps happen, and each one adds delay.",
         "worked_example": false,
-        "score": 0.994
+        "score": 0.997
       },
       {
-        "id": "stages#0",
-        "beat": "stages",
-        "claim": "The chain is DNS lookup, TCP connection, TLS for HTTPS, sending the request, server processing, and response delivery.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "stages#1",
-        "beat": "stages",
-        "claim": "The main trade-off is that each step adds latency and another place to fail.",
+        "id": "model#0",
+        "beat": "model",
+        "claim": "HTTP is a request and response model.",
         "worked_example": false,
         "score": 0.999
       },
       {
+        "id": "model#1",
+        "beat": "model",
+        "claim": "The client sends a request, the server handles it and provides a response back.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "model#2",
+        "beat": "model",
+        "claim": "When that final response arrives, the client has its answer.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
         "id": "diagram#0",
         "beat": "diagram",
-        "claim": "A client resolves the host to an IP address, opens a TCP connection, and for HTTPS secures it with TLS.",
+        "claim": "The trip runs in order: first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS.",
         "worked_example": false,
         "score": 0.999
       },
       {
         "id": "diagram#1",
         "beat": "diagram",
-        "claim": "Then it sends the request.",
-        "worked_example": false,
-        "score": 0.998
-      },
-      {
-        "id": "diagram#2",
-        "beat": "diagram",
-        "claim": "The Gin service processes it, and a response comes back.",
+        "claim": "The request is sent, the server does its work, and the response travels back to the client.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "predict-failure#0",
-        "beat": "predict-failure",
-        "claim": "Suppose the origin server is overloaded and does not answer in time.",
-        "worked_example": false,
-        "score": 0.99
-      },
-      {
-        "id": "failure#0",
-        "beat": "failure",
-        "claim": "Failures hit network or server boundaries.",
+        "id": "predict-https#0",
+        "beat": "predict-https",
+        "claim": "The same link is opened over HTTPS instead of plain HTTP.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "reuse#0",
-        "beat": "reuse",
-        "claim": "Reuse means skipping repeated DNS, TCP and TLS work.",
+        "id": "cost#0",
+        "beat": "cost",
+        "claim": "The client waits for the server to finish before it can continue.",
         "worked_example": false,
-        "score": 0.795
+        "score": 0.999
       },
       {
-        "id": "reuse#2",
-        "beat": "reuse",
-        "claim": "You trade setup cost against security and reliability choices.",
+        "id": "cost#2",
+        "beat": "cost",
+        "claim": "That is why server processing is the bottleneck.",
         "worked_example": false,
-        "score": 0.943
+        "score": 0.999
+      },
+      {
+        "id": "failures#0",
+        "beat": "failures",
+        "claim": "No stage is safe: each one can break or slow down, which is why so many timeouts and network errors show up before any response comes back.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "failures#1",
+        "beat": "failures",
+        "claim": "A request may also cross several intermediaries along the chain.",
+        "worked_example": false,
+        "score": 1.0
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: DNS, TCP, TLS, send, process and response.",
+        "claim": "Recap: DNS, TCP, TLS, request, server processing, response.",
         "worked_example": false,
         "score": 0.999
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "Each stage adds latency and a failure point.",
+        "claim": "The client waits on the server.",
         "worked_example": false,
-        "score": 0.998
+        "score": 1.0
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And any stage can fail or add delay.",
+        "worked_example": false,
+        "score": 0.999
       }
     ]
   },
   "claim_grounding": {
-    "searched": 2,
+    "searched": 3,
     "sources_added": [
-      "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Browsing_the_web",
-      "https://gin-gonic.com/en/docs/controllers.html"
+      "https://support.mozilla.org/en-US/kb/https-upgrades"
     ],
     "log": [
       {
-        "claim": "You type a URL and press enter.",
-        "cost_usd": 0.00525,
-        "supported": true,
-        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Browsing_the_web",
+        "claim": "You open your app and a page appears.",
+        "cost_usd": 0.00524,
+        "supported": false,
         "beat": "hook"
       },
       {
-        "claim": "The Gin service processes it, and a response comes back.",
-        "cost_usd": 0.0052,
-        "supported": true,
-        "url": "https://gin-gonic.com/en/docs/controllers.html",
+        "claim": "Here is the same path as a picture.",
+        "cost_usd": 0.00525,
+        "supported": false,
         "beat": "diagram"
+      },
+      {
+        "claim": "The same link is opened over HTTPS instead of plain HTTP.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://support.mozilla.org/en-US/kb/https-upgrades",
+        "beat": "predict-https"
       }
-    ]
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002254,
+    "cost_usd": 0.00024014,
     "predict": {
-      "beat": "predict-failure",
-      "picked": "C",
-      "expected": "C",
-      "top_probability": 0.963,
+      "beat": "predict-https",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
       "probabilities": {
-        "A": 0.002,
-        "B": 0.036,
-        "C": 0.963
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.208,
-      "stages": 0.567,
-      "timing": 0.072,
-      "diagram": 0.427,
-      "predict-failure": 0.016,
-      "failure": 0.52,
-      "reuse": 0.068,
-      "recap": 0.242
+      "hook": 0.408,
+      "model": 0.73,
+      "stages-math": 0.092,
+      "diagram": 0.138,
+      "predict-https": 0.198,
+      "cost": 0.271,
+      "failures": 0.531,
+      "recap": 0.392
     },
+    "verbatim": {},
     "diagrams": {
       "diagram": {
-        "score": 0.616,
+        "score": 0.745,
         "problem": "none",
-        "problem_p": 0.661,
-        "claim": "A client resolves the host to an IP address, opens a TCP connection, and for HTTPS secures it with TLS. Then it sends the request. The Gin service processes it, and a response comes back."
+        "problem_p": 0.78,
+        "claim": "The trip runs in order: first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS. The request is sent, the server does its work, and the response travels back to the client."
       },
-      "failure": {
-        "score": 0.73,
+      "failures": {
+        "score": 0.855,
         "problem": "none",
-        "problem_p": 0.768,
-        "claim": "Failures hit network or server boundaries. A 502 or 503 often means upstream failure or overload. A slow upstream gives a 504 when the gateway times out at 40 ms."
+        "problem_p": 0.818,
+        "claim": "No stage is safe: each one can break or slow down, which is why so many timeouts and network errors show up before any response comes back. A request may also cross several intermediaries along the chain."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.998
+        "a": 0.999
       },
-      "stages": {
+      "model": {
         "issues": [],
-        "a": 0.996
+        "a": 0.999
       },
-      "timing": {
+      "stages-math": {
         "issues": [],
-        "a": 0.967
+        "a": 0.994
       },
       "diagram": {
         "issues": [],
-        "a": 0.998,
-        "b": 0.877,
-        "c": 0.996
+        "a": 0.995,
+        "b": 0.77,
+        "c": 0.993
       },
-      "failure": {
+      "cost": {
         "issues": [],
-        "a": 0.996,
-        "b": 0.925,
-        "c": 0.995
+        "a": 0.996
       },
-      "reuse": {
+      "failures": {
         "issues": [],
-        "a": 0.756
+        "a": 0.895,
+        "b": 0.959,
+        "c": 0.815
       },
       "recap": {
         "issues": [],
-        "a": 0.999
+        "a": 0.995
       }
     },
-    "spec_changes": [
-      {
-        "beat": "timing",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.729
-      },
-      {
-        "beat": "predict-failure",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.719
-      },
-      {
-        "beat": "failure",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.909
-      },
-      {
-        "beat": "failure",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.718
-      },
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.779
-      }
-    ],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat stages reproduces source wording closely (p=0.567)",
-      "ING-2 rights: beat failure reproduces source wording closely (p=0.52)"
-    ]
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
   },
+  "rights_paraphrased": [
+    "diagram",
+    "failures"
+  ],
   "geometry": {
     "beats": 0,
     "clips": {},
@@ -577,71 +551,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1316,
+    "characters": 1311,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "eb818cad3b9b65c2f2eb0e97f04b1a0223e41dfa26daa304d1e1f58220b1339d",
-        "chars": 126,
-        "seconds_est": 9.6,
+        "key": "1f860f96f2208cbfddb4414f04d791d350fe9c8288057a44d1215d7efe4fab95",
+        "chars": 152,
+        "seconds_est": 10.0,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "stages",
-        "key": "55719a24fe51a39c5294fd2376ac847ecb59cbabdde74f3c702fadd32f450e51",
-        "chars": 195,
-        "seconds_est": 11.9,
+        "beat": "model",
+        "key": "4128532e612970c8374049e8328cc86f78450e8a227c206b2ffe113bbaa40084",
+        "chars": 178,
+        "seconds_est": 11.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "timing",
-        "key": "dbaef3d5f7cabac7710025be01eab6c52f9cc56f1fb008514f106534dd39127c",
-        "chars": 139,
-        "seconds_est": 9.3,
+        "beat": "stages-math",
+        "key": "eda2bbe5ca64dcdbd668f476ebe01246857f4eb985b329647b0ded5fc60d6b8a",
+        "chars": 138,
+        "seconds_est": 10.7,
         "audio": null,
         "cached": false
       },
       {
         "beat": "diagram",
-        "key": "1df3fbccdfbd38755d6d368c76e11ab83d10636316299da01d6966777f5065b7",
-        "chars": 187,
-        "seconds_est": 13.0,
+        "key": "0708bb658550cc150d231659c2c663470b7eb30a510a4f71003979cbb0bb121e",
+        "chars": 209,
+        "seconds_est": 14.8,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "predict-failure",
-        "key": "8fdf5fd055d287f63308e9cc5ccada9939e796ea6f7325fc9cdd245d00dba9b6",
-        "chars": 127,
-        "seconds_est": 8.1,
+        "beat": "predict-https",
+        "key": "69a694e5c8b14d4c196383b1e475f8e62d887bf4db671121de1940bdd7406609",
+        "chars": 119,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "failure",
-        "key": "9727940d726a298dd2c7d10e0f7d788ce6bb9477f6fe628b76da9c24f781ef38",
-        "chars": 162,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "reuse",
-        "key": "6f0d394824c9c927e7062882fde926b9e304bfa295b08f5f583880aa5c7b877e",
-        "chars": 196,
+        "beat": "cost",
+        "key": "eeba2e6613d16f91b33cc8d1d59fc8d3ede74d592f834f8b723079a4d1699191",
+        "chars": 183,
         "seconds_est": 12.6,
         "audio": null,
         "cached": false
       },
       {
+        "beat": "failures",
+        "key": "f53c16e082477a555d1e6a21c8e2f3169a01511f07092c34bde858dd79930566",
+        "chars": 204,
+        "seconds_est": 13.7,
+        "audio": null,
+        "cached": false
+      },
+      {
         "beat": "recap",
-        "key": "7c52d635641bf11655670b9b53a98f4ed56ef951ffda1b346617ae0dbf5380cb",
-        "chars": 184,
-        "seconds_est": 12.2,
+        "key": "cce332712f805b2dca981c2d5d7966d32a22260940ca9ffb726d0f5df3eae070",
+        "chars": 128,
+        "seconds_est": 8.1,
         "audio": null,
         "cached": false
       }
@@ -651,15 +625,218 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-request-lifecycle/http-request-lifecycle.mp4",
-    "video_seconds": 93.5,
-    "wall_seconds": 167.9,
-    "cpu_seconds": 114.8,
-    "cpu_per_video_minute": 73.6,
-    "bytes": 2732651
+    "video_seconds": 95.8,
+    "wall_seconds": 291.6,
+    "cpu_seconds": 121.9,
+    "cpu_per_video_minute": 76.3,
+    "bytes": 2685028
   },
-  "status": "needs_review",
-  "status_reasons": [
-    "QA still has 8 overlap/offcanvas issue(s) after repair budget",
-    "rights paraphrase reverted: the rewritten spec failed validation/QA"
-  ]
+  "status": "ready",
+  "status_reasons": [],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 2.2e-05,
+    "questions": [
+      {
+        "stem": "In an HTTP request lifecycle, what does the client do immediately after sending the request?",
+        "beat": "model",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.991,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.002,
+            "B": 0.991,
+            "C": 0.005,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.99,
+        "problems": [],
+        "citation": "a client sends a request and the server answers with a response"
+      },
+      {
+        "stem": "For a first HTTPS request, which step occurs before the TCP connection is established?",
+        "beat": "diagram",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.985,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.985,
+            "B": 0.012,
+            "C": 0.002,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.981,
+        "problems": [],
+        "citation": "first the host name is looked up, then a TCP connection opens, then TLS secures it for HTTPS"
+      },
+      {
+        "stem": "In a request lifecycle, which stage is typically the bottleneck?",
+        "beat": "cost",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.81,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.029,
+            "B": 0.144,
+            "C": 0.81,
+            "D": 0.017
+          }
+        },
+        "concept_p": 0.974,
+        "problems": [],
+        "citation": "That is why server processing is the bottleneck."
+      },
+      {
+        "stem": "How many separate connections does a request passing 3 intermediaries use?",
+        "beat": "failures",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.909,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.041,
+            "B": 0.034,
+            "C": 0.017,
+            "D": 0.909
+          }
+        },
+        "concept_p": 0.846,
+        "problems": [],
+        "citation": "The figure above shows three intermediaries (A, B, and C) between the user agent and origin server. A request or response message that travels the whole chain will pass through four separate connections."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "In a multi-hop HTTP chain, how many separate connections does a message traverse?",
+            "beat": "failures",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.126,
+              "picked": "A",
+              "probabilities": {
+                "A": 0.441,
+                "B": 0.126,
+                "C": 0.407,
+                "D": 0.026
+              }
+            },
+            "concept_p": 0.668,
+            "problems": [
+              "a reader answering from the stem and options alone picked A (p=0.44) and gave the keyed option B only p=0.13: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 0,
+        "failed": [
+          {
+            "stem": "A request crosses 3 intermediaries before the origin server. How many separate connections does it pass through?",
+            "beat": "failures",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 112 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  }
 }

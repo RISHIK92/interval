@@ -2,9 +2,11 @@
   "concept": "consistent-hashing",
   "title": "Consistent hashing",
   "spec": "examples/generated/consistent-hashing/spec.json",
-  "status": "failed",
+  "status": "needs_review",
   "status_reasons": [
-    "spec still invalid after repair budget"
+    "on-screen consistency: beat diagram a still scored 0.574 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ",
+    "on-screen consistency: beat diagram c still scored 0.331 after repair: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ",
+    "on-screen consistency: beat diagram a scored 0.574 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ); beat diagram c scored 0.331 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, )"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -177,7 +179,91 @@
     "skip_reason": null
   },
   "further_reading": [],
-  "review": null,
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002193,
+    "predict": {
+      "beat": "predict-failure",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.026,
+      "modulo-problem": 0.248,
+      "the-ring": 0.279,
+      "only-a-slice": 0.065,
+      "diagram": 0.124,
+      "predict-failure": 0.008,
+      "vnodes": 0.13,
+      "recap": 0.007
+    },
+    "verbatim": {},
+    "diagrams": {
+      "diagram": {
+        "score": 0.672,
+        "problem": "none",
+        "problem_p": 0.638,
+        "claim": "Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.982
+      },
+      "modulo-problem": {
+        "issues": [],
+        "a": 0.852
+      },
+      "only-a-slice": {
+        "issues": [],
+        "a": 0.985
+      },
+      "diagram": {
+        "issues": [
+          {
+            "path": "beats/diagram/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.574,
+            "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive",
+            "message": "on-screen consistency (score 0.574): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/diagram/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.331,
+            "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive",
+            "message": "on-screen consistency (score 0.331): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circle and find the next server clockwise. Remove one server and only its arc is reassigned to the next one clockwise; every other node keeps its keys.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.574,
+        "b": 0.946,
+        "c": 0.331,
+        "fact": "count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive"
+      },
+      "vnodes": {
+        "issues": [],
+        "a": 0.999
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "on-screen consistency: beat diagram a scored 0.574 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, ); beat diagram c scored 0.331 (count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, )"
+    ]
+  },
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
     "sources-sufficiency": "perplexity/pplx-decider-v1.2",
@@ -185,20 +271,25 @@
     "sources-gate-search": "perplexity/pplx-decider-v1.2",
     "plan": "perplexity/pplx-decider-v1.2",
     "draft": "DeepSeek-V4.1-Flash-1017",
-    "repair": "DeepSeek-V4.1-Flash-1017"
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
@@ -224,86 +315,118 @@
       "draft": {
         "calls": 1,
         "tokens_in": 12105,
-        "tokens_out": 2325,
+        "tokens_out": 2212,
         "cost_usd": 0.0
       },
       "repair": {
+        "calls": 2,
+        "tokens_in": 28952,
+        "tokens_out": 4461,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14501,
+        "tokens_out": 2293,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
         "calls": 3,
-        "tokens_in": 49139,
-        "tokens_out": 7107,
+        "tokens_in": 9143,
+        "tokens_out": 42,
+        "cost_usd": 0.000183
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 108,
+        "tokens_out": 121,
+        "cost_usd": 0.00523
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 22351,
+        "tokens_out": 82,
+        "cost_usd": 0.000446
+      },
+      "repair-diagram": {
+        "calls": 1,
+        "tokens_in": 14635,
+        "tokens_out": 2287,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000188
+    "total": 0.006047
   },
   "repair_rounds": 3,
   "validation": {
-    "ok": false,
-    "issues": [
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s1 has no arrow s-pool->s1; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s2 has no arrow s-pool->s2; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s3 has no arrow s-pool->s3; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s4 has no arrow s-pool->s4; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s5 has no arrow s-pool->s5; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s6 has no arrow s-pool->s6; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s7 has no arrow s-pool->s7; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s8 has no arrow s-pool->s8; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s9 has no arrow s-pool->s9; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s10 has no arrow s-pool->s10; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s11 has no arrow s-pool->s11; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      },
-      {
-        "path": "beats/mechanism/visual/steps/1/flows/k",
-        "message": "flow k: hop s-pool -> s12 has no arrow s-pool->s12; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
-      }
-    ]
+    "ok": true,
+    "issues": []
   },
-  "qa": null,
-  "factcheck": null,
-  "geometry": null,
-  "voice": null,
-  "render": null,
+  "qa": {
+    "ok": true,
+    "frames": 252,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.992,
+    "min_score": 0.965,
+    "overall_accuracy": 0.925,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1190,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/consistent-hashing.mp4",
+    "video_seconds": 91.3,
+    "wall_seconds": 150.1,
+    "cpu_seconds": 109.6,
+    "cpu_per_video_minute": 72.0,
+    "bytes": 2848666
+  },
   "critic": null,
   "checks": {
-    "findings": [],
-    "qa_ran": false,
-    "screen_ran": false
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "diagram",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.574): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash onto the circ",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "diagram",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.331): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"nodes \u00d78\" (n-pool) has 7 member shapes drawn (n1, n2, n3, n4, n-more, keys, store); 7 alive. Narration: \"Here is the ring in software. Keys hash",
+        "source": "screen"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": null
+  "video_seconds": 91.3
 }

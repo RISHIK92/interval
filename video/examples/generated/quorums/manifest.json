@@ -4,12 +4,12 @@
   "spec": "examples/generated/quorums/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "diagram meaning: beat partition still scored 0.003 (failure) after repair: Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap ",
-    "on-screen consistency: beat partition a still scored 0.005 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
-    "on-screen consistency: beat partition c still scored 0.034 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
-    "ING-2 rights: beat hook reproduces source wording closely (p=0.503)",
-    "diagram meaning: beat partition scored 0.003 (failure)",
-    "on-screen consistency: beat partition a scored 0.005 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)); beat partition c scored 0.034 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot))"
+    "diagram meaning: beat choose still scored 0.437 (none) after repair: Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W",
+    "on-screen consistency: beat choose a still scored 0.495 after repair: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv",
+    "on-screen consistency: beat choose c still scored 0.268 after repair: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv",
+    "ambiguous predict: model picked C (p=0.57), spec answer is B",
+    "diagram meaning: beat choose scored 0.437 (none)",
+    "on-screen consistency: beat choose a scored 0.495 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv); beat choose c scored 0.268 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv)"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -197,92 +197,89 @@
   ],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00022208,
+    "cost_usd": 0.00018754,
     "predict": {
-      "beat": "predict",
-      "picked": "B",
+      "beat": "predict-overlap",
+      "picked": "C",
       "expected": "B",
-      "top_probability": 0.971,
+      "top_probability": 0.573,
       "probabilities": {
-        "A": 0.028,
-        "B": 0.971,
-        "C": 0.001
+        "A": 0.412,
+        "B": 0.015,
+        "C": 0.573
       }
     },
     "rights": {
-      "hook": 0.503,
-      "problem": 0.158,
-      "the-math": 0.286,
-      "ring": 0.094,
-      "predict": 0.039,
-      "partition": 0.017,
-      "all-level": 0.123,
-      "recap": 0.026
+      "hook": 0.134,
+      "problem": 0.664,
+      "pw": 0.542,
+      "overlap": 0.234,
+      "predict-overlap": 0.149,
+      "limits": 0.699,
+      "choose": 0.022,
+      "recap": 0.047
     },
+    "verbatim": {},
     "diagrams": {
-      "problem": {
-        "score": 0.669,
+      "choose": {
+        "score": 0.437,
         "problem": "none",
-        "problem_p": 0.807,
-        "claim": "Copies of the record are spread over many machines. Nothing stops an update from landing on some of them while a later lookup asks a different handful entirely, so that lookup never sees the new version."
-      },
-      "partition": {
-        "score": 0.003,
-        "problem": "failure",
-        "problem_p": 0.405,
-        "claim": "Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form."
+        "problem_p": 0.455,
+        "claim": "Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W to 5 and a read from all nodes only ever needs R of 3."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.997
+        "a": 0.985
       },
       "problem": {
         "issues": [],
-        "a": 0.949,
-        "b": 0.992,
-        "c": 0.928
+        "a": 0.993
       },
-      "the-math": {
+      "pw": {
         "issues": [],
         "a": 0.999
       },
-      "partition": {
+      "limits": {
+        "issues": [],
+        "a": 1.0
+      },
+      "choose": {
         "issues": [
           {
-            "path": "beats/partition/visual",
+            "path": "beats/choose/visual",
             "check": "a",
             "kind": "contradiction",
-            "score": 0.005,
-            "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
-            "message": "on-screen consistency (score 0.005): a number on screen contradicts the narration or another number. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+            "score": 0.495,
+            "fact": "count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive",
+            "message": "on-screen consistency (score 0.495): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W to 5 and a read from all nodes only ever needs R of 3.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
           },
           {
-            "path": "beats/partition/visual",
+            "path": "beats/choose/visual",
             "check": "c",
             "kind": "contradiction",
-            "score": 0.034,
-            "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
-            "message": "on-screen consistency (score 0.034): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+            "score": 0.268,
+            "fact": "count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive",
+            "message": "on-screen consistency (score 0.268): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W 3 you overlap by 1. Push W to 5 and a read from all nodes only ever needs R of 3.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
           }
         ],
-        "a": 0.005,
-        "b": 0.825,
-        "c": 0.034,
-        "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)"
+        "a": 0.495,
+        "b": 0.985,
+        "c": 0.268,
+        "fact": "count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive"
       },
       "recap": {
         "issues": [],
-        "a": 0.974
+        "a": 0.998
       }
     },
     "spec_changes": [],
     "needs_review": true,
     "reasons": [
-      "ING-2 rights: beat hook reproduces source wording closely (p=0.503)",
-      "diagram meaning: beat partition scored 0.003 (failure)",
-      "on-screen consistency: beat partition a scored 0.005 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)); beat partition c scored 0.034 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot))"
+      "ambiguous predict: model picked C (p=0.57), spec answer is B",
+      "diagram meaning: beat choose scored 0.437 (none)",
+      "on-screen consistency: beat choose a scored 0.495 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv); beat choose c scored 0.268 (count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 aliv)"
     ]
   },
   "models": {
@@ -302,7 +299,8 @@
     "review": "perplexity/pplx-decider-v1.2",
     "repair-rights": "DeepSeek-V4.1-Flash-1017",
     "repair-diagram": "DeepSeek-V4.1-Flash-1017",
-    "repair-json": "DeepSeek-V4.1-Flash-1017"
+    "repair-json": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -341,61 +339,55 @@
       "draft": {
         "calls": 1,
         "tokens_in": 11780,
-        "tokens_out": 2370,
+        "tokens_out": 2195,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 2,
-        "tokens_in": 28794,
-        "tokens_out": 4650,
+        "calls": 1,
+        "tokens_in": 14305,
+        "tokens_out": 2209,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14077,
+        "tokens_out": 2165,
         "cost_usd": 0.0
       },
       "factcheck": {
-        "calls": 4,
-        "tokens_in": 8343,
-        "tokens_out": 33,
-        "cost_usd": 0.000168
+        "calls": 3,
+        "tokens_in": 6871,
+        "tokens_out": 31,
+        "cost_usd": 0.000137
       },
       "claims-search": {
-        "calls": 1,
-        "tokens_in": 108,
-        "tokens_out": 128,
-        "cost_usd": 0.00524
+        "calls": 2,
+        "tokens_in": 215,
+        "tokens_out": 254,
+        "cost_usd": 0.01047
       },
       "repair-claims": {
         "calls": 1,
-        "tokens_in": 14212,
-        "tokens_out": 2297,
+        "tokens_in": 14153,
+        "tokens_out": 2223,
         "cost_usd": 0.0
       },
       "review": {
-        "calls": 6,
-        "tokens_in": 33470,
-        "tokens_out": 131,
-        "cost_usd": 0.000669
-      },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 14374,
-        "tokens_out": 2323,
-        "cost_usd": 0.0
+        "calls": 4,
+        "tokens_in": 17775,
+        "tokens_out": 82,
+        "cost_usd": 0.000355
       },
       "repair-diagram": {
         "calls": 1,
-        "tokens_in": 14590,
-        "tokens_out": 20000,
-        "cost_usd": 0.0
-      },
-      "repair-json": {
-        "calls": 1,
-        "tokens_in": 34658,
-        "tokens_out": 2397,
+        "tokens_in": 14511,
+        "tokens_out": 2491,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.006258
+    "total": 0.011143
   },
   "repair_rounds": 2,
   "validation": {
@@ -404,16 +396,16 @@
   },
   "qa": {
     "ok": true,
-    "frames": 372,
+    "frames": 300,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 7,
-    "mean_score": 0.984,
-    "min_score": 0.925,
-    "overall_accuracy": 0.896,
+    "claims": 9,
+    "mean_score": 0.953,
+    "min_score": 0.778,
+    "overall_accuracy": 0.816,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -427,7 +419,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1032,
+    "characters": 1088,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -435,11 +427,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
-    "video_seconds": 78.5,
-    "wall_seconds": 135.1,
-    "cpu_seconds": 96.6,
-    "cpu_per_video_minute": 73.9,
-    "bytes": 2268714
+    "video_seconds": 82.2,
+    "wall_seconds": 323.7,
+    "cpu_seconds": 106.2,
+    "cpu_per_video_minute": 77.5,
+    "bytes": 2259329
   },
   "critic": null,
   "checks": {
@@ -447,17 +439,17 @@
       {
         "severity": "blocker",
         "kind": "contradiction",
-        "beat": "partition",
+        "beat": "choose",
         "t": 0.0,
-        "explanation": "on-screen consistency (score 0.005): a number on screen contradicts the narration or another number. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write",
+        "explanation": "on-screen consistency (score 0.495): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W 3 you overlap",
         "source": "screen"
       },
       {
         "severity": "blocker",
         "kind": "contradiction",
-        "beat": "partition",
+        "beat": "choose",
         "t": 0.0,
-        "explanation": "on-screen consistency (score 0.034): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but bel",
+        "explanation": "on-screen consistency (score 0.268): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"replicas \u00d75\" (n-pool) has 4 member shapes drawn (n1, n-more, cl, c2); 4 alive. Narration: \"Replication puts the value on 5 nodes. With R 3 and W",
         "source": "screen"
       }
     ],
@@ -465,10 +457,6 @@
     "screen_ran": true
   },
   "provisional": null,
-  "rights_paraphrased": [
-    "problem",
-    "the-math",
-    "ring"
-  ],
-  "video_seconds": 78.5
+  "rights_paraphrased": null,
+  "video_seconds": 82.2
 }

@@ -4,7 +4,7 @@
     "level": "core"
   },
   "clipPaths": {
-    "LatencyDistribution": "specs/generated/slos-and-error-budgets.measure.clip.json",
-    "measure": "specs/generated/slos-and-error-budgets.measure.clip.json"
+    "LatencyDistribution": "specs/generated/slos-and-error-budgets.tail.clip.json",
+    "tail": "specs/generated/slos-and-error-budgets.tail.clip.json"
   }
 }

@@ -4,9 +4,11 @@
   "spec": "examples/generated/b-tree-index/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "diagram repair reverted: the redrawn spec failed validation/QA",
-    "diagram meaning: beat walk scored 0.542 (none): A search starts at the root and follows one child per level, down to a leaf. Int",
-    "diagram meaning: beat walk scored 0.542 (none)"
+    "on-screen consistency: beat structure a still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
+    "on-screen consistency: beat structure c still scored 0.007 after repair: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4",
+    "on-screen consistency: beat range a still scored 0.022 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
+    "on-screen consistency: beat range c still scored 0.013 after repair: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6",
+    "on-screen consistency: beat structure a scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat structure c scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat range a scored 0.022 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6); beat range c scored 0.013 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6)"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
@@ -206,77 +208,127 @@
   "further_reading": [],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0001817,
+    "cost_usd": 0.00028014,
     "predict": {
-      "beat": "predict",
+      "beat": "predict-split",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.995,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.001
+        "A": 0.002,
+        "B": 0.995,
+        "C": 0.003
       }
     },
     "rights": {
-      "hook": 0.029,
-      "problem": 0.162,
-      "math": 0.027,
-      "walk": 0.179,
-      "predict": 0.069,
-      "split": 0.095,
-      "kinds": 0.34,
-      "recap": 0.021
+      "hook": 0.08,
+      "why": 0.481,
+      "structure": 0.537,
+      "split": 0.151,
+      "lookup": 0.036,
+      "predict-split": 0.148,
+      "range": 0.278,
+      "default": 0.881,
+      "recap": 0.013
     },
+    "verbatim": {},
     "diagrams": {
-      "walk": {
-        "score": 0.542,
+      "structure": {
+        "score": 0.672,
         "problem": "none",
-        "problem_p": 0.49,
-        "claim": "A search starts at the root and follows one child per level, down to a leaf. Internal nodes hold only intervals; every value sits in exactly one leaf."
+        "problem_p": 0.748,
+        "claim": "A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows."
+      },
+      "range": {
+        "score": 0.734,
+        "problem": "none",
+        "problem_p": 0.693,
+        "claim": "Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.997
+        "a": 0.999
       },
-      "problem": {
+      "why": {
         "issues": [],
-        "a": 0.996
+        "a": 0.999
       },
-      "math": {
+      "structure": {
+        "issues": [
+          {
+            "path": "beats/structure/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.007,
+            "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive",
+            "message": "on-screen consistency (score 0.007): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/structure/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.007,
+            "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive",
+            "message": "on-screen consistency (score 0.007): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fixed-size pages. The root points down through internal pages to leaves, and most pages are leaves that refer to table rows.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.007,
+        "b": 0.843,
+        "c": 0.007,
+        "fact": "count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive"
+      },
+      "lookup": {
         "issues": [],
-        "a": 0.963
+        "a": 0.993
       },
-      "walk": {
-        "issues": [],
-        "a": 0.995,
-        "b": 0.957,
-        "c": 0.971
+      "range": {
+        "issues": [
+          {
+            "path": "beats/range/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.022,
+            "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive",
+            "message": "on-screen consistency (score 0.022): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/range/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.013,
+            "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive",
+            "message": "on-screen consistency (score 0.013): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often linked together. So PostgreSQL can serve range and equality queries, and also return rows already in sorted order.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.022,
+        "b": 0.923,
+        "c": 0.013,
+        "fact": "count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive"
       },
-      "kinds": {
+      "default": {
         "issues": [],
         "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 0.998
+        "a": 1.0
       }
     },
     "spec_changes": [
       {
-        "beat": "split",
+        "beat": "recap",
         "priority": [
           1,
           2
         ],
-        "p": 0.764
+        "p": 0.84
       }
     ],
     "needs_review": true,
     "reasons": [
-      "diagram meaning: beat walk scored 0.542 (none)"
+      "on-screen consistency: beat structure a scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat structure c scored 0.007 (count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4); beat range a scored 0.022 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6); beat range c scored 0.013 (count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6)"
     ]
   },
   "models": {
@@ -291,7 +343,8 @@
     "factcheck": "perplexity/pplx-decider-v1.2",
     "claims-search": "perplexity/sonar",
     "review": "perplexity/pplx-decider-v1.2",
-    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -330,61 +383,67 @@
       "draft": {
         "calls": 1,
         "tokens_in": 12803,
-        "tokens_out": 1849,
+        "tokens_out": 2101,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 2,
-        "tokens_in": 29784,
-        "tokens_out": 3727,
+        "calls": 1,
+        "tokens_in": 15260,
+        "tokens_out": 2152,
         "cost_usd": 0.0
       },
       "factcheck": {
-        "calls": 2,
-        "tokens_in": 7607,
-        "tokens_out": 28,
-        "cost_usd": 0.000152
+        "calls": 4,
+        "tokens_in": 15845,
+        "tokens_out": 64,
+        "cost_usd": 0.000316
       },
       "claims-search": {
         "calls": 3,
-        "tokens_in": 329,
-        "tokens_out": 347,
-        "cost_usd": 0.01567
+        "tokens_in": 326,
+        "tokens_out": 390,
+        "cost_usd": 0.01572
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15223,
+        "tokens_out": 2201,
+        "cost_usd": 0.0
       },
       "review": {
-        "calls": 2,
-        "tokens_in": 9085,
-        "tokens_out": 41,
-        "cost_usd": 0.000182
+        "calls": 4,
+        "tokens_in": 26570,
+        "tokens_out": 100,
+        "cost_usd": 0.000531
       },
       "repair-diagram": {
         "calls": 2,
-        "tokens_in": 29964,
-        "tokens_out": 4210,
+        "tokens_in": 31179,
+        "tokens_out": 4902,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.016232
+    "total": 0.016795
   },
-  "repair_rounds": 2,
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 234,
+    "frames": 270,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 13,
-    "mean_score": 0.976,
-    "min_score": 0.872,
-    "overall_accuracy": 0.826,
+    "claims": 14,
+    "mean_score": 0.968,
+    "min_score": 0.797,
+    "overall_accuracy": 0.833,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -398,7 +457,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1031,
+    "characters": 1079,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -406,19 +465,52 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
-    "video_seconds": 76.1,
-    "wall_seconds": 96.8,
-    "cpu_seconds": 89.6,
-    "cpu_per_video_minute": 70.6,
-    "bytes": 2670506
+    "video_seconds": 73.6,
+    "wall_seconds": 167.5,
+    "cpu_seconds": 94.8,
+    "cpu_per_video_minute": 77.3,
+    "bytes": 2588441
   },
   "critic": null,
   "checks": {
-    "findings": [],
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "structure",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.007): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the table into fi",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "structure",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.007): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (leaf-pool) has 7 member shapes drawn (leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, mid); 7 alive. Narration: \"A B-tree index splits the",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "range",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.022): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted and are often l",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "range",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.013): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"leaves \u00d76\" (lv-pool) has 9 member shapes drawn (lv1, lv2, lv3, lv4, lv5, lv6, mid, eq, rg); 9 alive. Narration: \"Leaves keep their keys sorted a",
+        "source": "screen"
+      }
+    ],
     "qa_ran": true,
     "screen_ran": true
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 76.1
+  "video_seconds": 73.6
 }

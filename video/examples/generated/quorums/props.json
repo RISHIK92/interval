@@ -4,7 +4,7 @@
     "level": "core"
   },
   "clipPaths": {
-    "QuorumOverlap": "specs/generated/quorums.ring.clip.json",
-    "ring": "specs/generated/quorums.ring.clip.json"
+    "QuorumOverlap": "specs/generated/quorums.overlap.clip.json",
+    "overlap": "specs/generated/quorums.overlap.clip.json"
   }
 }

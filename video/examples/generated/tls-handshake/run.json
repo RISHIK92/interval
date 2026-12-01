@@ -54,10 +54,10 @@
         "dropped": 1
       },
       "search": {
-        "sources": 3,
-        "raw_passages": 3,
-        "candidates": 3,
-        "kept": 3,
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
         "dropped": 0
       }
     },
@@ -71,10 +71,10 @@
       },
       {
         "layer": "search",
-        "candidates": 3,
-        "kept": 3,
+        "candidates": 4,
+        "kept": 4,
         "dropped": 0,
-        "cost_usd": 7.18e-06
+        "cost_usd": 1.05e-05
       }
     ],
     "search_ran": true,
@@ -138,13 +138,13 @@
       },
       {
         "layer": "stackexchange",
-        "url": "https://softwareengineering.stackexchange.com/a/376767",
-        "passages": 7
+        "url": "https://stackoverflow.com/a/30302235",
+        "passages": 3
       },
       {
         "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/30302235",
-        "passages": 3
+        "url": "https://softwareengineering.stackexchange.com/a/376767",
+        "passages": 7
       }
     ],
     "sufficiency": {
@@ -159,33 +159,33 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "tradeoff",
-      "cost_usd": 0.00545,
+      "cost_usd": 0.0055,
       "citations": [
-        "https://www.rfc-editor.org/rfc/rfc9846.html",
-        "https://www.rfc-editor.org/rfc/rfc8446.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc5246.html",
-        "https://www.rfc-editor.org/rfc/rfc2246.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc9846.html",
         "https://www.rfc-editor.org/info/rfc9846/",
-        "https://datatracker.ietf.org/doc/html/rfc8446/",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc8446.html",
-        "https://www.rfc-editor.org/info/rfc8446/",
         "https://datatracker.ietf.org/doc/html/rfc4346",
-        "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/",
-        "https://datatracker.ietf.org/doc/html/rfc9846",
+        "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.rfc-editor.org/rfc/rfc9001.xml",
+        "https://www.rfc-editor.org/rfc/rfc5246.html",
+        "https://datatracker.ietf.org/doc/html/rfc5246",
         "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol",
-        "https://www.encryptionconsulting.com/education-center/tls-handshake/",
-        "https://docs.kernel.org/networking/tls-handshake.html"
+        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
+        "https://www.rfc-editor.org/rfc/rfc9846.xml",
+        "https://www.rfc-editor.org/info/rfc2246/",
+        "https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/tls.html",
+        "https://github.com/halfrost/Halfrost-Field/blob/master/contents-en/Protocol/TLS_1.3_Handshake_Protocol.md",
+        "https://datatracker.ietf.org/doc/html/rfc8446"
       ],
       "urls_cited_not_returned": [
-        "https://www.rfc-editor.org/rfc/rfc9846.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc5246.html",
-        "https://www.rfc-editor.org/rfc/rfc2246.html",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc9846.html",
-        "https://datatracker.ietf.org/doc/html/rfc8446/",
-        "https://www.rfc-editor.org/rfc/inline-errata/rfc8446.html",
-        "https://www.rfc-editor.org/info/rfc8446/",
-        "https://datatracker.ietf.org/doc/html/rfc4346"
+        "https://www.rfc-editor.org/info/rfc9846/",
+        "https://datatracker.ietf.org/doc/html/rfc4346",
+        "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "https://www.rfc-editor.org/rfc/rfc9001.xml",
+        "https://www.rfc-editor.org/rfc/rfc5246.html",
+        "https://datatracker.ietf.org/doc/html/rfc5246",
+        "https://docs.kernel.org/6.13/networking/tls-handshake.html",
+        "https://www.rfc-editor.org/rfc/rfc9846.xml"
       ]
     },
     "kept_sources": [
@@ -221,13 +221,19 @@
       },
       {
         "layer": "search",
-        "url": "https://www.rfc-editor.org/info/rfc9846/",
+        "url": "https://datatracker.ietf.org/doc/html/rfc8446",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
       {
         "layer": "search",
-        "url": "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/",
+        "url": "https://www.rfc-editor.org/rfc/rfc2246.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.openssl.org/4.0/man7/ossl-guide-tls-introduction/",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
@@ -238,9 +244,9 @@
         "passages": 1
       }
     ],
-    "kept_passages": 18,
+    "kept_passages": 19,
     "dropped_passages": 25,
-    "cost_usd": 0.005665,
+    "cost_usd": 0.005718,
     "skip_reason": null
   },
   "plan": {
@@ -287,75 +293,293 @@
     "questions": 8,
     "cost_usd": 6.688e-05
   },
-  "repair_rounds": 3,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-diagram",
+      "changes": [
+        {
+          "beat": "message-flow",
+          "strategy": "label",
+          "shape": "ct",
+          "reason": "label of ct needs 4 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "message-flow",
+          "strategy": "label",
+          "shape": "cv",
+          "reason": "label of cv needs 4 columns to stay readable (20px); widened from 3"
+        }
+      ],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
   "validation": {
-    "ok": false,
-    "issues": [
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 315,
+    "issues": []
+  },
+  "video_seconds": 51.5,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 7,
+    "mean_score": 0.843,
+    "min_score": 0.015,
+    "overall_accuracy": 0.546,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
       {
-        "path": "personalize(general,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "No common parameters can be negotiated.",
+        "worked_example": false,
+        "score": 0.015
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Every time your app opens a connection, a handshake runs first.",
+        "worked_example": false,
+        "score": 0.974
       },
       {
-        "path": "personalize(general,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "No data flows until both sides agree on keys.",
+        "worked_example": false,
+        "score": 0.96
       },
       {
-        "path": "personalize(general,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "what-it-does#0",
+        "beat": "what-it-does",
+        "claim": "The handshake authenticates both parties, negotiates cipher modes and parameters, and establishes shared keying material for the session.",
+        "worked_example": false,
+        "score": 0.988
       },
       {
-        "path": "personalize(ecommerce,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "message-flow#0",
+        "beat": "message-flow",
+        "claim": "The client sends ClientHello with a list of supported cipher suites.",
+        "worked_example": false,
+        "score": 0.994
       },
       {
-        "path": "personalize(ecommerce,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "message-flow#1",
+        "beat": "message-flow",
+        "claim": "The web server answers ServerHello, then its Certificate and a CertificateVerify signature.",
+        "worked_example": false,
+        "score": 0.97
       },
       {
-        "path": "personalize(ecommerce,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "No common parameters can be negotiated.",
+        "worked_example": false,
+        "score": 0.015
       },
       {
-        "path": "personalize(fintech,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(fintech,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(fintech,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(social,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(social,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(social,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(media,intro)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(media,core)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
-      },
-      {
-        "path": "personalize(media,deep)",
-        "message": "Expr: unexpected character '|' at 10 in \"full_total|ms\""
+        "id": "resumption#0",
+        "beat": "resumption",
+        "claim": "After the first handshake the server can send a PSK identity.",
+        "worked_example": false,
+        "score": 0.998
       }
     ]
   },
-  "status": "failed",
-  "status_reasons": [
-    "spec still invalid after repair budget"
+  "claim_grounding": {
+    "searched": 1,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "Think about it before the next step.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "predict"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00017372,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.084,
+      "what-it-does": 0.201,
+      "message-flow": 0.372,
+      "math": 0.019,
+      "predict": 0.032,
+      "resumption": 0.317
+    },
+    "verbatim": {},
+    "diagrams": {
+      "message-flow": {
+        "score": 0.677,
+        "problem": "none",
+        "problem_p": 0.688,
+        "claim": "The client sends ClientHello with a list of supported cipher suites. The web server answers ServerHello, then its Certificate and a CertificateVerify signature."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "what-it-does": {
+        "issues": [],
+        "a": 0.999
+      },
+      "message-flow": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.972,
+        "c": 0.998
+      },
+      "math": {
+        "issues": [],
+        "a": 1.0
+      },
+      "resumption": {
+        "issues": [],
+        "a": 0.977
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "diagram_repaired": [
+    "message-flow"
   ],
-  "qa": null
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 748,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "363fa0d504629b91f4c3f9fa0629e7daa59207a112fdf54f38ac52a3981837e6",
+        "chars": 109,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "what-it-does",
+        "key": "4e34acfc5c963687ede158893d3449a52892abb6366d6e4fb4e649f43737db1a",
+        "chars": 137,
+        "seconds_est": 6.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "message-flow",
+        "key": "fa75012215f3e59c898261dfaa90039287857a35e5112f1cfc5b0d2212f62795",
+        "chars": 160,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math",
+        "key": "92cea496ec5220b3d5f8b59db5785399e70e4a1d8090996bf8d363242f7930ba",
+        "chars": 107,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "204896d149f1fad8484f114db54a75ce643a8c8a7f7f3048c4ad1fcc13a1e866",
+        "chars": 96,
+        "seconds_est": 5.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "resumption",
+        "key": "4f2d5cbfcc6512239a1396b4dbd33d822d3b846b675679864824e6b4329a14eb",
+        "chars": 139,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
+    "video_seconds": 51.5,
+    "wall_seconds": 298.0,
+    "cpu_seconds": 73.0,
+    "cpu_per_video_minute": 85.1,
+    "bytes": 1774822
+  },
+  "status": "ready",
+  "status_reasons": []
 }

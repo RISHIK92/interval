@@ -3,5 +3,8 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {
+    "BackoffJitter": "specs/generated/rate-limiting.backoff.clip.json",
+    "backoff": "specs/generated/rate-limiting.backoff.clip.json"
+  }
 }

@@ -1,0 +1,482 @@
+{
+  "concept": "http-caching-headers",
+  "title": "HTTP caching headers",
+  "spec": "examples/generated/http-caching-headers/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.893,
+      "gaming": 0.194,
+      "fintech": 0.06,
+      "social": 0.857,
+      "media": 0.999
+    },
+    "prerequisites": [
+      {
+        "slug": "caching",
+        "name": "Caching",
+        "p": 0.816
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.944
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "caching",
+        "name": "Caching",
+        "p": 0.816
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.944
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.006,
+      "BackoffJitter": 0.029,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.005,
+      "QueueingCurve": 0.002,
+      "QuorumOverlap": 0.002,
+      "none": 0.952
+    },
+    "questions": 23,
+    "cost_usd": 8.882e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 3,
+        "raw_passages": 36,
+        "candidates": 22,
+        "kept": 16,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 25,
+        "candidates": 15,
+        "kept": 13,
+        "dropped": 2
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 26,
+        "dropped": 14,
+        "cost_usd": 0.00010686
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "Cache-Control",
+      "ETag",
+      "ETags",
+      "If-None-Match",
+      "Last-Modified",
+      "stale-while-revalidate"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Web_cache",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "passages": 9
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.95,
+      "missing": "tradeoff",
+      "cost_usd": 3.426e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Web_cache",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 26,
+    "dropped_passages": 14,
+    "cost_usd": 0.000141,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00027158,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.899,
+      "lifecycle": 0.709,
+      "freshness": 0.787,
+      "cursor-of-seconds": 0.039,
+      "validate": 0.488,
+      "predict": 0.019,
+      "savings": 0.015,
+      "headers": 0.264,
+      "recap": 0.019
+    },
+    "verbatim": {},
+    "diagrams": {
+      "lifecycle": {
+        "score": 0.781,
+        "problem": "none",
+        "problem_p": 0.867,
+        "claim": "Some proxies implement caching to cut traffic out of the network, and that is controlled by HTTP headers. The cache stores the response, and whether it can answer without the origin depends on freshness."
+      },
+      "validate": {
+        "score": 0.772,
+        "problem": "none",
+        "problem_p": 0.747,
+        "claim": "A stale copy is validated. The client sends its ETag as If-None-Match, and if nothing changed the origin answers 304 Not Modified."
+      },
+      "savings": {
+        "score": 0.791,
+        "problem": "none",
+        "problem_p": 0.729,
+        "claim": "Without validation the origin sends 60 full bodies a day. With ETags it sends 4,018 short validations instead, saving -3,958 full transfers."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.964
+      },
+      "lifecycle": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.978,
+        "c": 0.998
+      },
+      "freshness": {
+        "issues": [],
+        "a": 1.0
+      },
+      "cursor-of-seconds": {
+        "issues": [],
+        "a": 0.994
+      },
+      "validate": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.996,
+        "c": 0.998
+      },
+      "savings": {
+        "issues": [],
+        "a": 0.924,
+        "b": 0.992,
+        "c": 0.953
+      },
+      "headers": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5343,
+        "tokens_out": 40,
+        "cost_usd": 0.000107
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1713,
+        "tokens_out": 2,
+        "cost_usd": 3.4e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 4441,
+        "tokens_out": 23,
+        "cost_usd": 8.9e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12876,
+        "tokens_out": 2872,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 48111,
+        "tokens_out": 8826,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 4,
+        "tokens_in": 14338,
+        "tokens_out": 44,
+        "cost_usd": 0.000287
+      },
+      "claims-search": {
+        "calls": 2,
+        "tokens_in": 227,
+        "tokens_out": 221,
+        "cost_usd": 0.01045
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15998,
+        "tokens_out": 3029,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 27134,
+        "tokens_out": 112,
+        "cost_usd": 0.000543
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 15992,
+        "tokens_out": 3020,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.01151
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 408,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 10,
+    "mean_score": 0.988,
+    "min_score": 0.947,
+    "overall_accuracy": 0.86,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1329,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-caching-headers/http-caching-headers.mp4",
+    "video_seconds": 88.6,
+    "wall_seconds": 398.7,
+    "cpu_seconds": 118.8,
+    "cpu_per_video_minute": 80.5,
+    "bytes": 2740487
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": [
+    "predict"
+  ],
+  "video_seconds": 88.6
+}

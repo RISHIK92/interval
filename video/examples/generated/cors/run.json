@@ -203,256 +203,268 @@
     "questions": 10,
     "cost_usd": 5.046e-05
   },
-  "repair_rounds": 3,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: personalize.ts:192:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at score (/Users/rishikchowdarykaruturi/interval/video/packa"
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "acao",
+          "strategy": "label",
+          "shape": "browser",
+          "reason": "label of browser needs 3 columns to stay readable (20px); widened from 2"
+        },
+        {
+          "beat": "preflight",
+          "strategy": "label",
+          "shape": "page",
+          "reason": "label of page needs 5 columns to stay readable (20px); widened from 4"
+        }
+      ],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 408,
+    "frames": 360,
     "issues": []
   },
-  "video_seconds": 101.3,
+  "video_seconds": 81.7,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 19,
-    "mean_score": 0.993,
-    "min_score": 0.927,
-    "overall_accuracy": 0.906,
+    "claims": 14,
+    "mean_score": 0.937,
+    "min_score": 0.631,
+    "overall_accuracy": 0.845,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": [],
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict-preflight#0",
+        "beat": "predict-preflight",
+        "claim": "A request the passages call non-simple may cause side-effects on server data.",
+        "worked_example": false,
+        "score": 0.631
+      }
+    ],
     "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Your dashboard on one origin calls the widget API on another.",
+        "worked_example": false,
+        "score": 0.729
+      },
       {
         "id": "hook#1",
         "beat": "hook",
-        "claim": "The console says the same-origin policy disallows reading it, unless the right CORS headers come back.",
+        "claim": "The request goes out and comes back, yet the browser refuses to read the response.",
         "worked_example": false,
-        "score": 0.991
+        "score": 0.854
       },
       {
         "id": "same-origin#0",
         "beat": "same-origin",
-        "claim": "Browsers restrict script-driven requests that leave the page's own origin, through the same-origin policy.",
+        "claim": "Browsers restrict cross-origin requests started from scripts: fetch and XMLHttpRequest follow the same-origin policy.",
         "worked_example": false,
         "score": 0.997
       },
       {
         "id": "same-origin#1",
         "beat": "same-origin",
-        "claim": "So fetch and XMLHttpRequest read only from that origin, unless the reply carries CORS headers.",
+        "claim": "An origin is a scheme, a domain and a port.",
         "worked_example": false,
         "score": 0.998
       },
       {
-        "id": "the-cost#2",
-        "beat": "the-cost",
-        "claim": "Without Access-Control-Allow-Origin the response cannot be shared with the script.",
+        "id": "acao#0",
+        "beat": "acao",
+        "claim": "The server opts a response in with an Access-Control-Allow-Origin header naming the page's origin.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.995
       },
       {
-        "id": "opt-in#0",
-        "beat": "opt-in",
-        "claim": "The API server serving the resource sends Access-Control-Allow-Origin.",
+        "id": "acao#1",
+        "beat": "acao",
+        "claim": "That header is set by the widget API server, not the page's own server.",
         "worked_example": false,
-        "score": 0.988
-      },
-      {
-        "id": "opt-in#1",
-        "beat": "opt-in",
-        "claim": "That header is set by the external service, not by the page's own server.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "opt-in#2",
-        "beat": "opt-in",
-        "claim": "The browser compares it with the page's origin, and only then lets the script read the response.",
-        "worked_example": false,
-        "score": 0.927
+        "score": 0.994
       },
       {
         "id": "predict-preflight#0",
         "beat": "predict-preflight",
-        "claim": "Picture a cross-origin call that uses something beyond GET, or a POST with certain MIME types, so it could change data on the server.",
+        "claim": "A request the passages call non-simple may cause side-effects on server data.",
         "worked_example": false,
-        "score": 0.997
-      },
-      {
-        "id": "predict-preflight#1",
-        "beat": "predict-preflight",
-        "claim": "The standard requires the browser to check first.",
-        "worked_example": false,
-        "score": 0.997
+        "score": 0.631
       },
       {
         "id": "preflight#0",
         "beat": "preflight",
-        "claim": "Requests that may alter server data, such as POST with certain MIME types, are checked first.",
+        "claim": "The browser sends an OPTIONS preflight announcing the method and headers it will use.",
         "worked_example": false,
-        "score": 0.997
+        "score": 0.996
       },
       {
         "id": "preflight#1",
         "beat": "preflight",
-        "claim": "The browser sends an OPTIONS call naming the method and headers, and only after approval does the real request go out.",
+        "claim": "Only on approval does it send the actual request, and the real response must carry the allow-origin header again.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "consequence#0",
-        "beat": "consequence",
-        "claim": "CORS is how the browser and server decide whether a cross-origin request is safe.",
+        "id": "wildcard#0",
+        "beat": "wildcard",
+        "claim": "A server can restrict access to one requesting origin, or answer with a wildcard that lets any domain read it.",
         "worked_example": false,
         "score": 0.999
       },
       {
-        "id": "consequence#1",
-        "beat": "consequence",
-        "claim": "The server must opt in with Access-Control-Allow-Origin to share the response.",
+        "id": "wildcard#1",
+        "beat": "wildcard",
+        "claim": "Some responses need credentials such as cookies, and the server says whether those are sent.",
         "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "consequence#2",
-        "beat": "consequence",
-        "claim": "If configuration is wrong, the console reports a blocked request.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "wildcard-depth#0",
-        "beat": "wildcard-depth",
-        "claim": "Instead of naming a single origin, the server may return a star so that any site can pull the file.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "wildcard-depth#1",
-        "beat": "wildcard-depth",
-        "claim": "A reply can also list which methods count as valid in Access-Control-Allow-Methods, and state if credentials such as cookies are expected.",
-        "worked_example": false,
-        "score": 0.999
+        "score": 0.997
       },
       {
         "id": "recap#0",
         "beat": "recap",
         "claim": "Recap: scripts follow the same-origin policy.",
         "worked_example": false,
-        "score": 0.999
+        "score": 0.998
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "The resource server opts in with Access-Control-Allow-Origin.",
+        "claim": "The server opts in with Access-Control-Allow-Origin.",
         "worked_example": false,
-        "score": 0.998
+        "score": 0.999
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Non-simple requests are preflighted with OPTIONS first.",
+        "claim": "Non-simple requests get an OPTIONS preflight first.",
         "worked_example": false,
-        "score": 0.983
+        "score": 0.933
       }
     ]
   },
   "claim_grounding": {
-    "searched": 3,
+    "searched": 1,
     "sources_added": [],
     "log": [
       {
-        "claim": "Illustrative numbers, but that is the shape of it.",
-        "cost_usd": 0.00522,
-        "supported": false,
-        "beat": "the-cost"
-      },
-      {
-        "claim": "The page now wants to send a POST with a JSON body.",
-        "cost_usd": 0.00526,
-        "supported": true,
-        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
-        "beat": "predict-preflight"
-      },
-      {
-        "claim": "Before the next beat, predict what the browser does first.",
-        "cost_usd": 0.00524,
+        "claim": "Now the page sends a POST with a JSON body.",
+        "cost_usd": 0.00525,
         "supported": true,
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
         "beat": "predict-preflight"
       }
     ],
-    "rewrite": "3 claim(s) rewritten or cut"
+    "rewrite": "1 claim(s) rewritten or cut"
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00023006,
+    "cost_usd": 0.000221,
     "predict": {
       "beat": "predict-preflight",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.997,
       "probabilities": {
-        "A": 0.0,
-        "B": 0.999,
-        "C": 0.0
+        "A": 0.001,
+        "B": 0.997,
+        "C": 0.002
       }
     },
     "rights": {
-      "hook": 0.289,
-      "same-origin": 0.415,
-      "the-cost": 0.247,
-      "opt-in": 0.361,
-      "predict-preflight": 0.267,
-      "preflight": 0.421,
-      "consequence": 0.219,
-      "wildcard-depth": 0.13,
-      "recap": 0.059
+      "hook": 0.064,
+      "same-origin": 0.654,
+      "the-math": 0.006,
+      "acao": 0.284,
+      "predict-preflight": 0.147,
+      "preflight": 0.42,
+      "wildcard": 0.109,
+      "recap": 0.043
     },
+    "verbatim": {},
     "diagrams": {
-      "opt-in": {
-        "score": 0.792,
+      "acao": {
+        "score": 0.769,
         "problem": "none",
-        "problem_p": 0.894,
-        "claim": "The API server serving the resource sends Access-Control-Allow-Origin. That header is set by the external service, not by the page's own server. The browser compares it with the page's origin, and only then lets the script read the response."
+        "problem_p": 0.835,
+        "claim": "The server opts a response in with an Access-Control-Allow-Origin header naming the page's origin. That header is set by the widget API server, not the page's own server."
       },
       "preflight": {
-        "score": 0.63,
-        "problem": "none",
-        "problem_p": 0.493,
-        "claim": "Requests that may alter server data, such as POST with certain MIME types, are checked first. The browser sends an OPTIONS call naming the method and headers, and only after approval does the real request go out."
+        "score": 0.499,
+        "problem": "topology",
+        "problem_p": 0.38,
+        "claim": "The browser sends an OPTIONS preflight announcing the method and headers it will use. Only on approval does it send the actual request, and the real response must carry the allow-origin header again."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.987
+        "a": 0.998
       },
       "same-origin": {
         "issues": [],
-        "a": 0.968
+        "a": 0.997
       },
-      "the-cost": {
+      "the-math": {
         "issues": [],
-        "a": 0.633
+        "a": 0.999
       },
-      "opt-in": {
+      "acao": {
         "issues": [],
-        "a": 0.999,
-        "b": 0.997,
-        "c": 0.998
+        "a": 1.0,
+        "b": 0.986,
+        "c": 0.999
       },
       "preflight": {
         "issues": [],
-        "a": 0.987,
-        "b": 0.903,
-        "c": 0.981
+        "a": 0.999,
+        "b": 0.887,
+        "c": 0.998
       },
-      "consequence": {
+      "wildcard": {
         "issues": [],
         "a": 1.0
       },
@@ -461,24 +473,14 @@
         "a": 1.0
       }
     },
-    "spec_changes": [
-      {
-        "beat": "preflight",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.747
-      }
-    ],
-    "needs_review": false,
-    "reasons": []
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat preflight scored 0.499 (topology)"
+    ]
   },
-  "rights_paraphrased": [
-    "same-origin",
-    "predict-preflight",
-    "preflight",
-    "wildcard-depth"
+  "diagram_repaired": [
+    "preflight"
   ],
   "geometry": {
     "beats": 0,
@@ -489,71 +491,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1628,
+    "characters": 1271,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "7045bb6ada9029194ab140d383953186fbdf2fa46c3a566ea3c23abaad02b6fb",
-        "chars": 194,
-        "seconds_est": 12.2,
+        "key": "f55bd92c55753c51c462fb460e7ef0f54f495cb9d62a893e6fdc989c0736ab66",
+        "chars": 144,
+        "seconds_est": 9.6,
         "audio": null,
         "cached": false
       },
       {
         "beat": "same-origin",
-        "key": "a0a4bf4ca3d0be709490d4671263a9118c01209425378a3ff08ff61d3c68c829",
-        "chars": 201,
-        "seconds_est": 10.7,
+        "key": "0ffdc5e8087daf44fe72198e851ee8bfb115fd6db008a6abc18e2be4578773dd",
+        "chars": 161,
+        "seconds_est": 8.9,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "the-cost",
-        "key": "fa577110f6233c09190521ab3b393394eb11cba27523df13ce0781aadb606510",
-        "chars": 180,
+        "beat": "the-math",
+        "key": "653e477ae1191b9d6754e7b3175f76dca0f3be13340d6462e5cf4a642db0d133",
+        "chars": 117,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "acao",
+        "key": "bf3f96d2f92b5e34b6fc00516c1a4630a230093ed3b9cecbd79cedf7b331823e",
+        "chars": 170,
         "seconds_est": 10.4,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "opt-in",
-        "key": "aaf7ad712cdd7f905ba44015ea84da2b8ed6dcb53cad733df2a8424f35648f7f",
-        "chars": 241,
-        "seconds_est": 14.4,
-        "audio": null,
-        "cached": false
-      },
-      {
         "beat": "predict-preflight",
-        "key": "dfb9631a4323c1368cadb989b0832093b97dbb90089132495b29c705eb7cee5c",
-        "chars": 211,
-        "seconds_est": 13.7,
+        "key": "02068517a8943d04ee22604c8c3e441ffcd1b8173abe59750231331983c667c2",
+        "chars": 127,
+        "seconds_est": 7.4,
         "audio": null,
         "cached": false
       },
       {
         "beat": "preflight",
-        "key": "6e9ba933804ef1c45459146790f89d16c8521030927fe3453136d9a608cd34df",
-        "chars": 212,
-        "seconds_est": 13.7,
+        "key": "6bd2125d2097ee1574f03676cf698d8f184125ae1404b4f31f566dca30017a97",
+        "chars": 199,
+        "seconds_est": 12.2,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "consequence",
-        "key": "b835733c2f8cd17aef2ca5d2b69811dfe4b79d8f394d8651a1fa2a168580beaa",
-        "chars": 226,
+        "beat": "wildcard",
+        "key": "d8438e4626fe22658c7fdfc0ab39eec3f2699006d631d59ecf2d7c1d2a399d6c",
+        "chars": 203,
         "seconds_est": 13.0,
         "audio": null,
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "16bfbd41d06ae64e93f1f3504a29b54644d76c1f449e8c204f0c5644d7d0bdb3",
-        "chars": 163,
-        "seconds_est": 7.4,
+        "key": "67bf0bff695e668e60fd754eaad1365834a309f91ee4a5d6979961f450a7f2b0",
+        "chars": 150,
+        "seconds_est": 7.0,
         "audio": null,
         "cached": false
       }
@@ -563,12 +565,14 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/cors/cors.mp4",
-    "video_seconds": 101.3,
-    "wall_seconds": 171.6,
-    "cpu_seconds": 123.6,
-    "cpu_per_video_minute": 73.2,
-    "bytes": 3042489
+    "video_seconds": 81.7,
+    "wall_seconds": 271.5,
+    "cpu_seconds": 108.4,
+    "cpu_per_video_minute": 79.6,
+    "bytes": 2748479
   },
-  "status": "ready",
-  "status_reasons": []
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat preflight still scored 0.499 (topology) after repair: The browser sends an OPTIONS preflight announcing the method and headers it will"
+  ]
 }

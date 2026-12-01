@@ -1,0 +1,10 @@
+{
+  "specPath": "specs/generated/tail-latency.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {
+    "LatencyDistribution": "specs/generated/tail-latency.distribution.clip.json",
+    "distribution": "specs/generated/tail-latency.distribution.clip.json"
+  }
+}

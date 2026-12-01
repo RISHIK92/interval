@@ -74,7 +74,7 @@
         "candidates": 4,
         "kept": 4,
         "dropped": 0,
-        "cost_usd": 1.02e-05
+        "cost_usd": 1.064e-05
       }
     ],
     "search_ran": true,
@@ -139,33 +139,33 @@
     "search": {
       "model": "perplexity/sonar",
       "missing": "definition",
-      "cost_usd": 0.00546,
+      "cost_usd": 0.00548,
       "citations": [
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
         "https://martinfowler.com/bliki/CircuitBreaker.html",
-        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
-        "https://microservices.io/patterns/reliability/circuit-breaker.html",
         "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
-        "https://www.solo.io/topics/microservices",
-        "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
         "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
-        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
-        "https://www.ibm.com/docs/en/webmethods-integration/wm-microservices-runtime/11.1.0?topic=guide-using-circuit-breaker-services",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://algomaster.io/learn/microservices/circuit-breaker",
         "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
-        "https://livebook.manning.com/concept/microservice/circuit-breaker",
-        "https://appmaster.io/glossary/circuit-breaker-pattern",
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
         "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern",
-        "https://www.ibm.com/docs/en/webmethods-integration/wm-microservices-runtime/10.15.0?topic=guide-using-circuit-breaker-services",
-        "https://martinfowler.com/tags/application%20architecture.html"
+        "https://arxiv.org/html/1609.05830v2",
+        "https://martinfowler.com/microservices/",
+        "https://livebook.manning.com/concept/microservice/circuit-breaker"
       ],
       "urls_cited_not_returned": [
         "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
-        "https://www.solo.io/topics/microservices",
         "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
-        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
-        "https://www.ibm.com/docs/en/webmethods-integration/wm-microservices-runtime/11.1.0?topic=guide-using-circuit-breaker-services",
+        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
+        "https://algomaster.io/learn/microservices/circuit-breaker",
         "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
-        "https://livebook.manning.com/concept/microservice/circuit-breaker",
-        "https://appmaster.io/glossary/circuit-breaker-pattern"
+        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
+        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern"
       ]
     },
     "kept_sources": [
@@ -201,19 +201,13 @@
       },
       {
         "layer": "search",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
         "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
       },
@@ -222,11 +216,17 @@
         "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
         "license": "unknown (web page found by search; grounding only, narration is our own words)",
         "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
       }
     ],
     "kept_passages": 17,
     "dropped_passages": 27,
-    "cost_usd": 0.005639,
+    "cost_usd": 0.005659,
     "skip_reason": null
   },
   "plan": {
@@ -241,175 +241,89 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.936,
-      "gaming": 0.72,
-      "fintech": 0.983,
-      "social": 0.928,
-      "media": 0.917
+      "ecommerce": 0.934,
+      "gaming": 0.713,
+      "fintech": 0.979,
+      "social": 0.937,
+      "media": 0.92
     },
     "prerequisites": [
       {
         "slug": "timeouts",
         "name": "Timeouts",
-        "p": 0.773
+        "p": 0.757
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "timeouts",
         "name": "Timeouts",
-        "p": 0.773
+        "p": 0.757
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.309
+        "p": 0.3
       }
     ],
     "manim_scene": "BackoffJitter",
     "manim_probabilities": {
-      "BTreeSplit": 0.011,
-      "BackoffJitter": 0.599,
+      "BTreeSplit": 0.009,
+      "BackoffJitter": 0.527,
       "HashRing": 0.004,
-      "LatencyDistribution": 0.01,
-      "QueueingCurve": 0.051,
+      "LatencyDistribution": 0.011,
+      "QueueingCurve": 0.066,
       "QuorumOverlap": 0.003,
-      "none": 0.323
+      "none": 0.381
     },
     "questions": 11,
-    "cost_usd": 5.978e-05
+    "cost_usd": 6.034e-05
   },
-  "repair_rounds": 3,
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: s/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:23:59)\n    at fillVisual (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:228:36)\n"
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 2,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 3,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 1,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": false,
+    "ok": true,
     "frames": 486,
-    "issues": [
-      {
-        "beat": "reliability",
-        "t": 66.8,
-        "scenario": "general",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"Wrapper\" has contrast 2.2:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 1\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 2\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 3\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 4\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 5\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 6\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "line-through-text",
-        "message": "arrow c1->br runs through the label of shape c2; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source"
-      },
-      {
-        "beat": "mechanism",
-        "t": 24.76,
-        "scenario": "gaming",
-        "level": "intro",
-        "kind": "line-through-text",
-        "message": "arrow c2->br runs through the label of shape c3; copies of the repeated shape c are packed too tightly for arrows to reach them; place the arrows' source level with the middle of c, shrink c's size box, lower repeat.max, or use dir \"row\" with c directly below/above the source"
-      },
-      {
-        "beat": "mechanism",
-        "t": 25.13,
-        "scenario": "social",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 25.13,
-        "scenario": "social",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 25.13,
-        "scenario": "social",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 25.13,
-        "scenario": "social",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 4\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "mechanism",
-        "t": 25.13,
-        "scenario": "social",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"caller 5\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      }
-    ]
+    "issues": []
   },
-  "video_seconds": 80.9,
+  "video_seconds": 81.3,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 7,
-    "mean_score": 0.931,
-    "min_score": 0.773,
-    "overall_accuracy": 0.803,
+    "claims": 10,
+    "mean_score": 0.981,
+    "min_score": 0.859,
+    "overall_accuracy": 0.952,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -418,59 +332,111 @@
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "your app calls a service, and it is failing.",
+        "claim": "your app calls a dependency that has gone slow.",
         "worked_example": false,
-        "score": 0.972
+        "score": 0.859
       },
       {
-        "id": "timeout-recap#0",
-        "beat": "timeout-recap",
-        "claim": "A timeout alone still lets each caller retry.",
+        "id": "timeouts#0",
+        "beat": "timeouts",
+        "claim": "A timeout alone does not help.",
         "worked_example": false,
-        "score": 0.773
+        "score": 0.989
       },
       {
-        "id": "mechanism#0",
-        "beat": "mechanism",
-        "claim": "Put a circuit breaker around the call.",
+        "id": "timeouts#1",
+        "beat": "timeouts",
+        "claim": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves.",
         "worked_example": false,
-        "score": 0.987
+        "score": 0.997
       },
       {
-        "id": "predict-open#0",
-        "beat": "predict-open",
-        "claim": "The breaker is open and the timeout period has not passed.",
+        "id": "diagram#0",
+        "beat": "diagram",
+        "claim": "The caller now goes through a circuit breaker.",
         "worked_example": false,
-        "score": 0.791
+        "score": 0.983
       },
       {
-        "id": "reliability#0",
-        "beat": "reliability",
-        "claim": "The breaker is a wrapper around a protected call.",
-        "worked_example": false,
-        "score": 0.996
-      },
-      {
-        "id": "reliability#1",
-        "beat": "reliability",
-        "claim": "Its goal is to avoid repeatedly retrying an operation likely to fail, a resilience pattern protecting your app.",
+        "id": "diagram#2",
+        "beat": "diagram",
+        "claim": "When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period.",
         "worked_example": false,
         "score": 0.999
       },
       {
+        "id": "failfast#0",
+        "beat": "failfast",
+        "claim": "While open, the caller wastes no effort on calls that are likely to fail, and the failing dependency gets less pressure.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "failfast#1",
+        "beat": "failfast",
+        "claim": "The breaker also detects when the dependency works again.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: count failures through a proxy.",
+        "worked_example": false,
+        "score": 0.992
+      },
+      {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "The goal is to stop retrying a dependency that is likely failing.",
+        "claim": "Past the threshold, trip and fail fast.",
         "worked_example": false,
-        "score": 0.997
+        "score": 0.998
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Then let a few test requests decide when to resume.",
+        "worked_example": false,
+        "score": 0.998
       }
     ]
   },
+  "claim_grounding": {
+    "searched": 3,
+    "sources_added": [
+      "https://github.com/design-gurus/grokking-system-design/blob/main/patterns/circuit-breaker.md",
+      "https://nalar.dev/circuit-breakers-for-failing-dependencies/"
+    ],
+    "log": [
+      {
+        "claim": "your app calls a dependency that has gone slow.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "beat": "hook"
+      },
+      {
+        "claim": "A timeout alone does not help.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://github.com/design-gurus/grokking-system-design/blob/main/patterns/circuit-breaker.md",
+        "beat": "timeouts"
+      },
+      {
+        "claim": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://nalar.dev/circuit-breakers-for-failing-dependencies/",
+        "beat": "timeouts"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00019254,
+    "cost_usd": 0.00018708,
     "predict": {
-      "beat": "predict-open",
+      "beat": "predict",
       "picked": "B",
       "expected": "B",
       "top_probability": 0.999,
@@ -481,69 +447,65 @@
       }
     },
     "rights": {
-      "hook": 0.109,
-      "timeout-recap": 0.03,
-      "mechanism": 0.18,
-      "predict-open": 0.072,
-      "consequence": 0.589,
-      "backoff": 0.011,
-      "reliability": 0.723,
-      "recap": 0.584
+      "hook": 0.118,
+      "timeouts": 0.422,
+      "the-math": 0.102,
+      "diagram": 0.809,
+      "predict": 0.024,
+      "failfast": 0.637,
+      "backoff": 0.049,
+      "recap": 0.52
     },
+    "verbatim": {},
     "diagrams": {
-      "mechanism": {
-        "score": 0.864,
+      "diagram": {
+        "score": 0.748,
         "problem": "none",
-        "problem_p": 0.882,
-        "claim": "Put a circuit breaker around the call. It counts failures. After 5 in a row it trips, and later calls fail at once instead of calling the service."
+        "problem_p": 0.768,
+        "claim": "The caller now goes through a circuit breaker. Its proxy counts failures. When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
+        "a": 0.992
+      },
+      "timeouts": {
+        "issues": [],
         "a": 0.998
       },
-      "timeout-recap": {
+      "the-math": {
         "issues": [],
-        "a": 0.967
+        "a": 0.982
       },
-      "mechanism": {
+      "diagram": {
         "issues": [],
-        "a": 0.999,
-        "b": 0.999,
+        "a": 0.985,
+        "b": 0.981,
         "c": 0.997
       },
-      "consequence": {
-        "issues": [],
-        "a": 0.994
-      },
-      "reliability": {
+      "failfast": {
         "issues": [],
         "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 0.999
+        "a": 1.0
       }
     },
     "spec_changes": [
       {
-        "beat": "recap",
+        "beat": "the-math",
         "priority": [
           1,
           2
         ],
-        "p": 0.753
+        "p": 0.715
       }
     ],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat consequence reproduces source wording closely (p=0.589)",
-      "ING-2 rights: beat reliability reproduces source wording closely (p=0.723)",
-      "ING-2 rights: beat recap reproduces source wording closely (p=0.584)"
-    ]
+    "needs_review": false,
+    "reasons": []
   },
-  "diagram_repaired": [],
   "geometry": {
     "beats": 1,
     "clips": {
@@ -556,71 +518,71 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1120,
+    "characters": 1177,
     "cost_usd": 0.0,
     "timing": "estimated",
     "beats": [
       {
         "beat": "hook",
-        "key": "bca338a630781f3aa24ff1aff33e4396a8545c06bccabd7e3b038a4e99b42f86",
-        "chars": 126,
-        "seconds_est": 8.9,
+        "key": "36de2a753617b28605b55963f6afaa12ad39cc6e9f00f3ff356f8fedf1066d87",
+        "chars": 121,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "timeout-recap",
-        "key": "f977539328bdfee9423b2cc909f283e3e0a66495fcc39d55f88c1198ff410bae",
-        "chars": 136,
-        "seconds_est": 9.6,
+        "beat": "timeouts",
+        "key": "68e35d375d0633f272d81dcb688bcf2cfb89d6d0501495f8debac0db5ec96e8b",
+        "chars": 132,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       },
       {
-        "beat": "mechanism",
-        "key": "4d449def567c12493484d6adbfaeb99be017a6ae8d256b129544b24e7978d1c9",
-        "chars": 146,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict-open",
-        "key": "9a8719e130b60de9028aaf200d2b3aca1fc090457ae1d2de0dda77cc1989daae",
-        "chars": 107,
-        "seconds_est": 7.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "consequence",
-        "key": "602782faec77db356ae39ee98a377e4462bfdec295a1a8030090e48a05ab916c",
-        "chars": 157,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "backoff",
-        "key": "43b0ad106edfdc9bb6ec655eedbfcdc50a4cccbb2e3ba6acbd202512a4e50359",
-        "chars": 151,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "reliability",
-        "key": "0919e6fb2d18a8ae40602c6d04e4ea313e16612c4de810aed77343ba6748da9b",
-        "chars": 161,
+        "beat": "the-math",
+        "key": "85148647fb4dc9f7058038d112c7487e76754b63b35be1343ffd1cd7199c192f",
+        "chars": 141,
         "seconds_est": 10.0,
         "audio": null,
         "cached": false
       },
       {
+        "beat": "diagram",
+        "key": "6e0fb5325c87b5583a555062c4975850105e1e2b124b1a2166686ef0b87513dc",
+        "chars": 195,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "639880cf9ce782b4ebfc6caa9dfe23f987e5fa948890a71f8ee66b2b56abecab",
+        "chars": 88,
+        "seconds_est": 5.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "failfast",
+        "key": "793b93a9a4283e93701d47293ed47ffd54f6bfeb5bf1e9b26d93076860f99dd9",
+        "chars": 178,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "backoff",
+        "key": "df84629b07bf834bb343648d86ebf8308bd64c5337e980cb03ee066add218bda",
+        "chars": 192,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
         "beat": "recap",
-        "key": "454b20163d953ceb31b89cee2054ccd9472e15cbb6af185632fe97cc35dbd48d",
-        "chars": 136,
-        "seconds_est": 8.9,
+        "key": "6f54b9942329913eecaf109e1a1df0c6fd6cfcc90d7409742a59e20c6070cecf",
+        "chars": 130,
+        "seconds_est": 8.5,
         "audio": null,
         "cached": false
       }
@@ -630,15 +592,192 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
-    "video_seconds": 80.9,
-    "wall_seconds": 120.3,
-    "cpu_seconds": 96.4,
-    "cpu_per_video_minute": 71.5,
-    "bytes": 2409317
+    "video_seconds": 81.3,
+    "wall_seconds": 386.6,
+    "cpu_seconds": 106.6,
+    "cpu_per_video_minute": 78.6,
+    "bytes": 2898917
   },
-  "status": "needs_review",
-  "status_reasons": [
-    "QA still has 14 overlap/offcanvas issue(s) after repair budget",
-    "rights paraphrase reverted: the rewritten spec failed validation/QA"
-  ]
+  "status": "ready",
+  "status_reasons": [],
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 2.5e-05,
+    "questions": [
+      {
+        "stem": "An app makes 1,000 calls; the breaker trips at 50% failure. How many calls return an error at once?",
+        "beat": "the-math",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.683,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.006,
+            "B": 0.018,
+            "C": 0.683,
+            "D": 0.294
+          }
+        },
+        "concept_p": 0.991,
+        "problems": [],
+        "citation": "Once it crosses 50% of calls, that is 500 of 1,000, the breaker trips and the remaining 500 return an error at once."
+      },
+      {
+        "stem": "Why is adding a timeout alone not enough to protect a slow dependency?",
+        "beat": "timeouts",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.991,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.002,
+            "B": 0.004,
+            "C": 0.991,
+            "D": 0.003
+          }
+        },
+        "concept_p": 0.997,
+        "problems": [],
+        "citation": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves."
+      },
+      {
+        "stem": "While a breaker is open, what happens to calls to the failing dependency?",
+        "beat": "failfast",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.001,
+            "C": 0.998,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "While open, the caller wastes no effort on calls that are likely to fail, and the failing dependency gets less pressure."
+      },
+      {
+        "stem": "After a breaker's open timeout ends, what happens next?",
+        "beat": "predict",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.992,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.0,
+            "B": 0.006,
+            "C": 0.001,
+            "D": 0.992
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "After that, a limited number of test requests are allowed through; if they succeed, normal operation resumes."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "After the open period ends, how does a breaker decide to resume normal traffic?",
+            "beat": "recap",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": true,
+              "concept": true,
+              "position": false
+            },
+            "blind": {
+              "p_key": 0.998,
+              "picked": "C",
+              "probabilities": {
+                "A": 0.001,
+                "B": 0.001,
+                "C": 0.998,
+                "D": 0.0
+              }
+            },
+            "concept_p": 0.997,
+            "problems": [
+              "all four keys are option 2: put this question's correct answer in a different position"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  }
 }

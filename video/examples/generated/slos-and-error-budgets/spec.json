@@ -12,46 +12,43 @@
     {
       "id": "monitor",
       "kind": "tech",
-      "default": "monitoring stack",
+      "default": "Cloud Monitoring",
       "options": [
         "prometheus",
         "grafana",
         "datadog",
         "cloud-monitoring",
-        "newrelic"
+        "new-relic"
       ]
     }
   ],
   "vars": {
-    "requests": 20000000,
-    "slo_pct": 99.9,
-    "period_days": 28,
-    "incident_min": 45,
-    "budget_used_pct": 0.7
+    "total": 1000000,
+    "sloPct": 99.9,
+    "window": 28,
+    "monthly": 100,
+    "slowPct": 4,
+    "median": 80,
+    "spread": 0.4,
+    "slowMult": 6
   },
   "derived": {
-    "hundred": "100",
-    "bad_per100": "(100-slo_pct)",
-    "allowed_bad_frac": "(100-slo_pct)/100",
-    "allowed_bad": "requests*allowed_bad_frac",
-    "good_needed": "requests-allowed_bad",
-    "minutes": "period_days*24*60",
-    "budget_min": "minutes*allowed_bad_frac",
-    "used_min": "incident_min/budget_min",
-    "used_frac": "budget_used_pct*used_min",
-    "left_frac": "max(0,1-used_frac)",
-    "left_min": "max(0,budget_min-incident_min)",
-    "sli_now": "(1-used_frac*allowed_bad_frac)*100"
+    "budgetFrac": "1-sloPct/100",
+    "budgetReq": "round(total*budgetFrac)",
+    "goodReq": "total-budgetReq",
+    "downMin": "round(monthly*60*budgetFrac)",
+    "dayDown": "downMin/window",
+    "burnShare": "budgetReq/total"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Internal API",
+      "label": "A typical web service",
       "vars": {},
       "words": {
-        "thing": "service",
-        "bad": "errors"
+        "what": "response",
+        "thing": "API"
       }
     },
     {
@@ -59,29 +56,26 @@
       "domain": "ecommerce",
       "label": "Checkout API",
       "vars": {
-        "requests": 40000000,
-        "slo_pct": 99.95,
-        "incident_min": 30,
-        "budget_used_pct": 0.8
+        "total": 4000000,
+        "sloPct": 99.95
       },
       "words": {
-        "thing": "checkout",
-        "bad": "failed orders"
+        "what": "order",
+        "thing": "checkout"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Matchmaking service",
+      "label": "Game session service",
       "vars": {
-        "requests": 8000000,
-        "slo_pct": 99.5,
-        "incident_min": 90,
-        "budget_used_pct": 0.6
+        "total": 2000000,
+        "sloPct": 99.9,
+        "slowPct": 8
       },
       "words": {
-        "thing": "matchmaker",
-        "bad": "dropped matches"
+        "what": "session",
+        "thing": "matchmaking"
       }
     },
     {
@@ -89,14 +83,12 @@
       "domain": "fintech",
       "label": "Payments API",
       "vars": {
-        "requests": 12000000,
-        "slo_pct": 99.99,
-        "incident_min": 10,
-        "budget_used_pct": 0.9
+        "total": 1200000,
+        "sloPct": 99.99
       },
       "words": {
-        "thing": "payments API",
-        "bad": "failed payments"
+        "what": "payment",
+        "thing": "ledger"
       }
     },
     {
@@ -104,29 +96,26 @@
       "domain": "social",
       "label": "Feed service",
       "vars": {
-        "requests": 60000000,
-        "slo_pct": 99.9,
-        "incident_min": 60,
-        "budget_used_pct": 0.65
+        "total": 5000000,
+        "sloPct": 99.9
       },
       "words": {
-        "thing": "feed",
-        "bad": "failed loads"
+        "what": "feed",
+        "thing": "timeline"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Video starts",
+      "label": "Video delivery",
       "vars": {
-        "requests": 25000000,
-        "slo_pct": 99.8,
-        "incident_min": 40,
-        "budget_used_pct": 0.75
+        "total": 3000000,
+        "sloPct": 99.95,
+        "median": 120
       },
       "words": {
-        "thing": "player",
-        "bad": "stalled streams"
+        "what": "stream",
+        "thing": "player"
       }
     }
   ],
@@ -136,282 +125,168 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "A promise you can measure"
+        "title": "A promise in numbers"
       },
-      "narration": "{project} promises to be up. But how up, measured how, over what window? An SLI is the measurement, an SLO is the target, and the gap is your error budget.",
+      "narration": "{project} promises users {=sloPct|1dp} good {w:what} calls. An SLO is a target value for a service level, measured by an SLI.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "How up?",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "Measured how?",
-            "at": 3,
-            "size": "l",
-            "color": "muted"
-          },
-          {
-            "text": "For how long?",
-            "at": 6,
-            "size": "l",
-            "color": "muted"
-          },
-          {
-            "text": "The gap is a budget.",
-            "at": 9,
-            "size": "l",
+            "text": "{=sloPct|1dp}",
+            "at": 4,
+            "size": "xl",
             "color": "data"
+          },
+          {
+            "text": "of {w:what} calls good",
+            "at": 6,
+            "size": "m",
+            "color": "muted"
+          },
+          {
+            "text": "A target, measured",
+            "at": 13,
+            "size": "l"
           }
         ],
-        "circle": 0
+        "circle": 1
       },
-      "describe": "Hook: reliability needs a measurement, a target and a window."
+      "describe": "Hook: the service promises a numeric share of good requests."
     },
     {
-      "id": "definitions",
+      "id": "sli",
       "priority": 1,
       "teaches": "availability-and-nines",
-      "recap": "Availability in nines: 99% allows about 7 hours down a month, 99.9% about 43 minutes.",
+      "recap": "Availability is the share of requests that succeed, and each nine adds one more digit of reliability.",
       "header": {
-        "tag": "02 \u00b7 the terms",
-        "title": "SLI, SLO, budget"
+        "tag": "02 \u00b7 SLI",
+        "title": "Measure what users feel"
       },
-      "narration": "Picture a meter for one behaviour, such as good calls out of every valid call. That meter is your SLI. Name the number you want from it and you have an SLO. Whatever separates that target from a perfect {=hundred|int}% is the budget.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "SLI",
-            "body": "A number: good requests \u00f7 valid requests.",
-            "color": "data",
-            "at": 2
-          },
-          {
-            "title": "SLO",
-            "body": "The target for that number over a window.",
-            "color": "go",
-            "at": 11
-          },
-          {
-            "title": "Error budget",
-            "body": "{=hundred|int}% minus the SLO: allowed bad events.",
-            "color": "control",
-            "at": 19
-          }
-        ]
-      },
-      "describe": "Definitions of SLI, SLO and error budget."
-    },
-    {
-      "id": "budget-math",
-      "priority": 2,
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "How much can we fail?"
-      },
-      "narration": "Take {=requests|k} requests over {=period_days|int} days at an SLO of {=slo_pct|raw}%. The allowed bad share is {=allowed_bad_frac|pct}, so {=allowed_bad|k} requests may fail, and {=good_needed|k} must succeed.",
+      "narration": "An SLI is just a measurement: for a simple web service, successful responses divided by valid requests. SLOs are built from user-facing measurements, not internal machine metrics.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "{=requests|k} requests, SLO {=slo_pct|raw}%",
+            "text": "SLI = total_success / total_valid",
+            "at": 0,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "{=total|k} valid requests",
+            "at": 7,
+            "size": "m",
+            "color": "muted"
+          },
+          {
+            "text": "ratio, not a machine gauge",
+            "at": 17,
+            "size": "m",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "measure what users feel",
+          "at": 19,
+          "color": "family"
+        }
+      },
+      "describe": "An SLI is a ratio of good responses to valid requests."
+    },
+    {
+      "id": "slo-target",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 SLO",
+        "title": "The target"
+      },
+      "narration": "An SLO is a target value for that SLI, measured over a period. Here, {=sloPct|1dp} of {=total|k} attempts over a {=window|int}-day window: about {=goodReq|k} good and {=budgetReq|k} allowed to fail.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "SLO: {=sloPct|1dp} over {=window|int} days",
             "at": 2,
             "size": "l"
           },
           {
-            "text": "bad share = {=hundred|int}% \u2212 {=slo_pct|raw}% = {=bad_per100|1dp}%",
-            "at": 9,
-            "size": "l",
-            "color": "muted"
-          },
-          {
-            "text": "= {=allowed_bad_frac|pct} of requests allowed to fail",
+            "text": "good: {=goodReq|k}",
             "at": 13,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=allowed_bad|k} bad, {=good_needed|k} good",
-            "at": 17,
-            "size": "l",
+            "size": "m",
             "color": "go"
-          }
-        ],
-        "callout": {
-          "text": "the budget is the slack",
-          "at": 21,
-          "color": "family"
-        }
-      },
-      "describe": "Computing the error budget from requests and the SLO.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "budget-in-time",
-      "priority": 2,
-      "header": {
-        "tag": "04 \u00b7 in minutes",
-        "title": "The budget as downtime"
-      },
-      "narration": "In time, {=period_days|int} days is {=minutes|k} minutes. Multiply by the bad share and the budget is {=budget_min|1dp} minutes of allowed noncompliance.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=period_days|int} days = {=minutes|k} min",
-            "at": 3,
-            "size": "l"
           },
           {
-            "text": "\u00d7 {=allowed_bad_frac|pct} bad share",
-            "at": 9,
-            "size": "l",
-            "color": "muted"
-          },
-          {
-            "text": "= {=budget_min|1dp} min of budget",
-            "at": 12,
-            "size": "l",
+            "text": "allowed: {=budgetReq|k}",
+            "at": 17,
+            "size": "m",
             "color": "data"
           }
         ],
         "callout": {
-          "text": "spend it on change and on incidents",
-          "at": 17,
+          "text": "a concrete, checkable target",
+          "at": 19,
           "color": "family"
         }
       },
-      "describe": "Converting the budget into minutes of allowed failure."
+      "describe": "The SLO turns an SLI ratio into a target number of allowed failures."
     },
     {
-      "id": "measure",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
-      ],
+      "id": "budget",
+      "priority": 1,
       "header": {
-        "tag": "05 \u00b7 measuring",
-        "title": "Slow requests count too"
+        "tag": "04 \u00b7 budget",
+        "title": "The error budget"
       },
-      "narration": "{project} looks fine in the median but slow requests hurt users. Look at the whole latency distribution: the tail holds the slow requests, and they count against the SLO.",
-      "visual": {
-        "kind": "geometry",
-        "scene": "LatencyDistribution",
-        "params": {
-          "median_ms": 80,
-          "spread": 0.4,
-          "slow_pct": 4,
-          "slow_mult": 6
-        }
-      },
-      "describe": "Latency distribution with a long slow tail."
-    },
-    {
-      "id": "predict-burn",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "An incident runs {=incident_min|int} minutes. Your budget is {=budget_min|1dp} minutes. What should the team do next?",
-      "visual": {
-        "kind": "predict",
-        "question": "A {=incident_min|int}-minute incident eats what share of a {=budget_min|1dp}-minute budget?",
-        "options": [
-          "Nothing, it is tiny",
-          "A large slice: {=used_min|pct}",
-          "Exactly zero, the SLO still holds"
-        ],
-        "answer": 1,
-        "explain": "Dividing the incident by the budget gives {=used_min|pct} of the budget for the period.",
-        "concept": "error-budget"
-      },
-      "describe": "Predict how much budget one incident consumes."
-    },
-    {
-      "id": "consequence",
-      "priority": 2,
-      "emphasisFor": [
-        "error-budget"
-      ],
-      "extra": "If the budget is spent, the service is no longer meeting its reliability promise, so further change should be constrained.",
-      "header": {
-        "tag": "07 \u00b7 consequence",
-        "title": "Budget spent"
-      },
-      "narration": "The {monitor} shows {=used_frac|pct} of this period's budget used. The SLI now sits at {=sli_now|1dp}%, and {=left_min|1dp} minutes remain.",
+      "narration": "The error budget is simply one minus the SLO. That {=budgetFrac|pct} slice of attempts is the tolerated failure margin: {=budgetReq|k} failures, roughly {=downMin|int} minutes of downtime in a {=monthly|int}-minute month.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Budget mostly spent mid-period",
+          "title": "The SLO leaves a failure slice",
           "shapes": [
             {
-              "id": "buyer",
-              "kind": "client",
-              "label": "users",
-              "at": {
-                "col": 1,
-                "row": 0
-              }
-            },
-            {
-              "id": "svc",
+              "id": "good",
               "kind": "service",
-              "label": "{w:thing}",
+              "label": "good {=goodReq|k}",
               "at": {
-                "col": 10,
-                "row": 5
+                "col": 0,
+                "row": 2
               },
               "size": {
-                "cols": 5,
-                "rows": 2
+                "cols": 14,
+                "rows": 4
               }
             },
             {
-              "id": "bud",
-              "kind": "note",
-              "label": "budget",
+              "id": "bad",
+              "kind": "service",
+              "label": "budget {=budgetReq|k}",
               "at": {
-                "col": 18,
-                "row": 5
+                "col": 16,
+                "row": 2
+              },
+              "size": {
+                "cols": 6,
+                "rows": 4
               }
             },
             {
-              "id": "mon",
+              "id": "slo",
               "kind": "note",
-              "label": "{monitor}",
+              "label": "SLO {=sloPct|1dp}",
               "at": {
-                "col": 10,
-                "row": 12
+                "col": 0,
+                "row": 9
               },
               "size": {
-                "cols": 5,
+                "cols": 10,
                 "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "buyer",
-              "to": "svc"
-            },
-            {
-              "from": "svc",
-              "to": "bud",
-              "label": "spend"
-            },
-            {
-              "from": "mon",
-              "to": "svc",
-              "label": "measure",
-              "style": "dashed"
+              "from": "good",
+              "to": "slo"
             }
           ]
         },
@@ -419,104 +294,129 @@
           {
             "at": 0,
             "show": [
-              "buyer",
-              "svc",
-              "mon",
-              "bud",
-              "buyer->svc",
-              "mon->svc",
-              "svc->bud"
+              "good",
+              "bad",
+              "slo",
+              "good->slo"
             ],
-            "describe": "Users hit the service, monitoring measures it, errors spend the budget."
+            "describe": "Most requests are good; a small slice is the error budget."
           },
           {
-            "at": 2,
+            "at": 6,
             "meter": [
               {
-                "id": "bud",
-                "value": "used_frac"
+                "id": "bad",
+                "value": "1-sloPct/100"
               }
             ],
             "state": [
               {
-                "id": "bud",
+                "id": "bad",
                 "state": "hot"
               }
             ],
             "label": [
               {
-                "id": "bud",
-                "text": "{=used_frac|pct} used",
+                "id": "bad",
+                "text": "tolerated {=budgetFrac|pct}",
                 "color": "data"
               }
             ],
-            "describe": "The budget bar fills as failures accumulate."
+            "describe": "The budget is the tolerated slice, one minus the SLO."
           },
           {
-            "at": 12,
-            "state": [
-              {
-                "id": "svc",
-                "state": "hot"
-              }
-            ],
+            "at": 20,
             "label": [
               {
-                "id": "svc",
-                "text": "SLI {=sli_now|1dp}%",
+                "id": "bad",
+                "text": "~{=downMin|int} min",
                 "color": "muted"
               }
             ],
-            "describe": "The SLI falls to its current value."
-          },
-          {
-            "at": 18,
-            "label": [
-              {
-                "id": "bud",
-                "text": "{=left_min|1dp} min left",
-                "color": "go"
-              }
-            ],
-            "describe": "Only a few minutes of budget remain."
+            "describe": "The slice translates into allowed downtime per month."
           }
         ]
       },
-      "describe": "A budget meter fills while the SLI slides.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      "describe": "A bar of good requests beside the tolerated error budget slice."
+    },
+    {
+      "id": "predict-burn",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Suppose {w:thing} starts faring badly and the budget is consumed far too fast. What should the team do next?",
+      "visual": {
+        "kind": "predict",
+        "question": "The budget is burning too fast. What next?",
+        "options": [
+          "Ship the next big change anyway",
+          "Slow down changes and focus on reliability work",
+          "Raise the SLO so nothing is broken"
+        ],
+        "answer": 1,
+        "explain": "An error budget is a policy tool: consume it too quickly and teams slow changes and work on reliability.",
+        "concept": "error-budget-policy"
+      },
+      "describe": "Predict the policy response to fast budget burn."
+    },
+    {
+      "id": "tail",
+      "priority": 1,
+      "header": {
+        "tag": "06 \u00b7 latency",
+        "title": "Averages hide pain"
+      },
+      "narration": "SLOs are user-centric: for latency, what users feel is the slow tail. Here the median is {=median|int} ms, yet {=slowPct|pct} of calls are {=slowMult|int} times slower.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "LatencyDistribution",
+        "params": {
+          "median_ms": "{=median}",
+          "spread": 0.4,
+          "slow_pct": "{=slowPct}",
+          "slow_mult": "{=slowMult}"
+        }
+      },
+      "describe": "A latency distribution with a long slow tail."
     },
     {
       "id": "policy",
-      "priority": 3,
+      "priority": 2,
       "levels": [
+        "core",
         "deep"
       ],
       "header": {
-        "tag": "08 \u00b7 deep",
-        "title": "Stricter or looser?"
+        "tag": "07 \u00b7 policy",
+        "title": "Spend the budget"
       },
-      "narration": "The stricter the target, the smaller the slack for experimentation and releases. Too small a budget makes teams conservative; too large allows too much user-visible unreliability.",
+      "narration": "The trade-off: teams spend the budget on change while staying within the target. Over-spend it and the service no longer meets its reliability objective: {=dayDown|1dp} minutes a day on average.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Stricter SLO",
-            "body": "Less slack: releases slow down sooner.",
-            "color": "control",
-            "at": 9
+            "title": "Within budget",
+            "body": "Spend it on change.",
+            "color": "go",
+            "at": 5
           },
           {
-            "title": "Looser SLO",
-            "body": "More slack, but more visible badness.",
+            "title": "Too fast",
+            "body": "Slow changes, fix reliability.",
             "color": "data",
-            "at": 18
+            "at": 12
+          },
+          {
+            "title": "Over budget",
+            "body": "Objective no longer met.",
+            "color": "control",
+            "at": 20
           }
         ]
       },
-      "describe": "The trade-off between a strict and a loose reliability target."
+      "describe": "How budget use steers release speed and reliability work."
     },
     {
       "id": "recap",
@@ -525,29 +425,29 @@
         "tag": "recap",
         "title": "SLIs, SLOs, budgets"
       },
-      "narration": "Recap: the SLI is the measurement, the SLO is the target, and the error budget is {=hundred|int}% minus the SLO. When it is spent, constrain change.",
+      "narration": "Recap: an SLI measures, the SLO is the target, and the error budget is one minus the SLO. Spend it on change; slow down when it burns.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "SLI: the measured number",
-            "at": 2
+            "text": "SLI: a user-facing measurement",
+            "at": 1
           },
           {
-            "text": "SLO: the target over a window",
+            "text": "SLO: the target for that SLI",
             "at": 9
           },
           {
-            "text": "Budget: {=hundred|int}% minus the SLO",
-            "at": 16
+            "text": "Budget = 1 \u2212 SLO",
+            "at": 15
           },
           {
-            "text": "Budget spent: constrain change",
-            "at": 24
+            "text": "Burn fast \u2192 slow down",
+            "at": 19
           }
         ]
       },
-      "describe": "Four takeaways."
+      "describe": "Four takeaways on SLIs, SLOs and error budgets."
     }
   ],
   "sources": [
@@ -556,28 +456,82 @@
       "url": "https://en.wikipedia.org/wiki/Service-level_objective"
     },
     {
-      "title": "Stack Exchange: Negative error budget even when SLI > SLO",
+      "title": "Stack Exchange: Negative error budget even when Service Level Indicator(SLI) is greater than Service Level Objective(SLO)",
       "url": "https://stackoverflow.com/a/76356762"
     },
     {
-      "title": "Google SRE: Service Level Objectives",
-      "url": "https://sre.google/sre-book/service-level-objectives/"
+      "title": "Google SRE: Production Services Best Practices",
+      "url": "https://sre.google/sre-book/service-best-practices/"
     },
     {
-      "title": "Google SRE Workbook: Implementing SLOs",
+      "title": "Error Budget Policy for Service Reliability",
+      "url": "https://sre.google/workbook/error-budget-policy/"
+    },
+    {
+      "title": "Concepts in service monitoring | Google Cloud Observability",
+      "url": "https://cloud.google.com/monitoring/service-monitoring/"
+    },
+    {
+      "title": "with Better IT Operations - services.google.com",
+      "url": "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf"
+    },
+    {
+      "title": "Chapter 2 - Implementing SLOs",
       "url": "https://sre.google/workbook/implementing-slos/"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A web service has an SLO of 99.9% over 1M requests. What is its error budget?",
+      "options": [
+        "1000 failed requests",
+        "999,000 failed requests",
+        "0.1 failed requests",
+        "99.9 failed requests"
+      ],
+      "correct": 0,
+      "explain": "The error budget is 1 minus the SLO, so 0.1% of 1M requests is 1000 failures.",
+      "beat": "slo-target",
+      "citation": "The error budget is simply one minus the SLO. That 0.1% slice of attempts is the tolerated failure margin: 1k failures"
     },
     {
-      "title": "Google Cloud: Designing SLOs",
-      "url": "https://docs.cloud.google.com/service-mesh/v1.30/docs/observability/design-slo"
+      "stem": "A team's error budget is being consumed far too quickly. What should they do?",
+      "options": [
+        "Slow down changes and prioritize reliability",
+        "Increase the SLO target",
+        "Add more internal machine metrics",
+        "Ignore the budget and keep releasing"
+      ],
+      "correct": 0,
+      "explain": "When the budget burns too fast, teams should slow down changes and focus on reliability work.",
+      "beat": "predict-burn",
+      "citation": "when the budget is being consumed too quickly, teams should slow down changes and focus on reliability work"
     },
     {
-      "title": "SREcon15: Error Budgets and Risks",
-      "url": "https://www.usenix.org/conference/srecon15/program/presentation/alvidrez"
+      "stem": "For a user-facing latency SLO, which measurement matters most?",
+      "options": [
+        "The slow tail of requests",
+        "Internal CPU usage",
+        "The average latency",
+        "The median latency"
+      ],
+      "correct": 0,
+      "explain": "SLOs are user-centric: the slow tail affects user experience more than the median.",
+      "beat": "tail",
+      "citation": "SLOs are user-centric: for latency, what users feel is the slow tail."
     },
     {
-      "title": "P95 latency: What it is, why averages lie & how to reduce it",
-      "url": "https://redis.io/blog/p95-latency/"
+      "stem": "A team proposes an SLO built from average CPU load and queue depth. Why is this a poor SLO?",
+      "options": [
+        "CPU load is too costly to measure",
+        "Averages hide nothing useful",
+        "These are internal machine metrics",
+        "Queue depth changes too slowly"
+      ],
+      "correct": 2,
+      "explain": "SLOs must be built from user-facing measurements like success ratio, not internal machine metrics such as CPU load.",
+      "beat": "sli",
+      "citation": "SLOs are built from user-facing measurements, not internal machine metrics."
     }
   ]
 }

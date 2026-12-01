@@ -207,90 +207,86 @@
   "further_reading": [],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00026826,
+    "cost_usd": 0.0002545,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.994,
+      "top_probability": 0.999,
       "probabilities": {
-        "A": 0.002,
-        "B": 0.994,
-        "C": 0.005
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.105,
-      "what-is": 0.098,
-      "the-math": 0.108,
-      "diagram-deadlock": 0.292,
-      "predict": 0.255,
-      "resolution": 0.041,
-      "consistent-order": 0.18,
-      "recap": 0.056
+      "hook": 0.208,
+      "what-is": 0.927,
+      "the-math": 0.045,
+      "waits-for": 0.431,
+      "predict": 0.056,
+      "detect": 0.748,
+      "prevent": 0.927,
+      "recap": 0.04
     },
+    "verbatim": {},
     "diagrams": {
-      "diagram-deadlock": {
-        "score": 0.74,
+      "waits-for": {
+        "score": 0.909,
         "problem": "none",
-        "problem_p": 0.823,
-        "claim": "Here transaction 1 grabs table A, then goes after a lock on table B. Meanwhile transaction 2 already holds table B, and it now reaches for table A. The two of them stall in place."
+        "problem_p": 0.988,
+        "claim": "Transaction one locks row A, then wants row B. Transaction two already holds row B and wants row A. Each connection waits for the other to release."
       },
-      "resolution": {
-        "score": 0.771,
+      "detect": {
+        "score": 0.738,
         "problem": "none",
-        "problem_p": 0.789,
-        "claim": "When PostgreSQL spots the standstill, it kills off one of the transactions and lets the other go ahead. If yours was the one that died, run it again from the start. Budget 3 retries, so roughly 4 tries each."
+        "problem_p": 0.424,
+        "claim": "the database detects the deadlock and aborts one transaction, letting the other complete. Which one is hard to predict, so retry the aborted one."
       },
-      "consistent-order": {
-        "score": 0.864,
+      "prevent": {
+        "score": 0.829,
         "problem": "none",
-        "problem_p": 0.935,
-        "claim": "Most of the time you simply sidestep it: agree on one order for taking locks, and every piece of code follows that order. If both transactions here had taken A before B, the standstill would never have happened."
+        "problem_p": 0.866,
+        "claim": "Lock in a consistent order: if both had updated the rows in the same order, no deadlock occurs. Or retry transactions that abort."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.974
+        "a": 0.991
       },
       "what-is": {
         "issues": [],
         "a": 0.999
       },
-      "diagram-deadlock": {
+      "the-math": {
         "issues": [],
-        "a": 0.839,
-        "b": 0.996,
-        "c": 0.861
+        "a": 0.856
       },
-      "resolution": {
-        "issues": [],
-        "a": 0.979,
-        "b": 0.999,
-        "c": 0.984
-      },
-      "consistent-order": {
+      "waits-for": {
         "issues": [],
         "a": 0.999,
         "b": 0.999,
-        "c": 0.998
+        "c": 0.999
+      },
+      "detect": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "prevent": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
       },
       "recap": {
         "issues": [],
         "a": 1.0
       }
     },
-    "spec_changes": [
-      {
-        "beat": "the-math",
-        "priority": [
-          1,
-          3
-        ],
-        "p": 0.877
-      }
-    ],
+    "spec_changes": [],
     "needs_review": false,
     "reasons": []
   },
@@ -305,7 +301,8 @@
     "claims-search": "perplexity/sonar",
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
-    "repair-rights": "DeepSeek-V4.1-Flash-1017"
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -344,64 +341,52 @@
       "draft": {
         "calls": 1,
         "tokens_in": 11856,
-        "tokens_out": 2937,
+        "tokens_out": 2547,
         "cost_usd": 0.0
       },
       "repair": {
         "calls": 2,
-        "tokens_in": 29917,
-        "tokens_out": 5915,
-        "cost_usd": 0.0
-      },
-      "repair-qa": {
-        "calls": 1,
-        "tokens_in": 14990,
-        "tokens_out": 2974,
+        "tokens_in": 29522,
+        "tokens_out": 5136,
         "cost_usd": 0.0
       },
       "factcheck": {
         "calls": 3,
-        "tokens_in": 8768,
-        "tokens_out": 46,
-        "cost_usd": 0.000176
+        "tokens_in": 9482,
+        "tokens_out": 45,
+        "cost_usd": 0.00019
       },
       "claims-search": {
         "calls": 2,
-        "tokens_in": 214,
-        "tokens_out": 202,
-        "cost_usd": 0.01042
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 14996,
-        "tokens_out": 2941,
-        "cost_usd": 0.0
+        "tokens_in": 215,
+        "tokens_out": 238,
+        "cost_usd": 0.01045
       },
       "review": {
         "calls": 4,
-        "tokens_in": 26970,
-        "tokens_out": 100,
-        "cost_usd": 0.000539
+        "tokens_in": 25804,
+        "tokens_out": 102,
+        "cost_usd": 0.000515
       },
-      "repair-rights": {
-        "calls": 2,
-        "tokens_in": 30186,
-        "tokens_out": 6026,
+      "repair-diagram": {
+        "calls": 1,
+        "tokens_in": 14702,
+        "tokens_out": 2640,
         "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.011326
+    "total": 0.011346
   },
-  "repair_rounds": 3,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 396,
+    "frames": 408,
     "issues": []
   },
   "factcheck": {
@@ -409,8 +394,8 @@
     "model": "perplexity/pplx-decider-v1.2",
     "claims": 14,
     "mean_score": 0.992,
-    "min_score": 0.968,
-    "overall_accuracy": 0.928,
+    "min_score": 0.961,
+    "overall_accuracy": 0.95,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -424,7 +409,7 @@
     "provider": "stub",
     "voice": "none",
     "language": "en",
-    "characters": 1206,
+    "characters": 991,
     "cost_usd": 0.0,
     "timing": "estimated",
     "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
@@ -432,11 +417,11 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/deadlocks.mp4",
-    "video_seconds": 86.2,
-    "wall_seconds": 193.5,
-    "cpu_seconds": 107.8,
-    "cpu_per_video_minute": 75.0,
-    "bytes": 2652461
+    "video_seconds": 72,
+    "wall_seconds": 177.2,
+    "cpu_seconds": 93.8,
+    "cpu_per_video_minute": 78.2,
+    "bytes": 2192784
   },
   "critic": null,
   "checks": {
@@ -445,11 +430,6 @@
     "screen_ran": true
   },
   "provisional": null,
-  "rights_paraphrased": [
-    "what-is",
-    "diagram-deadlock",
-    "resolution",
-    "consistent-order"
-  ],
-  "video_seconds": 86.2
+  "rights_paraphrased": null,
+  "video_seconds": 72
 }

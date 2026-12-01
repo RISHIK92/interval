@@ -1,0 +1,652 @@
+{
+  "concept": "tail-latency",
+  "title": "Tail latency",
+  "spec": "examples/generated/tail-latency/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 4 overlap/offcanvas issue(s) after repair budget",
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat fan-out scored 0.37 (none): When work fans out across services, the tail of one component becomes the experi",
+    "on-screen consistency: beat fan-out-math a scored 0.206: math line: \"\u2248 -1880.0 in 100 slow\"",
+    "on-screen consistency: beat fan-out a scored 0.406: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7",
+    "on-screen consistency: beat fan-out c scored 0.311: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7",
+    "factcheck (decisions) mean 0.797 (threshold 0.8), 3 weak claim(s)",
+    "diagram meaning: beat fan-out scored 0.37 (none)",
+    "on-screen consistency: beat fan-out-math a scored 0.206 (math line: \"\u2248 -1880.0 in 100 slow\"); beat fan-out a scored 0.406 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7); beat fan-out c scored 0.311 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 13,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.978,
+      "gaming": 0.993,
+      "fintech": 0.997,
+      "social": 0.998,
+      "media": 0.991
+    },
+    "prerequisites": [
+      {
+        "slug": "latency-and-throughput",
+        "name": "Latency and throughput",
+        "p": 0.961
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "latency-and-throughput",
+        "name": "Latency and throughput",
+        "p": 0.961
+      }
+    ],
+    "manim_scene": "LatencyDistribution",
+    "manim_probabilities": {
+      "BTreeSplit": 0.0,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.0,
+      "LatencyDistribution": 0.997,
+      "QueueingCurve": 0.001,
+      "QuorumOverlap": 0.0,
+      "none": 0.0
+    },
+    "questions": 20,
+    "cost_usd": 4.956e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 24,
+        "kept": 0,
+        "dropped": 24
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 15,
+        "candidates": 15,
+        "kept": 2,
+        "dropped": 13
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 39,
+        "kept": 2,
+        "dropped": 37,
+        "cost_usd": 0.00011482
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.184e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "p99",
+      "p999",
+      "p99.9",
+      "p95 latency",
+      "99th percentile latency",
+      "tail latencies"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://prometheus.io/docs/practices/histograms/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Wi-Fi_8",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Walther_P99",
+        "passages": 12
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.897,
+      "missing": "numbers",
+      "cost_usd": 8.48e-06
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "numbers",
+      "cost_usd": 0.00555,
+      "citations": [
+        "https://zeroentropy.dev/concepts/latency-tail/",
+        "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most.md",
+        "https://redisson.pro/glossary/latency-vs-throughput.html",
+        "https://clickhouse.com/resources/engineering/tail-latency",
+        "https://gatling.io/blog/latency-percentiles-for-load-testing-analysis",
+        "https://en.wikipedia.org/wiki/Latency_(engineering)",
+        "https://www.barroso.org/publications/TheTailAtScale.pdf",
+        "https://drkp.net/papers/latency-socc14.pdf",
+        "https://clickhouse.com/resources/engineering/percentiles-vs-averages",
+        "https://redis.io/blog/p95-latency.md",
+        "https://aerospike.com/blog/tail-latency-ai-systems-user-experience/",
+        "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most/",
+        "https://www.gomomento.com/blog/why-tail-latencies-matter/",
+        "https://learn.microsoft.com/en-gb/training/modules/cmu-build-apps-cloud/6-tail-latency",
+        "https://dl.acm.org/doi/fullHtml/10.1145/2408776.2408794"
+      ],
+      "urls_cited_not_returned": [
+        "https://zeroentropy.dev/concepts/latency-tail/",
+        "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most.md",
+        "https://clickhouse.com/resources/engineering/tail-latency",
+        "https://gatling.io/blog/latency-percentiles-for-load-testing-analysis",
+        "https://en.wikipedia.org/wiki/Latency_(engineering)",
+        "https://clickhouse.com/resources/engineering/percentiles-vs-averages",
+        "https://redis.io/blog/p95-latency.md",
+        "https://aerospike.com/blog/tail-latency-ai-systems-user-experience/"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "search",
+        "url": "https://www.barroso.org/publications/TheTailAtScale.pdf",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://drkp.net/papers/latency-socc14.pdf",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://redisson.pro/glossary/latency-vs-throughput.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 6,
+    "dropped_passages": 37,
+    "cost_usd": 0.005685,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002406,
+    "predict": {
+      "beat": "predict-fanout",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.997,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.997,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.093,
+      "percentiles": 0.552,
+      "distribution": 0.385,
+      "fan-out-math": 0.294,
+      "fan-out": 0.687,
+      "predict-fanout": 0.014,
+      "consequence": 0.936,
+      "fixes": 0.869,
+      "recap": 0.018
+    },
+    "verbatim": {},
+    "diagrams": {
+      "fan-out": {
+        "score": 0.37,
+        "problem": "none",
+        "problem_p": 0.392,
+        "claim": "When work fans out across services, the tail of one component becomes the experience of many users. Watch every load balancer reach every service."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.99
+      },
+      "percentiles": {
+        "issues": [],
+        "a": 0.999
+      },
+      "fan-out-math": {
+        "issues": [
+          {
+            "path": "beats/fan-out-math/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.206,
+            "fact": "math line: \"\u2248 -1880.0 in 100 slow\"",
+            "message": "on-screen consistency (score 0.206): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u2248 -1880.0 in 100 slow\". Narration: \"Each call has a 1 in 100 chance of being slow. Fan out to 20 calls and about -1880.0 in 100 of user requests wait on a slow one.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.206,
+        "fact": "math line: \"\u2248 -1880.0 in 100 slow\""
+      },
+      "fan-out": {
+        "issues": [
+          {
+            "path": "beats/fan-out/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.406,
+            "fact": "count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive",
+            "message": "on-screen consistency (score 0.406): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail of one component becomes the experience of many users. Watch every load balancer reach every service.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/fan-out/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.311,
+            "fact": "count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive",
+            "message": "on-screen consistency (score 0.311): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail of one component becomes the experience of many users. Watch every load balancer reach every service.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.406,
+        "b": 0.912,
+        "c": 0.311,
+        "fact": "count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive"
+      },
+      "consequence": {
+        "issues": [],
+        "a": 0.999
+      },
+      "fixes": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "consequence",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.824
+      },
+      {
+        "beat": "consequence",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.809
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat fan-out scored 0.37 (none)",
+      "on-screen consistency: beat fan-out-math a scored 0.206 (math line: \"\u2248 -1880.0 in 100 slow\"); beat fan-out a scored 0.406 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7); beat fan-out c scored 0.311 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7)"
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-search": "perplexity/sonar",
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5741,
+        "tokens_out": 39,
+        "cost_usd": 0.000115
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 424,
+        "tokens_out": 2,
+        "cost_usd": 8e-06
+      },
+      "sources-search": {
+        "calls": 1,
+        "tokens_in": 103,
+        "tokens_out": 448,
+        "cost_usd": 0.00555
+      },
+      "sources-gate-search": {
+        "calls": 1,
+        "tokens_in": 592,
+        "tokens_out": 4,
+        "cost_usd": 1.2e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2478,
+        "tokens_out": 20,
+        "cost_usd": 5e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 11322,
+        "tokens_out": 1026,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 5,
+        "tokens_in": 73011,
+        "tokens_out": 14404,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 1,
+        "tokens_in": 2261,
+        "tokens_out": 15,
+        "cost_usd": 4.5e-05
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 326,
+        "tokens_out": 357,
+        "cost_usd": 0.01568
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 14504,
+        "tokens_out": 2891,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 12030,
+        "tokens_out": 46,
+        "cost_usd": 0.000241
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29818,
+        "tokens_out": 5972,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.021701
+  },
+  "repair_rounds": 5,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 540,
+    "issues": [
+      {
+        "beat": "fan-out",
+        "t": 43.01,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"waiting on s3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "fan-out",
+        "t": 41.74,
+        "scenario": "fintech",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"payment\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "fan-out",
+        "t": 42.11,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"feed load\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "fan-out",
+        "t": 42.11,
+        "scenario": "media",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"video start\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      }
+    ]
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 14,
+    "mean_score": 0.797,
+    "min_score": 0.098,
+    "overall_accuracy": 0.55,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "fan-out#1",
+        "beat": "fan-out",
+        "claim": "Watch every load balancer reach every service.",
+        "worked_example": false,
+        "score": 0.154
+      },
+      {
+        "id": "predict-fanout#0",
+        "beat": "predict-fanout",
+        "claim": "Before the next step, think.",
+        "worked_example": false,
+        "score": 0.098
+      },
+      {
+        "id": "predict-fanout#1",
+        "beat": "predict-fanout",
+        "claim": "You double the number of services in the fan-out.",
+        "worked_example": false,
+        "score": 0.136
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1261,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tail-latency/tail-latency.mp4",
+    "video_seconds": 87.9,
+    "wall_seconds": 185.0,
+    "cpu_seconds": 112.3,
+    "cpu_per_video_minute": 76.7,
+    "bytes": 3119230
+  },
+  "critic": null,
+  "checks": {
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fan-out",
+        "t": 43.01,
+        "explanation": "text \"waiting on s3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fan-out",
+        "t": 41.74,
+        "explanation": "text \"payment\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fan-out",
+        "t": 42.11,
+        "explanation": "text \"feed load\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fan-out",
+        "t": 42.11,
+        "explanation": "text \"video start\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "fan-out-math",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.206): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u2248 -1880.0 in 100 slow\". Narration: \"Each call has a 1 in 100 chance of being slow. Fan out to 20 calls and about -1880.0 in 100 of user requests wait on a slow ",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "fan-out",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.406): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail o",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "fan-out",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.311): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across servic",
+        "source": "screen"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 87.9
+}

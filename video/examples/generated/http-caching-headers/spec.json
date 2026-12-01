@@ -10,34 +10,36 @@
       "default": "your app"
     },
     {
-      "id": "cdn",
+      "id": "proxy",
       "kind": "tech",
       "default": "CDN",
       "options": [
-        "Cloudflare",
-        "Fastly",
-        "Akamai",
         "nginx",
-        "Varnish"
+        "varnish",
+        "cloudflare",
+        "fastly",
+        "envoy",
+        "akamai"
       ]
     }
   ],
   "vars": {
-    "assets": 40,
-    "ttl": 86400,
-    "requests": 1000000,
-    "revalidate": 0.05,
-    "full": 0.95,
+    "assets": 60,
+    "maxAge": 86400,
+    "origin": 400,
+    "revalidate": 4000,
+    "staleShare": 0.3,
+    "etagCost": 0.02,
     "notModified": 304
   },
   "derived": {
-    "fresh": "requests*(1-revalidate)",
-    "reval": "requests*revalidate",
-    "bytesFull": "requests*assets",
-    "bytesSaved": "reval*assets",
-    "cuts": "100*revalidate",
-    "perDay": "fresh/ttl",
-    "misses": "reval*full"
+    "hitsPerDay": "assets",
+    "revalsPerDay": "ceil(assets*staleShare)+revalidate",
+    "fullBody": "assets",
+    "perDayOrigin": "revalsPerDay",
+    "saved": "fullBody-revalsPerDay",
+    "cacheShare": "0.25",
+    "freshShare": "0.75"
   },
   "scenarios": [
     {
@@ -46,35 +48,35 @@
       "label": "Marketing site assets",
       "vars": {},
       "words": {
-        "thing": "product image",
-        "event": "a launch"
+        "content": "static assets"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Storefront product images",
+      "label": "Product images on sale day",
       "vars": {
-        "assets": 60,
-        "requests": 2000000
+        "assets": 240,
+        "maxAge": 3600,
+        "revalidate": 9000,
+        "staleShare": 0.4
       },
       "words": {
-        "thing": "product image",
-        "event": "Black Friday"
+        "content": "product images"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Profile avatars",
+      "label": "Feed media at peak",
       "vars": {
-        "assets": 30,
-        "requests": 5000000,
-        "revalidate": 0.1
+        "assets": 480,
+        "maxAge": 600,
+        "revalidate": 20000,
+        "staleShare": 0.5
       },
       "words": {
-        "thing": "avatar",
-        "event": "a viral post"
+        "content": "feed media"
       }
     },
     {
@@ -82,13 +84,13 @@
       "domain": "media",
       "label": "Video thumbnails",
       "vars": {
-        "assets": 90,
-        "requests": 3000000,
-        "ttl": 604800
+        "assets": 800,
+        "maxAge": 604800,
+        "revalidate": 50000,
+        "staleShare": 0.6
       },
       "words": {
-        "thing": "thumbnail",
-        "event": "a new episode"
+        "content": "video thumbnails"
       }
     }
   ],
@@ -98,246 +100,73 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "Same file, again"
+        "title": "Caching is the default"
       },
-      "narration": "{project} serves one {w:thing} to {=requests|k} requests. Without caching headers, the server sends that same file again and again.",
+      "narration": "HTTP is designed to cache as much as possible. Even with no Cache-Control header, responses get stored and reused if certain conditions are met.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Same file, again.",
+            "text": "Caching is optional.",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "{=requests|k} requests",
+            "text": "Reuse is the default.",
             "at": 5,
-            "size": "xl",
+            "size": "l",
             "color": "data"
           },
           {
-            "text": "one {w:thing}",
+            "text": "{=assets|int} {w:content} on the origin",
             "at": 9,
             "size": "m",
             "color": "muted"
           }
         ],
-        "circle": 5
+        "circle": 1
       },
-      "describe": "Hook: the same asset is requested many times."
+      "describe": "Hook: HTTP assumes cached responses get reused."
     },
     {
-      "id": "default-caches",
+      "id": "lifecycle",
       "priority": 1,
-      "teaches": "caching",
-      "recap": "A cache stores a response and reuses it, so the origin does not have to send it again.",
+      "teaches": "http-request-lifecycle",
+      "recap": "A request goes from client to cache then origin, and a fresh cached response can answer it without reaching the origin at all.",
       "header": {
-        "tag": "02 \u00b7 the default",
-        "title": "HTTP caches by default"
+        "tag": "02 \u00b7 the chain",
+        "title": "Where cache fits"
       },
-      "narration": "Caching is optional in HTTP, but the standard assumes reuse is desirable. Even with no Cache-Control, responses get stored and reused under heuristic caching.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Caching is optional",
-            "body": "HTTP assumes reuse is desirable.",
-            "color": "data",
-            "at": 6
-          },
-          {
-            "title": "Heuristic caching",
-            "body": "No Cache-Control: stored and reused anyway.",
-            "color": "muted",
-            "at": 13
-          }
-        ],
-        "footer": [
-          {
-            "text": "explicit Cache-Control beats guesswork",
-            "at": 20,
-            "size": "m",
-            "color": "family"
-          }
-        ]
-      },
-      "describe": "HTTP assumes cached reuse; without headers heuristic caching happens."
-    },
-    {
-      "id": "violations",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the problem",
-        "title": "Old content, wrong answers"
-      },
-      "narration": "The standard therefore focuses on preventing caches from reusing a stored response inappropriately. Old proxy caches that miss directives have caused real problems.",
+      "narration": "Some proxies implement caching to cut traffic out of the network, and that is controlled by HTTP headers. The cache stores the response, and whether it can answer without the origin depends on freshness.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "A cache sits between client and origin",
+          "title": "Client, cache, origin",
           "shapes": [
             {
-              "id": "cl",
+              "id": "browser",
               "kind": "client",
-              "label": "client",
+              "label": "browser",
               "at": {
-                "col": 1,
-                "row": 6
-              }
-            },
-            {
-              "id": "cache",
-              "kind": "cache",
-              "label": "proxy cache",
-              "at": {
-                "col": 8,
-                "row": 6
-              }
-            },
-            {
-              "id": "origin",
-              "kind": "service",
-              "label": "origin",
-              "at": {
-                "col": 18,
-                "row": 6
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "cl",
-              "to": "cache"
-            },
-            {
-              "from": "cache",
-              "to": "origin"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "cl",
-              "cache",
-              "origin",
-              "cl->cache",
-              "cache->origin"
-            ],
-            "describe": "A client, a shared proxy cache and the origin server."
-          },
-          {
-            "at": 9,
-            "flows": [
-              {
-                "id": "get",
-                "path": [
-                  "cl",
-                  "cache"
-                ],
-                "rate": "6"
-              }
-            ],
-            "describe": "Requests flow through the cache."
-          },
-          {
-            "at": 15,
-            "flows": [
-              {
-                "id": "get",
-                "path": [
-                  "cache",
-                  "origin"
-                ],
-                "rate": "4"
-              }
-            ],
-            "state": [
-              {
-                "id": "cache",
-                "state": "hot"
-              }
-            ],
-            "label": [
-              {
-                "id": "cache",
-                "text": "reuses old copy",
-                "color": "data"
-              }
-            ],
-            "describe": "The cache hands back a stored response it should not reuse."
-          }
-        ]
-      },
-      "describe": "A proxy cache between client and origin, reusing an inappropriate stored response."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the math",
-        "title": "How much does reuse save?"
-      },
-      "narration": "Say clients must revalidate {=revalidate|pct} of requests. Only {=reval|k} reach the origin, cutting origin traffic by {=cuts|pct}. That is {=bytesSaved|k} files never sent.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=requests|k} requests",
-            "at": 4,
-            "size": "l"
-          },
-          {
-            "text": "\u00d7 {=revalidate|pct} revalidated = {=reval|k}",
-            "at": 7,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=requests|k} \u2212 {=reval|k} = {=fresh|k} from cache",
-            "at": 13,
-            "size": "l",
-            "color": "go"
-          }
-        ],
-        "callout": {
-          "text": "origin traffic \u2212{=cuts|pct}",
-          "at": 20,
-          "color": "family"
-        }
-      },
-      "describe": "Worked math: revalidating a small share of requests keeps most of them off the origin."
-    },
-    {
-      "id": "freshness",
-      "priority": 1,
-      "header": {
-        "tag": "05 \u00b7 freshness",
-        "title": "max-age and Expires"
-      },
-      "narration": "Freshness lets a response be used without asking the origin: Cache-Control max-age gives seconds, Expires gives a date, and a response past that age is stale.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "A fresh response is reused without asking",
-          "shapes": [
-            {
-              "id": "cl",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 1,
+                "col": 0,
                 "row": 3
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
               }
             },
             {
-              "id": "cache",
+              "id": "edge",
               "kind": "cache",
-              "label": "cache",
+              "label": "{proxy}",
               "at": {
                 "col": 9,
                 "row": 3
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
               }
             },
             {
@@ -345,37 +174,36 @@
               "kind": "service",
               "label": "origin",
               "at": {
-                "col": 19,
+                "col": 20,
                 "row": 3
               }
             },
             {
-              "id": "resp",
+              "id": "store",
               "kind": "note",
-              "label": "max-age {=ttl|int}",
+              "label": "stored copy",
               "at": {
                 "col": 9,
                 "row": 10
               },
               "size": {
-                "cols": 14,
+                "cols": 6,
                 "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "cl",
-              "to": "cache"
+              "from": "browser",
+              "to": "edge"
             },
             {
-              "from": "cache",
+              "from": "edge",
               "to": "origin"
             },
             {
-              "from": "resp",
-              "to": "cache",
-              "style": "dashed"
+              "from": "edge",
+              "to": "store"
             }
           ]
         },
@@ -383,132 +211,202 @@
           {
             "at": 0,
             "show": [
-              "cl",
-              "cache",
+              "browser",
+              "edge",
               "origin",
-              "cl->cache",
-              "cache->origin"
+              "browser->edge",
+              "edge->origin"
             ],
-            "describe": "Client asks the cache, cache talks to the origin."
+            "describe": "A browser asks the cache, which can go to the origin."
           },
           {
-            "at": 4,
+            "at": 8,
             "show": [
-              "resp",
-              "resp->cache"
+              "store",
+              "edge->store"
             ],
-            "label": [
-              {
-                "id": "resp",
-                "text": "fresh {=ttl|int}s",
-                "color": "go"
-              }
-            ],
-            "meter": [
-              {
-                "id": "cache",
-                "value": "1"
-              }
-            ],
-            "describe": "The origin response carries a freshness lifetime."
-          },
-          {
-            "at": 22,
             "flows": [
               {
-                "id": "hit",
+                "id": "fill",
                 "path": [
-                  "cl",
-                  "cache"
+                  "origin",
+                  "edge",
+                  "store"
                 ],
-                "rate": "8"
+                "rate": "3"
               }
+            ],
+            "describe": "The response is stored by the cache."
+          },
+          {
+            "at": 20,
+            "highlight": [
+              "store"
             ],
             "label": [
               {
-                "id": "cache",
-                "text": "still fresh",
+                "id": "store",
+                "text": "fresh for {=maxAge|int}s",
                 "color": "go"
               }
             ],
-            "describe": "While fresh, requests are served from the cache only."
+            "describe": "The stored copy is fresh for max-age seconds."
           }
         ]
       },
-      "describe": "Freshness lifetime from max-age; reuse without contacting the origin."
+      "describe": "A cached response is stored between browser and origin."
     },
     {
-      "id": "predict-stale",
+      "id": "freshness",
+      "priority": 1,
+      "teaches": "caching",
+      "recap": "A cache keeps a copy of a response so later requests can reuse it instead of asking the origin again.",
+      "header": {
+        "tag": "03 \u00b7 freshness",
+        "title": "max-age and Expires"
+      },
+      "narration": "Freshness lets a response be used without re-checking the origin. Cache-Control max-age says how many seconds it is fresh. Here that is {=maxAge|int} seconds.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "Cache-Control: max-age={=maxAge|int}",
+            "at": 2,
+            "size": "l",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "fresh for {=maxAge|int} s",
+            "at": 10,
+            "size": "l"
+          },
+          {
+            "text": "Expires: a date instead",
+            "at": 16,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "fresh means no origin check",
+          "at": 20,
+          "color": "go"
+        }
+      },
+      "describe": "max-age gives the number of seconds a response stays fresh."
+    },
+    {
+      "id": "cursor-of-seconds",
       "priority": 2,
       "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
+        "tag": "04 \u00b7 the tab",
+        "title": "One second drops"
       },
-      "narration": "Pause and predict. The cached response is now stale. What does the client send to avoid downloading it again when nothing changed?",
+      "narration": "After {=maxAge|int} seconds the copy is stale. If it is never revalidated, the origin serves all {=assets|int} {w:content} again on the next request.",
       "visual": {
-        "kind": "predict",
-        "question": "The response is stale. What goes in the next request?",
-        "options": [
-          "The full URL with no extra headers",
-          "If-None-Match carrying the stored ETag",
-          "Cache-Control: no-store"
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Fresh",
+            "body": "Used with no origin check, for {=maxAge|int} s.",
+            "color": "go",
+            "at": 2
+          },
+          {
+            "title": "Stale",
+            "body": "Past {=maxAge|int} s it must be validated first.",
+            "color": "data",
+            "at": 11
+          }
         ],
-        "answer": 1,
-        "explain": "The client puts the stored ETag into If-None-Match and asks the server to confirm before reusing its copy.",
-        "concept": "cache-revalidation"
+        "footer": [
+          {
+            "text": "Illustrative counts, not measured traffic.",
+            "at": 24,
+            "size": "s",
+            "color": "muted"
+          }
+        ]
       },
-      "describe": "Predict how a stale cache entry is revalidated."
+      "describe": "A fresh copy is used, a stale one must be checked first."
     },
     {
-      "id": "validation",
+      "id": "validate",
       "priority": 1,
-      "emphasisFor": [
-        "cache-revalidation"
-      ],
-      "extra": "If both If-None-Match and If-Modified-Since are present, If-None-Match takes precedence.",
       "header": {
-        "tag": "07 \u00b7 validation",
-        "title": "ETag and 304"
+        "tag": "05 \u00b7 validation",
+        "title": "ETag and If-None-Match"
       },
-      "narration": "The client sends If-None-Match with its ETag. If it matches, the server answers {=notModified|int} Not Modified, so the file is not transmitted again.",
+      "narration": "A stale copy is validated. The client sends its ETag as If-None-Match, and if nothing changed the origin answers {=notModified|int} Not Modified.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "Revalidation ends in a short 304",
+          "title": "Conditional request with If-None-Match",
           "shapes": [
             {
-              "id": "cl",
+              "id": "browser",
               "kind": "client",
-              "label": "client",
+              "label": "browser",
               "at": {
-                "col": 1,
-                "row": 3
+                "col": 0,
+                "row": 2
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
               }
             },
             {
-              "id": "srv",
+              "id": "edge",
+              "kind": "cache",
+              "label": "{proxy}",
+              "at": {
+                "col": 9,
+                "row": 2
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "origin",
               "kind": "service",
               "label": "origin",
               "at": {
-                "col": 18,
-                "row": 3
+                "col": 20,
+                "row": 2
               }
             },
             {
-              "id": "etag",
+              "id": "reply",
               "kind": "note",
-              "label": "ETag saved",
+              "label": "304 reply",
               "at": {
-                "col": 1,
+                "col": 10,
                 "row": 10
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "cl",
-              "to": "srv",
-              "label": "ETag"
+              "from": "browser",
+              "to": "edge",
+              "label": "If-None-Match"
+            },
+            {
+              "from": "edge",
+              "to": "origin"
+            },
+            {
+              "from": "origin",
+              "to": "reply",
+              "label": "304"
             }
           ]
         },
@@ -516,74 +414,230 @@
           {
             "at": 0,
             "show": [
-              "cl",
-              "srv",
-              "cl->srv",
-              "etag"
+              "browser",
+              "edge",
+              "origin",
+              "browser->edge",
+              "edge->origin"
             ],
-            "label": [
+            "state": [
               {
-                "id": "etag",
-                "text": "ETag v7",
-                "color": "data"
+                "id": "edge",
+                "state": "hot"
               }
             ],
-            "describe": "Client holds its stored copy and its ETag."
+            "describe": "The stored copy is stale so the cache must check the origin."
           },
           {
             "at": 9,
-            "label": [
+            "flows": [
               {
-                "id": "cl",
-                "text": "If-None-Match",
+                "id": "cond",
+                "path": [
+                  "browser",
+                  "edge",
+                  "origin"
+                ],
+                "rate": "3",
                 "color": "control"
               }
             ],
-            "flows": [
-              {
-                "id": "reval",
-                "path": [
-                  "cl",
-                  "srv"
-                ],
-                "rate": "3"
-              }
-            ],
-            "describe": "The client asks with If-None-Match: has this changed?"
-          },
-          {
-            "at": 22,
             "label": [
               {
-                "id": "srv",
-                "text": "{=notModified|int} Not Modified",
-                "color": "go"
+                "id": "edge",
+                "text": "ETag sent",
+                "color": "data"
               }
+            ],
+            "describe": "The stored ETag travels as If-None-Match."
+          },
+          {
+            "at": 20,
+            "show": [
+              "reply",
+              "origin->reply"
             ],
             "flows": [
               {
-                "id": "reval",
+                "id": "back",
                 "path": [
-                  "srv",
-                  "cl"
+                  "origin",
+                  "reply"
                 ],
-                "rate": "3"
+                "rate": "3",
+                "color": "go"
               }
             ],
             "state": [
               {
-                "id": "cl",
+                "id": "edge",
                 "state": "ok"
               }
             ],
-            "describe": "A not-modified reply comes back: the stored copy is still good, no file resent."
+            "label": [
+              {
+                "id": "reply",
+                "text": "{=notModified|int} Not Modified",
+                "color": "go"
+              }
+            ],
+            "describe": "A 304 means unchanged, so the cached copy is reused."
           }
         ]
       },
-      "describe": "Conditional request with ETag and the not-modified response."
+      "describe": "A stale copy is validated by ETag and the origin may answer 304.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
-      "id": "directives",
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Picture the origin editing the file, so the tag it holds no longer fits the copy in the cache. What reply should come back this time?",
+      "visual": {
+        "kind": "predict",
+        "question": "The file changed, so the ETag no longer matches. What does the origin send?",
+        "options": [
+          "304 Not Modified, reuse the old copy",
+          "A full 200 response with the new content and a new ETag",
+          "Nothing until max-age passes"
+        ],
+        "answer": 1,
+        "explain": "A match gives 304, so a mismatch gives a full 200 response with the current representation.",
+        "concept": "cache validation"
+      },
+      "describe": "Predict what happens when the ETag no longer matches."
+    },
+    {
+      "id": "savings",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 consequence",
+        "title": "What revalidation saves"
+      },
+      "narration": "Without validation the origin sends {=fullBody|int} full bodies a day. With ETags it sends {=revalsPerDay|int} short validations instead, saving {=saved|int} full transfers.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Full bodies versus 304 checks",
+          "shapes": [
+            {
+              "id": "origin",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 1,
+                "row": 1
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "full",
+              "kind": "queue",
+              "label": "full bodies",
+              "at": {
+                "col": 10,
+                "row": 1
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "checks",
+              "kind": "queue",
+              "label": "304 checks",
+              "at": {
+                "col": 10,
+                "row": 9
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "origin",
+              "to": "full"
+            },
+            {
+              "from": "origin",
+              "to": "checks"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "origin",
+              "full",
+              "origin->full",
+              "checks",
+              "origin->checks"
+            ],
+            "label": [
+              {
+                "id": "full",
+                "text": "{=fullBody|int} a day",
+                "color": "data"
+              },
+              {
+                "id": "checks",
+                "text": "{=revalsPerDay|int} a day",
+                "color": "go"
+              }
+            ],
+            "describe": "The origin compares full bodies with short validation replies."
+          },
+          {
+            "at": 14,
+            "flows": [
+              {
+                "id": "a",
+                "path": [
+                  "origin",
+                  "full"
+                ],
+                "rate": "2",
+                "color": "muted"
+              },
+              {
+                "id": "b",
+                "path": [
+                  "origin",
+                  "checks"
+                ],
+                "rate": "6",
+                "color": "go"
+              }
+            ],
+            "label": [
+              {
+                "id": "full",
+                "text": "saved: {=saved|int}",
+                "color": "go"
+              }
+            ],
+            "describe": "Validations replace most full transfers."
+          }
+        ]
+      },
+      "describe": "Validation replaces most full responses with short 304 replies."
+    },
+    {
+      "id": "headers",
       "priority": 2,
       "levels": [
         "core",
@@ -591,60 +645,54 @@
       ],
       "header": {
         "tag": "08 \u00b7 directives",
-        "title": "no-cache vs no-store"
+        "title": "no-cache and no-store"
       },
-      "narration": "no-cache means validate with the server before using the copy; it does not stop storing. no-store is stronger. max-age is measured in seconds of freshness.",
+      "narration": "no-cache does not mean do not store: it tells caches to validate with the origin before using the copy. no-store is the directive that prevents storing.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
             "title": "no-cache",
-            "body": "Must validate with origin before use.",
-            "color": "data",
-            "at": 6
+            "body": "Store, but validate first.",
+            "color": "control",
+            "at": 4
           },
           {
             "title": "no-store",
-            "body": "Do not store the response at all.",
-            "color": "muted",
-            "at": 15
-          },
-          {
-            "title": "max-age",
-            "body": "Fresh for {=ttl|int} seconds.",
-            "color": "go",
-            "at": 24
+            "body": "Do not store at all.",
+            "color": "data",
+            "at": 16
           }
         ]
       },
-      "describe": "Three directives and what each one means."
+      "describe": "no-cache requires validation, no-store forbids storing."
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "HTTP caching headers"
       },
-      "narration": "Recap: set Cache-Control explicitly. Fresh responses skip the origin. Stale ones are revalidated with an ETag, and a {=notModified|int} keeps the old copy.",
+      "narration": "Recap: max-age sets freshness. ETag plus If-None-Match validates a stale copy, and a match comes back as {=notModified|int}. Specify Cache-Control explicitly.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Cache-Control sets freshness",
+            "text": "max-age sets how long it is fresh",
             "at": 2
           },
           {
-            "text": "Fresh: no origin round trip",
+            "text": "Stale copies get validated",
             "at": 6
           },
           {
-            "text": "Stale: ETag + If-None-Match",
-            "at": 12
+            "text": "ETag match comes back as {=notModified|int}",
+            "at": 10
           },
           {
-            "text": "{=notModified|int} means reuse the copy",
-            "at": 17
+            "text": "Set Cache-Control explicitly",
+            "at": 15
           }
         ]
       },
@@ -683,10 +731,6 @@
     {
       "title": "RFC 5861: HTTP Cache-Control Extensions for Stale Content",
       "url": "https://www.rfc-editor.org/rfc/rfc5861.html"
-    },
-    {
-      "title": "Increasing Application Performance with HTTP Cache Headers | Heroku Dev Center",
-      "url": "https://devcenter2.assets.heroku.com/articles/increasing-application-performance-with-http-cache-headers"
     }
   ]
 }
