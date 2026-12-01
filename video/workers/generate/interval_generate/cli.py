@@ -26,7 +26,7 @@ def main(argv=None) -> int:
 
     r = sub.add_parser("run", help="all stages")
     common(r, True)
-    r.add_argument("--max-draft-calls", type=int, default=4, help="draft + repair calls (1 + 3 repair rounds)")
+    r.add_argument("--max-draft-calls", type=int, default=6, help="draft + repair calls (1 + 5 repair rounds; Azure drafting is free)")
     r.add_argument("--max-factcheck-calls", type=int, default=1)
     r.add_argument("--factcheck", choices=["decisions", "llm"], default="decisions")
     r.add_argument("--prereqs", default="", help="comma list of slug or slug:Name prerequisite candidates (default: Interval's concept seeds)")

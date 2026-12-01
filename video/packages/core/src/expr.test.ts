@@ -84,3 +84,14 @@ describe("pct below 10%", () => {
     expect(format(0.74, "pct")).toBe("74%");
   });
 });
+
+// golden-1 (2026-12-01): tls-handshake wrote {=full_total|ms} and got "unexpected character
+// '|'", which three repair rounds never fixed. Errors must say exactly what to write.
+describe("prescriptive errors for invented syntax", () => {
+  it("names the formats and shows the unit as text", () => {
+    expect(() => fill("takes {=full_total|ms}", { vars: { full_total: 40 } })).toThrow(/unknown format 'ms'.*int, k, 1dp, pct, raw.*\{=full_total\|int\} ms/);
+  });
+  it("explains that a bare expression field takes no format", () => {
+    expect(() => evalExpr("full_total|ms", { full_total: 40 })).toThrow(/write just the expression, e\.g\. "full_total"/);
+  });
+});

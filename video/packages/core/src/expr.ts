@@ -31,6 +31,8 @@ function tokenize(src: string): Tok[] {
     const id = /^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
     if (id) { toks.push({ k: "id", v: id[0] }); i += id[0].length; continue; }
     if ("+-*/(),".includes(c)) { toks.push({ k: "op", v: c }); i++; continue; }
+    if (c === "|")
+      throw new Error(`Expr: '|' in "${src}": a display format belongs only inside {=...|fmt} in text. This field takes a bare expression: write just the expression, e.g. "${src.slice(0, i).trim()}"`);
     throw new Error(`Expr: unexpected character '${c}' at ${i} in "${src}"`);
   }
   return toks;
@@ -148,7 +150,8 @@ export function format(n: number, fmt: Fmt | string = "raw"): string {
     // One decimal, trimmed: a 0.1% error budget must not read "0%" (golden-1, slos-and-error-budgets).
     case "pct": return `${trim1(n * 100)}%`;
     case "raw": return String(Number(n.toFixed(6)));
-    default: throw new Error(`Expr: unknown format '${fmt}'`);
+    default:
+      throw new Error(`Expr: unknown format '${fmt}'. Formats are int, k, 1dp, pct, raw; write a unit as plain text after the value, e.g. {=x|int} ${fmt}`);
   }
 }
 
@@ -166,7 +169,12 @@ export function fill(text: string, ctx: FillCtx): string {
       const bar = body.lastIndexOf("|");
       const src = bar >= 0 ? body.slice(0, bar) : body;
       const fmt = bar >= 0 ? body.slice(bar + 1).trim() : "raw";
-      return format(evalExpr(src, ctx.vars ?? {}), fmt);
+      try {
+        return format(evalExpr(src, ctx.vars ?? {}), fmt);
+      } catch (e) {
+        // Name the placeholder in the example, so the fix can be copied as is.
+        throw new Error((e as Error).message.replace("{=x|int}", `{=${src.trim()}|int}`));
+      }
     }
     if (inner.startsWith("w:")) {
       const k = inner.slice(2);
