@@ -1,0 +1,30 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5534 out=40 cost_usd=0.00011068
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1492 out=2 cost_usd=2.984e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2420 out=12 cost_usd=4.84e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12204 out=3145 cost_usd=0.0
+[validate/qa] round 0: 4 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15528 out=3120 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15483 out=3170 cost_usd=0.0
+[validate/qa] round 2: 27 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=16950 out=3170 cost_usd=0.0
+[validate/qa] round 3: 21 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=16608 out=3169 cost_usd=0.0
+[validate/qa] round 4: 7 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=15830 out=3169 cost_usd=0.0
+[validate/qa] round 5: 7 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3467 out=18 cost_usd=6.934e-05
+[claims] rewriting 2 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15539 out=3177 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15838 out=3221 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15500 out=3219 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15880 out=3217 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4203 out=18 cost_usd=8.406e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=188 out=1 cost_usd=3.76e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12392 out=51 cost_usd=0.00024784
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3087 out=536 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=894 out=8 cost_usd=1.788e-05
+{"concept": "race-conditions", "status": "needs_review", "cost_usd": 0.000612, "seconds": 681.5, "manifest": "examples/generated/race-conditions/manifest.json", "error": null}

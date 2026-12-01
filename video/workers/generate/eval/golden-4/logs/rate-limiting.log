@@ -1,0 +1,26 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5768 out=38 cost_usd=0.00011536
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1230 out=2 cost_usd=2.46e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2463 out=15 cost_usd=4.926e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12158 out=2822 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15157 out=2844 cost_usd=0.0
+[validate/qa] round 1: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15066 out=2844 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2749 out=14 cost_usd=5.498e-05
+[claims] rewriting 1 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15108 out=2846 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2755 out=14 cost_usd=5.51e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=169 out=1 cost_usd=3.38e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=9692 out=45 cost_usd=0.00019384
+[rights] paraphrasing predict
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15125 out=2857 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=2751 out=14 cost_usd=5.502e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=169 out=1 cost_usd=3.38e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=9677 out=45 cost_usd=0.00019354
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2115 out=516 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=916 out=8 cost_usd=1.832e-05
+{"concept": "rate-limiting", "status": "ready", "cost_usd": 0.000766, "seconds": 662.2, "manifest": "examples/generated/rate-limiting/manifest.json", "error": null}

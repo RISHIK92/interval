@@ -233,16 +233,19 @@
     "questions": 15,
     "cost_usd": 8.758e-05
   },
+  "normalized": [
+    "beat verify-flow: merged arrow idp->c into c->idp"
+  ],
   "layout_solver": [
     {
       "round": 0,
       "stage": "draft",
       "changes": [
         {
-          "beat": "verify",
+          "beat": "stateful-cost",
           "strategy": "label",
           "shape": "db",
-          "reason": "label \"session store\" is 13 chars but 2 columns hold 10; widened db to 3 columns"
+          "reason": "label \"revocations\" is 11 chars but 2 columns hold 10; widened db to 3 columns"
         }
       ],
       "unsolved": []
@@ -250,69 +253,34 @@
     {
       "round": 1,
       "stage": "repair",
-      "changes": [
-        {
-          "beat": "verify",
-          "strategy": "label",
-          "shape": "db",
-          "reason": "label of db needs 4 columns to stay readable (20px); widened from 3"
-        }
-      ],
-      "unsolved": [
-        {
-          "beat": "parts",
-          "kind": "line-through-text",
-          "message": "arrow srv->pay runs through the label of shape tok; move shape tok one column away from it"
-        }
-      ]
+      "changes": [],
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:197:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
     },
     {
       "round": 2,
       "stage": "repair",
       "changes": [],
-      "unsolved": [
-        {
-          "beat": "parts",
-          "kind": "line-through-text",
-          "message": "arrow srv->pay runs through the label of shape tok; move shape tok one column away from it"
-        }
-      ]
+      "unsolved": [],
+      "error": "solve.ts failed: re/src/personalize.ts:197:19)\n    at personalize (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:82:47)\n    at runQa (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/qa.ts:151:17)\n    at solveLayout (/Users/rishikchowdarykaruturi/interva"
     },
     {
       "round": 3,
       "stage": "repair",
       "changes": [],
-      "unsolved": [
-        {
-          "beat": "parts",
-          "kind": "line-through-text",
-          "message": "arrow srv->pay runs through the label of shape tok; move shape tok one column away from it"
-        }
-      ]
+      "unsolved": []
     },
     {
       "round": 4,
       "stage": "repair",
       "changes": [],
-      "unsolved": [
-        {
-          "beat": "parts",
-          "kind": "line-through-text",
-          "message": "arrow srv->pay runs through the label of shape tok; move shape tok one column away from it"
-        }
-      ]
+      "unsolved": []
     },
     {
       "round": 5,
       "stage": "repair",
       "changes": [],
-      "unsolved": [
-        {
-          "beat": "parts",
-          "kind": "line-through-text",
-          "message": "arrow srv->pay runs through the label of shape tok; move shape tok one column away from it"
-        }
-      ]
+      "unsolved": []
     }
   ],
   "repair_rounds": 5,
@@ -320,8 +288,8 @@
     "ok": false,
     "issues": [
       {
-        "path": "beats/2(the-math)/visual/lines/3",
-        "message": "bare number \"64\" in \"\u2248 {=tokenBytes|int} bytes, base64url \u2248 {=tokenB64|int}\": write every figure as {=expr|fmt} from vars/derived"
+        "path": "beats/1(what-is-jwt)/narration",
+        "message": "bare number \"64\" in \"A JWT is a set of claims encoded as a JSON object, signed or MACed so it is integrity protected. It travels as {=parts|int} base64url parts separated by dots: header, payload, signature.\": write every figure as {=expr|fmt} from vars/derived"
       }
     ]
   },

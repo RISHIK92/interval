@@ -1,0 +1,708 @@
+{
+  "version": 2,
+  "concept": "isolation-levels",
+  "title": "Isolation levels",
+  "family": "databases",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "PostgreSQL",
+      "options": [
+        "PostgreSQL",
+        "MySQL"
+      ]
+    }
+  ],
+  "vars": {
+    "readers": 400,
+    "stock": 120,
+    "reserved": 85,
+    "overCount": 14,
+    "checkPrice": 49,
+    "changedPrice": 59,
+    "addressOld": 1,
+    "addressNew": 1,
+    "snapshotAge": 40,
+    "serialFailures": 7
+  },
+  "derived": {
+    "visible": "stock-reserved",
+    "oversold": "reserved-stock",
+    "priceDelta": "changedPrice-checkPrice",
+    "totalReads": "readers*2",
+    "extraRisk": "ceil(readers*snapshotAge/100)",
+    "failRate": "serialFailures/readers"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Concurrent readers on one row",
+      "vars": {},
+      "words": {
+        "row": "profile",
+        "event": "a busy morning"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Black Friday stock counter",
+      "vars": {
+        "readers": 9,
+        "stock": 120,
+        "reserved": 133,
+        "overCount": 14,
+        "checkPrice": 49,
+        "changedPrice": 59,
+        "addressOld": 1,
+        "addressNew": 1,
+        "snapshotAge": 55,
+        "serialFailures": 1
+      },
+      "words": {
+        "row": "stock row",
+        "event": "Black Friday"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Salary-day balances",
+      "vars": {
+        "readers": 6,
+        "stock": 50000,
+        "reserved": 47000,
+        "overCount": 3000,
+        "checkPrice": 250,
+        "changedPrice": 310,
+        "addressOld": 1,
+        "addressNew": 1,
+        "snapshotAge": 25,
+        "serialFailures": 2
+      },
+      "words": {
+        "row": "account balance",
+        "event": "salary day"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Two reads, two answers"
+      },
+      "narration": "Isolation is the I in ACID. A lower level lets more users access the same data at the same time, but you meet more concurrency effects, such as dirty reads.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Read the {w:row}.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Someone else commits.",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "Read it again.",
+            "at": 11,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: two reads of the same row in one transaction, with a commit in between."
+    },
+    {
+      "id": "acid",
+      "priority": 1,
+      "teaches": "transactions",
+      "recap": "A transaction groups several statements so they take effect together, or not at all.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Isolation is ACID's I"
+      },
+      "narration": "Isolation is the I in ACID. A lower level lets more users touch the same data, but you meet more concurrency effects. A higher level costs more resources and blocks more.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Lower level",
+            "body": "More users at once, more concurrency effects like dirty reads.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Higher level",
+            "body": "Fewer effects, more resources and more blocking.",
+            "color": "go",
+            "at": 13
+          }
+        ]
+      },
+      "describe": "The tradeoff: lower isolation means more concurrency but more anomalies."
+    },
+    {
+      "id": "phenomena",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Three phenomena"
+      },
+      "narration": "Three classic cases. A dirty read sees uncommitted data. A non-repeatable read sees a committed change on re-read. A phantom read sees a new row in the same set.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "dirty read = uncommitted data",
+            "at": 0,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "non-repeatable = row changed",
+            "at": 7,
+            "size": "l",
+            "color": "control"
+          },
+          {
+            "text": "phantom = new row in the set",
+            "at": 15,
+            "size": "l",
+            "font": "mono",
+            "color": "family"
+          }
+        ],
+        "callout": {
+          "text": "each level blocks some of these",
+          "at": 22,
+          "color": "go"
+        }
+      },
+      "describe": "The three phenomena isolation levels are defined against.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "read-committed",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the default",
+        "title": "Read Committed"
+      },
+      "narration": "Read Committed is the default in {db}. Each query sees a snapshot taken when the query began, so it never sees uncommitted data. But two selects can see different data.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Each query sees a snapshot taken when it began",
+          "shapes": [
+            {
+              "id": "rd",
+              "kind": "client",
+              "label": "reader",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "rd2",
+              "kind": "client",
+              "label": "reader",
+              "at": {
+                "col": 1,
+                "row": 6
+              }
+            },
+            {
+              "id": "snap",
+              "kind": "note",
+              "label": "snapshot",
+              "at": {
+                "col": 6,
+                "row": 4
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "table row",
+              "at": {
+                "col": 13,
+                "row": 4
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "wr",
+              "kind": "client",
+              "label": "writer",
+              "at": {
+                "col": 13,
+                "row": 10
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "rd",
+              "to": "snap"
+            },
+            {
+              "from": "rd2",
+              "to": "snap"
+            },
+            {
+              "from": "snap",
+              "to": "db"
+            },
+            {
+              "from": "wr",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "rd",
+              "rd2",
+              "snap",
+              "db",
+              "wr",
+              "rd->snap",
+              "rd2->snap",
+              "snap->db",
+              "wr->db"
+            ],
+            "describe": "Two readers and a writer around one table row, each query taking its own snapshot."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "q1",
+                "path": [
+                  "rd",
+                  "snap",
+                  "db"
+                ],
+                "from": [
+                  "rd",
+                  "rd2"
+                ],
+                "rate": "5"
+              },
+              {
+                "id": "w",
+                "path": [
+                  "wr",
+                  "db"
+                ],
+                "from": [
+                  "wr"
+                ],
+                "rate": "1"
+              }
+            ],
+            "describe": "Each query takes a new snapshot and reads committed rows only."
+          },
+          {
+            "at": 19,
+            "label": [
+              {
+                "id": "snap",
+                "text": "new per query",
+                "color": "go"
+              },
+              {
+                "id": "db",
+                "text": "no uncommitted",
+                "color": "data"
+              }
+            ],
+            "state": [
+              {
+                "id": "wr",
+                "state": "ok"
+              }
+            ],
+            "describe": "The writer commits, but the reader's snapshot is fixed at query start."
+          },
+          {
+            "at": 24,
+            "highlight": [
+              "snap"
+            ],
+            "describe": "A second select takes another snapshot, so the two selects can differ."
+          }
+        ]
+      },
+      "describe": "Read Committed: two selects take separate snapshots, so they may see different data, but never uncommitted data.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict-repeat",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "The SQL standard defines four isolation levels, the strictest of which is Serializable. Which level does a query see only data committed before the transaction began?",
+      "visual": {
+        "kind": "predict",
+        "question": "Under Repeatable Read, what does the second read see?",
+        "options": [
+          "The newly committed value",
+          "The value from the start of the transaction",
+          "Uncommitted data from the writer"
+        ],
+        "answer": 1,
+        "explain": "Repeatable Read sees data committed before the transaction began, so successive reads see the same data.",
+        "concept": "repeatable-read"
+      },
+      "describe": "Predict the second read under Repeatable Read.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "repeat-serial",
+      "priority": 1,
+      "header": {
+        "tag": "06 \u00b7 stronger levels",
+        "title": "Repeatable Read, then Serializable"
+      },
+      "narration": "Repeatable Read sees only data committed before the transaction began. Serializable guarantees the same effect as running the transactions one at a time. Around {=serialFailures|int} of {=readers|int} readers risk a serialization abort.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "One snapshot per transaction, then a serial order",
+          "shapes": [
+            {
+              "id": "tx1",
+              "kind": "service",
+              "label": "tx",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "tx2",
+              "kind": "service",
+              "label": "tx",
+              "at": {
+                "col": 1,
+                "row": 6
+              }
+            },
+            {
+              "id": "tb",
+              "kind": "database",
+              "label": "{w:row}",
+              "at": {
+                "col": 13,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "w2",
+              "kind": "queue",
+              "label": "serial queue",
+              "at": {
+                "col": 9,
+                "row": 11
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "tx1",
+              "to": "tb"
+            },
+            {
+              "from": "tx2",
+              "to": "tb"
+            },
+            {
+              "from": "tx1",
+              "to": "w2"
+            },
+            {
+              "from": "tx2",
+              "to": "w2"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "tx1",
+              "tx2",
+              "tb",
+              "w2",
+              "tx1->tb",
+              "tx2->tb",
+              "tx1->w2",
+              "tx2->w2"
+            ],
+            "describe": "Two transactions read the row, and a serial queue can order them."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "r",
+                "path": [
+                  "tx1",
+                  "tb"
+                ],
+                "from": [
+                  "tx1",
+                  "tx2"
+                ],
+                "rate": "4"
+              }
+            ],
+            "describe": "Repeatable Read reads all see the snapshot from their transaction start."
+          },
+          {
+            "at": 20,
+            "label": [
+              {
+                "id": "tb",
+                "text": "one snapshot",
+                "color": "go"
+              }
+            ],
+            "highlight": [
+              "tx1",
+              "tx2"
+            ],
+            "describe": "Reads stay on one snapshot for the whole transaction."
+          },
+          {
+            "at": 26,
+            "flows": [
+              {
+                "id": "s",
+                "path": [
+                  "tx1",
+                  "w2"
+                ],
+                "from": [
+                  "tx1",
+                  "tx2"
+                ],
+                "rate": "3"
+              }
+            ],
+            "state": [
+              {
+                "id": "tx1",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "w2",
+                "text": "{=serialFailures|int} aborts",
+                "color": "data"
+              }
+            ],
+            "describe": "Serializable orders them as if one at a time; a few readers abort and retry."
+          }
+        ]
+      },
+      "describe": "Repeatable Read fixes the snapshot per transaction; Serializable orders transactions as if run one at a time, so some abort.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "postgres-note",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "Four names, three levels"
+      },
+      "narration": "In {db}, Read Uncommitted behaves like Read Committed, so only three distinct levels are implemented. {project} can ask for any of the four standard names.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Read Uncommitted",
+            "body": "Behaves like Read Committed in {db}.",
+            "color": "muted",
+            "at": 3
+          },
+          {
+            "title": "Read Committed",
+            "body": "Snapshot per query. The default.",
+            "color": "data",
+            "at": 10
+          },
+          {
+            "title": "Repeatable Read",
+            "body": "Snapshot from the transaction start.",
+            "color": "go",
+            "at": 17
+          },
+          {
+            "title": "Serializable",
+            "body": "Same effect as one at a time.",
+            "color": "family",
+            "at": 23
+          }
+        ]
+      },
+      "describe": "The four standard names mapped to three implemented levels in PostgreSQL."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Isolation levels"
+      },
+      "narration": "Recap: lower isolation means more concurrency and more effects. Read Committed snapshots per query, Repeatable Read per transaction, Serializable as if serial.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Lower level, more users, more effects",
+            "at": 2
+          },
+          {
+            "text": "Read Committed: snapshot per query",
+            "at": 7
+          },
+          {
+            "text": "Repeatable Read: one snapshot",
+            "at": 13
+          },
+          {
+            "text": "Serializable: as if one at a time",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Four takeaways on isolation levels."
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL: Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "Wikipedia: Isolation (database systems)",
+      "url": "https://en.wikipedia.org/wiki/Isolation_%28database_systems%29"
+    },
+    {
+      "title": "Wikipedia: Snapshot isolation",
+      "url": "https://en.wikipedia.org/wiki/Snapshot_isolation"
+    },
+    {
+      "title": "Stack Exchange: Difference between \"read commited\" and \"repeatable read\" in SQL Server",
+      "url": "https://stackoverflow.com/a/4036063"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "In ACID, what does isolation primarily control?",
+      "options": [
+        "How concurrent transactions see each other's data",
+        "How queries are optimized for speed",
+        "How data is written to disk for durability",
+        "How transactions are rolled back on failure"
+      ],
+      "correct": 0,
+      "explain": "Isolation determines how the integrity of a transaction is visible to other transactions.",
+      "beat": "hook",
+      "citation": "Isolation is the I in ACID. A lower level lets more users access the same data at the same time, but you meet more concurrency effects, such as dirty reads."
+    },
+    {
+      "stem": "PostgreSQL's Read Committed isolation: how often is a snapshot taken?",
+      "options": [
+        "At the start of each query",
+        "At the end of the transaction",
+        "At the start of the transaction",
+        "At the end of each query"
+      ],
+      "correct": 0,
+      "explain": "Read Committed takes a new snapshot for each query, so successive queries may see different data.",
+      "beat": "read-committed",
+      "citation": "Each query sees a snapshot taken when the query began"
+    },
+    {
+      "stem": "In a DBMS, which standard isolation level guarantees the same effect as running transactions one at a time?",
+      "options": [
+        "Read Uncommitted",
+        "Read Committed",
+        "Serializable",
+        "Repeatable Read"
+      ],
+      "correct": 2,
+      "explain": "Serializable ensures that concurrent transactions produce the same result as some serial execution.",
+      "beat": "repeat-serial",
+      "citation": "Serializable guarantees the same effect as running the transactions one at a time."
+    },
+    {
+      "stem": "A query sees uncommitted data from another transaction. Which effect is that?",
+      "options": [
+        "A non-repeatable read",
+        "A lost update",
+        "A phantom read",
+        "A dirty read"
+      ],
+      "correct": 3,
+      "explain": "A dirty read is seeing data that another transaction has written but not yet committed.",
+      "beat": "phenomena",
+      "citation": "A dirty read sees uncommitted data. A non-repeatable read sees a committed change on re-read. A phantom read sees a new row in the same set."
+    }
+  ]
+}

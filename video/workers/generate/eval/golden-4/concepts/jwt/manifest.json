@@ -1,0 +1,336 @@
+{
+  "concept": "jwt",
+  "title": "JSON Web Tokens",
+  "spec": "examples/generated/jwt/spec.json",
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "JWT libraries"
+        ],
+        "probabilities": {
+          "JWT libraries": 0.907
+        }
+      }
+    ],
+    "tech_candidates": 8,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.969,
+      "gaming": 0.968,
+      "fintech": 0.966,
+      "social": 0.996,
+      "media": 0.975
+    },
+    "prerequisites": [
+      {
+        "slug": "authentication-vs-authorization",
+        "name": "Authentication and authorization",
+        "p": 0.925
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "authentication-vs-authorization",
+        "name": "Authentication and authorization",
+        "p": 0.925
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.002,
+      "BackoffJitter": 0.007,
+      "HashRing": 0.002,
+      "LatencyDistribution": 0.001,
+      "QueueingCurve": 0.001,
+      "QuorumOverlap": 0.001,
+      "none": 0.987
+    },
+    "questions": 15,
+    "cost_usd": 8.758e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 10,
+        "dropped": 2
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 14,
+        "candidates": 12,
+        "kept": 7,
+        "dropped": 5
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 14,
+        "candidates": 10,
+        "kept": 5,
+        "dropped": 5
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 13,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 21,
+        "dropped": 19,
+        "cost_usd": 0.00019402
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "JWT",
+      "JWTs",
+      "JSON Web Token",
+      "bearer token"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Token",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Signature",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Encryption",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9901.html",
+        "passages": 5
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9701.html",
+        "passages": 4
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9068.html",
+        "passages": 5
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/23089839",
+        "passages": 7
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/26834685",
+        "passages": 6
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.91,
+      "missing": "tradeoff",
+      "cost_usd": 3.942e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/JSON_Web_Token",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 3
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9901.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9068.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/26834685",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 21,
+    "dropped_passages": 19,
+    "cost_usd": 0.000233,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": null,
+  "quiz": null,
+  "models": {
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 9701,
+        "tokens_out": 40,
+        "cost_usd": 0.000194
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1971,
+        "tokens_out": 2,
+        "cost_usd": 3.9e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 4379,
+        "tokens_out": 15,
+        "cost_usd": 8.8e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 14914,
+        "tokens_out": 3572,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 5,
+        "tokens_in": 94537,
+        "tokens_out": 17872,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000321
+  },
+  "repair_rounds": 5,
+  "validation": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "beats/1(what-is-jwt)/narration",
+        "message": "bare number \"64\" in \"A JWT is a set of claims encoded as a JSON object, signed or MACed so it is integrity protected. It travels as {=parts|int} base64url parts separated by dots: header, payload, signature.\": write every figure as {=expr|fmt} from vars/derived"
+      }
+    ]
+  },
+  "qa": null,
+  "factcheck": null,
+  "geometry": null,
+  "voice": null,
+  "render": null,
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": false,
+    "screen_ran": false
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": null
+}

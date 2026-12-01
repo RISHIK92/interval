@@ -1,0 +1,603 @@
+{
+  "concept": "consistent-hashing",
+  "title": "Consistent hashing",
+  "spec": "examples/generated/consistent-hashing/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.434,
+      "gaming": 0.599,
+      "fintech": 0.289,
+      "social": 0.771,
+      "media": 0.991
+    },
+    "prerequisites": [
+      {
+        "slug": "partitioning",
+        "name": "Partitioning",
+        "p": 0.581
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "partitioning",
+        "name": "Partitioning",
+        "p": 0.581
+      }
+    ],
+    "manim_scene": "HashRing",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.997,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.0
+    },
+    "questions": 11,
+    "cost_usd": 4.956e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 35,
+        "candidates": 35,
+        "kept": 13,
+        "dropped": 22
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 35,
+        "kept": 11,
+        "dropped": 24,
+        "cost_usd": 0.0001077
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "consistent hash",
+      "hash ring",
+      "virtual nodes",
+      "vnodes",
+      "rendezvous hashing",
+      "jump consistent hash"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distributed_hash_table",
+        "passages": 10
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Node_%28computer_networking%29",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.975,
+      "missing": "none",
+      "cost_usd": 3.002e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Distributed_hash_table",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      }
+    ],
+    "kept_passages": 11,
+    "dropped_passages": 24,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002281,
+    "predict": {
+      "beat": "predict-failover",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.15,
+      "modulo-problem": 0.523,
+      "the-math": 0.391,
+      "the-ring": 0.432,
+      "predict-failover": 0.023,
+      "server-leaves": 0.294,
+      "virtual-nodes": 0.72,
+      "churn": 0.115,
+      "recap": 0.019
+    },
+    "verbatim": {},
+    "diagrams": {
+      "server-leaves": {
+        "score": 0.769,
+        "problem": "none",
+        "problem_p": 0.856,
+        "claim": "A server fails and leaves the circle. Only the keys it owned are reassigned, each to the next server clockwise. That is about 25k keys, roughly 42 cache key records to move."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "modulo-problem": {
+        "issues": [],
+        "a": 0.99
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.998
+      },
+      "server-leaves": {
+        "issues": [],
+        "a": 0.909,
+        "b": 0.935,
+        "c": 0.981
+      },
+      "virtual-nodes": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.712
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 2.5e-05,
+    "questions": [
+      {
+        "stem": "In consistent hashing, where does a key go on the unit circle?",
+        "beat": "the-ring",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.849,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.849,
+            "B": 0.009,
+            "C": 0.137,
+            "D": 0.005
+          }
+        },
+        "concept_p": 0.74,
+        "problems": [],
+        "citation": "Each BLOB is then assigned to the next server that appears on the circle in clockwise order."
+      },
+      {
+        "stem": "A consistent-hashing server fails. Which keys are reassigned?",
+        "beat": "server-leaves",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.996,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.001,
+            "C": 0.002,
+            "D": 0.996
+          }
+        },
+        "concept_p": 0.976,
+        "problems": [],
+        "citation": "only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order."
+      },
+      {
+        "stem": "A plain modulo hash table goes from 6 slots to 7. What happens to key mappings?",
+        "beat": "modulo-problem",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.972,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.002,
+            "B": 0.019,
+            "C": 0.007,
+            "D": 0.972
+          }
+        },
+        "concept_p": 0.995,
+        "problems": [],
+        "citation": "Change that count and nearly all keys get remapped, because the mapping is defined by that operation."
+      },
+      {
+        "stem": "Consistent hashing remaps n/m keys on resize. With 150k keys over 6 slots, how many move?",
+        "beat": "the-math",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.987,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.009,
+            "C": 0.003,
+            "D": 0.987
+          }
+        },
+        "concept_p": 0.993,
+        "problems": [],
+        "citation": "Resizing remaps only n over m keys on average, where n is the key count and m the slot count. That is 150k over 6, about 25k keys."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "A 6-slot hash table grows to 7 slots. Compared to the table size, how many keys get remapped?",
+            "beat": "modulo-problem",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": false,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 2 (\"Almost all of them\") is an \"all/none of the above\" or \"both A and B\" form; write each option as a stand-alone answer"
+            ]
+          },
+          {
+            "stem": "With consistent hashing, how many of 150k keys move on average when the slot count changes?",
+            "beat": "the-math",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.532,
+              "picked": "C",
+              "probabilities": {
+                "A": 0.048,
+                "B": 0.387,
+                "C": 0.532,
+                "D": 0.033
+              }
+            },
+            "concept_p": 0.724,
+            "problems": [
+              "a reader answering from the stem and options alone picked C (p=0.53) and gave the keyed option C only p=0.53: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 2,
+        "failed": []
+      }
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-search": "perplexity/sonar",
+    "sources-gate-search": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5385,
+        "tokens_out": 35,
+        "cost_usd": 0.000108
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1501,
+        "tokens_out": 2,
+        "cost_usd": 3e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2478,
+        "tokens_out": 11,
+        "cost_usd": 5e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12439,
+        "tokens_out": 2726,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 2,
+        "tokens_in": 6896,
+        "tokens_out": 33,
+        "cost_usd": 0.000138
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15376,
+        "tokens_out": 2767,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 11405,
+        "tokens_out": 44,
+        "cost_usd": 0.000228
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 5047,
+        "tokens_out": 776,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 1239,
+        "tokens_out": 10,
+        "cost_usd": 2.4e-05
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000578
+  },
+  "repair_rounds": 0,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 261,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 15,
+    "mean_score": 0.99,
+    "min_score": 0.976,
+    "overall_accuracy": 0.938,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "none",
+    "voice": null,
+    "language": "en",
+    "characters": 0,
+    "cost_usd": 0.0,
+    "timing": "estimated"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/consistent-hashing.mp4",
+    "video_seconds": 86.1,
+    "wall_seconds": 270.8,
+    "cpu_seconds": 111.8,
+    "has_audio": false,
+    "cpu_per_video_minute": 77.9,
+    "bytes": 2976283
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 86.1
+}

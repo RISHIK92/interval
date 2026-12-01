@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 883.2,
+ "log": {
+  "concept": "dns-resolution",
+  "status": "needs_review",
+  "cost_usd": 0.00162,
+  "seconds": 880.8,
+  "manifest": "examples/generated/dns-resolution/manifest.json",
+  "error": null
+ }
+}

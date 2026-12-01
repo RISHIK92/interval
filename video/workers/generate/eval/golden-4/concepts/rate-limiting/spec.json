@@ -1,0 +1,583 @@
+{
+  "version": 2,
+  "concept": "rate-limiting",
+  "title": "Rate limiting",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "lib",
+      "kind": "tech",
+      "default": "Rate-limiting libraries",
+      "options": [
+        "Rate-limiting libraries"
+      ]
+    }
+  ],
+  "vars": {
+    "apps": 300,
+    "limit": 120,
+    "used": 150,
+    "wait": 45,
+    "tenants": 4,
+    "burst": 2,
+    "clients": 6,
+    "base_ms": 100,
+    "retries": 5,
+    "jitter": 0.5
+  },
+  "derived": {
+    "over": "used-limit",
+    "allowed": "min(used,limit)",
+    "denied": "max(0,used-limit)",
+    "waitSec": "wait*60",
+    "capacity": "tenants*limit",
+    "margin": "capacity-used",
+    "perTenant": "used/tenants"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Shared API",
+      "vars": {},
+      "words": {
+        "thing": "requests"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout burst",
+      "vars": {
+        "apps": 1200,
+        "limit": 120,
+        "used": 210,
+        "wait": 45,
+        "tenants": 4,
+        "burst": 3
+      },
+      "words": {
+        "thing": "checkout calls"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Launch-day session API",
+      "vars": {
+        "apps": 5000,
+        "limit": 500,
+        "used": 720,
+        "wait": 30,
+        "tenants": 6,
+        "burst": 2
+      },
+      "words": {
+        "thing": "session calls"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payments API",
+      "vars": {
+        "apps": 800,
+        "limit": 60,
+        "used": 95,
+        "wait": 60,
+        "tenants": 6,
+        "burst": 2
+      },
+      "words": {
+        "thing": "payment calls"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed API",
+      "vars": {
+        "apps": 2500,
+        "limit": 200,
+        "used": 260,
+        "wait": 40,
+        "tenants": 5,
+        "burst": 3
+      },
+      "words": {
+        "thing": "feed calls"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video API",
+      "vars": {
+        "apps": 600,
+        "limit": 90,
+        "used": 110,
+        "wait": 50,
+        "tenants": 5,
+        "burst": 2
+      },
+      "words": {
+        "thing": "video calls"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Too many requests"
+      },
+      "narration": "One client can flood {project}. Rate limiting controls how many operations a client may perform in a given time, so the server is not overloaded.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One client floods {project}.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Limit how many per second.",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 6
+      },
+      "describe": "Hook: a client flooding the API, which rate limiting prevents."
+    },
+    {
+      "id": "why",
+      "priority": 2,
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Why limit at all"
+      },
+      "narration": "Rate limiting prevents DoS attacks and limits web scraping. It also controls the share of resources given to different tenants according to their service level agreement.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Prevent abuse",
+            "body": "Avoid DoS attacks and limit web scraping.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Share resources",
+            "body": "Give each tenant its share, per the service level agreement.",
+            "color": "go",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Two reasons to rate limit: abuse and tenant fairness."
+    },
+    {
+      "id": "over-limit",
+      "priority": 2,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "What gets in"
+      },
+      "narration": "Say a client sends {=used|int} requests against a limit of {=limit|int}. Only {=allowed|int} are served, and {=denied|int} are turned away.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "sent {=used|int} requests",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "limit {=limit|int} each second",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "all in: {=allowed|int}",
+            "at": 13,
+            "size": "l",
+            "color": "go"
+          },
+          {
+            "text": "turned away: {=denied|int}",
+            "at": 17,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "over the limit \u00b7 illustrative",
+          "at": 19,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: requests over the limit are refused."
+    },
+    {
+      "id": "counter",
+      "priority": 1,
+      "teaches": "counters",
+      "recap": "A counter is a stored number a server can increase by one for each event it sees.",
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "A shared counter"
+      },
+      "narration": "The limiter pattern is a counter limiting how often an operation may run. {lib} often keep it in a central in-memory key-value store such as Redis, keyed by IP or session.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Counters checked in a shared store",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client {i}",
+              "at": {
+                "col": 2,
+                "row": 1
+              },
+              "size": {
+                "cols": 14,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 8,
+                "dir": "row",
+                "pool": "clients \u00d7{n}"
+              }
+            },
+            {
+              "id": "api",
+              "kind": "service",
+              "label": "API",
+              "at": {
+                "col": 9,
+                "row": 7
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "store",
+              "kind": "cache",
+              "label": "counter store",
+              "at": {
+                "col": 9,
+                "row": 12
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c-pool",
+              "to": "api"
+            },
+            {
+              "from": "api",
+              "to": "store"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "api",
+              "store",
+              "c-pool->api",
+              "api->store"
+            ],
+            "describe": "Clients reach the API, which checks a shared counter store."
+          },
+          {
+            "at": 10,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c",
+                  "api",
+                  "store"
+                ],
+                "from": [
+                  "c"
+                ],
+                "rate": "10"
+              }
+            ],
+            "describe": "Each request asks the store for the client's counter."
+          },
+          {
+            "at": 18,
+            "meter": [
+              {
+                "id": "store",
+                "value": "allowed/limit"
+              }
+            ],
+            "highlight": [
+              "store"
+            ],
+            "label": [
+              {
+                "id": "store",
+                "text": "{=allowed|int} / {=limit|int}",
+                "color": "data"
+              }
+            ],
+            "describe": "The counter rises towards the limit; over it, requests get an error."
+          }
+        ]
+      },
+      "describe": "A pool of clients hitting an API that checks counters in a shared store.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before we look, predict: the service tells a client its requests come too often. What should that client do next?",
+      "visual": {
+        "kind": "predict",
+        "question": "A client is told it sends too often. What should it do?",
+        "options": [
+          "Send even faster to get through",
+          "Reduce its rate by a predetermined factor",
+          "Give up and never call again"
+        ],
+        "answer": 1,
+        "explain": "With exponential backoff the client reduces its rate by a set factor until it reaches an acceptable equilibrium.",
+        "concept": "exponential-backoff"
+      },
+      "describe": "Predict how a client should react to a rate-limit error."
+    },
+    {
+      "id": "backoff",
+      "priority": 2,
+      "emphasisFor": [
+        "exponential-backoff",
+        "jitter"
+      ],
+      "extra": "Jitter adds a small random offset to each retry, so clients that were rate limited together do not retry in lockstep.",
+      "header": {
+        "tag": "06 \u00b7 backing off",
+        "title": "Clients slow down"
+      },
+      "narration": "Told it sends too frequently, a client cuts its rate by a predetermined factor until an equilibrium. Here {=clients|int} clients retry from {=base_ms|int} ms, doubling {=retries|int} times, with jitter {=jitter|1dp}.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BackoffJitter",
+        "params": {
+          "clients": "{=clients}",
+          "base_ms": "{=base_ms}",
+          "retries": "{=retries}",
+          "jitter": "{=jitter}"
+        }
+      },
+      "describe": "Clients retry with exponential backoff and jitter, spreading their retries out.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "tradeoffs",
+      "priority": 2,
+      "header": {
+        "tag": "07 \u00b7 trade-offs",
+        "title": "Precision costs resources"
+      },
+      "narration": "Two metrics matter for a limiter: resource footprint, memory and CPU, which sets scalability, and precision. Higher precision costs more dedicated resources. Data centers may also wait {=waitSec|int} seconds before retrying.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Resource footprint",
+            "body": "Memory and CPU usage decide scalability.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Precision",
+            "body": "Higher precision means dedicating more resources.",
+            "color": "family",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "The scalability versus precision trade-off of rate limiter designs."
+    },
+    {
+      "id": "tenants",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 tenants",
+        "title": "Sharing a quota"
+      },
+      "narration": "With {=tenants|int} tenants and {=limit|int} calls each, capacity is {=capacity|int}. Current use of {=used|int} leaves {=margin|int}, about {=perTenant|int} per tenant.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=tenants|int} \u00d7 {=limit|int} = {=capacity|int}",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "used {=used|int}",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "left {=margin|int}",
+            "at": 15,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 18,
+          "color": "muted"
+        }
+      },
+      "describe": "Tenant quotas add up to a shared capacity; usage eats into the margin."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Rate limiting"
+      },
+      "narration": "Recap: limit how many operations happen in a time window. Keep the counter in a shared store. And have clients back off, not hammer.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Limit operations per time window",
+            "at": 3
+          },
+          {
+            "text": "Keep counters in a shared store",
+            "at": 9
+          },
+          {
+            "text": "Clients back off when told",
+            "at": 15
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Redis: Rate limiting with INCR",
+      "url": "https://redis.io/docs/latest/commands/incr/"
+    },
+    {
+      "title": "Wikipedia: Rate limiting",
+      "url": "https://en.wikipedia.org/wiki/Rate_limiting"
+    },
+    {
+      "title": "Wikipedia: Exponential backoff",
+      "url": "https://en.wikipedia.org/wiki/Exponential_backoff"
+    },
+    {
+      "title": "MDN: Rate limit",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit"
+    },
+    {
+      "title": "Stack Exchange: What's a good rate limiting algorithm?",
+      "url": "https://stackoverflow.com/a/668327"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A client sends 150 requests to a server with a rate limit of 120 per window. How many are served?",
+      "options": [
+        "0",
+        "120",
+        "30",
+        "150"
+      ],
+      "correct": 1,
+      "explain": "Only the allowed number (120) are served; the excess 30 are rejected.",
+      "beat": "over-limit",
+      "citation": "Only 120 are served, and 30 are turned away."
+    },
+    {
+      "stem": "Why do rate-limiting libraries often store the request counter in a shared in-memory store like Redis?",
+      "options": [
+        "To make the counter persist on disk",
+        "To share the counter across servers",
+        "To encrypt the counter values",
+        "To avoid using any memory"
+      ],
+      "correct": 1,
+      "explain": "A shared store lets multiple servers see and update the same counter, so limits apply globally.",
+      "beat": "counter",
+      "citation": "Rate-limiting libraries often keep it in a central in-memory key-value store such as Redis, keyed by IP or session."
+    },
+    {
+      "stem": "A service tells a client it is sending requests too frequently. What should the client do?",
+      "options": [
+        "Reduce its request rate gradually",
+        "Switch to a different network protocol",
+        "Ignore the warning and keep sending",
+        "Send requests faster to finish sooner"
+      ],
+      "correct": 0,
+      "explain": "The client should back off by reducing its rate until it reaches an acceptable equilibrium.",
+      "beat": "backoff",
+      "citation": "the client reduces its rate by some predetermined factor until the client's request rate reaches an acceptable equilibrium."
+    },
+    {
+      "stem": "In a data center, a rate limiter with higher precision typically requires what?",
+      "options": [
+        "No memory or CPU",
+        "A slower network connection",
+        "Fewer tenant applications",
+        "More dedicated resources"
+      ],
+      "correct": 3,
+      "explain": "Higher precision costs more dedicated resources, creating a trade-off with scalability.",
+      "beat": "tradeoffs",
+      "citation": "There usually exists a trade-off, that is, higher precision can be achieved by dedicating more resources to the rate limiters."
+    }
+  ]
+}

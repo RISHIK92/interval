@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 376.3,
+ "log": {
+  "concept": "consistent-hashing",
+  "status": "ready",
+  "cost_usd": 0.000578,
+  "seconds": 375.5,
+  "manifest": "examples/generated/consistent-hashing/manifest.json",
+  "error": null
+ }
+}

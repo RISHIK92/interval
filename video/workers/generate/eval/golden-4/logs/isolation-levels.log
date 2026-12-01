@@ -1,0 +1,24 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5713 out=40 cost_usd=0.00011426
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1587 out=2 cost_usd=3.174e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3372 out=14 cost_usd=6.744e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12996 out=2744 cost_usd=0.0
+[validate/qa] round 0: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4456 out=20 cost_usd=8.912e-05
+[claims] rewriting 3 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=16048 out=2821 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4370 out=19 cost_usd=8.74e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=166 out=1 cost_usd=3.32e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13681 out=46 cost_usd=0.00027362
+[diagram] repairing read-committed, repeat-serial
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16746 out=3055 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4370 out=19 cost_usd=8.74e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=166 out=1 cost_usd=3.32e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12465 out=46 cost_usd=0.0002493
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3106 out=537 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=713 out=6 cost_usd=1.426e-05
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3230 out=124 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=266 out=2 cost_usd=5.32e-06
+{"concept": "isolation-levels", "status": "ready", "cost_usd": 0.001024, "seconds": 493.8, "manifest": "examples/generated/isolation-levels/manifest.json", "error": null}

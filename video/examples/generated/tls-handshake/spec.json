@@ -10,87 +10,83 @@
       "default": "your app"
     },
     {
-      "id": "server",
+      "id": "tls",
       "kind": "tech",
-      "default": "web server",
+      "default": "TLS 1.3",
       "options": [
+        "openssl",
         "nginx",
         "envoy",
-        "haproxy",
-        "apache-httpd",
-        "caddy"
+        "curl",
+        "haproxy"
       ]
     }
   ],
   "vars": {
-    "clients": 50000,
-    "rtt": 30,
-    "tlsVersion": 13
+    "rtt": 50,
+    "fullRtts": 2,
+    "fullMsgs": 13,
+    "resumeRtts": 1,
+    "resumeMsgs": 7,
+    "sessionsPerSec": 500,
+    "share": 0.85
   },
   "derived": {
-    "saved": "rtt*3-rtt*1",
-    "perSec": "clients*3",
-    "savedPerSec": "clients*saved",
-    "rtt1": "rtt*2",
-    "rtt2": "rtt*3",
-    "rtt3": "rtt*4"
+    "fullMs": "rtt*fullRtts",
+    "resumeMs": "rtt*resumeRtts",
+    "savedMs": "fullMs-resumeMs",
+    "fullPct": "1-share",
+    "resumed": "round(sessionsPerSec*share)",
+    "full": "sessionsPerSec-resumed",
+    "waitS": "resumed*savedMs/1000"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Busy API edge",
+      "label": "A busy API",
       "vars": {},
       "words": {
-        "traffic": "API calls"
+        "traffic": "page loads"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Checkout traffic",
+      "label": "Black Friday storefront",
       "vars": {
-        "clients": 90000,
-        "rtt": 40
+        "sessionsPerSec": 8000,
+        "share": 0.9,
+        "rtt": 60
       },
       "words": {
-        "traffic": "checkout requests"
+        "traffic": "checkout page loads"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payment gateway",
+      "label": "Salary-day payments",
       "vars": {
-        "clients": 20000,
-        "rtt": 50
+        "sessionsPerSec": 2000,
+        "share": 0.75,
+        "rtt": 40
       },
       "words": {
-        "traffic": "payments"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Feed sessions",
-      "vars": {
-        "clients": 150000,
-        "rtt": 25
-      },
-      "words": {
-        "traffic": "feed loads"
+        "traffic": "payment calls"
       }
     },
     {
       "id": "media",
       "domain": "media",
-      "label": "Video start-up",
+      "label": "Video streaming",
       "vars": {
-        "clients": 80000,
-        "rtt": 35
+        "sessionsPerSec": 20000,
+        "share": 0.95,
+        "rtt": 80
       },
       "words": {
-        "traffic": "video plays"
+        "traffic": "video segments"
       }
     }
   ],
@@ -100,144 +96,147 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "The padlock moment"
+        "title": "The padlock"
       },
-      "narration": "{project} serves {=clients|k} clients over {w:traffic}. Before any of it is encrypted, the client and {server} must run a handshake.",
+      "narration": "Every {=sessionsPerSec|int} {w:traffic} a second start with a handshake. Before any byte is encrypted, {project} and the browser must agree on keys.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "Before the data,",
+            "text": "The padlock",
             "at": 0,
             "size": "xl"
           },
           {
-            "text": "a handshake.",
+            "text": "{=sessionsPerSec|int} new sessions",
             "at": 3,
-            "size": "xl",
+            "size": "l",
             "color": "data"
           },
           {
-            "text": "{=clients|k} clients, {w:traffic}",
+            "text": "each one starts with a handshake",
             "at": 7,
             "size": "m",
             "color": "muted"
           }
         ],
-        "circle": 1
+        "circle": 0
       },
-      "describe": "Hook: encrypted traffic starts with a handshake between client and server."
+      "describe": "Hook: every new secure session begins with a TLS handshake."
     },
     {
-      "id": "the-goal",
+      "id": "problem",
       "priority": 1,
       "teaches": "tcp-connection",
-      "recap": "A TCP connection is an agreed, ordered byte stream between two hosts, set up before any application data flows.",
+      "recap": "A TCP connection is a reliable, ordered byte stream agreed between client and server before either sends data.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "Agreeing on secrets"
+        "title": "No keys yet"
       },
-      "narration": "The client presents a list of supported cipher suites. Both sides must agree on an encryption key and a cipher before data flows, using an asymmetric cipher in the handshake.",
+      "narration": "The client and server have no shared key and no agreed cipher. The handshake must establish a session key with an asymmetric cipher, then encrypt further traffic symmetrically.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "No shared key",
+            "body": "Nothing is secret yet.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Asymmetric first",
+            "body": "Key agreement uses public-key crypto.",
+            "color": "control",
+            "at": 10
+          },
+          {
+            "title": "Symmetric after",
+            "body": "Bulk data uses the session key.",
+            "color": "go",
+            "at": 17
+          }
+        ]
+      },
+      "describe": "Before TLS, client and server share no key or cipher."
+    },
+    {
+      "id": "the-math",
+      "priority": 2,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Round trips cost time"
+      },
+      "narration": "A full {tls} handshake takes {=fullRtts|int} round trips; here that is {=rtt|int} ms plus {=rtt|int} ms, so {=fullMs|int} ms before data. A resumed session needs {=resumeRtts|int} round trip, only {=resumeMs|int} ms.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "client: supported cipher suites",
-            "at": 2,
+            "text": "full: {=fullRtts|int} RTT \u00d7 {=rtt|int} ms = {=fullMs|int} ms",
+            "at": 5,
             "size": "l",
             "font": "mono"
           },
           {
-            "text": "server: picks one",
-            "at": 9,
+            "text": "resumed: {=resumeRtts|int} RTT = {=resumeMs|int} ms",
+            "at": 16,
             "size": "l",
-            "font": "mono"
+            "color": "go"
           },
           {
-            "text": "both: agree a session key",
-            "at": 14,
-            "size": "l",
+            "text": "saves {=savedMs|int} ms per session",
+            "at": 24,
+            "size": "m",
             "color": "data"
           }
         ],
         "callout": {
-          "text": "asymmetric to agree, symmetric to talk",
-          "at": 20,
+          "text": "illustrative round-trip times",
+          "at": 28,
           "color": "family"
         }
       },
-      "describe": "Client and server must choose cipher settings and a shared key before any protected data."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "What the handshake costs"
-      },
-      "narration": "At {=rtt|int} ms per round trip, the old flow took about {=rtt3|int} ms before the first byte. One early-data round trip would be {=rtt1|int} ms, saving {=saved|int} ms on each of {=perSec|k} connections a second. Illustrative numbers.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "3 round trips \u00d7 {=rtt|int} ms = {=rtt3|int} ms",
-            "at": 4,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "1 round trip \u00d7 {=rtt|int} ms = {=rtt1|int} ms",
-            "at": 11,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "saved: {=saved|int} ms each",
-            "at": 17,
-            "size": "l",
-            "color": "go"
-          }
-        ],
-        "callout": {
-          "text": "{=savedPerSec|k} ms of waiting per second",
-          "at": 23,
-          "color": "data"
-        }
-      },
-      "describe": "Worked math: fewer round trips save latency on every connection.",
+      "describe": "Full versus resumed handshakes measured in round trips.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "handshake",
+      "id": "mechanism",
       "priority": 1,
+      "emphasisFor": [
+        "handshake-order"
+      ],
+      "extra": "Messages must arrive in the order the spec defines; an unexpected order aborts the handshake.",
       "header": {
-        "tag": "04 \u00b7 mechanism",
-        "title": "The exchange"
+        "tag": "04 \u00b7 the handshake",
+        "title": "Messages in order"
       },
-      "narration": "The client sends a list of cipher suites. The server answers with its certificate and a signature over the handshake. The client checks it and sends Finished, a MAC over everything so far.",
+      "narration": "ClientHello offers cipher suites and a key share. ServerHello answers with its share and cipher. Certificate and CertificateVerify prove the server's identity; Finished is a MAC over the handshake.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "TLS 1.3 handshake",
+          "title": "TLS 1.3 handshake messages",
           "shapes": [
             {
-              "id": "cl",
+              "id": "app",
               "kind": "client",
               "label": "client",
               "at": {
                 "col": 2,
                 "row": 1
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
               }
             },
             {
-              "id": "sv",
+              "id": "srv",
               "kind": "service",
-              "label": "{server}",
+              "label": "server",
               "at": {
-                "col": 17,
+                "col": 16,
                 "row": 1
               },
               "size": {
@@ -246,55 +245,69 @@
               }
             },
             {
-              "id": "ck",
+              "id": "hello",
               "kind": "note",
-              "label": "cipher list",
+              "label": "ClientHello",
               "at": {
-                "col": 2,
-                "row": 6
+                "col": 1,
+                "row": 5
               }
             },
             {
-              "id": "cert",
+              "id": "msg",
               "kind": "note",
-              "label": "certificate",
+              "label": "server messages",
               "at": {
-                "col": 16,
-                "row": 6
+                "col": 13,
+                "row": 8
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
               }
             },
             {
-              "id": "sig",
+              "id": "fin",
               "kind": "note",
-              "label": "signature",
+              "label": "Finished",
               "at": {
-                "col": 17,
-                "row": 10
-              }
-            },
-            {
-              "id": "mac",
-              "kind": "note",
-              "label": "Finished MAC",
-              "at": {
-                "col": 2,
-                "row": 10
+                "col": 1,
+                "row": 11
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "cl",
-              "to": "sv",
-              "label": "cipher suites"
+              "from": "app",
+              "to": "hello"
             },
             {
-              "from": "sv",
-              "to": "cert"
+              "from": "hello",
+              "to": "srv"
             },
             {
-              "from": "sv",
-              "to": "sig"
+              "from": "srv",
+              "to": "msg"
+            },
+            {
+              "from": "msg",
+              "to": "app"
+            },
+            {
+              "from": "app",
+              "to": "fin"
+            },
+            {
+              "from": "fin",
+              "to": "srv"
+            },
+            {
+              "from": "app",
+              "to": "srv"
             }
           ]
         },
@@ -302,231 +315,321 @@
           {
             "at": 0,
             "show": [
-              "cl",
-              "sv",
-              "ck",
-              "cert",
-              "sig",
-              "mac",
-              "cl->sv"
+              "app",
+              "srv",
+              "hello",
+              "app->hello",
+              "hello->srv"
             ],
-            "highlight": [
-              "ck"
-            ],
-            "describe": "Client and server appear with the message slots of a handshake."
+            "describe": "ClientHello goes out from the client to the server."
           },
           {
-            "at": 3,
+            "at": 4,
+            "show": [
+              "msg",
+              "srv->msg",
+              "msg->app"
+            ],
+            "highlight": [
+              "msg"
+            ],
             "label": [
               {
-                "id": "sv",
-                "text": "choose a suite",
-                "color": "ink"
+                "id": "msg",
+                "text": "Hello + Cert + Verify",
+                "color": "data"
               }
             ],
-            "describe": "The server picks a cipher suite from the list."
+            "describe": "ServerHello, Certificate and CertificateVerify come back from the server."
           },
           {
-            "at": 9,
+            "at": 14,
             "show": [
-              "sv->cert"
+              "fin",
+              "app->fin",
+              "fin->srv",
+              "app->srv"
             ],
             "flows": [
               {
-                "id": "auth",
+                "id": "hs",
                 "path": [
-                  "sv",
-                  "cert"
+                  "app",
+                  "srv"
                 ],
-                "rate": "3"
+                "rate": "4"
               }
             ],
-            "highlight": [
-              "cert"
-            ],
-            "describe": "The server sends its certificate."
+            "describe": "Finished is a MAC over the whole handshake; keys are confirmed."
           },
           {
-            "at": 15,
-            "show": [
-              "sv->sig"
-            ],
-            "flows": [
-              {
-                "id": "proof",
-                "path": [
-                  "sv",
-                  "sig"
-                ],
-                "rate": "3"
-              }
-            ],
-            "highlight": [
-              "sig"
-            ],
-            "describe": "The server signs the handshake with its certificate key."
-          },
-          {
-            "at": 22,
-            "flows": [
-              {
-                "id": "done",
-                "path": [
-                  "cl",
-                  "sv"
-                ],
-                "rate": "3"
-              }
-            ],
-            "highlight": [
-              "mac"
-            ],
-            "describe": "The client verifies, then sends Finished, a MAC over the handshake."
-          },
-          {
-            "at": 30,
+            "at": 16,
             "state": [
               {
-                "id": "cl",
-                "state": "ok"
-              },
-              {
-                "id": "sv",
+                "id": "srv",
                 "state": "ok"
               }
             ],
             "label": [
               {
-                "id": "cl",
-                "text": "verified",
-                "color": "ink"
+                "id": "fin",
+                "text": "MAC over handshake",
+                "color": "go"
               }
             ],
-            "describe": "The handshake is complete and both sides hold the same keys."
+            "describe": "Both sides hold session keys and the handshake is complete."
           }
         ]
       },
-      "describe": "Diagram of the TLS exchange: cipher list, certificate, signature, Finished.",
+      "describe": "Ordered TLS 1.3 messages: hellos, certificate, certificate verify, finished."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next beat, decide which handshake a returning client gets. It presents a PSK identity from an earlier connection.",
+      "visual": {
+        "kind": "predict",
+        "question": "A returning client connects again. What happens?",
+        "options": [
+          "A full handshake with Certificate and CertificateVerify again",
+          "A resumed handshake using a pre-shared key, skipping certificates",
+          "No handshake at all, the old keys are reused"
+        ],
+        "answer": 1,
+        "explain": "TLS 1.3 can resume with a PSK established in a previous connection, bootstrapping keys instead of a full handshake.",
+        "concept": "session-resumption"
+      },
+      "describe": "Predict whether a returning client repeats the full handshake."
+    },
+    {
+      "id": "resumption",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 resumption",
+        "title": "Pick up the key"
+      },
+      "narration": "After a handshake the server can send a PSK identity tied to the original connection. From {=sessionsPerSec|int} sessions a second, {=resumed|int} resume and skip the full exchange, leaving {=full|int} full.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Resumption skips the full handshake",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 2,
+                "row": 1
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "server",
+              "at": {
+                "col": 16,
+                "row": 1
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "r",
+              "kind": "note",
+              "label": "PSK resume",
+              "at": {
+                "col": 9,
+                "row": 6
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "f",
+              "kind": "note",
+              "label": "full handshake",
+              "at": {
+                "col": 9,
+                "row": 11
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "s"
+            },
+            {
+              "from": "c",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "s"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "s",
+              "r",
+              "c->r",
+              "r->s",
+              "c->s"
+            ],
+            "label": [
+              {
+                "id": "c",
+                "text": "returning",
+                "color": "muted"
+              }
+            ],
+            "describe": "A returning client presents its PSK identity."
+          },
+          {
+            "at": 10,
+            "show": [
+              "f",
+              "c->f",
+              "f->s"
+            ],
+            "state": [
+              {
+                "id": "f",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "r",
+                "text": "{=resumed|int}/s",
+                "color": "go"
+              },
+              {
+                "id": "f",
+                "text": "{=full|int}/s",
+                "color": "data"
+              }
+            ],
+            "flows": [
+              {
+                "id": "res",
+                "path": [
+                  "c",
+                  "s"
+                ],
+                "rate": "10"
+              }
+            ],
+            "describe": "Most sessions resume; only the rest run a full handshake."
+          },
+          {
+            "at": 22,
+            "meter": [
+              {
+                "id": "r",
+                "value": "share"
+              }
+            ],
+            "describe": "Resumption covers the majority of sessions, each saving a round trip."
+          }
+        ]
+      },
+      "describe": "PSK resumption turns most returning connections into a short handshake.",
       "levels": [
         "core",
         "deep"
       ]
     },
     {
-      "id": "predict",
-      "priority": 1,
-      "header": {
-        "tag": "05 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step: the client finds the certificate is signed by a certificate authority it does not trust. What happens to the encrypted connection?",
-      "visual": {
-        "kind": "predict",
-        "question": "The certificate chains to an untrusted authority. What happens?",
-        "options": [
-          "It is accepted anyway, the key is still secret",
-          "The client fails the handshake and no data flows",
-          "The server sends a second certificate automatically"
-        ],
-        "answer": 1,
-        "explain": "The certificate binds the server's key to its identity; if the client cannot trust it, the handshake stops.",
-        "concept": "certificate-validation"
-      },
-      "describe": "Predict what happens when the server certificate is not trusted."
-    },
-    {
-      "id": "auth-messages",
-      "priority": 1,
-      "emphasisFor": [
-        "certificate-validation"
-      ],
-      "extra": "CertificateVerify signs the entire handshake with the private key that matches the public key in the Certificate message, so the client knows the server really holds it.",
-      "header": {
-        "tag": "06 \u00b7 consequence",
-        "title": "Proof of identity"
-      },
-      "narration": "CertificateVerify is a signature over the entire handshake. Finished is a MAC over it too: key confirmation, binding the endpoint's identity to the exchanged keys.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Certificate",
-            "body": "The endpoint's certificate and extensions.",
-            "color": "data",
-            "at": 3
-          },
-          {
-            "title": "CertificateVerify",
-            "body": "Signature over the whole handshake.",
-            "color": "go",
-            "at": 10
-          },
-          {
-            "title": "Finished",
-            "body": "MAC: key confirmation and identity bound.",
-            "color": "family",
-            "at": 18
-          }
-        ]
-      },
-      "describe": "Three authentication messages and what each one proves."
-    },
-    {
-      "id": "early-data",
-      "priority": 2,
+      "id": "cost",
+      "priority": 3,
       "levels": [
+        "core",
         "deep"
       ],
       "header": {
-        "tag": "07 \u00b7 depth",
-        "title": "Early data"
+        "tag": "07 \u00b7 why it costs",
+        "title": "Asymmetric work"
       },
-      "narration": "In TLS {=tlsVersion/10|1dp} the client can send its Finished first and be done; with a pre-shared key, authentication happens as a side effect of key exchange, so resuming can take a single round trip.",
+      "narration": "The TLS handshake is where the server and client establish session keys. The encryption and signature of the handshake messages use asymmetric keys, which need more computational power than the symmetric cryptography of session data.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "Full",
-            "body": "Client Finished after server messages.",
+            "title": "Handshake",
+            "body": "Asymmetric: signatures and key exchange.",
             "color": "data",
-            "at": 4
+            "at": 6
           },
           {
-            "title": "PSK resume",
-            "body": "Auth folds into key exchange.",
+            "title": "Session data",
+            "body": "Symmetric: cheap for every record.",
             "color": "go",
-            "at": 16
+            "at": 14
           }
         ]
       },
-      "describe": "TLS 1.3 finishes fast; PSK sessions fold authentication into key exchange."
+      "describe": "Asymmetric work in the handshake versus symmetric session data."
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "TLS handshake"
       },
-      "narration": "Recap: agree a cipher list, exchange a certificate and signature, send Finished. Then the symmetric session key protects {w:traffic}.",
+      "narration": "Recap: agree on parameters and a session key, authenticate with certificates, confirm with Finished, and resume with a PSK. A full handshake costs {=fullRtts|int} round trips.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Agree on cipher suites",
+            "text": "Agree cipher and key",
             "at": 2
           },
           {
-            "text": "Certificate and CertificateVerify prove identity",
-            "at": 6
+            "text": "Certificates prove identity",
+            "at": 9
           },
           {
-            "text": "Finished confirms keys and identity",
-            "at": 12
+            "text": "Finished binds the keys",
+            "at": 15
+          },
+          {
+            "text": "PSK resumes cheaply",
+            "at": 21
           }
         ]
       },
-      "describe": "Three takeaways."
+      "describe": "Four takeaways on the TLS handshake."
     }
   ],
   "sources": [
@@ -537,60 +640,72 @@
     {
       "title": "Wikipedia: Transport Layer Security",
       "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security"
+    },
+    {
+      "title": "Wikipedia: Handshake (computing)",
+      "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29"
+    },
+    {
+      "title": "Wikipedia: TLS acceleration",
+      "url": "https://en.wikipedia.org/wiki/TLS_acceleration"
+    },
+    {
+      "title": "MDN: Transport Layer Security (TLS)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security"
     }
   ],
   "quiz": [
     {
-      "stem": "What does the client send first in a TLS handshake?",
+      "stem": "Which message in TLS 1.3 is a MAC over the entire handshake?",
       "options": [
-        "A list of cipher suites",
-        "Its certificate",
-        "A random session key",
-        "A Finished message"
-      ],
-      "correct": 0,
-      "explain": "The client begins by presenting the cipher suites it supports, so both sides can agree on one.",
-      "beat": "handshake",
-      "citation": "The client presents a list of supported cipher suites."
-    },
-    {
-      "stem": "During TLS, which key type encrypts the actual API traffic?",
-      "options": [
-        "Symmetric session key",
-        "Ephemeral public key",
-        "Asymmetric certificate key",
-        "Pre-shared secret key"
-      ],
-      "correct": 0,
-      "explain": "After the handshake, a symmetric session key protects the data, which is faster than asymmetric encryption.",
-      "beat": "the-goal",
-      "citation": "the symmetric session key protects API calls."
-    },
-    {
-      "stem": "If a client does not trust the certificate authority that signed the server's certificate, what happens?",
-      "options": [
-        "The server sends a new certificate",
-        "The handshake fails",
-        "The connection uses no encryption",
-        "The client ignores the warning"
+        "ClientHello",
+        "Finished",
+        "ServerHello",
+        "Certificate"
       ],
       "correct": 1,
-      "explain": "The client must validate the certificate chain; if it fails, the handshake aborts.",
-      "beat": "predict",
-      "citation": "the client finds the certificate is signed by a certificate authority it does not trust. What happens to the encrypted connection?"
+      "explain": "Finished is a MAC over the handshake that provides key confirmation and binds the endpoint's identity.",
+      "beat": "mechanism",
+      "citation": "Finished: A MAC (Message Authentication Code) over the entire handshake."
     },
     {
-      "stem": "Why does the Finished message include a MAC over the handshake?",
+      "stem": "A client reconnects and presents a PSK identity. What does the server do?",
       "options": [
-        "To encrypt the certificate",
-        "To speed up the handshake",
-        "To compress the handshake data",
-        "To confirm keys and bind identity"
+        "Falls back to TLS 1.2 session tickets",
+        "Requests a new certificate from the client",
+        "Ignores the PSK and always does a full handshake",
+        "Skips the full exchange and uses the PSK"
       ],
       "correct": 3,
-      "explain": "Finished is a MAC over the handshake that provides key confirmation and binds the endpoint's identity to the exchanged keys.",
-      "beat": "auth-messages",
-      "citation": "Finished is a MAC over it too: key confirmation, binding the endpoint's identity to the exchanged keys."
+      "explain": "A valid PSK identity lets the server resume, skipping the full handshake and saving a round trip.",
+      "beat": "predict",
+      "citation": "If the server accepts the PSK, then the security context of the new connection is cryptographically tied to the original connection and the key derived from the initial handshake is used to bootstrap the cryptographic state instead of a full handshake."
+    },
+    {
+      "stem": "Why does TLS use asymmetric crypto during the handshake itself?",
+      "options": [
+        "It is cheaper than symmetric",
+        "It compresses the messages",
+        "No shared key exists yet",
+        "It avoids certificates entirely"
+      ],
+      "correct": 2,
+      "explain": "The two sides have no shared key at the start, so they must use slower asymmetric crypto to establish the session key.",
+      "beat": "cost",
+      "citation": "The client and server have no shared key and no agreed cipher. The handshake must establish a session key with an asymmetric cipher, then encrypt further traffic symmetrically."
+    },
+    {
+      "stem": "A full TLS 1.3 handshake costs 2 round trips. A resumed session costs how many?",
+      "options": [
+        "Two round trips",
+        "One round trip",
+        "Four round trips",
+        "Three round trips"
+      ],
+      "correct": 1,
+      "explain": "Resuming with a PSK skips the full exchange and needs only 1 round trip, half the full handshake's 2.",
+      "beat": "the-math",
+      "citation": "A full TLS 1.3 handshake takes 2 round trips; here that is 50 ms plus 50 ms, so 100 ms before data. A resumed session needs 1 round trip, only 50 ms."
     }
   ]
 }

@@ -1,0 +1,3 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=3970 out=34 cost_usd=7.94e-05
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=493 out=2 cost_usd=9.86e-06
+{"concept": "idempotency-keys", "status": "skipped", "reason": "1 relevant source(s) < 2", "cost_usd": 8.9e-05, "seconds": 6.2}

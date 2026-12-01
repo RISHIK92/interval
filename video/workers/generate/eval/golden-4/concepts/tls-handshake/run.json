@@ -1,0 +1,858 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 9,
+        "dropped": 3
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 23,
+        "candidates": 20,
+        "kept": 7,
+        "dropped": 13
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 18,
+        "candidates": 6,
+        "kept": 2,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 3,
+        "candidates": 1,
+        "kept": 0,
+        "dropped": 1
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 10,
+        "candidates": 1,
+        "kept": 0,
+        "dropped": 1
+      },
+      "search": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.0001717
+      },
+      {
+        "layer": "search",
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0,
+        "cost_usd": 0.0
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "TLS",
+      "SSL handshake",
+      "mTLS",
+      "mutual TLS"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mutual_authentication",
+        "passages": 4
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP_handshake",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc8261.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc7672.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5081.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/376767",
+        "passages": 7
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/30302235",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.485,
+      "missing": "tradeoff",
+      "cost_usd": 3.572e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "skipped": "search off (VIDEO_SEARCH_MODEL=none)",
+      "cost_usd": 0.0
+    },
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000207,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 25,
+    "scenarios": [
+      "ecommerce",
+      "fintech",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.707,
+      "gaming": 0.424,
+      "fintech": 0.971,
+      "social": 0.556,
+      "media": 0.807
+    },
+    "prerequisites": [
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.888
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "tcp-connection",
+        "name": "TCP connections",
+        "p": 0.888
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.002,
+      "BackoffJitter": 0.015,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.005,
+      "QueueingCurve": 0.001,
+      "QuorumOverlap": 0.001,
+      "none": 0.975
+    },
+    "questions": 32,
+    "cost_usd": 0.00010974
+  },
+  "layout_solver": [
+    {
+      "round": 0,
+      "stage": "draft",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 1,
+      "stage": "repair",
+      "changes": [
+        {
+          "beat": "mechanism",
+          "strategy": "label",
+          "shape": "fin",
+          "reason": "label of fin needs 5 columns to stay readable (20px); widened from 3"
+        },
+        {
+          "beat": "mechanism",
+          "strategy": "line-through-text",
+          "shape": "verify",
+          "reason": "an arrow ran through text near verify; moved verify from col 16, row 11 to col 17, row 11"
+        },
+        {
+          "beat": "mechanism",
+          "strategy": "line-through-text",
+          "shape": "cert",
+          "reason": "an arrow ran through text near cert; moved cert from col 16, row 8 to col 15, row 8"
+        },
+        {
+          "beat": "mechanism",
+          "strategy": "line-through-text",
+          "shape": "hello",
+          "reason": "an arrow ran through text near hello; moved hello from col 2, row 5 to col 1, row 5"
+        },
+        {
+          "beat": "mechanism",
+          "strategy": "line-through-text",
+          "shape": "cert",
+          "reason": "an arrow ran through text near cert; moved cert from col 15, row 8 to col 14, row 8"
+        },
+        {
+          "beat": "mechanism",
+          "strategy": "line-through-text",
+          "shape": "shello",
+          "reason": "an arrow ran through text near shello; moved shello from col 16, row 5 to col 14, row 5"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "mechanism",
+          "kind": "arrow-clutter",
+          "message": "10 arrows and 6 crossings on screen at once (at most 8 arrows, about 6 crossings); draw the repeated shapes as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member (shapes already ordered to minimise crossings; the layout cannot be solved by moving shapes)"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": [
+        {
+          "beat": "mechanism",
+          "kind": "arrow-clutter",
+          "message": "11 arrows and 6 crossings on screen at once (at most 8 arrows, about 6 crossings); draw the repeated shapes as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member (shapes already ordered to minimise crossings; the layout cannot be solved by moving shapes)"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "stage": "repair-qa",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    }
+  ],
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 360,
+    "issues": []
+  },
+  "video_seconds": 88.7,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 12,
+    "mean_score": 0.841,
+    "min_score": 0.211,
+    "overall_accuracy": 0.661,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next beat, decide which handshake a returning client gets.",
+        "context": "",
+        "score": 0.211
+      },
+      {
+        "id": "cost#1",
+        "beat": "cost",
+        "claim": "The encryption and signature of the handshake messages use asymmetric keys, which need more computational power than the symmetric cryptography of session data.",
+        "context": "The TLS handshake is where the server and client establish session keys.",
+        "score": 0.223
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Before any byte is encrypted, your app and the browser must agree on keys.",
+        "context": "Every N page loads a second start with a handshake.",
+        "score": 0.954
+      },
+      {
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "The client and server have no shared key and no agreed cipher.",
+        "context": "",
+        "score": 0.959
+      },
+      {
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "The handshake must establish a session key with an asymmetric cipher, then encrypt further traffic symmetrically.",
+        "context": "The client and server have no shared key and no agreed cipher.",
+        "score": 0.995
+      },
+      {
+        "id": "mechanism#0",
+        "beat": "mechanism",
+        "claim": "ClientHello offers cipher suites and a key share.",
+        "context": "",
+        "score": 0.994
+      },
+      {
+        "id": "mechanism#1",
+        "beat": "mechanism",
+        "claim": "ServerHello answers with its share and cipher.",
+        "context": "ClientHello offers cipher suites and a key share.",
+        "score": 0.951
+      },
+      {
+        "id": "mechanism#2",
+        "beat": "mechanism",
+        "claim": "Certificate and CertificateVerify prove the server's identity; Finished is a MAC over the handshake.",
+        "context": "ServerHello answers with its share and cipher.",
+        "score": 0.994
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next beat, decide which handshake a returning client gets.",
+        "context": "",
+        "score": 0.211
+      },
+      {
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "It presents a PSK identity from an earlier connection.",
+        "context": "Before the next beat, decide which handshake a returning client gets.",
+        "score": 0.826
+      },
+      {
+        "id": "resumption#0",
+        "beat": "resumption",
+        "claim": "After a handshake the server can send a PSK identity tied to the original connection.",
+        "context": "",
+        "score": 0.998
+      },
+      {
+        "id": "cost#0",
+        "beat": "cost",
+        "claim": "The TLS handshake is where the server and client establish session keys.",
+        "context": "",
+        "score": 0.994
+      },
+      {
+        "id": "cost#1",
+        "beat": "cost",
+        "claim": "The encryption and signature of the handshake messages use asymmetric keys, which need more computational power than the symmetric cryptography of session data.",
+        "context": "The TLS handshake is where the server and client establish session keys.",
+        "score": 0.223
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: agree on parameters and a session key, authenticate with certificates, confirm with Finished, and resume with a PSK.",
+        "context": "",
+        "score": 0.994
+      }
+    ]
+  },
+  "claim_grounding": {
+    "steps": [
+      "rewrote or cut 3 claim(s)",
+      "wikipedia: 0 source(s) for 2 claim(s)",
+      "paid search (live): 0 source(s)"
+    ],
+    "sources_added": [
+      "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "https://en.wikipedia.org/wiki/Transport_Layer_Security",
+      "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+      "https://en.wikipedia.org/wiki/TLS_acceleration",
+      "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security"
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002475,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.977,
+      "probabilities": {
+        "A": 0.019,
+        "B": 0.977,
+        "C": 0.004
+      }
+    },
+    "rights": {
+      "hook": 0.047,
+      "problem": 0.503,
+      "the-math": 0.04,
+      "mechanism": 0.523,
+      "predict": 0.181,
+      "resumption": 0.626,
+      "cost": 0.05,
+      "recap": 0.037
+    },
+    "verbatim": {},
+    "diagrams": {
+      "mechanism": {
+        "score": 0.729,
+        "problem": "none",
+        "problem_p": 0.711,
+        "claim": "ClientHello offers cipher suites and a key share. ServerHello answers with its share and cipher. Certificate and CertificateVerify prove the server's identity; Finished is a MAC over the handshake."
+      },
+      "resumption": {
+        "score": 0.867,
+        "problem": "none",
+        "problem_p": 0.967,
+        "claim": "After a handshake the server can send a PSK identity tied to the original connection. From 500 sessions a second, 425 resume and skip the full exchange, leaving 75 full."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.985
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.999
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.998
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 0.999,
+        "b": 0.965,
+        "c": 0.997
+      },
+      "resumption": {
+        "issues": [],
+        "a": 0.998,
+        "b": 0.998,
+        "c": 0.993
+      },
+      "cost": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.729
+      },
+      {
+        "beat": "the-math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.73
+      },
+      {
+        "beat": "resumption",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.753
+      },
+      {
+        "beat": "resumption",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.79
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.763
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 3,
+    "cost_usd": 3e-05,
+    "questions": [
+      {
+        "stem": "Which message in TLS 1.3 is a MAC over the entire handshake?",
+        "beat": "mechanism",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.994,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.002,
+            "B": 0.994,
+            "C": 0.002,
+            "D": 0.003
+          }
+        },
+        "concept_p": 0.989,
+        "problems": [],
+        "citation": "Finished: A MAC (Message Authentication Code) over the entire handshake."
+      },
+      {
+        "stem": "A client reconnects and presents a PSK identity. What does the server do?",
+        "beat": "predict",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.997,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.0,
+            "B": 0.002,
+            "C": 0.001,
+            "D": 0.997
+          }
+        },
+        "concept_p": 0.995,
+        "problems": [],
+        "citation": "If the server accepts the PSK, then the security context of the new connection is cryptographically tied to the original connection and the key derived from the initial handshake is used to bootstrap the cryptographic state instead of a full handshake."
+      },
+      {
+        "stem": "Why does TLS use asymmetric crypto during the handshake itself?",
+        "beat": "cost",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.933,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.061,
+            "C": 0.933,
+            "D": 0.005
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "The client and server have no shared key and no agreed cipher. The handshake must establish a session key with an asymmetric cipher, then encrypt further traffic symmetrically."
+      },
+      {
+        "stem": "A full TLS 1.3 handshake costs 2 round trips. A resumed session costs how many?",
+        "beat": "the-math",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.975,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.975,
+            "C": 0.002,
+            "D": 0.003
+          }
+        },
+        "concept_p": 0.867,
+        "problems": [],
+        "citation": "A full TLS 1.3 handshake takes 2 round trips; here that is 50 ms plus 50 ms, so 100 ms before data. A resumed session needs 1 round trip, only 50 ms."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "Why does TLS use asymmetric crypto in the handshake before switching to symmetric?",
+            "beat": "problem",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 54 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 1 is 51 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 2 is 51 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "A full TLS 1.3 handshake needs 2 round trips. If one round trip is {rtt} ms, how long before data?",
+            "beat": "the-math",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.221,
+              "picked": "B",
+              "probabilities": {
+                "A": 0.221,
+                "B": 0.717,
+                "C": 0.02,
+                "D": 0.042
+              }
+            },
+            "concept_p": 0.944,
+            "problems": [
+              "a reader answering from the stem and options alone picked B (p=0.72) and gave the keyed option A only p=0.22: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 1,
+        "failed": [
+          {
+            "stem": "A full TLS 1.3 handshake takes 2 round trips. With {rtt} ms per round trip, how long before data?",
+            "beat": "the-math",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.477,
+              "picked": "B",
+              "probabilities": {
+                "A": 0.017,
+                "B": 0.477,
+                "C": 0.041,
+                "D": 0.466
+              }
+            },
+            "concept_p": 0.983,
+            "problems": [
+              "a reader answering from the stem and options alone picked B (p=0.48) and gave the keyed option B only p=0.48: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "none",
+    "voice": null,
+    "language": "en",
+    "characters": 0,
+    "cost_usd": 0.0,
+    "timing": "estimated"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
+    "video_seconds": 88.7,
+    "wall_seconds": 352.0,
+    "cpu_seconds": 117.5,
+    "has_audio": false,
+    "cpu_per_video_minute": 79.5,
+    "bytes": 2639000
+  },
+  "status": "ready",
+  "status_reasons": []
+}

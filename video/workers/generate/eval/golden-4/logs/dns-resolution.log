@@ -1,0 +1,40 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=7601 out=40 cost_usd=0.00015202
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1690 out=2 cost_usd=3.38e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3745 out=13 cost_usd=7.49e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=14089 out=2919 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17205 out=3037 cost_usd=0.0
+[validate/qa] round 1: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17206 out=3207 cost_usd=0.0
+[validate/qa] round 2: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17395 out=3207 cost_usd=0.0
+[validate/qa] round 3: 2 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=17442 out=3206 cost_usd=0.0
+[validate/qa] round 4: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4737 out=18 cost_usd=9.474e-05
+[claims] rewriting 6 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=17781 out=3213 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4656 out=17 cost_usd=9.312e-05
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4656 out=17 cost_usd=9.312e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=161 out=1 cost_usd=3.22e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13808 out=53 cost_usd=0.00027616
+[rights] paraphrasing latency
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=17460 out=3234 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4662 out=17 cost_usd=9.324e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=161 out=1 cost_usd=3.22e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=13823 out=53 cost_usd=0.00027646
+[diagram] repairing tree, resolvers
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=17741 out=3506 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4662 out=17 cost_usd=9.324e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=161 out=1 cost_usd=3.22e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=15179 out=53 cost_usd=0.00030358
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=4293 out=559 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=696 out=6 cost_usd=1.392e-05
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=4415 out=163 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=291 out=2 cost_usd=5.82e-06
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=4445 out=164 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=332 out=2 cost_usd=6.64e-06
+{"concept": "dns-resolution", "status": "needs_review", "cost_usd": 0.00162, "seconds": 880.8, "manifest": "examples/generated/dns-resolution/manifest.json", "error": null}

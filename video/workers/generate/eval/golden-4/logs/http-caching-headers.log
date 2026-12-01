@@ -1,0 +1,29 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5343 out=40 cost_usd=0.00010686
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1713 out=2 cost_usd=3.426e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=4441 out=23 cost_usd=8.882e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13210 out=2967 cost_usd=0.0
+[validate/qa] round 0: 5 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16378 out=2988 cost_usd=0.0
+[validate/qa] round 1: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16431 out=3056 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3440 out=9 cost_usd=6.88e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=192 out=1 cost_usd=3.84e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=10474 out=42 cost_usd=0.00020948
+[rights] paraphrasing freshness
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=16388 out=3044 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3442 out=9 cost_usd=6.884e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=192 out=1 cost_usd=3.84e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=10469 out=42 cost_usd=0.00020938
+[diagram] repairing conditional
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16493 out=3150 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16462 out=3189 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3442 out=9 cost_usd=6.884e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=192 out=1 cost_usd=3.84e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11231 out=42 cost_usd=0.00022462
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3322 out=506 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=939 out=8 cost_usd=1.878e-05
+{"concept": "http-caching-headers", "status": "ready", "cost_usd": 0.001111, "seconds": 548.6, "manifest": "examples/generated/http-caching-headers/manifest.json", "error": null}

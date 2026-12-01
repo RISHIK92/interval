@@ -1,0 +1,27 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=8585 out=40 cost_usd=0.0001717
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1786 out=2 cost_usd=3.572e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=5487 out=32 cost_usd=0.00010974
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13821 out=3152 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17070 out=3158 cost_usd=0.0
+[validate/qa] round 1: 5 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=17370 out=3228 cost_usd=0.0
+[validate/qa] round 2: 1 issues
+ai: call stage=repair-qa model=DeepSeek-V4.1-Flash-1017 in=17161 out=3110 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4063 out=12 cost_usd=8.126e-05
+[claims] rewriting 3 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=17217 out=3152 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=4198 out=13 cost_usd=8.396e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=186 out=1 cost_usd=3.72e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12189 out=46 cost_usd=0.00024378
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3948 out=624 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=722 out=6 cost_usd=1.444e-05
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=4209 out=302 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=495 out=4 cost_usd=9.9e-06
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=4105 out=154 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=265 out=2 cost_usd=5.3e-06
+{"concept": "tls-handshake", "status": "needs_review", "cost_usd": 0.00076, "seconds": 634.0, "manifest": "examples/generated/tls-handshake/manifest.json", "error": null}

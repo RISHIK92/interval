@@ -295,13 +295,13 @@
       "draft": {
         "calls": 1,
         "tokens_in": 14914,
-        "tokens_out": 3374,
+        "tokens_out": 3572,
         "cost_usd": 0.0
       },
       "repair": {
         "calls": 5,
-        "tokens_in": 92478,
-        "tokens_out": 17157,
+        "tokens_in": 94537,
+        "tokens_out": 17872,
         "cost_usd": 0.0
       }
     },
@@ -314,8 +314,8 @@
     "ok": false,
     "issues": [
       {
-        "path": "beats/2(the-math)/visual/lines/3",
-        "message": "bare number \"64\" in \"\u2248 {=tokenBytes|int} bytes, base64url \u2248 {=tokenB64|int}\": write every figure as {=expr|fmt} from vars/derived"
+        "path": "beats/1(what-is-jwt)/narration",
+        "message": "bare number \"64\" in \"A JWT is a set of claims encoded as a JSON object, signed or MACed so it is integrity protected. It travels as {=parts|int} base64url parts separated by dots: header, payload, signature.\": write every figure as {=expr|fmt} from vars/derived"
       }
     ]
   },

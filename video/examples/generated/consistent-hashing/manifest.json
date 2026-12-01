@@ -2,12 +2,10 @@
   "concept": "consistent-hashing",
   "title": "Consistent hashing",
   "spec": "examples/generated/consistent-hashing/spec.json",
-  "status": "needs_review",
-  "status_reasons": [
-    "quiz: spec validation rejected it: fill: unknown slot 'keys' in \"A consistent hashing ring has 8 nodes holding {keys} keys. One node fails; how many keys m"
-  ],
+  "status": "ready",
+  "status_reasons": [],
   "plan": {
-    "model": "azure-emulated:azure:",
+    "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
     "tech_candidates": 4,
     "scenarios": [
@@ -15,38 +13,38 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.55,
-      "gaming": 0.6,
-      "fintech": 0.5,
-      "social": 0.65,
-      "media": 0.85
+      "ecommerce": 0.434,
+      "gaming": 0.599,
+      "fintech": 0.289,
+      "social": 0.771,
+      "media": 0.991
     },
     "prerequisites": [
       {
         "slug": "partitioning",
         "name": "Partitioning",
-        "p": 0.6
+        "p": 0.581
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "partitioning",
         "name": "Partitioning",
-        "p": 0.6
+        "p": 0.581
       }
     ],
     "manim_scene": "HashRing",
     "manim_probabilities": {
-      "BTreeSplit": 0.02,
-      "BackoffJitter": 0.02,
-      "HashRing": 0.9,
-      "LatencyDistribution": 0.02,
-      "QueueingCurve": 0.02,
-      "QuorumOverlap": 0.01,
-      "none": 0.01
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.997,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.0
     },
     "questions": 11,
-    "cost_usd": 0.0
+    "cost_usd": 4.956e-05
   },
   "sources": {
     "layers_tried": [
@@ -107,7 +105,7 @@
         "candidates": 35,
         "kept": 11,
         "dropped": 24,
-        "cost_usd": 0.0
+        "cost_usd": 0.0001077
       }
     ],
     "search_ran": false,
@@ -144,11 +142,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "azure-emulated:azure:",
+      "model": "perplexity/pplx-decider-v1.2",
       "fallback": null,
-      "enough": 0.85,
+      "enough": 0.975,
       "missing": "none",
-      "cost_usd": 0.0
+      "cost_usd": 3.002e-05
     },
     "search_would_run": false,
     "kept_sources": [
@@ -173,134 +171,94 @@
     ],
     "kept_passages": 11,
     "dropped_passages": 24,
-    "cost_usd": 0,
+    "cost_usd": 0.000138,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "azure-emulated:azure:",
-    "cost_usd": 0.0,
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002281,
     "predict": {
       "beat": "predict-failover",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.96,
+      "top_probability": 0.998,
       "probabilities": {
-        "A": 0.02,
-        "B": 0.96,
-        "C": 0.01,
-        "D": 0.01
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.1,
-      "modulo-problem": 0.35,
-      "the-math": 0.3,
-      "the-ring": 0.3,
-      "predict-failover": 0.05,
-      "node-leaves": 0.15,
-      "virtual-nodes": 0.2,
-      "recap": 0.1
+      "hook": 0.15,
+      "modulo-problem": 0.523,
+      "the-math": 0.391,
+      "the-ring": 0.432,
+      "predict-failover": 0.023,
+      "server-leaves": 0.294,
+      "virtual-nodes": 0.72,
+      "churn": 0.115,
+      "recap": 0.019
     },
     "verbatim": {},
     "diagrams": {
-      "node-leaves": {
-        "score": 0.75,
+      "server-leaves": {
+        "score": 0.769,
         "problem": "none",
-        "problem_p": 0.7,
-        "claim": "Server 1 fails and leaves the circle. Only the 20k keys it owned, 20%, move to the next server clockwise. The rest stay."
+        "problem_p": 0.856,
+        "claim": "A server fails and leaves the circle. Only the keys it owned are reassigned, each to the next server clockwise. That is about 25k keys, roughly 42 cache key records to move."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.85
+        "a": 0.999
       },
       "modulo-problem": {
         "issues": [],
-        "a": 0.9
+        "a": 0.99
       },
       "the-math": {
         "issues": [],
-        "a": 0.9
+        "a": 0.998
       },
-      "node-leaves": {
+      "server-leaves": {
         "issues": [],
-        "a": 0.85,
-        "b": 0.85,
-        "c": 0.85
+        "a": 0.909,
+        "b": 0.935,
+        "c": 0.981
       },
       "virtual-nodes": {
         "issues": [],
-        "a": 0.9
+        "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 0.9
+        "a": 1.0
       }
     },
     "spec_changes": [
       {
-        "beat": "the-math",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
+        "beat": "recap",
+        "priority": [
+          1,
+          2
         ],
-        "p": 0.7
+        "p": 0.712
       }
     ],
     "needs_review": false,
     "reasons": []
   },
   "quiz": {
-    "status": "needs_review",
-    "reasons": [
-      "quiz: spec validation rejected it: fill: unknown slot 'keys' in \"A consistent hashing ring has 8 nodes holding {keys} keys. One node fails; how many keys m"
-    ],
+    "status": "ok",
+    "reasons": [],
     "valid": 4,
-    "rounds": 4,
-    "cost_usd": 0.0,
+    "rounds": 2,
+    "cost_usd": 2.5e-05,
     "questions": [
       {
-        "stem": "With plain modulo hashing, why does changing the number of slots from 5 to 6 remap nearly all keys?",
-        "beat": "modulo-problem",
-        "correct": 2,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.93,
-          "picked": "C",
-          "probabilities": {
-            "A": 0.05,
-            "B": 0.01,
-            "C": 0.93,
-            "D": 0.01
-          }
-        },
-        "concept_p": 0.95,
-        "problems": [],
-        "citation": "In contrast, in most traditional hash tables, a change in the number of array slots causes nearly all keys to be remapped because the mapping between the keys and the slots is defined by a modular operation."
-      },
-      {
-        "stem": "On a consistent hashing ring, how is a key assigned to a server?",
+        "stem": "In consistent hashing, where does a key go on the unit circle?",
         "beat": "the-ring",
         "correct": 0,
         "checks": {
@@ -317,22 +275,22 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.95,
+          "p_key": 0.849,
           "picked": "A",
           "probabilities": {
-            "A": 0.95,
-            "B": 0.02,
-            "C": 0.01,
-            "D": 0.02
+            "A": 0.849,
+            "B": 0.009,
+            "C": 0.137,
+            "D": 0.005
           }
         },
-        "concept_p": 0.95,
+        "concept_p": 0.74,
         "problems": [],
-        "citation": "Each key walks clockwise to the next server, using binary search in O(log N) to find it."
+        "citation": "Each BLOB is then assigned to the next server that appears on the circle in clockwise order."
       },
       {
-        "stem": "A consistent hashing cluster has uneven server distribution on the ring. What do virtual nodes do?",
-        "beat": "virtual-nodes",
+        "stem": "A consistent-hashing server fails. Which keys are reassigned?",
+        "beat": "server-leaves",
         "correct": 3,
         "checks": {
           "shape": true,
@@ -348,23 +306,23 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.88,
+          "p_key": 0.996,
           "picked": "D",
           "probabilities": {
-            "A": 0.05,
-            "B": 0.05,
-            "C": 0.02,
-            "D": 0.88
+            "A": 0.001,
+            "B": 0.001,
+            "C": 0.002,
+            "D": 0.996
           }
         },
-        "concept_p": 0.95,
+        "concept_p": 0.976,
         "problems": [],
-        "citation": "Virtual nodes give one server many duplicate labels, which evens out the distribution of keys."
+        "citation": "only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order."
       },
       {
-        "stem": "A consistent hashing ring has 8 nodes holding {keys} keys. One node fails; how many keys move?",
-        "beat": "node-leaves",
-        "correct": 2,
+        "stem": "A plain modulo hash table goes from 6 slots to 7. What happens to key mappings?",
+        "beat": "modulo-problem",
+        "correct": 3,
         "checks": {
           "shape": true,
           "size": true,
@@ -379,36 +337,67 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.96,
-          "picked": "C",
+          "p_key": 0.972,
+          "picked": "D",
           "probabilities": {
-            "A": 0.02,
-            "B": 0.01,
-            "C": 0.96,
-            "D": 0.01
+            "A": 0.002,
+            "B": 0.019,
+            "C": 0.007,
+            "D": 0.972
           }
         },
-        "concept_p": 0.95,
+        "concept_p": 0.995,
         "problems": [],
-        "citation": "if a server fails and is removed from the circle, only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order"
+        "citation": "Change that count and nearly all keys get remapped, because the mapping is defined by that operation."
+      },
+      {
+        "stem": "Consistent hashing remaps n/m keys on resize. With 150k keys over 6 slots, how many move?",
+        "beat": "the-math",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.987,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.009,
+            "C": 0.003,
+            "D": 0.987
+          }
+        },
+        "concept_p": 0.993,
+        "problems": [],
+        "citation": "Resizing remaps only n over m keys on average, where n is the key count and m the slot count. That is 150k over 6, about 25k keys."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 3,
+        "passed": 2,
         "failed": [
           {
-            "stem": "In consistent hashing, roughly how many keys move when one server is removed from a cluster of m servers holding n keys?",
-            "beat": "the-math",
+            "stem": "A 6-slot hash table grows to 7 slots. Compared to the table size, how many keys get remapped?",
+            "beat": "modulo-problem",
             "correct": 2,
             "checks": {
-              "shape": false,
-              "size": false,
+              "shape": true,
+              "size": true,
               "stand_alone": true,
               "citation": true,
-              "banned_options": true,
+              "banned_options": false,
               "length_giveaway": true,
               "beat": true,
               "stem_unique": true
@@ -416,71 +405,46 @@
             "blind": null,
             "concept_p": null,
             "problems": [
-              "options must be distinct",
-              "stem is 120 chars; max 110: cut the setup, keep the question"
+              "option 2 (\"Almost all of them\") is an \"all/none of the above\" or \"both A and B\" form; write each option as a stand-alone answer"
+            ]
+          },
+          {
+            "stem": "With consistent hashing, how many of 150k keys move on average when the slot count changes?",
+            "beat": "the-math",
+            "correct": 2,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.532,
+              "picked": "C",
+              "probabilities": {
+                "A": 0.048,
+                "B": 0.387,
+                "C": 0.532,
+                "D": 0.033
+              }
+            },
+            "concept_p": 0.724,
+            "problems": [
+              "a reader answering from the stem and options alone picked C (p=0.53) and gave the keyed option C only p=0.53: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
             ]
           }
         ]
       },
       {
         "round": 1,
-        "written": 1,
-        "passed": 0,
-        "failed": [
-          {
-            "stem": "Removing one of 5 nodes in consistent hashing moves about what fraction of keys?",
-            "beat": "node-leaves",
-            "correct": 0,
-            "checks": {
-              "shape": true,
-              "size": true,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": false,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true
-            },
-            "blind": null,
-            "concept_p": null,
-            "problems": [
-              "option 1 (\"Nearly all of them\") is an \"all/none of the above\" or \"both A and B\" form; write each option as a stand-alone answer"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 2,
-        "written": 1,
-        "passed": 0,
-        "failed": [
-          {
-            "stem": "A consistent hashing ring has 8 nodes. When one node fails, roughly what share of keys moves?",
-            "beat": "node-leaves",
-            "correct": 3,
-            "checks": {
-              "shape": true,
-              "size": true,
-              "stand_alone": true,
-              "citation": false,
-              "banned_options": false,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true
-            },
-            "blind": null,
-            "concept_p": null,
-            "problems": [
-              "the citation must be a verbatim quote (3+ words, at most 300 chars) of a source passage or of the narration; copy it word for word",
-              "option 2 (\"Nearly all of them\") is an \"all/none of the above\" or \"both A and B\" form; write each option as a stand-alone answer"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 3,
-        "written": 1,
-        "passed": 1,
+        "written": 2,
+        "passed": 2,
         "failed": []
       }
     ]
@@ -504,7 +468,9 @@
     "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
     "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
     "quiz": "DeepSeek-V4.1-Flash-1017",
-    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -522,88 +488,82 @@
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate (decisions on azure)": {
+      "sources-gate": {
         "calls": 1,
-        "tokens_in": 5992,
-        "tokens_out": 704,
-        "cost_usd": 0.0
+        "tokens_in": 5385,
+        "tokens_out": 35,
+        "cost_usd": 0.000108
       },
-      "sources-sufficiency (decisions on azure)": {
+      "sources-sufficiency": {
         "calls": 1,
-        "tokens_in": 1666,
-        "tokens_out": 84,
-        "cost_usd": 0.0
+        "tokens_in": 1501,
+        "tokens_out": 2,
+        "cost_usd": 3e-05
       },
-      "plan (decisions on azure)": {
+      "plan": {
         "calls": 1,
-        "tokens_in": 2816,
-        "tokens_out": 320,
-        "cost_usd": 0.0
+        "tokens_in": 2478,
+        "tokens_out": 11,
+        "cost_usd": 5e-05
       },
       "draft": {
         "calls": 1,
         "tokens_in": 12439,
-        "tokens_out": 2765,
+        "tokens_out": 2726,
         "cost_usd": 0.0
       },
-      "repair": {
+      "factcheck": {
         "calls": 2,
-        "tokens_in": 30685,
-        "tokens_out": 5540,
+        "tokens_in": 6896,
+        "tokens_out": 33,
+        "cost_usd": 0.000138
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15376,
+        "tokens_out": 2767,
         "cost_usd": 0.0
       },
-      "factcheck (decisions on azure)": {
+      "review": {
         "calls": 2,
-        "tokens_in": 5808,
-        "tokens_out": 448,
-        "cost_usd": 0.0
-      },
-      "review (decisions on azure)": {
-        "calls": 4,
-        "tokens_in": 26056,
-        "tokens_out": 3715,
-        "cost_usd": 0.0
-      },
-      "repair-diagram": {
-        "calls": 4,
-        "tokens_in": 62262,
-        "tokens_out": 11787,
-        "cost_usd": 0.0
+        "tokens_in": 11405,
+        "tokens_out": 44,
+        "cost_usd": 0.000228
       },
       "quiz": {
-        "calls": 4,
-        "tokens_in": 10235,
-        "tokens_out": 1061,
+        "calls": 2,
+        "tokens_in": 5047,
+        "tokens_out": 776,
         "cost_usd": 0.0
       },
-      "quiz-judge (decisions on azure)": {
+      "quiz-judge": {
         "calls": 2,
-        "tokens_in": 1440,
-        "tokens_out": 308,
-        "cost_usd": 0.0
+        "tokens_in": 1239,
+        "tokens_out": 10,
+        "cost_usd": 2.4e-05
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0
+    "total": 0.000578
   },
-  "repair_rounds": 2,
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 252,
+    "frames": 261,
     "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "azure-emulated:azure:",
-    "claims": 9,
-    "mean_score": 0.917,
-    "min_score": 0.85,
-    "overall_accuracy": 1.0,
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 15,
+    "mean_score": 0.99,
+    "min_score": 0.976,
+    "overall_accuracy": 0.938,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -614,22 +574,22 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1014,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/consistent-hashing.mp4",
-    "video_seconds": 75.4,
-    "wall_seconds": 160.0,
-    "cpu_seconds": 98.2,
-    "cpu_per_video_minute": 78.1,
-    "bytes": 2696464
+    "video_seconds": 86.1,
+    "wall_seconds": 270.8,
+    "cpu_seconds": 111.8,
+    "has_audio": false,
+    "cpu_per_video_minute": 77.9,
+    "bytes": 2976283
   },
   "critic": null,
   "checks": {
@@ -637,11 +597,7 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 11,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 75.4
+  "video_seconds": 86.1
 }

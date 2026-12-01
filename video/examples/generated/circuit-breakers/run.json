@@ -54,10 +54,10 @@
         "dropped": 0
       },
       "search": {
-        "sources": 4,
-        "raw_passages": 4,
-        "candidates": 4,
-        "kept": 4,
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
         "dropped": 0
       }
     },
@@ -71,10 +71,10 @@
       },
       {
         "layer": "search",
-        "candidates": 4,
-        "kept": 4,
+        "candidates": 0,
+        "kept": 0,
         "dropped": 0,
-        "cost_usd": 1.064e-05
+        "cost_usd": 0.0
       }
     ],
     "search_ran": true,
@@ -137,36 +137,8 @@
     },
     "search_would_run": true,
     "search": {
-      "model": "perplexity/sonar",
-      "missing": "definition",
-      "cost_usd": 0.00548,
-      "citations": [
-        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
-        "https://martinfowler.com/bliki/CircuitBreaker.html",
-        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
-        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
-        "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
-        "https://microservices.io/patterns/reliability/circuit-breaker.html",
-        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
-        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
-        "https://algomaster.io/learn/microservices/circuit-breaker",
-        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
-        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
-        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern",
-        "https://arxiv.org/html/1609.05830v2",
-        "https://martinfowler.com/microservices/",
-        "https://livebook.manning.com/concept/microservice/circuit-breaker"
-      ],
-      "urls_cited_not_returned": [
-        "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern",
-        "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-circuit-breaker-pattern",
-        "https://www.groundcover.com/learn/performance/circuit-breaker-pattern",
-        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md",
-        "https://algomaster.io/learn/microservices/circuit-breaker",
-        "https://learn.microsoft.com/en-us/previous-versions/msp-n-p/dn589784(v=pandp.10)",
-        "https://livebook.manning.com/learn/concepts/circuit-breaker-pattern--pattern/bootstrapping-microservices-second-edition",
-        "https://www.baeldung.com/cs/microservices-circuit-breaker-pattern"
-      ]
+      "skipped": "search off (VIDEO_SEARCH_MODEL=none)",
+      "cost_usd": 0.0
     },
     "kept_sources": [
       {
@@ -198,41 +170,17 @@
         "url": "https://stackoverflow.com/a/27092332",
         "license": "CC BY-SA 3.0",
         "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
       }
     ],
-    "kept_passages": 17,
+    "kept_passages": 13,
     "dropped_passages": 27,
-    "cost_usd": 0.005659,
+    "cost_usd": 0.000168,
     "skip_reason": null
   },
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
-    "tech_candidates": 3,
+    "tech_candidates": 25,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -241,51 +189,53 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.934,
-      "gaming": 0.713,
-      "fintech": 0.979,
-      "social": 0.937,
-      "media": 0.92
+      "ecommerce": 0.893,
+      "gaming": 0.735,
+      "fintech": 0.98,
+      "social": 0.94,
+      "media": 0.878
     },
     "prerequisites": [
       {
         "slug": "timeouts",
         "name": "Timeouts",
-        "p": 0.757
+        "p": 0.659
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "timeouts",
         "name": "Timeouts",
-        "p": 0.757
+        "p": 0.659
       },
       {
         "slug": "http-request-lifecycle",
         "name": "HTTP request lifecycle",
-        "p": 0.3
+        "p": 0.498
       }
     ],
     "manim_scene": "BackoffJitter",
     "manim_probabilities": {
-      "BTreeSplit": 0.009,
-      "BackoffJitter": 0.527,
-      "HashRing": 0.004,
-      "LatencyDistribution": 0.011,
-      "QueueingCurve": 0.066,
-      "QuorumOverlap": 0.003,
-      "none": 0.381
+      "BTreeSplit": 0.016,
+      "BackoffJitter": 0.46,
+      "HashRing": 0.005,
+      "LatencyDistribution": 0.031,
+      "QueueingCurve": 0.096,
+      "QuorumOverlap": 0.004,
+      "none": 0.388
     },
-    "questions": 11,
-    "cost_usd": 6.034e-05
+    "questions": 33,
+    "cost_usd": 9.408e-05
   },
+  "normalized": [
+    "{thing} -> {w:thing}"
+  ],
   "layout_solver": [
     {
       "round": 0,
       "stage": "draft",
       "changes": [],
-      "unsolved": [],
-      "error": "solve.ts failed: s/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:24:16)\n    at walk (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:23:59)\n    at fillVisual (/Users/rishikchowdarykaruturi/interval/video/packages/core/src/personalize.ts:228:36)\n"
+      "unsolved": []
     },
     {
       "round": 1,
@@ -295,322 +245,357 @@
     },
     {
       "round": 2,
-      "stage": "repair-claims",
+      "stage": "repair",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 3,
+      "stage": "repair",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 4,
       "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 5,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 6,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 7,
+      "stage": "repair-rights",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 8,
+      "stage": "repair-diagram",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 9,
+      "stage": "repair-diagram",
       "changes": [],
       "unsolved": []
     }
   ],
-  "repair_rounds": 1,
+  "repair_rounds": 3,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 486,
+    "frames": 648,
     "issues": []
   },
-  "video_seconds": 81.3,
+  "video_seconds": 83.5,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 10,
-    "mean_score": 0.981,
-    "min_score": 0.859,
-    "overall_accuracy": 0.952,
+    "claims": 13,
+    "mean_score": 0.817,
+    "min_score": 0.139,
+    "overall_accuracy": 0.638,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": [],
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Uncontrolled calls can let the failure spread.",
+        "context": "One API call to a downstream service fails N of the time in your app.",
+        "score": 0.273
+      },
+      {
+        "id": "spread#2",
+        "beat": "spread",
+        "claim": "One is dead, and its calls are lost.",
+        "context": "With no circuit breaker, N clients each fire N retries, so N calls a second hit three of N replicas.",
+        "score": 0.139
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "The fault is cleared and the breaker resets.",
+        "context": "",
+        "score": 0.475
+      }
+    ],
     "detail": [
       {
-        "id": "hook#0",
+        "id": "hook#1",
         "beat": "hook",
-        "claim": "your app calls a dependency that has gone slow.",
-        "worked_example": false,
-        "score": 0.859
+        "claim": "Uncontrolled calls can let the failure spread.",
+        "context": "One API call to a downstream service fails N of the time in your app.",
+        "score": 0.273
       },
       {
-        "id": "timeouts#0",
-        "beat": "timeouts",
-        "claim": "A timeout alone does not help.",
-        "worked_example": false,
-        "score": 0.989
+        "id": "spread#0",
+        "beat": "spread",
+        "claim": "Congestion leads to packet loss.",
+        "context": "",
+        "score": 0.971
       },
       {
-        "id": "timeouts#1",
-        "beat": "timeouts",
-        "claim": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves.",
-        "worked_example": false,
+        "id": "spread#2",
+        "beat": "spread",
+        "claim": "One is dead, and its calls are lost.",
+        "context": "With no circuit breaker, N clients each fire N retries, so N calls a second hit three of N replicas.",
+        "score": 0.139
+      },
+      {
+        "id": "states#0",
+        "beat": "states",
+        "claim": "The circuit breaker must first detect a fault condition.",
+        "context": "",
+        "score": 1.0
+      },
+      {
+        "id": "states#1",
+        "beat": "states",
+        "claim": "A circuit breaker is rated by the maximum short-circuit current it can safely interrupt, its interrupting capacity.",
+        "context": "The circuit breaker must first detect a fault condition.",
+        "score": 0.994
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "The fault is cleared and the breaker resets.",
+        "context": "",
+        "score": 0.475
+      },
+      {
+        "id": "recovery#0",
+        "beat": "recovery",
+        "claim": "Most small circuit breaker units carry a hand lever: pull it to cut the circuit, or to clear a trip.",
+        "context": "",
+        "score": 0.949
+      },
+      {
+        "id": "recovery#1",
+        "beat": "recovery",
+        "claim": "Bigger units trip by solenoid, then a motor recharges the springs.",
+        "context": "Most small circuit breaker units carry a hand lever: pull it to cut the circuit, or to clear a trip.",
+        "score": 0.987
+      },
+      {
+        "id": "backoff#0",
+        "beat": "backoff",
+        "claim": "A breaker is needed when traffic is not congestion controlled.",
+        "context": "",
         "score": 0.997
       },
       {
-        "id": "diagram#0",
-        "beat": "diagram",
-        "claim": "The caller now goes through a circuit breaker.",
-        "worked_example": false,
-        "score": 0.983
-      },
-      {
-        "id": "diagram#2",
-        "beat": "diagram",
-        "claim": "When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "failfast#0",
-        "beat": "failfast",
-        "claim": "While open, the caller wastes no effort on calls that are likely to fail, and the failing dependency gets less pressure.",
-        "worked_example": false,
-        "score": 0.999
-      },
-      {
-        "id": "failfast#1",
-        "beat": "failfast",
-        "claim": "The breaker also detects when the dependency works again.",
-        "worked_example": false,
-        "score": 0.999
+        "id": "monitor#0",
+        "beat": "monitor",
+        "claim": "Connect a monitoring system that polls the breaker status and the ratio of successful and unsuccessful calls, so you can see when it trips and when it recovers.",
+        "context": "",
+        "score": 0.872
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: count failures through a proxy.",
-        "worked_example": false,
-        "score": 0.992
+        "claim": "Recap: a breaker detects a fault and interrupts the circuit.",
+        "context": "",
+        "score": 0.997
       },
       {
         "id": "recap#1",
         "beat": "recap",
-        "claim": "Past the threshold, trip and fail fast.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "It is rated by the maximum current it can safely interrupt.",
+        "context": "Recap: a breaker detects a fault and interrupts the circuit.",
+        "score": 0.997
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "Then let a few test requests decide when to resume.",
-        "worked_example": false,
-        "score": 0.998
+        "claim": "Poll its status and call ratio to see it.",
+        "context": "It is rated by the maximum current it can safely interrupt.",
+        "score": 0.972
       }
     ]
   },
   "claim_grounding": {
-    "searched": 3,
+    "steps": [
+      "rewrote or cut 9 claim(s)",
+      "wikipedia: 0 source(s) for 2 claim(s)",
+      "paid search (live): 0 source(s)"
+    ],
     "sources_added": [
-      "https://github.com/design-gurus/grokking-system-design/blob/main/patterns/circuit-breaker.md",
-      "https://nalar.dev/circuit-breakers-for-failing-dependencies/"
-    ],
-    "log": [
-      {
-        "claim": "your app calls a dependency that has gone slow.",
-        "cost_usd": 0.00522,
-        "supported": true,
-        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
-        "beat": "hook"
-      },
-      {
-        "claim": "A timeout alone does not help.",
-        "cost_usd": 0.00524,
-        "supported": true,
-        "url": "https://github.com/design-gurus/grokking-system-design/blob/main/patterns/circuit-breaker.md",
-        "beat": "timeouts"
-      },
-      {
-        "claim": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves.",
-        "cost_usd": 0.00524,
-        "supported": true,
-        "url": "https://nalar.dev/circuit-breakers-for-failing-dependencies/",
-        "beat": "timeouts"
-      }
-    ],
-    "rewrite": "2 claim(s) rewritten or cut"
+      "https://en.wikipedia.org/wiki/Circuit_breaker",
+      "https://en.wikipedia.org/wiki/Residual-current_device",
+      "https://www.rfc-editor.org/rfc/rfc8084.html",
+      "https://www.rfc-editor.org/rfc/rfc8083.html",
+      "https://stackoverflow.com/a/27092332"
+    ]
   },
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.00018708,
+    "cost_usd": 0.00026122,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.999,
+      "top_probability": 0.99,
       "probabilities": {
-        "A": 0.0,
-        "B": 0.999,
-        "C": 0.0
+        "A": 0.001,
+        "B": 0.99,
+        "C": 0.008
       }
     },
     "rights": {
-      "hook": 0.118,
-      "timeouts": 0.422,
-      "the-math": 0.102,
-      "diagram": 0.809,
-      "predict": 0.024,
-      "failfast": 0.637,
-      "backoff": 0.049,
-      "recap": 0.52
+      "hook": 0.057,
+      "spread": 0.158,
+      "the-math": 0.021,
+      "states": 0.985,
+      "predict": 0.027,
+      "recovery": 0.187,
+      "backoff": 0.319,
+      "monitor": 0.817,
+      "recap": 0.519
     },
     "verbatim": {},
     "diagrams": {
-      "diagram": {
-        "score": 0.748,
+      "spread": {
+        "score": 0.1,
         "problem": "none",
-        "problem_p": 0.768,
-        "claim": "The caller now goes through a circuit breaker. Its proxy counts failures. When consecutive failures cross the threshold the breaker trips and every attempt fails immediately for a timeout period."
+        "problem_p": 0.603,
+        "claim": "Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a second hit three of 4 replicas. One is dead, and its calls are lost."
+      },
+      "states": {
+        "score": 0.786,
+        "problem": "none",
+        "problem_p": 0.807,
+        "claim": "The circuit breaker must first detect a fault condition. A circuit breaker is rated by the maximum short-circuit current it can safely interrupt, its interrupting capacity."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.992
+        "a": 0.975
       },
-      "timeouts": {
-        "issues": [],
-        "a": 0.998
+      "spread": {
+        "issues": [
+          {
+            "path": "beats/spread/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.123,
+            "fact": "count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
+            "message": "on-screen consistency (score 0.123): a number on screen contradicts the narration or another number. The fact most in conflict: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot). Narration: \"Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a second hit three of 4 replicas. One is dead, and its calls are lost.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/spread/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.051,
+            "fact": "count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
+            "message": "on-screen consistency (score 0.051): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot). Narration: \"Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a second hit three of 4 replicas. One is dead, and its calls are lost.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.123,
+        "b": 0.943,
+        "c": 0.051,
+        "fact": "count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)"
       },
       "the-math": {
         "issues": [],
-        "a": 0.982
+        "a": 0.942
       },
-      "diagram": {
+      "states": {
         "issues": [],
-        "a": 0.985,
+        "a": 0.995,
         "b": 0.981,
-        "c": 0.997
+        "c": 0.988
       },
-      "failfast": {
+      "monitor": {
         "issues": [],
         "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 1.0
+        "a": 0.998
       }
     },
     "spec_changes": [
       {
-        "beat": "the-math",
+        "beat": "recovery",
         "priority": [
           1,
-          2
+          3
         ],
-        "p": 0.715
+        "p": 0.826
       }
     ],
-    "needs_review": false,
-    "reasons": []
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat spread scored 0.1 (none)",
+      "on-screen consistency: beat spread a scored 0.123 (count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)); beat spread c scored 0.051 (count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot))"
+    ]
   },
-  "geometry": {
-    "beats": 1,
-    "clips": {
-      "BackoffJitter": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/assets/backoff.clip.json",
-      "backoff": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/assets/backoff.clip.json"
-    },
-    "cost_usd": 0.0
-  },
-  "voice": {
-    "provider": "stub",
-    "voice": "none",
-    "language": "en",
-    "characters": 1177,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "36de2a753617b28605b55963f6afaa12ad39cc6e9f00f3ff356f8fedf1066d87",
-        "chars": 121,
-        "seconds_est": 8.5,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "timeouts",
-        "key": "68e35d375d0633f272d81dcb688bcf2cfb89d6d0501495f8debac0db5ec96e8b",
-        "chars": 132,
-        "seconds_est": 8.5,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-math",
-        "key": "85148647fb4dc9f7058038d112c7487e76754b63b35be1343ffd1cd7199c192f",
-        "chars": 141,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "diagram",
-        "key": "6e0fb5325c87b5583a555062c4975850105e1e2b124b1a2166686ef0b87513dc",
-        "chars": 195,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "639880cf9ce782b4ebfc6caa9dfe23f987e5fa948890a71f8ee66b2b56abecab",
-        "chars": 88,
-        "seconds_est": 5.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "failfast",
-        "key": "793b93a9a4283e93701d47293ed47ffd54f6bfeb5bf1e9b26d93076860f99dd9",
-        "chars": 178,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "backoff",
-        "key": "df84629b07bf834bb343648d86ebf8308bd64c5337e980cb03ee066add218bda",
-        "chars": 192,
-        "seconds_est": 11.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "6f54b9942329913eecaf109e1a1df0c6fd6cfcc90d7409742a59e20c6070cecf",
-        "chars": 130,
-        "seconds_est": 8.5,
-        "audio": null,
-        "cached": false
-      }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
-  },
-  "render": {
-    "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
-    "video_seconds": 81.3,
-    "wall_seconds": 386.6,
-    "cpu_seconds": 106.6,
-    "cpu_per_video_minute": 78.6,
-    "bytes": 2898917
-  },
-  "status": "ready",
-  "status_reasons": [],
+  "rights_paraphrased": [
+    "recovery"
+  ],
+  "diagram_repaired": [
+    "spread"
+  ],
   "quiz": {
     "status": "ok",
     "reasons": [],
     "valid": 4,
-    "rounds": 2,
-    "cost_usd": 2.5e-05,
+    "rounds": 1,
+    "cost_usd": 1.9e-05,
     "questions": [
       {
-        "stem": "An app makes 1,000 calls; the breaker trips at 50% failure. How many calls return an error at once?",
+        "stem": "In a circuit breaker, what does the ampere interrupting capacity (AIC) rating represent?",
+        "beat": "states",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.982,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.982,
+            "B": 0.013,
+            "C": 0.001,
+            "D": 0.004
+          }
+        },
+        "concept_p": 0.832,
+        "problems": [],
+        "citation": "Circuit breakers are rated both by the normal current that they are expected to carry, and the maximum short-circuit current that they can safely interrupt. This latter figure is the ampere interrupting capacity (AIC) of the breaker."
+      },
+      {
+        "stem": "Before a breaker trips, a service's error rate is 5% and the trip limit is 50%. Do calls pass?",
         "beat": "the-math",
-        "correct": 2,
+        "correct": 3,
         "checks": {
           "shape": true,
           "size": true,
@@ -625,83 +610,52 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.683,
-          "picked": "C",
-          "probabilities": {
-            "A": 0.006,
-            "B": 0.018,
-            "C": 0.683,
-            "D": 0.294
-          }
-        },
-        "concept_p": 0.991,
-        "problems": [],
-        "citation": "Once it crosses 50% of calls, that is 500 of 1,000, the breaker trips and the remaining 500 return an error at once."
-      },
-      {
-        "stem": "Why is adding a timeout alone not enough to protect a slow dependency?",
-        "beat": "timeouts",
-        "correct": 2,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.991,
-          "picked": "C",
-          "probabilities": {
-            "A": 0.002,
-            "B": 0.004,
-            "C": 0.991,
-            "D": 0.003
-          }
-        },
-        "concept_p": 0.997,
-        "problems": [],
-        "citation": "The caller retries the slow call, the dependency gets more work, and the failures feed on themselves."
-      },
-      {
-        "stem": "While a breaker is open, what happens to calls to the failing dependency?",
-        "beat": "failfast",
-        "correct": 2,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.998,
-          "picked": "C",
+          "p_key": 0.994,
+          "picked": "D",
           "probabilities": {
             "A": 0.001,
-            "B": 0.001,
-            "C": 0.998,
+            "B": 0.003,
+            "C": 0.001,
+            "D": 0.994
+          }
+        },
+        "concept_p": 0.995,
+        "problems": [],
+        "citation": "Before the breaker trips, the error rate is 5%. The limit is 50%, so 5% is under it and calls still go through."
+      },
+      {
+        "stem": "Why is a breaker needed for traffic that is not congestion controlled?",
+        "beat": "backoff",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.994,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.994,
+            "B": 0.004,
+            "C": 0.0,
             "D": 0.001
           }
         },
-        "concept_p": 0.999,
+        "concept_p": 0.946,
         "problems": [],
-        "citation": "While open, the caller wastes no effort on calls that are likely to fail, and the failing dependency gets less pressure."
+        "citation": "A breaker is needed when traffic is not congestion controlled. 6 clients with 5 retries each can send 3k calls to a network already under congestion."
       },
       {
-        "stem": "After a breaker's open timeout ends, what happens next?",
+        "stem": "A breaker trips on an overloaded queue. It is reset after the fault clears. What does it do?",
         "beat": "predict",
         "correct": 3,
         "checks": {
@@ -718,66 +672,59 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.992,
+          "p_key": 0.999,
           "picked": "D",
           "probabilities": {
             "A": 0.0,
-            "B": 0.006,
-            "C": 0.001,
-            "D": 0.992
+            "B": 0.001,
+            "C": 0.0,
+            "D": 0.999
           }
         },
-        "concept_p": 0.998,
+        "concept_p": 0.992,
         "problems": [],
-        "citation": "After that, a limited number of test requests are allowed through; if they succeed, normal operation resumes."
+        "citation": "The fault is cleared and the breaker resets. What happens to the calls?"
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 3,
-        "failed": [
-          {
-            "stem": "After the open period ends, how does a breaker decide to resume normal traffic?",
-            "beat": "recap",
-            "correct": 2,
-            "checks": {
-              "shape": true,
-              "size": true,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": true,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true,
-              "blind": true,
-              "concept": true,
-              "position": false
-            },
-            "blind": {
-              "p_key": 0.998,
-              "picked": "C",
-              "probabilities": {
-                "A": 0.001,
-                "B": 0.001,
-                "C": 0.998,
-                "D": 0.0
-              }
-            },
-            "concept_p": 0.997,
-            "problems": [
-              "all four keys are option 2: put this question's correct answer in a different position"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 1,
-        "written": 1,
-        "passed": 1,
+        "passed": 4,
         "failed": []
       }
     ]
-  }
+  },
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "BackoffJitter": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/assets/backoff.clip.json",
+      "backoff": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/assets/backoff.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "none",
+    "voice": null,
+    "language": "en",
+    "characters": 0,
+    "cost_usd": 0.0,
+    "timing": "estimated"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
+    "video_seconds": 83.5,
+    "wall_seconds": 353.1,
+    "cpu_seconds": 111.0,
+    "has_audio": false,
+    "cpu_per_video_minute": 79.8,
+    "bytes": 2750553
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat spread still scored 0.1 (none) after repair: Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 ",
+    "on-screen consistency: beat spread a still scored 0.123 after repair: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
+    "on-screen consistency: beat spread c still scored 0.051 after repair: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)"
+  ]
 }

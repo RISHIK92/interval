@@ -1,0 +1,11 @@
+{
+ "returncode": 0,
+ "wall_seconds": 3.7,
+ "log": {
+  "concept": "tail-latency",
+  "status": "skipped",
+  "reason": "1 relevant source(s) < 2",
+  "cost_usd": 0.000123,
+  "seconds": 3.2
+ }
+}

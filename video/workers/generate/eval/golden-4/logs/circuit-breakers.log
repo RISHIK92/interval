@@ -1,0 +1,36 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=6822 out=40 cost_usd=0.00013644
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1602 out=2 cost_usd=3.204e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=4704 out=33 cost_usd=9.408e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12618 out=2542 cost_usd=0.0
+[validate/qa] round 0: 12 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15571 out=3186 cost_usd=0.0
+[validate/qa] round 1: 8 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16091 out=3209 cost_usd=0.0
+[validate/qa] round 2: 5 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16081 out=3250 cost_usd=0.0
+[validate/qa] round 3: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3034 out=12 cost_usd=6.068e-05
+[claims] rewriting 9 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=16520 out=3217 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15911 out=3217 cost_usd=0.0
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15911 out=3216 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3372 out=14 cost_usd=6.744e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=162 out=1 cost_usd=3.24e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12259 out=53 cost_usd=0.00024518
+[rights] paraphrasing recovery
+ai: call stage=repair-rights model=DeepSeek-V4.1-Flash-1017 in=15947 out=3218 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3359 out=14 cost_usd=6.718e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=162 out=1 cost_usd=3.24e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12205 out=53 cost_usd=0.0002441
+[diagram] repairing spread, the-math
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16180 out=3586 cost_usd=0.0
+ai: call stage=repair-diagram model=DeepSeek-V4.1-Flash-1017 in=16349 out=3534 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3329 out=14 cost_usd=6.658e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=162 out=1 cost_usd=3.24e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=12899 out=47 cost_usd=0.00025798
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2630 out=539 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=953 out=8 cost_usd=1.906e-05
+{"concept": "circuit-breakers", "status": "needs_review", "cost_usd": 0.001299, "seconds": 893.3, "manifest": "examples/generated/circuit-breakers/manifest.json", "error": null}

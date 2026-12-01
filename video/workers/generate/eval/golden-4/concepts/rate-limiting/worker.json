@@ -1,0 +1,12 @@
+{
+ "returncode": 0,
+ "wall_seconds": 663.1,
+ "log": {
+  "concept": "rate-limiting",
+  "status": "ready",
+  "cost_usd": 0.000766,
+  "seconds": 662.2,
+  "manifest": "examples/generated/rate-limiting/manifest.json",
+  "error": null
+ }
+}

@@ -4,7 +4,7 @@
     "level": "core"
   },
   "clipPaths": {
-    "BTreeSplit": "specs/generated/b-tree-index.split.clip.json",
-    "split": "specs/generated/b-tree-index.split.clip.json"
+    "BTreeSplit": "specs/generated/b-tree-index.insert-split.clip.json",
+    "insert-split": "specs/generated/b-tree-index.insert-split.clip.json"
   }
 }

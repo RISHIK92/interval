@@ -1,0 +1,604 @@
+{
+  "concept": "rate-limiting",
+  "title": "Rate limiting",
+  "spec": "examples/generated/rate-limiting/spec.json",
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Rate-limiting libraries"
+        ],
+        "probabilities": {
+          "Rate-limiting libraries": 0.967
+        }
+      }
+    ],
+    "tech_candidates": 9,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.991,
+      "gaming": 0.992,
+      "fintech": 0.999,
+      "social": 1.0,
+      "media": 0.998
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "BackoffJitter",
+    "manim_probabilities": {
+      "BTreeSplit": 0.01,
+      "BackoffJitter": 0.52,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.285,
+      "QuorumOverlap": 0.003,
+      "none": 0.17
+    },
+    "questions": 15,
+    "cost_usd": 4.926e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 14,
+        "candidates": 14,
+        "kept": 5,
+        "dropped": 9
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 5,
+        "kept": 1,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 1,
+        "dropped": 6
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 38,
+        "kept": 13,
+        "dropped": 25,
+        "cost_usd": 0.00011536
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "rate limiter",
+      "rate limit",
+      "rate limits",
+      "rate-limiting",
+      "throttling"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate-limiting_step_%28biochemistry%29",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Throttle",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/limitingConeAngle",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/25991510",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.984,
+      "missing": "none",
+      "cost_usd": 2.46e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "license": "Redis docs: CC BY-SA 4.0 (see redis.io/docs)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 13,
+    "dropped_passages": 25,
+    "cost_usd": 0.00014,
+    "skip_reason": null
+  },
+  "further_reading": [
+    {
+      "title": "Worker Backpressure (Part 1)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+      "id": 31655
+    }
+  ],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00019692,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.542,
+      "why": 0.811,
+      "over-limit": 0.01,
+      "counter": 0.567,
+      "predict": 0.042,
+      "backoff": 0.582,
+      "tradeoffs": 0.758,
+      "tenants": 0.006,
+      "recap": 0.02
+    },
+    "verbatim": {},
+    "diagrams": {
+      "counter": {
+        "score": 0.736,
+        "problem": "none",
+        "problem_p": 0.857,
+        "claim": "The limiter pattern is a counter limiting how often an operation may run. Rate-limiting libraries often keep it in a central in-memory key-value store such as Redis, keyed by IP or session."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "why": {
+        "issues": [],
+        "a": 1.0
+      },
+      "over-limit": {
+        "issues": [],
+        "a": 0.931
+      },
+      "counter": {
+        "issues": [],
+        "a": 0.991,
+        "b": 0.964,
+        "c": 0.999
+      },
+      "tradeoffs": {
+        "issues": [],
+        "a": 0.998
+      },
+      "tenants": {
+        "issues": [],
+        "a": 0.98
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.712
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 1,
+    "cost_usd": 1.8e-05,
+    "questions": [
+      {
+        "stem": "A client sends 150 requests to a server with a rate limit of 120 per window. How many are served?",
+        "beat": "over-limit",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.997,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.997,
+            "C": 0.001,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "Only 120 are served, and 30 are turned away."
+      },
+      {
+        "stem": "Why do rate-limiting libraries often store the request counter in a shared in-memory store like Redis?",
+        "beat": "counter",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.998,
+            "C": 0.0,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.996,
+        "problems": [],
+        "citation": "Rate-limiting libraries often keep it in a central in-memory key-value store such as Redis, keyed by IP or session."
+      },
+      {
+        "stem": "A service tells a client it is sending requests too frequently. What should the client do?",
+        "beat": "backoff",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.996,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.996,
+            "B": 0.003,
+            "C": 0.0,
+            "D": 0.0
+          }
+        },
+        "concept_p": 0.992,
+        "problems": [],
+        "citation": "the client reduces its rate by some predetermined factor until the client's request rate reaches an acceptable equilibrium."
+      },
+      {
+        "stem": "In a data center, a rate limiter with higher precision typically requires what?",
+        "beat": "tradeoffs",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.991,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.007,
+            "C": 0.001,
+            "D": 0.991
+          }
+        },
+        "concept_p": 0.984,
+        "problems": [],
+        "citation": "There usually exists a trade-off, that is, higher precision can be achieved by dedicating more resources to the rate limiters."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 4,
+        "failed": []
+      }
+    ]
+  },
+  "models": {
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "review": "perplexity/pplx-decider-v1.2",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "claims-search": "perplexity/sonar",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5768,
+        "tokens_out": 38,
+        "cost_usd": 0.000115
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1230,
+        "tokens_out": 2,
+        "cost_usd": 2.5e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2463,
+        "tokens_out": 15,
+        "cost_usd": 4.9e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12158,
+        "tokens_out": 2822,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 30223,
+        "tokens_out": 5688,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 3,
+        "tokens_in": 8255,
+        "tokens_out": 42,
+        "cost_usd": 0.000165
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15108,
+        "tokens_out": 2846,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 19707,
+        "tokens_out": 92,
+        "cost_usd": 0.000394
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 15125,
+        "tokens_out": 2857,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 1,
+        "tokens_in": 2115,
+        "tokens_out": 516,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 1,
+        "tokens_in": 916,
+        "tokens_out": 8,
+        "cost_usd": 1.8e-05
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000766
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 522,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.95,
+    "min_score": 0.78,
+    "overall_accuracy": 0.866,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "none",
+    "voice": null,
+    "language": "en",
+    "characters": 0,
+    "cost_usd": 0.0,
+    "timing": "estimated"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 90.8,
+    "wall_seconds": 467.5,
+    "cpu_seconds": 120.0,
+    "has_audio": false,
+    "cpu_per_video_minute": 79.3,
+    "bytes": 2841000
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": [
+    "predict"
+  ],
+  "video_seconds": 90.8
+}

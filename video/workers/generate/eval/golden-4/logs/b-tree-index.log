@@ -1,0 +1,26 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=6434 out=40 cost_usd=0.00012868
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1681 out=2 cost_usd=3.362e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=3264 out=12 cost_usd=6.528e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13137 out=2624 cost_usd=0.0
+[validate/qa] round 0: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=15911 out=2693 cost_usd=0.0
+[validate/qa] round 1: 9 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16117 out=2640 cost_usd=0.0
+[validate/qa] round 2: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3811 out=13 cost_usd=7.622e-05
+[claims] rewriting 1 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15928 out=2684 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3695 out=12 cost_usd=7.39e-05
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3878 out=12 cost_usd=7.756e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=173 out=1 cost_usd=3.46e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11604 out=45 cost_usd=0.00023208
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3335 out=682 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=782 out=6 cost_usd=1.564e-05
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3485 out=163 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=294 out=2 cost_usd=5.88e-06
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=3517 out=144 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=304 out=2 cost_usd=6.08e-06
+{"concept": "b-tree-index", "status": "needs_review", "cost_usd": 0.000719, "seconds": 341.0, "manifest": "examples/generated/b-tree-index/manifest.json", "error": null}

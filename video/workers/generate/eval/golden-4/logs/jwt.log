@@ -1,0 +1,18 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=9701 out=40 cost_usd=0.00019402
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1971 out=2 cost_usd=3.942e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=4379 out=15 cost_usd=8.758e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=14914 out=3572 cost_usd=0.0
+[validate/qa] round 0: 6 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=18745 out=3557 cost_usd=0.0
+[validate/qa] round 1: 6 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=18871 out=3563 cost_usd=0.0
+[validate/qa] round 2: 19 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=19691 out=3573 cost_usd=0.0
+[validate/qa] round 3: 2 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=18587 out=3613 cost_usd=0.0
+[validate/qa] round 4: 1 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=18643 out=3566 cost_usd=0.0
+[validate/qa] round 5: 1 issues
+{"concept": "jwt", "status": "failed", "cost_usd": 0.000321, "seconds": 136.7, "manifest": "examples/generated/jwt/manifest.json", "error": "spec still invalid after repair budget"}

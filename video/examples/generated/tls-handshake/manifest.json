@@ -4,55 +4,50 @@
   "spec": "examples/generated/tls-handshake/spec.json",
   "status": "needs_review",
   "status_reasons": [
-    "QA still has 1 overlap/offcanvas issue(s) after repair budget",
-    "diagram repair reverted: the redrawn spec failed validation/QA",
-    "diagram meaning: beat handshake scored 0.55 (none): The client sends a list of cipher suites. The server answers with its certificat",
-    "factcheck (decisions) mean 0.818 (threshold 0.8), 1 weak claim(s)",
-    "diagram meaning: beat handshake scored 0.55 (none)"
+    "factcheck (decisions) mean 0.841 (threshold 0.8), 2 weak claim(s)"
   ],
   "plan": {
-    "model": "azure-emulated:azure:",
+    "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
     "tech_candidates": 25,
     "scenarios": [
       "ecommerce",
       "fintech",
-      "social",
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.9,
-      "gaming": 0.6,
-      "fintech": 0.95,
-      "social": 0.85,
-      "media": 0.85
+      "ecommerce": 0.707,
+      "gaming": 0.424,
+      "fintech": 0.971,
+      "social": 0.556,
+      "media": 0.807
     },
     "prerequisites": [
       {
         "slug": "tcp-connection",
         "name": "TCP connections",
-        "p": 0.85
+        "p": 0.888
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "tcp-connection",
         "name": "TCP connections",
-        "p": 0.85
+        "p": 0.888
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.02,
-      "BackoffJitter": 0.02,
-      "HashRing": 0.02,
-      "LatencyDistribution": 0.02,
-      "QueueingCurve": 0.02,
-      "QuorumOverlap": 0.02,
-      "none": 0.88
+      "BTreeSplit": 0.002,
+      "BackoffJitter": 0.015,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.005,
+      "QueueingCurve": 0.001,
+      "QuorumOverlap": 0.001,
+      "none": 0.975
     },
     "questions": 32,
-    "cost_usd": 0.0
+    "cost_usd": 0.00010974
   },
   "sources": {
     "layers_tried": [
@@ -69,15 +64,15 @@
         "sources": 1,
         "raw_passages": 12,
         "candidates": 12,
-        "kept": 1,
-        "dropped": 11
+        "kept": 9,
+        "dropped": 3
       },
       "wikipedia": {
         "sources": 4,
         "raw_passages": 23,
         "candidates": 20,
-        "kept": 3,
-        "dropped": 17
+        "kept": 7,
+        "dropped": 13
       },
       "system-design-primer": {
         "sources": 0,
@@ -90,8 +85,8 @@
         "sources": 2,
         "raw_passages": 18,
         "candidates": 6,
-        "kept": 0,
-        "dropped": 6
+        "kept": 2,
+        "dropped": 4
       },
       "rfc": {
         "sources": 3,
@@ -119,9 +114,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 4,
-        "dropped": 36,
-        "cost_usd": 0.0
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.0001717
       },
       {
         "layer": "search",
@@ -203,103 +198,126 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "azure-emulated:azure:",
+      "model": "perplexity/pplx-decider-v1.2",
       "fallback": null,
-      "enough": 0.25,
+      "enough": 0.485,
       "missing": "tradeoff",
-      "cost_usd": 0.0
+      "cost_usd": 3.572e-05
     },
     "search_would_run": true,
     "search": {
-      "model": "perplexity/sonar",
-      "missing": "tradeoff",
-      "cost_usd": 0.0,
-      "citations": [],
-      "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2"
+      "skipped": "search off (VIDEO_SEARCH_MODEL=none)",
+      "cost_usd": 0.0
     },
     "kept_sources": [
       {
         "layer": "allowlist",
         "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
         "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
-        "passages": 1
+        "passages": 6
       },
       {
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security",
         "license": "CC BY-SA 4.0",
-        "passages": 3
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TLS_acceleration",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
       }
     ],
-    "kept_passages": 4,
-    "dropped_passages": 36,
-    "cost_usd": 0,
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000207,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
-    "model": "azure-emulated:azure:",
-    "cost_usd": 0.0,
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002475,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.96,
+      "top_probability": 0.977,
       "probabilities": {
-        "A": 0.02,
-        "B": 0.96,
-        "C": 0.02
+        "A": 0.019,
+        "B": 0.977,
+        "C": 0.004
       }
     },
     "rights": {
-      "hook": 0.1,
-      "the-goal": 0.35,
-      "the-math": 0.05,
-      "handshake": 0.3,
-      "predict": 0.05,
-      "auth-messages": 0.55,
-      "early-data": 0.45,
-      "recap": 0.1
+      "hook": 0.047,
+      "problem": 0.503,
+      "the-math": 0.04,
+      "mechanism": 0.523,
+      "predict": 0.181,
+      "resumption": 0.626,
+      "cost": 0.05,
+      "recap": 0.037
     },
     "verbatim": {},
     "diagrams": {
-      "handshake": {
-        "score": 0.55,
+      "mechanism": {
+        "score": 0.729,
         "problem": "none",
-        "problem_p": 0.55,
-        "claim": "The client sends a list of cipher suites. The server answers with its certificate and a signature over the handshake. The client checks it and sends Finished, a MAC over everything so far."
+        "problem_p": 0.711,
+        "claim": "ClientHello offers cipher suites and a key share. ServerHello answers with its share and cipher. Certificate and CertificateVerify prove the server's identity; Finished is a MAC over the handshake."
+      },
+      "resumption": {
+        "score": 0.867,
+        "problem": "none",
+        "problem_p": 0.967,
+        "claim": "After a handshake the server can send a PSK identity tied to the original connection. From 500 sessions a second, 425 resume and skip the full exchange, leaving 75 full."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.9
+        "a": 0.985
       },
-      "the-goal": {
+      "problem": {
         "issues": [],
-        "a": 0.9
+        "a": 0.999
       },
       "the-math": {
         "issues": [],
-        "a": 0.85
+        "a": 0.998
       },
-      "handshake": {
+      "mechanism": {
         "issues": [],
-        "a": 0.9,
-        "b": 0.9,
-        "c": 0.9
+        "a": 0.999,
+        "b": 0.965,
+        "c": 0.997
       },
-      "auth-messages": {
+      "resumption": {
         "issues": [],
-        "a": 0.9
+        "a": 0.998,
+        "b": 0.998,
+        "c": 0.993
       },
-      "early-data": {
+      "cost": {
         "issues": [],
-        "a": 0.9
+        "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 0.9
+        "a": 1.0
       }
     },
     "spec_changes": [
@@ -316,10 +334,18 @@
             "deep"
           ]
         ],
-        "p": 0.7
+        "p": 0.729
       },
       {
-        "beat": "handshake",
+        "beat": "the-math",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.73
+      },
+      {
+        "beat": "resumption",
         "levels": [
           [
             "intro",
@@ -331,99 +357,38 @@
             "deep"
           ]
         ],
-        "p": 0.7
+        "p": 0.753
       },
       {
-        "beat": "early-data",
-        "levels": [
-          [
-            "core",
-            "deep"
-          ],
-          [
-            "deep"
-          ]
+        "beat": "resumption",
+        "priority": [
+          1,
+          2
         ],
-        "p": 0.7
+        "p": 0.79
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.763
       }
     ],
-    "needs_review": true,
-    "reasons": [
-      "diagram meaning: beat handshake scored 0.55 (none)"
-    ]
+    "needs_review": false,
+    "reasons": []
   },
   "quiz": {
     "status": "ok",
     "reasons": [],
     "valid": 4,
-    "rounds": 1,
-    "cost_usd": 0.0,
+    "rounds": 3,
+    "cost_usd": 3e-05,
     "questions": [
       {
-        "stem": "What does the client send first in a TLS handshake?",
-        "beat": "handshake",
-        "correct": 0,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.97,
-          "picked": "A",
-          "probabilities": {
-            "A": 0.97,
-            "B": 0.01,
-            "C": 0.01,
-            "D": 0.01
-          }
-        },
-        "concept_p": 0.9,
-        "problems": [],
-        "citation": "The client presents a list of supported cipher suites."
-      },
-      {
-        "stem": "During TLS, which key type encrypts the actual API traffic?",
-        "beat": "the-goal",
-        "correct": 0,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.95,
-          "picked": "A",
-          "probabilities": {
-            "A": 0.95,
-            "B": 0.02,
-            "C": 0.02,
-            "D": 0.01
-          }
-        },
-        "concept_p": 0.9,
-        "problems": [],
-        "citation": "the symmetric session key protects API calls."
-      },
-      {
-        "stem": "If a client does not trust the certificate authority that signed the server's certificate, what happens?",
-        "beat": "predict",
+        "stem": "Which message in TLS 1.3 is a MAC over the entire handshake?",
+        "beat": "mechanism",
         "correct": 1,
         "checks": {
           "shape": true,
@@ -439,22 +404,22 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.95,
+          "p_key": 0.994,
           "picked": "B",
           "probabilities": {
-            "A": 0.02,
-            "B": 0.95,
-            "C": 0.01,
-            "D": 0.02
+            "A": 0.002,
+            "B": 0.994,
+            "C": 0.002,
+            "D": 0.003
           }
         },
-        "concept_p": 0.9,
+        "concept_p": 0.989,
         "problems": [],
-        "citation": "the client finds the certificate is signed by a certificate authority it does not trust. What happens to the encrypted connection?"
+        "citation": "Finished: A MAC (Message Authentication Code) over the entire handshake."
       },
       {
-        "stem": "Why does the Finished message include a MAC over the handshake?",
-        "beat": "auth-messages",
+        "stem": "A client reconnects and presents a PSK identity. What does the server do?",
+        "beat": "predict",
         "correct": 3,
         "checks": {
           "shape": true,
@@ -470,25 +435,185 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.95,
+          "p_key": 0.997,
           "picked": "D",
           "probabilities": {
-            "A": 0.02,
-            "B": 0.02,
-            "C": 0.01,
-            "D": 0.95
+            "A": 0.0,
+            "B": 0.002,
+            "C": 0.001,
+            "D": 0.997
           }
         },
-        "concept_p": 0.9,
+        "concept_p": 0.995,
         "problems": [],
-        "citation": "Finished is a MAC over it too: key confirmation, binding the endpoint's identity to the exchanged keys."
+        "citation": "If the server accepts the PSK, then the security context of the new connection is cryptographically tied to the original connection and the key derived from the initial handshake is used to bootstrap the cryptographic state instead of a full handshake."
+      },
+      {
+        "stem": "Why does TLS use asymmetric crypto during the handshake itself?",
+        "beat": "cost",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.933,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.061,
+            "C": 0.933,
+            "D": 0.005
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "The client and server have no shared key and no agreed cipher. The handshake must establish a session key with an asymmetric cipher, then encrypt further traffic symmetrically."
+      },
+      {
+        "stem": "A full TLS 1.3 handshake costs 2 round trips. A resumed session costs how many?",
+        "beat": "the-math",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.975,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.02,
+            "B": 0.975,
+            "C": 0.002,
+            "D": 0.003
+          }
+        },
+        "concept_p": 0.867,
+        "problems": [],
+        "citation": "A full TLS 1.3 handshake takes 2 round trips; here that is 50 ms plus 50 ms, so 100 ms before data. A resumed session needs 1 round trip, only 50 ms."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 4,
+        "passed": 2,
+        "failed": [
+          {
+            "stem": "Why does TLS use asymmetric crypto in the handshake before switching to symmetric?",
+            "beat": "problem",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "option 0 is 54 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 1 is 51 chars; max 50: use a 2-6 word phrase, not a sentence",
+              "option 2 is 51 chars; max 50: use a 2-6 word phrase, not a sentence"
+            ]
+          },
+          {
+            "stem": "A full TLS 1.3 handshake needs 2 round trips. If one round trip is {rtt} ms, how long before data?",
+            "beat": "the-math",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.221,
+              "picked": "B",
+              "probabilities": {
+                "A": 0.221,
+                "B": 0.717,
+                "C": 0.02,
+                "D": 0.042
+              }
+            },
+            "concept_p": 0.944,
+            "problems": [
+              "a reader answering from the stem and options alone picked B (p=0.72) and gave the keyed option A only p=0.22: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 2,
+        "passed": 1,
+        "failed": [
+          {
+            "stem": "A full TLS 1.3 handshake takes 2 round trips. With {rtt} ms per round trip, how long before data?",
+            "beat": "the-math",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true,
+              "blind": false,
+              "concept": true
+            },
+            "blind": {
+              "p_key": 0.477,
+              "picked": "B",
+              "probabilities": {
+                "A": 0.017,
+                "B": 0.477,
+                "C": 0.041,
+                "D": 0.466
+              }
+            },
+            "concept_p": 0.983,
+            "problems": [
+              "a reader answering from the stem and options alone picked B (p=0.48) and gave the keyed option B only p=0.48: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "written": 1,
+        "passed": 1,
         "failed": []
       }
     ]
@@ -513,7 +638,8 @@
     "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
     "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
     "quiz": "DeepSeek-V4.1-Flash-1017",
-    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -531,109 +657,94 @@
   },
   "cost_usd": {
     "by_stage": {
-      "sources-gate (decisions on azure)": {
+      "sources-gate": {
         "calls": 1,
-        "tokens_in": 7849,
-        "tokens_out": 804,
-        "cost_usd": 0.0
+        "tokens_in": 8585,
+        "tokens_out": 40,
+        "cost_usd": 0.000172
       },
-      "sources-sufficiency (decisions on azure)": {
+      "sources-sufficiency": {
         "calls": 1,
-        "tokens_in": 816,
-        "tokens_out": 85,
-        "cost_usd": 0.0
+        "tokens_in": 1786,
+        "tokens_out": 2,
+        "cost_usd": 3.6e-05
       },
-      "plan (decisions on azure)": {
+      "plan": {
         "calls": 1,
-        "tokens_in": 4273,
-        "tokens_out": 783,
-        "cost_usd": 0.0
+        "tokens_in": 5487,
+        "tokens_out": 32,
+        "cost_usd": 0.00011
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 11524,
-        "tokens_out": 2342,
+        "tokens_in": 13821,
+        "tokens_out": 3152,
         "cost_usd": 0.0
       },
       "repair": {
         "calls": 2,
-        "tokens_in": 28159,
-        "tokens_out": 4567,
+        "tokens_in": 34440,
+        "tokens_out": 6386,
         "cost_usd": 0.0
       },
       "repair-qa": {
-        "calls": 3,
-        "tokens_in": 41941,
-        "tokens_out": 6903,
+        "calls": 1,
+        "tokens_in": 17161,
+        "tokens_out": 3110,
         "cost_usd": 0.0
       },
-      "factcheck (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 2413,
-        "tokens_out": 264,
-        "cost_usd": 0.0
+      "factcheck": {
+        "calls": 2,
+        "tokens_in": 8261,
+        "tokens_out": 25,
+        "cost_usd": 0.000165
       },
       "repair-claims": {
-        "calls": 4,
-        "tokens_in": 55778,
-        "tokens_out": 9260,
+        "calls": 1,
+        "tokens_in": 17217,
+        "tokens_out": 3152,
         "cost_usd": 0.0
       },
-      "review (decisions on azure)": {
+      "review": {
         "calls": 2,
-        "tokens_in": 10584,
-        "tokens_out": 1750,
-        "cost_usd": 0.0
-      },
-      "repair-diagram": {
-        "calls": 4,
-        "tokens_in": 56240,
-        "tokens_out": 9763,
-        "cost_usd": 0.0
+        "tokens_in": 12375,
+        "tokens_out": 47,
+        "cost_usd": 0.000248
       },
       "quiz": {
-        "calls": 1,
-        "tokens_in": 1572,
-        "tokens_out": 476,
+        "calls": 3,
+        "tokens_in": 12262,
+        "tokens_out": 1080,
         "cost_usd": 0.0
       },
-      "quiz-judge (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 1150,
-        "tokens_out": 304,
-        "cost_usd": 0.0
+      "quiz-judge": {
+        "calls": 3,
+        "tokens_in": 1482,
+        "tokens_out": 12,
+        "cost_usd": 2.9e-05
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0
+    "total": 0.00076
   },
-  "repair_rounds": 5,
+  "repair_rounds": 3,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": false,
-    "frames": 435,
-    "issues": [
-      {
-        "beat": "handshake",
-        "t": 46.09,
-        "scenario": "general",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"cipher suites\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      }
-    ]
+    "ok": true,
+    "frames": 360,
+    "issues": []
   },
   "factcheck": {
     "mode": "decisions",
-    "model": "azure-emulated:azure:",
-    "claims": 11,
-    "mean_score": 0.818,
-    "min_score": 0.1,
-    "overall_accuracy": 0.75,
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 12,
+    "mean_score": 0.841,
+    "min_score": 0.211,
+    "overall_accuracy": 0.661,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": false,
@@ -641,9 +752,16 @@
       {
         "id": "predict#0",
         "beat": "predict",
-        "claim": "Before the next step: the client finds the certificate is signed by a certificate authority it does not trust.",
+        "claim": "Before the next beat, decide which handshake a returning client gets.",
         "context": "",
-        "score": 0.1
+        "score": 0.211
+      },
+      {
+        "id": "cost#1",
+        "beat": "cost",
+        "claim": "The encryption and signature of the handshake messages use asymmetric keys, which need more computational power than the symmetric cryptography of session data.",
+        "context": "The TLS handshake is where the server and client establish session keys.",
+        "score": 0.223
       }
     ]
   },
@@ -652,43 +770,30 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1123,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
-    "video_seconds": 77,
-    "wall_seconds": 341.0,
-    "cpu_seconds": 104.5,
-    "cpu_per_video_minute": 81.4,
-    "bytes": 2610546
+    "video_seconds": 88.7,
+    "wall_seconds": 352.0,
+    "cpu_seconds": 117.5,
+    "has_audio": false,
+    "cpu_per_video_minute": 79.5,
+    "bytes": 2639000
   },
   "critic": null,
   "checks": {
-    "findings": [
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "handshake",
-        "t": 46.09,
-        "explanation": "text \"cipher suites\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      }
-    ],
+    "findings": [],
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 7,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 89.8
+  "video_seconds": 88.7
 }

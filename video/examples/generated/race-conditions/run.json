@@ -21,8 +21,8 @@
         "sources": 2,
         "raw_passages": 24,
         "candidates": 23,
-        "kept": 11,
-        "dropped": 12
+        "kept": 23,
+        "dropped": 0
       },
       "system-design-primer": {
         "sources": 0,
@@ -42,8 +42,8 @@
         "sources": 1,
         "raw_passages": 1,
         "candidates": 1,
-        "kept": 0,
-        "dropped": 1
+        "kept": 1,
+        "dropped": 0
       },
       "stackexchange": {
         "sources": 2,
@@ -57,9 +57,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 10,
-        "dropped": 30,
-        "cost_usd": 0.0
+        "kept": 16,
+        "dropped": 24,
+        "cost_usd": 0.00011068
       }
     ],
     "search_ran": false,
@@ -99,22 +99,22 @@
       },
       {
         "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/34550",
-        "passages": 4
+        "url": "https://softwareengineering.stackexchange.com/a/196110",
+        "passages": 2
       },
       {
         "layer": "stackexchange",
-        "url": "https://softwareengineering.stackexchange.com/a/196110",
-        "passages": 2
+        "url": "https://stackoverflow.com/a/34550",
+        "passages": 4
       }
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "azure-emulated:azure:",
+      "model": "perplexity/pplx-decider-v1.2",
       "fallback": null,
-      "enough": 0.85,
+      "enough": 0.962,
       "missing": "none",
-      "cost_usd": 0.0
+      "cost_usd": 2.984e-05
     },
     "search_would_run": false,
     "kept_sources": [
@@ -128,6 +128,12 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
         "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5407.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
         "passages": 1
       },
       {
@@ -137,54 +143,55 @@
         "passages": 3
       }
     ],
-    "kept_passages": 10,
-    "dropped_passages": 30,
-    "cost_usd": 0,
+    "kept_passages": 16,
+    "dropped_passages": 24,
+    "cost_usd": 0.000141,
     "skip_reason": null
   },
   "plan": {
-    "model": "azure-emulated:azure:",
+    "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
-    "tech_candidates": 1,
+    "tech_candidates": 5,
     "scenarios": [
       "ecommerce",
       "gaming",
       "fintech",
-      "social"
+      "social",
+      "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.9,
-      "gaming": 0.85,
-      "fintech": 0.95,
-      "social": 0.8,
-      "media": 0.6
+      "ecommerce": 0.992,
+      "gaming": 0.988,
+      "fintech": 0.999,
+      "social": 0.97,
+      "media": 0.63
     },
     "prerequisites": [
       {
         "slug": "concurrency-vs-parallelism",
         "name": "Concurrency and parallelism",
-        "p": 0.85
+        "p": 0.976
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "concurrency-vs-parallelism",
         "name": "Concurrency and parallelism",
-        "p": 0.85
+        "p": 0.976
       }
     ],
     "manim_scene": "none",
     "manim_probabilities": {
-      "BTreeSplit": 0.02,
-      "BackoffJitter": 0.05,
-      "HashRing": 0.02,
-      "LatencyDistribution": 0.02,
-      "QueueingCurve": 0.02,
-      "QuorumOverlap": 0.05,
-      "none": 0.82
+      "BTreeSplit": 0.034,
+      "BackoffJitter": 0.072,
+      "HashRing": 0.003,
+      "LatencyDistribution": 0.003,
+      "QueueingCurve": 0.005,
+      "QuorumOverlap": 0.046,
+      "none": 0.837
     },
-    "questions": 8,
-    "cost_usd": 0.0
+    "questions": 12,
+    "cost_usd": 4.84e-05
   },
   "layout_solver": [
     {
@@ -196,257 +203,613 @@
     {
       "round": 1,
       "stage": "repair",
-      "changes": [
+      "changes": [],
+      "unsolved": [
         {
-          "beat": "toctou",
-          "strategy": "line-through-text",
-          "shape": "t",
-          "reason": "an arrow ran through text near t; moved t from col 0, row 0 to col 0, row 1"
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"thread 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
         },
         {
-          "beat": "lock-fix",
-          "strategy": "line-through-text",
-          "shape": "t",
-          "reason": "an arrow ran through text near t; moved t from col 0, row 0 to col 0, row 1"
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"thread 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"request 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"request 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"worker 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"worker 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"thread 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"thread 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"request 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"request 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"worker 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"worker 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
         }
-      ],
-      "unsolved": []
+      ]
     },
     {
       "round": 2,
       "stage": "repair",
       "changes": [],
-      "unsolved": []
+      "unsolved": [
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"thread 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"thread 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"request 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"request 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"worker 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"worker 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"thread 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"thread 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"request 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"request 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"worker 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"worker 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
     },
     {
       "round": 3,
-      "stage": "repair-rights",
-      "changes": [],
-      "unsolved": []
+      "stage": "repair-qa",
+      "changes": [
+        {
+          "beat": "fix",
+          "strategy": "off-canvas",
+          "shape": "cs",
+          "reason": "cs left the diagram area; moved cs from col 16, row 4 to col 15, row 4"
+        },
+        {
+          "beat": "fix",
+          "strategy": "label",
+          "shape": "cs",
+          "reason": "label of cs needs 9 columns to stay readable (20px); widened from 8"
+        },
+        {
+          "beat": "fix",
+          "strategy": "label",
+          "shape": "cs",
+          "reason": "label of cs needs 10 columns to stay readable (20px); widened from 9"
+        },
+        {
+          "beat": "fix",
+          "strategy": "line-through-text",
+          "shape": "db",
+          "reason": "an arrow ran through text near db; moved db from col 18, row 6 to col 17, row 7"
+        }
+      ],
+      "unsolved": [
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"thread 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"thread 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"request 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"request 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"worker 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "mechanism",
+          "kind": "unreadable",
+          "message": "text \"worker 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"thread 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"thread 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"player 2\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"request 1\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"request 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"worker 1\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        },
+        {
+          "beat": "fix",
+          "kind": "unreadable",
+          "message": "text \"worker 2\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+        }
+      ]
     },
     {
       "round": 4,
-      "stage": "repair-rights",
+      "stage": "repair-qa",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 5,
-      "stage": "repair-diagram",
+      "stage": "repair-qa",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 6,
-      "stage": "repair-diagram",
+      "stage": "repair-claims",
       "changes": [],
       "unsolved": []
     },
     {
       "round": 7,
-      "stage": "repair-diagram",
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 8,
+      "stage": "repair-claims",
+      "changes": [],
+      "unsolved": []
+    },
+    {
+      "round": 9,
+      "stage": "repair-claims",
       "changes": [],
       "unsolved": []
     }
   ],
-  "repair_rounds": 2,
+  "repair_rounds": 5,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": true,
-    "frames": 465,
-    "issues": []
+    "ok": false,
+    "frames": 576,
+    "issues": [
+      {
+        "beat": "fix",
+        "t": 81.21,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 81.21,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"one at a time\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "ecommerce",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"order total + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 81.21,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"inventory + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "fintech",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"account balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"post count + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "media",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"upload quota + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      }
+    ]
   },
-  "video_seconds": 89.1,
+  "video_seconds": 102.3,
   "factcheck": {
     "mode": "decisions",
-    "model": "azure-emulated:azure:",
-    "claims": 12,
-    "mean_score": 0.896,
-    "min_score": 0.85,
-    "overall_accuracy": 1.0,
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 17,
+    "mean_score": 0.881,
+    "min_score": 0.183,
+    "overall_accuracy": 0.691,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": true,
-    "weak_claims": [],
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Two threads withdraw the same balance at the same moment.",
+        "context": "",
+        "score": 0.604
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step, predict.",
+        "context": "",
+        "score": 0.183
+      },
+      {
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "A a lock is placed around the read and the write.",
+        "context": "Before the next step, predict.",
+        "score": 0.608
+      }
+    ],
     "detail": [
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "your app runs the same code twice, yet one run is fine and the other is not.",
+        "claim": "Two threads withdraw the same balance at the same moment.",
         "context": "",
-        "score": 0.85
+        "score": 0.604
       },
       {
         "id": "hook#1",
         "beat": "hook",
-        "claim": "The result depended on timing, not on logic.",
-        "context": "your app runs the same code twice, yet one run is fine and the other is not.",
-        "score": 0.85
+        "claim": "The result depends on timing, not on the logic you wrote.",
+        "context": "Two threads withdraw the same balance at the same moment.",
+        "score": 0.961
       },
       {
         "id": "problem#0",
         "beat": "problem",
-        "claim": "A race condition is when a system's behaviour depends on the sequence or timing of uncontrollable events.",
+        "claim": "A race condition happens when a system's behavior depends on the sequence of uncontrollable events.",
         "context": "",
-        "score": 0.95
+        "score": 0.994
       },
       {
         "id": "problem#1",
         "beat": "problem",
-        "claim": "Threads that depend on some shared state are the classic case, and the operations on that state must be mutually exclusive.",
-        "context": "A race condition is when a system's behaviour depends on the sequence or timing of uncontrollable events.",
-        "score": 0.9
+        "claim": "It bites when threads depend on shared state, and the result becomes inconsistent.",
+        "context": "A race condition happens when a system's behavior depends on the sequence of uncontrollable events.",
+        "score": 0.995
+      },
+      {
+        "id": "mechanism#0",
+        "beat": "mechanism",
+        "claim": "Threads race to read and write the same balance.",
+        "context": "",
+        "score": 0.718
+      },
+      {
+        "id": "mechanism#1",
+        "beat": "mechanism",
+        "claim": "Because the scheduler can swap between them at any time, you don't know the order.",
+        "context": "Threads race to read and write the same balance.",
+        "score": 0.992
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step, predict.",
+        "context": "",
+        "score": 0.183
+      },
+      {
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "A a lock is placed around the read and the write.",
+        "context": "Before the next step, predict.",
+        "score": 0.608
       },
       {
         "id": "toctou#0",
         "beat": "toctou",
-        "claim": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading.",
+        "claim": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it.",
         "context": "",
-        "score": 0.9
+        "score": 0.987
       },
       {
         "id": "toctou#1",
         "beat": "toctou",
-        "claim": "The same gap is TOCTOU, a race between checking a state and using the result.",
-        "context": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading.",
-        "score": 0.9
+        "claim": "The state can change in between.",
+        "context": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it.",
+        "score": 0.943
       },
       {
-        "id": "lock-fix#0",
-        "beat": "lock-fix",
+        "id": "fix#0",
+        "beat": "fix",
         "claim": "Operations on shared state sit in critical sections that must be mutually exclusive.",
         "context": "",
-        "score": 0.95
+        "score": 0.999
       },
       {
-        "id": "lock-fix#1",
-        "beat": "lock-fix",
-        "claim": "Put a a lock around the shared balance, from the check to the write, and only one thread is inside at a time.",
-        "context": "Operations on shared state sit in critical sections that must be mutually exclusive.",
-        "score": 0.85
-      },
-      {
-        "id": "heisenbug#0",
-        "beat": "heisenbug",
-        "claim": "The result is nondeterministic because it depends on how threads are timed.",
+        "id": "debug#0",
+        "beat": "debug",
+        "claim": "These bugs are hard to reproduce.",
         "context": "",
-        "score": 0.9
+        "score": 0.999
       },
       {
-        "id": "heisenbug#1",
-        "beat": "heisenbug",
-        "claim": "Add logging or a debugger and the bug may vanish: a Heisenbug.",
-        "context": "The result is nondeterministic because it depends on how threads are timed.",
-        "score": 0.9
+        "id": "debug#1",
+        "beat": "debug",
+        "claim": "The result is nondeterministic, so it can vanish under a debugger or extra logging, a Heisenbug.",
+        "context": "These bugs are hard to reproduce.",
+        "score": 0.999
+      },
+      {
+        "id": "debug#2",
+        "beat": "debug",
+        "claim": "Better to avoid it by careful design than to chase it.",
+        "context": "The result is nondeterministic, so it can vanish under a debugger or extra logging, a Heisenbug.",
+        "score": 0.998
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: shared state plus uncontrollable timing gives inconsistent results.",
+        "claim": "Recap: behavior depends on uncontrollable timing over shared state.",
         "context": "",
-        "score": 0.9
+        "score": 0.998
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Critical sections must be mutually exclusive.",
+        "context": "Recap: behavior depends on uncontrollable timing over shared state.",
+        "score": 0.998
       },
       {
         "id": "recap#2",
         "beat": "recap",
-        "claim": "A lock makes the critical section mutually exclusive.",
-        "context": "Check-then-act leaves a gap.",
-        "score": 0.9
+        "claim": "And check-then-use gaps, TOCTOU, cause real outages.",
+        "context": "Critical sections must be mutually exclusive.",
+        "score": 0.994
       }
     ]
   },
+  "claim_grounding": {
+    "steps": [
+      "rewrite reverted: the rewritten spec failed validation/QA",
+      "wikipedia: 2 source(s) for 2 claim(s)",
+      "paid search (live): 0 source(s)"
+    ],
+    "sources_added": [
+      "https://en.wikipedia.org/wiki/Race_condition",
+      "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
+      "https://www.rfc-editor.org/rfc/rfc5407.html",
+      "https://stackoverflow.com/a/34550",
+      "https://en.wikipedia.org/wiki/2021_Abu_Dhabi_Grand_Prix",
+      "https://en.wikipedia.org/wiki/United_States_Medical_Licensing_Examination"
+    ]
+  },
   "review": {
-    "model": "azure-emulated:azure:",
-    "cost_usd": 0.0,
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002516,
     "predict": {
       "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.96,
+      "top_probability": 0.998,
       "probabilities": {
-        "A": 0.02,
-        "B": 0.96,
-        "C": 0.02
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
       }
     },
     "rights": {
       "hook": 0.1,
-      "problem": 0.75,
-      "math": 0.05,
-      "toctou": 0.2,
-      "predict": 0.05,
-      "lock-fix": 0.7,
-      "heisenbug": 0.35,
-      "recap": 0.3
+      "problem": 0.657,
+      "math": 0.025,
+      "mechanism": 0.423,
+      "predict": 0.114,
+      "toctou": 0.343,
+      "fix": 0.787,
+      "debug": 0.677,
+      "recap": 0.392
     },
     "verbatim": {},
     "diagrams": {
-      "toctou": {
-        "score": 0.75,
+      "mechanism": {
+        "score": 0.697,
         "problem": "none",
-        "problem_p": 0.7,
-        "claim": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading. The same gap is TOCTOU, a race between checking a state and using the result."
+        "problem_p": 0.744,
+        "claim": "Threads race to read and write the same balance. Because the scheduler can swap between them at any time, you don't know the order. 30 is applied to the last value seen, not to 70."
       },
-      "lock-fix": {
-        "score": 0.7,
+      "fix": {
+        "score": 0.871,
         "problem": "none",
-        "problem_p": 0.65,
-        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a a lock around the shared balance, from the check to the write, and only one thread is inside at a time."
+        "problem_p": 0.963,
+        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.9
+        "a": 0.999
       },
       "problem": {
         "issues": [],
-        "a": 0.95
+        "a": 1.0
       },
       "math": {
         "issues": [],
-        "a": 0.9
+        "a": 0.93
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 0.935,
+        "b": 0.998,
+        "c": 0.998
       },
       "toctou": {
         "issues": [],
-        "a": 0.9,
-        "b": 0.9,
-        "c": 0.9
+        "a": 1.0
       },
-      "lock-fix": {
+      "fix": {
         "issues": [],
-        "a": 0.9,
-        "b": 0.9,
-        "c": 0.9
+        "a": 0.993,
+        "b": 0.999,
+        "c": 0.999
       },
-      "heisenbug": {
+      "debug": {
         "issues": [],
-        "a": 0.95
+        "a": 1.0
       },
       "recap": {
         "issues": [],
-        "a": 0.95
+        "a": 1.0
       }
     },
     "spec_changes": [
-      {
-        "beat": "problem",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.7
-      },
       {
         "beat": "toctou",
         "levels": [
@@ -460,10 +823,18 @@
             "deep"
           ]
         ],
-        "p": 0.7
+        "p": 0.828
       },
       {
-        "beat": "lock-fix",
+        "beat": "toctou",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.844
+      },
+      {
+        "beat": "fix",
         "levels": [
           [
             "intro",
@@ -475,31 +846,38 @@
             "deep"
           ]
         ],
-        "p": 0.7
+        "p": 0.74
+      },
+      {
+        "beat": "debug",
+        "priority": [
+          3,
+          2
+        ],
+        "p": 0.814
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.77
       }
     ],
     "needs_review": false,
     "reasons": []
   },
-  "rights_paraphrased": [
-    "heisenbug"
-  ],
-  "diagram_repaired": [
-    "toctou",
-    "lock-fix"
-  ],
   "quiz": {
-    "status": "needs_review",
-    "reasons": [
-      "quiz: spec validation rejected it: fill: unknown slot 'balance' in \"A balance holds {balance}; two threads each withdraw {debit}. What can the final balanc"
-    ],
+    "status": "ok",
+    "reasons": [],
     "valid": 4,
-    "rounds": 2,
-    "cost_usd": 0.0,
+    "rounds": 1,
+    "cost_usd": 1.8e-05,
     "questions": [
       {
-        "stem": "A race condition occurs when a system's behavior depends on which of these?",
-        "beat": "problem",
+        "stem": "Two threads each withdraw 30 from a $100 balance. Both check balance and act, so both succeed. Final balance?",
+        "beat": "math",
         "correct": 3,
         "checks": {
           "shape": true,
@@ -515,23 +893,23 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.96,
+          "p_key": 0.937,
           "picked": "D",
           "probabilities": {
-            "A": 0.01,
-            "B": 0.02,
-            "C": 0.01,
-            "D": 0.96
+            "A": 0.03,
+            "B": 0.022,
+            "C": 0.011,
+            "D": 0.937
           }
         },
-        "concept_p": 0.95,
+        "concept_p": 0.985,
         "problems": [],
-        "citation": "A race condition is when a system's behaviour depends on the sequence or timing of uncontrollable events."
+        "citation": "Two of them act, taking 30 each, that is 60 out of 100. The value ends at 40, over by -40."
       },
       {
-        "stem": "A bug vanishes whenever logging or a debugger is attached. What kind of race-related bug is it?",
-        "beat": "heisenbug",
-        "correct": 0,
+        "stem": "Adding a lock around read and write of shared balance ensures\u2026",
+        "beat": "fix",
+        "correct": 1,
         "checks": {
           "shape": true,
           "size": true,
@@ -546,53 +924,53 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.97,
-          "picked": "A",
+          "p_key": 0.995,
+          "picked": "B",
           "probabilities": {
-            "A": 0.97,
-            "B": 0.01,
-            "C": 0.01,
-            "D": 0.01
+            "A": 0.001,
+            "B": 0.995,
+            "C": 0.001,
+            "D": 0.003
           }
         },
-        "concept_p": 0.9,
+        "concept_p": 0.998,
         "problems": [],
-        "citation": "Add logging or a debugger and the bug may vanish: a Heisenbug."
+        "citation": "Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
       },
       {
-        "stem": "A balance holds {balance}; two threads each withdraw {debit}. What can the final balance be?",
-        "beat": "math",
-        "correct": 2,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.85,
-          "picked": "C",
-          "probabilities": {
-            "A": 0.05,
-            "B": 0.05,
-            "C": 0.85,
-            "D": 0.05
-          }
-        },
-        "concept_p": 0.9,
-        "problems": [],
-        "citation": "Say the balance is 100 and each thread withdraws 80. Each one checks first and sees 20 left. Both then act, so it ends at -60."
-      },
-      {
-        "stem": "One thread checks a value, another changes it, then the first acts on its stale read. What is this gap called?",
+        "stem": "A file's permissions are checked, then it is opened. An attacker swaps the file between those steps. This is\u2026",
         "beat": "toctou",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.998,
+            "C": 0.001,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it. The state can change in between."
+      },
+      {
+        "stem": "A race condition bug often disappears when you add logging or run under a debugger because\u2026",
+        "beat": "debug",
         "correct": 0,
         "checks": {
           "shape": true,
@@ -608,73 +986,25 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.92,
+          "p_key": 0.997,
           "picked": "A",
           "probabilities": {
-            "A": 0.92,
-            "B": 0.03,
-            "C": 0.03,
-            "D": 0.02
+            "A": 0.997,
+            "B": 0.002,
+            "C": 0.0,
+            "D": 0.0
           }
         },
-        "concept_p": 0.9,
+        "concept_p": 0.899,
         "problems": [],
-        "citation": "This is check-then-act: one thread checks the value, another changes it in between, then the first acts on the stale reading. The same gap is TOCTOU, a race between checking a state and using the result."
+        "citation": "Problems of this nature can therefore disappear when running in debug mode, adding extra logging, or attaching a debugger."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 2,
-        "failed": [
-          {
-            "stem": "A balance holds {balance}; two threads each withdraw {debit}. Both check first, then act. Final balance?",
-            "beat": "math",
-            "correct": 3,
-            "checks": {
-              "shape": false,
-              "size": true,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": true,
-              "length_giveaway": true,
-              "beat": true,
-              "stem_unique": true
-            },
-            "blind": null,
-            "concept_p": null,
-            "problems": [
-              "options must be distinct"
-            ]
-          },
-          {
-            "stem": "One thread checks a value, another changes it, then the first acts on the stale reading. This gap is called what?",
-            "beat": "toctou",
-            "correct": 1,
-            "checks": {
-              "shape": true,
-              "size": false,
-              "stand_alone": true,
-              "citation": true,
-              "banned_options": true,
-              "length_giveaway": false,
-              "beat": true,
-              "stem_unique": true
-            },
-            "blind": null,
-            "concept_p": null,
-            "problems": [
-              "stem is 113 chars; max 110: cut the setup, keep the question",
-              "the correct option is 23 chars and the longest other is 10: it gives itself away; make the wrong options as long and as detailed as the right one"
-            ]
-          }
-        ]
-      },
-      {
-        "round": 1,
-        "written": 2,
-        "passed": 2,
+        "passed": 4,
         "failed": []
       }
     ]
@@ -685,91 +1015,25 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1266,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "612085b64994a5453840b22c608fb5e6dc85a37f2c5b1723b3896142b4f32b3c",
-        "chars": 121,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "problem",
-        "key": "d94a0f11b7785b1a230784ba21da2818254b73b9f5db444c80a41ef07365e4f6",
-        "chars": 229,
-        "seconds_est": 14.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "math",
-        "key": "c3c4f3e0b9073e39565a38c382ea4ebde176d449e6bb1724bdf33e10237f5f46",
-        "chars": 126,
-        "seconds_est": 9.6,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "toctou",
-        "key": "e5d40e5e4d14c1dcca1bce7d160d1696ab1884ef0987e26c342fbc43057df654",
-        "chars": 203,
-        "seconds_est": 13.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict",
-        "key": "c290bb84eac224377fafa99c2d50573d65d3162b064eb59570f96479efe79920",
-        "chars": 98,
-        "seconds_est": 7.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "lock-fix",
-        "key": "82dce812f6615739a358c32a4bc49e68c56de6a37a7f8d1e48993d22addd11f5",
-        "chars": 194,
-        "seconds_est": 13.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "heisenbug",
-        "key": "179a823072ea16d8f7e70abdbe8c8b017bc032ab4c84daf24d3d8f5f9916b4ab",
-        "chars": 138,
-        "seconds_est": 8.9,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "a87da068d0db7003f772b8fb19cb2f39a74be7bb9b8d77960aeaca5f59fc64e8",
-        "chars": 157,
-        "seconds_est": 7.8,
-        "audio": null,
-        "cached": false
-      }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
-    "video_seconds": 89.1,
-    "wall_seconds": 141.3,
-    "cpu_seconds": 107.4,
-    "cpu_per_video_minute": 72.3,
-    "bytes": 2432750
+    "video_seconds": 102.3,
+    "wall_seconds": 311.6,
+    "cpu_seconds": 130.1,
+    "has_audio": false,
+    "cpu_per_video_minute": 76.3,
+    "bytes": 2800951
   },
   "status": "needs_review",
   "status_reasons": [
-    "quiz: spec validation rejected it: fill: unknown slot 'balance' in \"A balance holds {balance}; two threads each withdraw {debit}. What can the final balanc"
+    "QA still has 7 overlap/offcanvas issue(s) after repair budget"
   ]
 }

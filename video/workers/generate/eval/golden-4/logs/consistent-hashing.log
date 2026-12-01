@@ -1,0 +1,19 @@
+ai: call stage=sources-gate model=perplexity/pplx-decider-v1.2 in=5385 out=35 cost_usd=0.0001077
+ai: call stage=sources-sufficiency model=perplexity/pplx-decider-v1.2 in=1501 out=2 cost_usd=3.002e-05
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan model=perplexity/pplx-decider-v1.2 in=2478 out=11 cost_usd=4.956e-05
+[draft] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=12439 out=2726 cost_usd=0.0
+[validate/qa] round 0: 0 issues
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3496 out=17 cost_usd=6.992e-05
+[claims] rewriting 2 weak claim(s) to what the passages support
+ai: call stage=repair-claims model=DeepSeek-V4.1-Flash-1017 in=15376 out=2767 cost_usd=0.0
+ai: call stage=factcheck model=perplexity/pplx-decider-v1.2 in=3400 out=16 cost_usd=6.8e-05
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=153 out=1 cost_usd=3.06e-06
+ai: call stage=review model=perplexity/pplx-decider-v1.2 in=11252 out=43 cost_usd=0.00022504
+[quiz] azure:DeepSeek-V4.1-Flash-1017
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2429 out=499 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=724 out=6 cost_usd=1.448e-05
+ai: call stage=quiz model=DeepSeek-V4.1-Flash-1017 in=2618 out=277 cost_usd=0.0
+ai: call stage=quiz-judge model=perplexity/pplx-decider-v1.2 in=515 out=4 cost_usd=1.03e-05
+{"concept": "consistent-hashing", "status": "ready", "cost_usd": 0.000578, "seconds": 375.5, "manifest": "examples/generated/consistent-hashing/manifest.json", "error": null}

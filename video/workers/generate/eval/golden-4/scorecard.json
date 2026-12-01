@@ -1,0 +1,555 @@
+{
+  "label": "golden-4",
+  "made": "2026-12-01T09:42:20Z",
+  "wall_total_seconds": 1945.5,
+  "totals": {
+    "concepts": 12,
+    "ready": 4,
+    "needs_review": 5,
+    "failed": 3,
+    "bar": {
+      "ready_pct": {
+        "value": 33.3,
+        "bar": ">= 80.0",
+        "pass": false
+      },
+      "factual_errors_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "diagram_contradictions_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "text_collisions_or_offcanvas": {
+        "value": 1,
+        "concepts": [
+          "race-conditions"
+        ],
+        "bar": "0",
+        "pass": false
+      },
+      "failed_pct": {
+        "value": 25.0,
+        "bar": "<= 5.0",
+        "pass": false
+      },
+      "cost_usd_per_video": {
+        "value": 0.0008,
+        "max": 0.00162,
+        "bar": "<= 0.02",
+        "pass": true
+      },
+      "wall_seconds_per_video": {
+        "value": 472.5167,
+        "max": 895.2,
+        "bar": "<= 300",
+        "pass": false
+      }
+    },
+    "all_pass": false,
+    "cost_by_stage": {
+      "review": 0.004162,
+      "factcheck": 0.002048,
+      "sources": 0.001664,
+      "plan": 0.000735,
+      "quiz": 0.000201,
+      "draft": 0.0,
+      "repair": 0.0
+    },
+    "cost_total": 0.009,
+    "unpriced_model_calls": 76,
+    "ready_but_critic_did_not_run": [],
+    "top_failure_reasons": [
+      [
+        "factcheck (decisions) mean N (threshold N), N weak claim(s)",
+        5
+      ],
+      [
+        "no manifest: worker skipped (rc=N) N relevant source(s) < N",
+        2
+      ],
+      [
+        "diagram meaning: beat X still scored N (none) after repair: Congestion leads to packet loss. With no circuit b",
+        1
+      ],
+      [
+        "on-screen consistency: beat X a still scored N after repair: count: N \"client\" shapes drawn (N alive, N dead, ",
+        1
+      ],
+      [
+        "on-screen consistency: beat X c still scored N after repair: count: N \"client\" shapes drawn (N alive, N dead, ",
+        1
+      ],
+      [
+        "diagram meaning: beat X scored N (none)",
+        1
+      ],
+      [
+        "on-screen consistency: beat X a scored N (count: N \"client\" shapes drawn (N alive, N dead, N hot)); beat X c s",
+        1
+      ],
+      [
+        "spec still invalid after repair budget",
+        1
+      ],
+      [
+        "QA still has N overlap/offcanvas issue(s) after repair budget",
+        1
+      ]
+    ],
+    "quiz_incomplete": {
+      "count": 0,
+      "concepts": [],
+      "reasons": []
+    }
+  },
+  "concepts": [
+    {
+      "concept": "b-tree-index",
+      "why": "databases; Manim BTreeSplit geometry beat",
+      "wall_seconds": 341.8,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.943 (threshold 0.8), 1 weak claim(s)"
+      ],
+      "factcheck_mean": 0.943,
+      "weak_claims": 1,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "tree-shape": 0.773
+      },
+      "diagram_min": 0.773,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": 83.4,
+      "cost_usd": 0.000719,
+      "cost_by_stage": {
+        "sources": 0.000163,
+        "plan": 6.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000228,
+        "review": 0.000235,
+        "quiz": 2.8e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 3
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "circuit-breakers",
+      "why": "system design; state machine plus a failure that must be drawn consistently (the dead-component contradiction class)",
+      "wall_seconds": 895.2,
+      "status": "needs_review",
+      "reasons": [
+        "diagram meaning: beat spread still scored 0.1 (none) after repair: Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 ",
+        "on-screen consistency: beat spread a still scored 0.123 after repair: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
+        "on-screen consistency: beat spread c still scored 0.051 after repair: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)",
+        "factcheck (decisions) mean 0.817 (threshold 0.8), 3 weak claim(s)",
+        "diagram meaning: beat spread scored 0.1 (none)",
+        "on-screen consistency: beat spread a scored 0.123 (count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot)); beat spread c scored 0.051 (count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot))"
+      ],
+      "factcheck_mean": 0.817,
+      "weak_claims": 3,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "spread": 0.1,
+        "states": 0.786
+      },
+      "diagram_min": 0.1,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 3,
+      "video_seconds": 83.5,
+      "cost_usd": 0.001299,
+      "cost_by_stage": {
+        "sources": 0.000168,
+        "plan": 9.4e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000262,
+        "review": 0.000756,
+        "quiz": 1.9e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 1
+      },
+      "unpriced_calls": 11,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker contradiction @spread 0.0s: on-screen consistency (score 0.123): a number on screen contradicts the narration or another number. The fact most in conflict: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot). Narration: \"Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, so 3k calls a ",
+          "blocker contradiction @spread 0.0s: on-screen consistency (score 0.051): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 4 \"client\" shapes drawn (4 alive, 0 dead, 0 hot). Narration: \"Congestion leads to packet loss. With no circuit breaker, 6 clients each fire 5 retries, "
+        ]
+      }
+    },
+    {
+      "concept": "consistent-hashing",
+      "why": "system design; Manim HashRing, nodes joining and leaving",
+      "wall_seconds": 376.3,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.99,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "server-leaves": 0.769
+      },
+      "diagram_min": 0.769,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 0,
+      "video_seconds": 86.1,
+      "cost_usd": 0.000578,
+      "cost_by_stage": {
+        "sources": 0.000138,
+        "plan": 5e-05,
+        "draft": 0.0,
+        "factcheck": 0.000138,
+        "repair": 0.0,
+        "review": 0.000228,
+        "quiz": 2.4e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 2
+      },
+      "unpriced_calls": 4,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "dns-resolution",
+      "why": "networking; multi-hop resolver chain, caching at each hop",
+      "wall_seconds": 883.2,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.776 (threshold 0.8), 4 weak claim(s)"
+      ],
+      "factcheck_mean": 0.776,
+      "weak_claims": 4,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "tree": 0.747,
+        "resolvers": 0.893,
+        "caching": 0.821
+      },
+      "diagram_min": 0.747,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 4,
+      "video_seconds": 87.6,
+      "cost_usd": 0.00162,
+      "cost_by_stage": {
+        "sources": 0.000186,
+        "plan": 7.5e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000467,
+        "review": 0.000865,
+        "quiz": 2.7e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 3
+      },
+      "unpriced_calls": 11,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "http-caching-headers",
+      "why": "web/HTTP; many header names and directives that must be exact",
+      "wall_seconds": 549.5,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.996,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "conditional": 0.853
+      },
+      "diagram_min": 0.853,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 2,
+      "video_seconds": 82.8,
+      "cost_usd": 0.001111,
+      "cost_by_stage": {
+        "sources": 0.000141,
+        "plan": 8.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000207,
+        "review": 0.000655,
+        "quiz": 1.9e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 1
+      },
+      "unpriced_calls": 7,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "idempotency-keys",
+      "why": "APIs; retry flow with a duplicate request that must be deduplicated",
+      "wall_seconds": 7.5,
+      "status": "failed",
+      "reasons": [
+        "no manifest: worker skipped (rc=0) 1 relevant source(s) < 2"
+      ],
+      "cost_usd": 8.9e-05
+    },
+    {
+      "concept": "isolation-levels",
+      "why": "databases; anomaly names (dirty read, phantom) with exact definitions",
+      "wall_seconds": 494.9,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.997,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "read-committed": 0.827,
+        "repeat-serial": 0.808
+      },
+      "diagram_min": 0.808,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 0,
+      "video_seconds": 89.5,
+      "cost_usd": 0.001024,
+      "cost_by_stage": {
+        "sources": 0.000146,
+        "plan": 6.7e-05,
+        "draft": 0.0,
+        "factcheck": 0.000263,
+        "repair": 0.0,
+        "review": 0.000529,
+        "quiz": 1.9e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 2
+      },
+      "unpriced_calls": 5,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "jwt",
+      "why": "security; precise claims about token structure and signing that fact-check must hold to",
+      "wall_seconds": 137.3,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 5,
+      "video_seconds": null,
+      "cost_usd": 0.000321,
+      "cost_by_stage": {
+        "sources": 0.000233,
+        "plan": 8.8e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "quiz": {
+        "status": "missing",
+        "valid": 0,
+        "rounds": null
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": false,
+        "findings": []
+      }
+    },
+    {
+      "concept": "race-conditions",
+      "why": "concurrency; interleaved timelines, two actors on shared state",
+      "wall_seconds": 682.2,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 7 overlap/offcanvas issue(s) after repair budget",
+        "factcheck (decisions) mean 0.881 (threshold 0.8), 3 weak claim(s)"
+      ],
+      "factcheck_mean": 0.881,
+      "weak_claims": 3,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "mechanism": 0.697,
+        "fix": 0.871
+      },
+      "diagram_min": 0.697,
+      "qa_issues": {
+        "unreadable": 7
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 5,
+      "video_seconds": 102.3,
+      "cost_usd": 0.000612,
+      "cost_by_stage": {
+        "sources": 0.000141,
+        "plan": 4.8e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000153,
+        "review": 0.000252,
+        "quiz": 1.8e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 1
+      },
+      "unpriced_calls": 11,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": [
+          "blocker unreadable @fix 81.21s: text \"balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @fix 81.21s: text \"one at a time\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @fix 82.33s: text \"order total + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @fix 81.21s: text \"inventory + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @fix 82.33s: text \"account balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @fix 82.33s: text \"post count + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+          "blocker unreadable @fix 82.33s: text \"upload quota + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+        ]
+      }
+    },
+    {
+      "concept": "rate-limiting",
+      "why": "system design/APIs; algorithm comparison with numbers, a very common topic",
+      "wall_seconds": 663.1,
+      "status": "ready",
+      "reasons": [],
+      "factcheck_mean": 0.95,
+      "weak_claims": 0,
+      "factcheck_passed": true,
+      "diagram_scores": {
+        "counter": 0.736
+      },
+      "diagram_min": 0.736,
+      "qa_issues": {},
+      "rights_rewrites": 1,
+      "repair_rounds": 2,
+      "video_seconds": 90.8,
+      "cost_usd": 0.000766,
+      "cost_by_stage": {
+        "sources": 0.00014,
+        "plan": 4.9e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000165,
+        "review": 0.000394,
+        "quiz": 1.8e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 1
+      },
+      "unpriced_calls": 6,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    },
+    {
+      "concept": "tail-latency",
+      "why": "performance/observability; Manim LatencyDistribution, percentiles and fan-out maths",
+      "wall_seconds": 3.7,
+      "status": "failed",
+      "reasons": [
+        "no manifest: worker skipped (rc=0) 1 relevant source(s) < 2"
+      ],
+      "cost_usd": 0.000123
+    },
+    {
+      "concept": "tls-handshake",
+      "why": "networking/security; ordered message exchange, easy to get a step wrong",
+      "wall_seconds": 635.5,
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.841 (threshold 0.8), 2 weak claim(s)"
+      ],
+      "factcheck_mean": 0.841,
+      "weak_claims": 2,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "mechanism": 0.729,
+        "resumption": 0.867
+      },
+      "diagram_min": 0.729,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 88.7,
+      "cost_usd": 0.00076,
+      "cost_by_stage": {
+        "sources": 0.000208,
+        "plan": 0.00011,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 0.000165,
+        "review": 0.000248,
+        "quiz": 2.9e-05
+      },
+      "quiz": {
+        "status": "ok",
+        "valid": 4,
+        "rounds": 3
+      },
+      "unpriced_calls": 8,
+      "critic": null,
+      "checks": {
+        "ran": true,
+        "findings": []
+      }
+    }
+  ]
+}

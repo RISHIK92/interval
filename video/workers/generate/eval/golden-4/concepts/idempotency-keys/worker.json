@@ -1,0 +1,11 @@
+{
+ "returncode": 0,
+ "wall_seconds": 7.5,
+ "log": {
+  "concept": "idempotency-keys",
+  "status": "skipped",
+  "reason": "1 relevant source(s) < 2",
+  "cost_usd": 8.9e-05,
+  "seconds": 6.2
+ }
+}

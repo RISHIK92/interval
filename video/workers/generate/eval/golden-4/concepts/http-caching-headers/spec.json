@@ -1,0 +1,637 @@
+{
+  "version": 2,
+  "concept": "http-caching-headers",
+  "title": "HTTP caching headers",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "cdn",
+      "kind": "tech",
+      "default": "a shared cache",
+      "options": [
+        "varnish",
+        "nginx",
+        "cloudflare",
+        "fastly",
+        "akamai"
+      ]
+    }
+  ],
+  "vars": {
+    "assets": 200,
+    "cacheable": 180,
+    "ttl": 86400,
+    "validations": 60,
+    "fullBytes": 900,
+    "metaBytes": 12,
+    "hits": 240000,
+    "warmMs": 6,
+    "originMs": 160,
+    "okCode": 304
+  },
+  "derived": {
+    "share": "cacheable/assets",
+    "saved": "assets-cacheable",
+    "validatedShare": "validations/cacheable",
+    "metaShare": "metaBytes/fullBytes",
+    "bytesSaved": "hits*fullBytes",
+    "validatedBytes": "hits*metaShare*fullBytes",
+    "timeCut": "originMs-warmMs",
+    "perSec": "hits/ttl"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "A web app's static assets",
+      "vars": {},
+      "words": {
+        "resource": "product page"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Storefront images and pages",
+      "vars": {
+        "assets": 400,
+        "cacheable": 350,
+        "validations": 120,
+        "hits": 900000
+      },
+      "words": {
+        "resource": "product page"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed avatars and scripts",
+      "vars": {
+        "assets": 300,
+        "cacheable": 240,
+        "validations": 40,
+        "hits": 1500000
+      },
+      "words": {
+        "resource": "profile card"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video player bundles",
+      "vars": {
+        "assets": 150,
+        "cacheable": 140,
+        "validations": 20,
+        "hits": 600000,
+        "fullBytes": 2400
+      },
+      "words": {
+        "resource": "player bundle"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "teaches": "caching",
+      "recap": "Caching keeps a copy of a response so a later request can be served without going all the way to the origin again.",
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Same file, sent again"
+      },
+      "narration": "Your {w:resource} loads the same {=assets|int} files on every visit. HTTP is designed to cache as much as possible, so a cache may keep a copy instead of asking the origin again.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Same {=assets|int} files.",
+            "at": 3,
+            "size": "xl"
+          },
+          {
+            "text": "Cache a copy.",
+            "at": 8,
+            "size": "l",
+            "color": "go"
+          },
+          {
+            "text": "Skip the origin.",
+            "at": 10,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: the same set of files is requested on every visit, and HTTP caching lets a copy be reused."
+    },
+    {
+      "id": "freshness",
+      "priority": 1,
+      "teaches": "http-request-lifecycle",
+      "recap": "An HTTP request travels from the client through any caches to the origin server, and the response travels back along the same path.",
+      "header": {
+        "tag": "02 \u00b7 freshness",
+        "title": "Fresh, so no re-check"
+      },
+      "narration": "While a response is fresh, a cache can serve it without asking the origin. The max-age directive in Cache-Control sets how long that lasts: {=ttl|int} seconds here.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "Cache-Control: max-age={=ttl|int}",
+            "at": 4,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "fresh for {=ttl|int} seconds",
+            "at": 10,
+            "size": "m",
+            "color": "data"
+          },
+          {
+            "text": "then the response is stale",
+            "at": 14,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "fresh, no origin contact",
+          "at": 8,
+          "color": "go"
+        }
+      },
+      "describe": "max-age sets how many seconds a response stays fresh before it becomes stale."
+    },
+    {
+      "id": "the-math",
+      "priority": 2,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "What caching saves"
+      },
+      "narration": "Of {=assets|int} files, {=cacheable|int} can be cached, that is {=share|pct}. On {=hits|k} requests a cache hit turns a {=originMs|int} ms origin trip into {=warmMs|int} ms.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=cacheable|int} of {=assets|int} cached",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "{=cacheable|int} / {=assets|int} = {=share|pct}",
+            "at": 8,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=originMs|int} ms origin vs {=warmMs|int} ms hit",
+            "at": 14,
+            "size": "l"
+          },
+          {
+            "text": "{=timeCut|int} ms saved per hit",
+            "at": 18,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "illustrative numbers",
+          "at": 21,
+          "color": "muted"
+        }
+      },
+      "describe": "Worked math: the share of cacheable responses and the time a hit saves over an origin trip."
+    },
+    {
+      "id": "conditional",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 validation",
+        "title": "Stale? Ask with an ETag"
+      },
+      "narration": "Once stale, the cache validates: it sends the stored ETag in If-None-Match. If the tag matches, the origin answers {=okCode|int} Not Modified and the copy is reused.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Revalidation with an ETag",
+          "shapes": [
+            {
+              "id": "cl",
+              "kind": "client",
+              "label": "browser",
+              "at": {
+                "col": 1,
+                "row": 2
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "pc",
+              "kind": "cache",
+              "label": "{cdn}",
+              "at": {
+                "col": 9,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "og",
+              "kind": "service",
+              "label": "origin",
+              "at": {
+                "col": 18,
+                "row": 2
+              }
+            },
+            {
+              "id": "et",
+              "kind": "note",
+              "label": "ETag v7",
+              "at": {
+                "col": 2,
+                "row": 9
+              }
+            },
+            {
+              "id": "req",
+              "kind": "note",
+              "label": "If-None-Match",
+              "at": {
+                "col": 9,
+                "row": 9
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "st",
+              "kind": "note",
+              "label": "304",
+              "at": {
+                "col": 17,
+                "row": 9
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "cl",
+              "to": "pc"
+            },
+            {
+              "from": "pc",
+              "to": "og"
+            },
+            {
+              "from": "et",
+              "to": "req",
+              "label": "sends"
+            },
+            {
+              "from": "pc",
+              "to": "req",
+              "label": "validates"
+            },
+            {
+              "from": "og",
+              "to": "st",
+              "label": "{=okCode|int}"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "cl",
+              "pc",
+              "og",
+              "cl->pc",
+              "pc->og"
+            ],
+            "describe": "The browser asks the cache, which forwards to the origin."
+          },
+          {
+            "at": 3,
+            "show": [
+              "et"
+            ],
+            "label": [
+              {
+                "id": "et",
+                "text": "ETag v7",
+                "color": "data"
+              }
+            ],
+            "describe": "The cached copy carries the ETag it was stored with."
+          },
+          {
+            "at": 12,
+            "show": [
+              "req",
+              "pc->req",
+              "et->req"
+            ],
+            "highlight": [
+              "req"
+            ],
+            "label": [
+              {
+                "id": "req",
+                "text": "If-None-Match: v7",
+                "color": "control"
+              }
+            ],
+            "describe": "The copy is stale, so the cache puts the stored ETag into If-None-Match."
+          },
+          {
+            "at": 23,
+            "show": [
+              "st",
+              "og->st"
+            ],
+            "label": [
+              {
+                "id": "st",
+                "text": "{=okCode|int} Not Modified",
+                "color": "go"
+              }
+            ],
+            "describe": "The origin compares the tag, it matches, and it answers 304 Not Modified."
+          },
+          {
+            "at": 26,
+            "flows": [
+              {
+                "id": "reuse",
+                "path": [
+                  "pc",
+                  "cl"
+                ],
+                "rate": "5"
+              }
+            ],
+            "highlight": [
+              "pc"
+            ],
+            "label": [
+              {
+                "id": "pc",
+                "text": "reuse the copy",
+                "color": "go"
+              }
+            ],
+            "describe": "The cache reuses the stored copy and serves it to the browser."
+          }
+        ]
+      },
+      "describe": "A stale copy is validated by sending its ETag in If-None-Match; a matching tag gets 304 and the copy is reused.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict-stale",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step: the cache holds a stale copy and sends its ETag. The origin answers {=okCode|int}. What does the cache do next?",
+      "visual": {
+        "kind": "predict",
+        "question": "The origin answers 304. What does the cache do next?",
+        "options": [
+          "Throw the copy away and download it again",
+          "Reuse the stored copy and tell the client it is still good",
+          "Ignore the 304 and ask again"
+        ],
+        "answer": 1,
+        "explain": "304 means the resource has not changed, so the cached version is still good and is used.",
+        "concept": "cache-validation"
+      },
+      "describe": "Predict what a 304 Not Modified response lets the cache do."
+    },
+    {
+      "id": "no-cache",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 the trap",
+        "title": "no-cache still caches"
+      },
+      "narration": "Watch the directives. Cache-Control: no-cache does not forbid storing. It says do not use the response without first checking with the origin, which is validation.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "no-store",
+            "body": "Do not store at all.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "no-cache",
+            "body": "Store, but validate before every use.",
+            "color": "go",
+            "at": 9
+          },
+          {
+            "title": "max-age=0",
+            "body": "Always stale, validate before use.",
+            "color": "control",
+            "at": 15
+          }
+        ]
+      },
+      "describe": "no-cache allows storing the response but requires validation before use.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "heuristic",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "When the header is missing"
+      },
+      "narration": "Even with no Cache-Control, responses get stored and reused under heuristic caching. Both ETag and Last-Modified should be sent, and If-None-Match takes precedence over If-Modified-Since.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Heuristic caching",
+            "body": "No Cache-Control given, still stored and reused.",
+            "color": "data",
+            "at": 3
+          },
+          {
+            "title": "Both validators",
+            "body": "Send ETag and Last-Modified.",
+            "color": "go",
+            "at": 12
+          },
+          {
+            "title": "Precedence",
+            "body": "If-None-Match wins over If-Modified-Since.",
+            "color": "family",
+            "at": 18
+          }
+        ]
+      },
+      "describe": "Heuristic caching without a Cache-Control header, and the precedence of validation headers."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "HTTP caching headers"
+      },
+      "narration": "Recap: max-age makes a response fresh for {=ttl|int} seconds. When stale, validate with If-None-Match; a {=okCode|int} means reuse. And no-cache still caches.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "max-age sets freshness in seconds",
+            "at": 2
+          },
+          {
+            "text": "Validate with If-None-Match",
+            "at": 9
+          },
+          {
+            "text": "{=okCode|int} means the copy is still good",
+            "at": 13
+          },
+          {
+            "text": "no-cache caches, but validates",
+            "at": 17
+          }
+        ]
+      },
+      "describe": "Four takeaways on freshness, validation and no-cache."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9111: HTTP Caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html"
+    },
+    {
+      "title": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "title": "Wikipedia: Web cache",
+      "url": "https://en.wikipedia.org/wiki/Web_cache"
+    },
+    {
+      "title": "Wikipedia: List of HTTP header fields",
+      "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields"
+    },
+    {
+      "title": "Wikipedia: List of HTTP status codes",
+      "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes"
+    },
+    {
+      "title": "Wikipedia: HTTP ETag",
+      "url": "https://en.wikipedia.org/wiki/HTTP_ETag"
+    },
+    {
+      "title": "MDN: HTTP headers",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers"
+    },
+    {
+      "title": "RFC 5861: HTTP Cache-Control Extensions for Stale Content",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.html"
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A product page serves 200 files; 180 can be cached. What share is cacheable?",
+      "options": [
+        "90%",
+        "80%",
+        "20%",
+        "45%"
+      ],
+      "correct": 0,
+      "explain": "180 of 200 files can be cached, so 90% can be served from a cache instead of the origin.",
+      "beat": "the-math",
+      "citation": "Of 200 files, 180 can be cached, that is 90%."
+    },
+    {
+      "stem": "A cache holds a stale copy and sends its ETag; origin replies 304. What happens next?",
+      "options": [
+        "Reuse the stored copy",
+        "Send an If-Modified-Since request",
+        "Delete the cached entry",
+        "Fetch the full response again"
+      ],
+      "correct": 0,
+      "explain": "A 304 Not Modified means the stored copy is still valid, so the cache reuses it without a full retransmission.",
+      "beat": "predict-stale",
+      "citation": "If the tag matches, the origin answers 304 Not Modified and the copy is reused."
+    },
+    {
+      "stem": "What does Cache-Control: no-cache actually require of a cache?",
+      "options": [
+        "Always re-download the full body",
+        "Never store the response at all",
+        "Validate with origin before use",
+        "Store only for shared proxies"
+      ],
+      "correct": 2,
+      "explain": "no-cache permits storing but forbids using the copy without first checking with the origin, i.e. validation.",
+      "beat": "no-cache",
+      "citation": "Cache-Control: no-cache does not forbid storing. It says do not use the response without first checking with the origin, which is validation."
+    },
+    {
+      "stem": "A new API sends no Cache-Control but does include an ETag. How may a cache treat responses?",
+      "options": [
+        "Refuse to store them",
+        "Store only static HTML",
+        "Store and reuse heuristically",
+        "Store only after a 304"
+      ],
+      "correct": 2,
+      "explain": "Without Cache-Control, responses can still be stored and reused under heuristic caching, so explicit headers are best.",
+      "beat": "heuristic",
+      "citation": "HTTP is designed to cache as much as possible, so even if no Cache-Control is given, responses will get stored and reused if certain conditions are met. This is called heuristic caching."
+    }
+  ]
+}

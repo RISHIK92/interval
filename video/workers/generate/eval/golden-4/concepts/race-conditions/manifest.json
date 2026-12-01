@@ -1,0 +1,780 @@
+{
+  "concept": "race-conditions",
+  "title": "Race conditions",
+  "spec": "examples/generated/race-conditions/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "QA still has 7 overlap/offcanvas issue(s) after repair budget",
+    "factcheck (decisions) mean 0.881 (threshold 0.8), 3 weak claim(s)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 5,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.992,
+      "gaming": 0.988,
+      "fintech": 0.999,
+      "social": 0.97,
+      "media": 0.63
+    },
+    "prerequisites": [
+      {
+        "slug": "concurrency-vs-parallelism",
+        "name": "Concurrency and parallelism",
+        "p": 0.976
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "concurrency-vs-parallelism",
+        "name": "Concurrency and parallelism",
+        "p": 0.976
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.034,
+      "BackoffJitter": 0.072,
+      "HashRing": 0.003,
+      "LatencyDistribution": 0.003,
+      "QueueingCurve": 0.005,
+      "QuorumOverlap": 0.046,
+      "none": 0.837
+    },
+    "questions": 12,
+    "cost_usd": 4.84e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 23,
+        "kept": 23,
+        "dropped": 0
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 24,
+        "candidates": 11,
+        "kept": 0,
+        "dropped": 11
+      },
+      "rfc": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 5,
+        "kept": 3,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 16,
+        "dropped": 24,
+        "cost_usd": 0.00011068
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "race condition",
+      "data race",
+      "data races",
+      "TOCTOU",
+      "check-then-act"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Race_condition",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/CSSContainerRule/conditions",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5407.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/196110",
+        "passages": 2
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/34550",
+        "passages": 4
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.962,
+      "missing": "none",
+      "cost_usd": 2.984e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Race_condition",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Time-of-check_to_time-of-use",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5407.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/34550",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      }
+    ],
+    "kept_passages": 16,
+    "dropped_passages": 24,
+    "cost_usd": 0.000141,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002516,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.998,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.998,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.1,
+      "problem": 0.657,
+      "math": 0.025,
+      "mechanism": 0.423,
+      "predict": 0.114,
+      "toctou": 0.343,
+      "fix": 0.787,
+      "debug": 0.677,
+      "recap": 0.392
+    },
+    "verbatim": {},
+    "diagrams": {
+      "mechanism": {
+        "score": 0.697,
+        "problem": "none",
+        "problem_p": 0.744,
+        "claim": "Threads race to read and write the same balance. Because the scheduler can swap between them at any time, you don't know the order. 30 is applied to the last value seen, not to 70."
+      },
+      "fix": {
+        "score": 0.871,
+        "problem": "none",
+        "problem_p": 0.963,
+        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "problem": {
+        "issues": [],
+        "a": 1.0
+      },
+      "math": {
+        "issues": [],
+        "a": 0.93
+      },
+      "mechanism": {
+        "issues": [],
+        "a": 0.935,
+        "b": 0.998,
+        "c": 0.998
+      },
+      "toctou": {
+        "issues": [],
+        "a": 1.0
+      },
+      "fix": {
+        "issues": [],
+        "a": 0.993,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "debug": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "toctou",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.828
+      },
+      {
+        "beat": "toctou",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.844
+      },
+      {
+        "beat": "fix",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.74
+      },
+      {
+        "beat": "debug",
+        "priority": [
+          3,
+          2
+        ],
+        "p": 0.814
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.77
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 1,
+    "cost_usd": 1.8e-05,
+    "questions": [
+      {
+        "stem": "Two threads each withdraw 30 from a $100 balance. Both check balance and act, so both succeed. Final balance?",
+        "beat": "math",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.937,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.03,
+            "B": 0.022,
+            "C": 0.011,
+            "D": 0.937
+          }
+        },
+        "concept_p": 0.985,
+        "problems": [],
+        "citation": "Two of them act, taking 30 each, that is 60 out of 100. The value ends at 40, over by -40."
+      },
+      {
+        "stem": "Adding a lock around read and write of shared balance ensures\u2026",
+        "beat": "fix",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.995,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.995,
+            "C": 0.001,
+            "D": 0.003
+          }
+        },
+        "concept_p": 0.998,
+        "problems": [],
+        "citation": "Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
+      },
+      {
+        "stem": "A file's permissions are checked, then it is opened. An attacker swaps the file between those steps. This is\u2026",
+        "beat": "toctou",
+        "correct": 1,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.998,
+          "picked": "B",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.998,
+            "C": 0.001,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it. The state can change in between."
+      },
+      {
+        "stem": "A race condition bug often disappears when you add logging or run under a debugger because\u2026",
+        "beat": "debug",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.997,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.997,
+            "B": 0.002,
+            "C": 0.0,
+            "D": 0.0
+          }
+        },
+        "concept_p": 0.899,
+        "problems": [],
+        "citation": "Problems of this nature can therefore disappear when running in debug mode, adding extra logging, or attaching a debugger."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 4,
+        "failed": []
+      }
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5534,
+        "tokens_out": 40,
+        "cost_usd": 0.000111
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1492,
+        "tokens_out": 2,
+        "cost_usd": 3e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2420,
+        "tokens_out": 12,
+        "cost_usd": 4.8e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12204,
+        "tokens_out": 3145,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 31011,
+        "tokens_out": 6290,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 3,
+        "tokens_in": 49388,
+        "tokens_out": 9508,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 2,
+        "tokens_in": 7670,
+        "tokens_out": 36,
+        "cost_usd": 0.000153
+      },
+      "repair-claims": {
+        "calls": 4,
+        "tokens_in": 62757,
+        "tokens_out": 12834,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 12580,
+        "tokens_out": 52,
+        "cost_usd": 0.000252
+      },
+      "quiz": {
+        "calls": 1,
+        "tokens_in": 3087,
+        "tokens_out": 536,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 1,
+        "tokens_in": 894,
+        "tokens_out": 8,
+        "cost_usd": 1.8e-05
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.000612
+  },
+  "repair_rounds": 5,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 576,
+    "issues": [
+      {
+        "beat": "fix",
+        "t": 81.21,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 81.21,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"one at a time\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "ecommerce",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"order total + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 81.21,
+        "scenario": "gaming",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"inventory + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "fintech",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"account balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "social",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"post count + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      },
+      {
+        "beat": "fix",
+        "t": 82.33,
+        "scenario": "media",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"upload quota + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
+      }
+    ]
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 17,
+    "mean_score": 0.881,
+    "min_score": 0.183,
+    "overall_accuracy": 0.691,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "Two threads withdraw the same balance at the same moment.",
+        "context": "",
+        "score": 0.604
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "Before the next step, predict.",
+        "context": "",
+        "score": 0.183
+      },
+      {
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "A a lock is placed around the read and the write.",
+        "context": "Before the next step, predict.",
+        "score": 0.608
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "none",
+    "voice": null,
+    "language": "en",
+    "characters": 0,
+    "cost_usd": 0.0,
+    "timing": "estimated"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
+    "video_seconds": 102.3,
+    "wall_seconds": 311.6,
+    "cpu_seconds": 130.1,
+    "has_audio": false,
+    "cpu_per_video_minute": 76.3,
+    "bytes": 2800951
+  },
+  "critic": null,
+  "checks": {
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 81.21,
+        "explanation": "text \"balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 81.21,
+        "explanation": "text \"one at a time\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 82.33,
+        "explanation": "text \"order total + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 81.21,
+        "explanation": "text \"inventory + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 82.33,
+        "explanation": "text \"account balance + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 82.33,
+        "explanation": "text \"post count + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      },
+      {
+        "severity": "blocker",
+        "kind": "unreadable",
+        "beat": "fix",
+        "t": 82.33,
+        "explanation": "text \"upload quota + a lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
+        "source": "qa:unreadable"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 102.3
+}
