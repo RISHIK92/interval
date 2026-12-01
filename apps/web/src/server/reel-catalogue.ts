@@ -60,6 +60,7 @@ export function catalogueEntry(
       correct: filled.correct,
       explain: filled.explain,
       beat: item.beat,
+      citation: item.citation,
     };
   });
   // Every predict beat of the spec, as playback lists them, filled where the canonical
@@ -77,6 +78,7 @@ export function catalogueEntry(
         correct: visual.answer,
         explain: visual.explain,
         beat: beat.id,
+        citation: null,
       },
     ];
   });

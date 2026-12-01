@@ -13,15 +13,21 @@ afterEach(() => {
 });
 
 // The design's five tabs (owner, 2026-10-26): Home, Explore (ADR-0046), Paths, Play and
-// Library work; the rest come with their phases and show as disabled meanwhile
-// (overrides Q-P1-42's "hidden").
-test.each(["home", "explore", "library", "paths", "play"] as const)(
-  "on %s, five tabs, that one current",
+// Reels (ADR-0064, in Library's place on phones); Library stays in the wide sidebar.
+test.each(["home", "explore", "library", "paths", "play", "reels"] as const)(
+  "on %s, the tabs, that one current",
   (current) => {
     const html = renderToStaticMarkup(
       <TabBar current={current} firstName={null} />,
     );
-    for (const name of ["Home", "Explore", "Paths", "Play", "Library"]) {
+    for (const name of [
+      "Home",
+      "Explore",
+      "Paths",
+      "Play",
+      "Reels",
+      "Library",
+    ]) {
       expect(html).toContain(name);
     }
     expect(html).toMatch(/<nav[^>]*aria-label="Main"/);
@@ -30,12 +36,14 @@ test.each(["home", "explore", "library", "paths", "play"] as const)(
     expect(html).toMatch(/<a[^>]*href="\/library"[^>]*>/);
     expect(html).toMatch(/<a[^>]*href="\/paths"[^>]*>/);
     expect(html).toMatch(/<a[^>]*href="\/play"[^>]*>/);
+    expect(html).toMatch(/<a[^>]*href="\/reels"[^>]*>/);
     const currentHref = {
       home: "/",
       explore: "/explore",
       library: "/library",
       paths: "/paths",
       play: "/play",
+      reels: "/reels",
     }[current];
     expect(html).toMatch(
       new RegExp(
@@ -80,8 +88,8 @@ test("Leagues, the wordmark and the profile show only in the wide sidebar", () =
       `<a(?=[^>]*href="/profile")[^>]*${wide}[^>]*>.*?Profile and settings`,
     ),
   );
-  // Home, Explore, Paths, Play, Leagues, Library and the profile are the only links.
-  expect(html.match(/<a /g)).toHaveLength(7);
+  // Home, Explore, Paths, Play, Leagues, Reels, Library and the profile are the only links.
+  expect(html.match(/<a /g)).toHaveLength(8);
 });
 
 // The web design marks the profile row on Profile, and no tab on a page that is none.
@@ -133,4 +141,24 @@ test("with leagues hidden, there is no Leagues tab", () => {
   const html = renderToStaticMarkup(<TabBar current="home" firstName={null} />);
   expect(html).not.toContain('href="/leagues"');
   expect(html).not.toContain("Leagues");
+});
+
+// ADR-0064 (owner, 2026-12-01): on phones Reels replaces Library in the tab bar; wide
+// screens' sidebar has both.
+test("Reels is a tab everywhere; Library only in the wide sidebar", () => {
+  const html = renderToStaticMarkup(<TabBar current="home" firstName={null} />);
+  const classOf = (href: string) =>
+    new RegExp(`<a(?=[^>]*href="${href}")[^>]*class="([^"]*)"`).exec(
+      html,
+    )?.[1] ?? "";
+  expect(classOf("/library").split(" ")).toEqual(
+    expect.arrayContaining(["hidden", "lg:flex"]),
+  );
+  expect(classOf("/reels").split(" ")).not.toContain("hidden");
+  expect(html).toMatch(/<a(?=[^>]*href="\/reels")[^>]*><svg[^]*?<\/svg>Reels</);
+  // Phones: Home, Explore, Paths, Play and Reels; Library and Leagues are wide only.
+  const phoneTabs = [...html.matchAll(/<a[^>]*class="([^"]*)"[^>]*>/g)].filter(
+    (m) => !(m[1] ?? "").split(" ").includes("hidden"),
+  );
+  expect(phoneTabs).toHaveLength(5);
 });

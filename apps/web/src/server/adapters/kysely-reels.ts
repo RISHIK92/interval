@@ -341,19 +341,23 @@ async function quizQuestions(
     name: string;
     stem: string;
     options: string[];
+    citation: string;
     due: boolean;
     probability: number | null;
   }>`
     select q->>'key' as key, c.id as concept_id, c.slug, c.name,
            q->>'stem' as stem,
            array(select jsonb_array_elements_text(q->'options')) as options,
+           q->>'citation' as citation,
            coalesce(r.due <= now(), false) as due, m.probability
     from reel_video v
     join concept c on c.id = v.concept_id and c.retired_at is null
     cross join jsonb_array_elements(v.questions) q
     left join concept_mastery m on m.user_id = ${userId} and m.concept_id = c.id
     left join concept_review r on r.user_id = ${userId} and r.concept_id = c.id
-    where q->>'kind' = 'quiz' and ${filter}
+    -- AI-3: a question is asked only with its source line (rows synced before it was
+    -- kept have none until the next sync).
+    where q->>'kind' = 'quiz' and q->>'citation' is not null and ${filter}
     order by key
   `.execute(db);
   return rows.map((r) => ({
@@ -363,6 +367,7 @@ async function quizQuestions(
     conceptName: r.name,
     stem: r.stem,
     options: r.options,
+    citation: r.citation,
     due: r.due,
     probability: r.probability,
   }));

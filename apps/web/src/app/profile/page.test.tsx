@@ -192,6 +192,22 @@ test("the user's goals are listed by their labels, with a way back to the feed",
   );
 });
 
+// ADR-0064 (owner, 2026-12-01): Reels took Library's phone tab; phones reach Library
+// from a row on Profile, which wide screens (Library in the sidebar) don't show.
+test("on phones, a row leads to the Library", async () => {
+  current.mockResolvedValue(user);
+  get.mockResolvedValue(preferences);
+  const html = await page();
+  // The sidebar's Library tab is the other link there; the row is the one described.
+  const row = [
+    ...html.matchAll(
+      /<a(?=[^>]*href="\/library")[^>]*class="([^"]*)"[^>]*>(.*?)<\/a>/g,
+    ),
+  ].find((m) => m[2]?.includes("Saved, history and notes"));
+  expect(row?.[1]?.split(" ")).toContain("lg:hidden");
+  expect(row?.[2]).toContain("Library");
+});
+
 test("no session goes to /join, a guest to /sign-up, not onboarded to /onboarding", async () => {
   current.mockResolvedValue(null);
   await expect(page()).rejects.toThrow("redirect:/join");

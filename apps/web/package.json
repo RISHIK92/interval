@@ -39,6 +39,8 @@
     "@interval/hld": "workspace:*",
     "@interval/lld": "workspace:*",
     "@interval/scoring": "workspace:*",
+    "@interval/video-core": "workspace:*",
+    "@interval/video-render-web": "workspace:*",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/api-logs": "0.223.0",
     "@opentelemetry/instrumentation": "0.223.0",

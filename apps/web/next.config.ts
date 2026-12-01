@@ -14,6 +14,8 @@ const config: NextConfig = {
     "@interval/scoring",
     "@interval/diagrams",
     "@interval/hld",
+    "@interval/video-core",
+    "@interval/video-render-web",
   ],
   // CLAUDE.md is the one place for agent rules (owner, 2026-10-25).
   agentRules: false,

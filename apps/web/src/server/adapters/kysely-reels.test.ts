@@ -43,6 +43,7 @@ const question = (
   correct: 1,
   explain: "Because.",
   beat: `beat${String(n)}`,
+  citation: kind === "quiz" ? `Cited ${String(n)}.` : null,
 });
 const entry = (slug: string, seconds = 100): ReelCatalogueEntry => ({
   slug,
@@ -396,6 +397,7 @@ test("a quiz card asks of this session's watched reels, never a question answere
       conceptName: "Alpha",
       stem: `${a} quiz 2?`,
       options: ["zero", "one", "two"],
+      citation: "Cited 2.",
       due: false,
       probability: 0.1,
     });

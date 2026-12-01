@@ -43,6 +43,7 @@ const candidate = (
   conceptName: "JSON Web Tokens",
   stem: `${key}?`,
   options: ["a", "b", "c", "d"],
+  citation: `On ${key}.`,
   due,
   probability,
 });
@@ -63,6 +64,8 @@ test("the card's question, picked due for review first; only what the learner se
       conceptName: "JSON Web Tokens",
       stem: "due?",
       options: ["a", "b", "c", "d"],
+      // AI-3: the question cites its source line.
+      citation: "On due.",
     },
   });
   expect(quizCard).toHaveBeenCalledWith(

@@ -2670,6 +2670,8 @@ export type ReelQuestionEntry = {
   correct: number;
   explain: string;
   beat: string;
+  // AI-3: a quiz item's cited source line; a predict beat has none.
+  citation: string | null;
 };
 export type ReelCatalogueEntry = {
   slug: string;
@@ -2718,6 +2720,7 @@ export type ReelQuizCandidate = {
   conceptName: string;
   stem: string;
   options: string[];
+  citation: string;
   due: boolean;
   probability: number | null;
 };

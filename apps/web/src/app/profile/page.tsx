@@ -258,6 +258,45 @@ export default async function ProfilePage(props: {
         </Card>
       ) : null}
 
+      {/* ADR-0064 (owner, 2026-12-01): Reels took Library's phone tab, so phones reach
+        Library from here; wide screens keep it in the sidebar. */}
+      <Link
+        href="/library"
+        className="flex items-center gap-3 rounded-3xl border border-hairline bg-card px-5 py-4 shadow-card lg:hidden"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-6 shrink-0 text-ink-muted"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 4v16M9 4v16" />
+          <path d="M13 5l4 15" />
+        </svg>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-semibold text-ink">Library</span>
+          <span className="text-[13px] text-ink-muted">
+            Saved, history and notes
+          </span>
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-5 shrink-0 text-ink-muted"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </Link>
+
       <Card className="p-5 lg:col-start-1 lg:overflow-hidden lg:p-0">
         <GoalArt />
         <div className="lg:px-5 lg:pt-4 lg:pb-[18px]">

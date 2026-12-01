@@ -73,11 +73,14 @@ test("a ready video: its length, files to fetch and keyed questions, text filled
     correct: 1,
     explain: "Because of load balancer: What does a load balancer spread?",
     beat: "the-math",
+    // AI-3: the source line the question rests on, shown with it.
+    citation: "quoted",
   });
   expect(entry?.questions[4]).toMatchObject({
     key: "load-balancer:p:predict-failover",
     kind: "predict",
     beat: "predict-failover",
+    citation: null,
   });
 });
 

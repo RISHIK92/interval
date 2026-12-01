@@ -18,6 +18,10 @@ COPY packages/scoring/package.json packages/scoring/
 COPY packages/diagrams/package.json packages/diagrams/
 COPY packages/lld/package.json packages/lld/
 COPY packages/hld/package.json packages/hld/
+# ADR-0064: Reels play live through the video renderer, which draws in the tokens.
+COPY packages/tokens/package.json packages/tokens/
+COPY packages/video-core/package.json packages/video-core/
+COPY packages/video-render-web/package.json packages/video-render-web/
 COPY infra/package.json infra/
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter @interval/web...
@@ -32,6 +36,9 @@ COPY packages/scoring/src packages/scoring/src
 COPY packages/diagrams/src packages/diagrams/src
 COPY packages/lld/src packages/lld/src
 COPY packages/hld/src packages/hld/src
+COPY packages/tokens/src packages/tokens/src
+COPY packages/video-core/src packages/video-core/src
+COPY packages/video-render-web/src packages/video-render-web/src
 COPY apps/web apps/web
 RUN pnpm --filter @interval/web build
 

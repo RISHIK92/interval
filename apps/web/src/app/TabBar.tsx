@@ -3,12 +3,20 @@ import type { ReactNode } from "react";
 import { LEAGUES_AND_RANKED_SHOWN } from "./competitive";
 
 // The design's five tabs (ADR-0017). Home, Explore (ADR-0046), Paths (P2-W10-S03), Play
-// (P3-W13-S01) and Library work. On wide screens the bar is
-// the design's sidebar (ADR-0019): the wordmark, Leagues (web only, ADR-0045) and the
+// (P3-W13-S01) and Reels (ADR-0064, in Library's place on phones) work. On wide screens
+// the bar is the design's sidebar (ADR-0019): the wordmark, Leagues (web only,
+// ADR-0045), Library (wide only: phones reach it from Profile, ADR-0064) and the
 // profile at the bottom; on phones Profile is reached from the header (Q-P1-19).
 // "profile" marks the sidebar's profile row; null, a page that is none of them.
 type Current =
-  "home" | "explore" | "library" | "paths" | "play" | "leagues" | "profile";
+  | "home"
+  | "explore"
+  | "library"
+  | "paths"
+  | "play"
+  | "reels"
+  | "leagues"
+  | "profile";
 
 // Phones keep the mobile design's glyphs; the web sidebar draws the web design's, a
 // little smaller and bolder.
@@ -68,6 +76,16 @@ const ICONS = {
   leagues: icon(
     <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4" />,
     <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />,
+  ),
+  reels: icon(
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="3" />
+      <path d="M10 9.5v5l4.5-2.5z" />
+    </>,
+    <>
+      <rect x="4.5" y="2.5" width="15" height="19" rx="3.5" />
+      <path d="M10 9v6l5-3z" />
+    </>,
   ),
   library: icon(
     <>
@@ -179,10 +197,18 @@ export function TabBar({
         />
       ) : null}
       <Live
+        href="/reels"
+        name="Reels"
+        current={current === "reels"}
+        icon={ICONS.reels}
+      />
+      {/* ADR-0064: on phones Reels takes Library's tab; Library is a row on Profile. */}
+      <Live
         href="/library"
         name="Library"
         current={current === "library"}
         icon={ICONS.library}
+        wideOnly
       />
       <Link
         href="/profile"

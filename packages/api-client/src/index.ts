@@ -528,6 +528,8 @@ export const ReelQuestion = z.object({
   conceptName: z.string(),
   stem: z.string(),
   options: z.array(z.string()).min(2).max(4),
+  // AI-3: the source line the AI-drafted question rests on, shown with it.
+  citation: z.string(),
 });
 export type ReelQuestion = z.infer<typeof ReelQuestion>;
 export const ReelQuizResponse = z.object({ question: ReelQuestion.nullable() });

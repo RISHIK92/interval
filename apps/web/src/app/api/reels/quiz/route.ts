@@ -34,6 +34,7 @@ export async function POST(request: Request): Promise<Response> {
             conceptName: picked.conceptName,
             stem: picked.stem,
             options: picked.options,
+            citation: picked.citation,
           },
   };
   return Response.json(result, { headers: { "Cache-Control": "no-store" } });
