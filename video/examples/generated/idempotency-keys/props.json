@@ -3,8 +3,5 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {
-    "BackoffJitter": "specs/generated/idempotency-keys.retry-weather.clip.json",
-    "retry-weather": "specs/generated/idempotency-keys.retry-weather.clip.json"
-  }
+  "clipPaths": {}
 }

@@ -2,22 +2,12 @@
   "concept": "tail-latency",
   "title": "Tail latency",
   "spec": "examples/generated/tail-latency/spec.json",
-  "status": "needs_review",
-  "status_reasons": [
-    "QA still has 4 overlap/offcanvas issue(s) after repair budget",
-    "diagram repair reverted: the redrawn spec failed validation/QA",
-    "diagram meaning: beat fan-out scored 0.37 (none): When work fans out across services, the tail of one component becomes the experi",
-    "on-screen consistency: beat fan-out-math a scored 0.206: math line: \"\u2248 -1880.0 in 100 slow\"",
-    "on-screen consistency: beat fan-out a scored 0.406: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7",
-    "on-screen consistency: beat fan-out c scored 0.311: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7",
-    "factcheck (decisions) mean 0.797 (threshold 0.8), 3 weak claim(s)",
-    "diagram meaning: beat fan-out scored 0.37 (none)",
-    "on-screen consistency: beat fan-out-math a scored 0.206 (math line: \"\u2248 -1880.0 in 100 slow\"); beat fan-out a scored 0.406 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7); beat fan-out c scored 0.311 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7)"
-  ],
+  "status": "ready",
+  "status_reasons": [],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [],
-    "tech_candidates": 13,
+    "tech_candidates": 1,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -26,24 +16,24 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.978,
-      "gaming": 0.993,
-      "fintech": 0.997,
-      "social": 0.998,
-      "media": 0.991
+      "ecommerce": 0.954,
+      "gaming": 0.976,
+      "fintech": 0.991,
+      "social": 0.99,
+      "media": 0.987
     },
     "prerequisites": [
       {
         "slug": "latency-and-throughput",
         "name": "Latency and throughput",
-        "p": 0.961
+        "p": 0.96
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "latency-and-throughput",
         "name": "Latency and throughput",
-        "p": 0.961
+        "p": 0.96
       }
     ],
     "manim_scene": "LatencyDistribution",
@@ -51,13 +41,13 @@
       "BTreeSplit": 0.0,
       "BackoffJitter": 0.001,
       "HashRing": 0.0,
-      "LatencyDistribution": 0.997,
-      "QueueingCurve": 0.001,
+      "LatencyDistribution": 0.995,
+      "QueueingCurve": 0.002,
       "QuorumOverlap": 0.0,
       "none": 0.0
     },
-    "questions": 20,
-    "cost_usd": 4.956e-05
+    "questions": 8,
+    "cost_usd": 1.876e-05
   },
   "sources": {
     "layers_tried": [
@@ -66,8 +56,7 @@
       "system-design-primer",
       "mdn",
       "rfc",
-      "stackexchange",
-      "search"
+      "stackexchange"
     ],
     "layers": {
       "allowlist": {
@@ -111,13 +100,6 @@
         "candidates": 0,
         "kept": 0,
         "dropped": 0
-      },
-      "search": {
-        "sources": 4,
-        "raw_passages": 4,
-        "candidates": 4,
-        "kept": 4,
-        "dropped": 0
       }
     },
     "gate": [
@@ -127,16 +109,9 @@
         "kept": 2,
         "dropped": 37,
         "cost_usd": 0.00011482
-      },
-      {
-        "layer": "search",
-        "candidates": 4,
-        "kept": 4,
-        "dropped": 0,
-        "cost_usd": 1.184e-05
       }
     ],
-    "search_ran": true,
+    "search_ran": false,
     "search_enabled": true,
     "aliases": [
       "p99",
@@ -181,163 +156,79 @@
       "missing": "numbers",
       "cost_usd": 8.48e-06
     },
-    "search_would_run": true,
-    "search": {
-      "model": "perplexity/sonar",
-      "missing": "numbers",
-      "cost_usd": 0.00555,
-      "citations": [
-        "https://zeroentropy.dev/concepts/latency-tail/",
-        "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most.md",
-        "https://redisson.pro/glossary/latency-vs-throughput.html",
-        "https://clickhouse.com/resources/engineering/tail-latency",
-        "https://gatling.io/blog/latency-percentiles-for-load-testing-analysis",
-        "https://en.wikipedia.org/wiki/Latency_(engineering)",
-        "https://www.barroso.org/publications/TheTailAtScale.pdf",
-        "https://drkp.net/papers/latency-socc14.pdf",
-        "https://clickhouse.com/resources/engineering/percentiles-vs-averages",
-        "https://redis.io/blog/p95-latency.md",
-        "https://aerospike.com/blog/tail-latency-ai-systems-user-experience/",
-        "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most/",
-        "https://www.gomomento.com/blog/why-tail-latencies-matter/",
-        "https://learn.microsoft.com/en-gb/training/modules/cmu-build-apps-cloud/6-tail-latency",
-        "https://dl.acm.org/doi/fullHtml/10.1145/2408776.2408794"
-      ],
-      "urls_cited_not_returned": [
-        "https://zeroentropy.dev/concepts/latency-tail/",
-        "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most.md",
-        "https://clickhouse.com/resources/engineering/tail-latency",
-        "https://gatling.io/blog/latency-percentiles-for-load-testing-analysis",
-        "https://en.wikipedia.org/wiki/Latency_(engineering)",
-        "https://clickhouse.com/resources/engineering/percentiles-vs-averages",
-        "https://redis.io/blog/p95-latency.md",
-        "https://aerospike.com/blog/tail-latency-ai-systems-user-experience/"
-      ]
-    },
+    "search_would_run": false,
     "kept_sources": [
       {
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29",
         "license": "CC BY-SA 4.0",
         "passages": 2
-      },
-      {
-        "layer": "search",
-        "url": "https://www.barroso.org/publications/TheTailAtScale.pdf",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://drkp.net/papers/latency-socc14.pdf",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://redis.io/blog/tail-latency-why-slowest-requests-matter-most/",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
-      },
-      {
-        "layer": "search",
-        "url": "https://redisson.pro/glossary/latency-vs-throughput.html",
-        "license": "unknown (web page found by search; grounding only, narration is our own words)",
-        "passages": 1
       }
     ],
-    "kept_passages": 6,
+    "kept_passages": 2,
     "dropped_passages": 37,
-    "cost_usd": 0.005685,
+    "cost_usd": 0.000123,
     "skip_reason": null
   },
   "further_reading": [],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002406,
+    "cost_usd": 0.00019064,
     "predict": {
-      "beat": "predict-fanout",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.997,
+      "beat": "predict-slo",
+      "picked": "A",
+      "expected": "A",
+      "top_probability": 0.993,
       "probabilities": {
-        "A": 0.001,
-        "B": 0.997,
+        "A": 0.993,
+        "B": 0.006,
         "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.093,
-      "percentiles": 0.552,
-      "distribution": 0.385,
-      "fan-out-math": 0.294,
-      "fan-out": 0.687,
-      "predict-fanout": 0.014,
-      "consequence": 0.936,
-      "fixes": 0.869,
-      "recap": 0.018
+      "hook": 0.128,
+      "percentiles": 0.39,
+      "distribution": 0.027,
+      "why": 0.288,
+      "average-lies": 0.569,
+      "predict-slo": 0.009,
+      "mitigations": 0.759,
+      "adaptive": 0.755,
+      "recap": 0.078
     },
     "verbatim": {},
     "diagrams": {
-      "fan-out": {
-        "score": 0.37,
+      "mitigations": {
+        "score": 0.697,
         "problem": "none",
-        "problem_p": 0.392,
-        "claim": "When work fans out across services, the tail of one component becomes the experience of many users. Watch every load balancer reach every service."
+        "problem_p": 0.82,
+        "claim": "To lessen tail latency, teams use request hedging, replication, load balancing and adaptive timeouts. In search, finance and real-time services, SLOs are often set on high-percentile latencies, so this is the number that matters."
       }
     },
     "screen": {
       "hook": {
         "issues": [],
-        "a": 0.99
+        "a": 1.0
       },
       "percentiles": {
         "issues": [],
-        "a": 0.999
+        "a": 0.998
       },
-      "fan-out-math": {
-        "issues": [
-          {
-            "path": "beats/fan-out-math/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.206,
-            "fact": "math line: \"\u2248 -1880.0 in 100 slow\"",
-            "message": "on-screen consistency (score 0.206): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u2248 -1880.0 in 100 slow\". Narration: \"Each call has a 1 in 100 chance of being slow. Fan out to 20 calls and about -1880.0 in 100 of user requests wait on a slow one.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.206,
-        "fact": "math line: \"\u2248 -1880.0 in 100 slow\""
-      },
-      "fan-out": {
-        "issues": [
-          {
-            "path": "beats/fan-out/visual",
-            "check": "a",
-            "kind": "contradiction",
-            "score": 0.406,
-            "fact": "count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive",
-            "message": "on-screen consistency (score 0.406): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail of one component becomes the experience of many users. Watch every load balancer reach every service.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          },
-          {
-            "path": "beats/fan-out/visual",
-            "check": "c",
-            "kind": "contradiction",
-            "score": 0.311,
-            "fact": "count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive",
-            "message": "on-screen consistency (score 0.311): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail of one component becomes the experience of many users. Watch every load balancer reach every service.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
-          }
-        ],
-        "a": 0.406,
-        "b": 0.912,
-        "c": 0.311,
-        "fact": "count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive"
-      },
-      "consequence": {
+      "why": {
         "issues": [],
-        "a": 0.999
+        "a": 1.0
       },
-      "fixes": {
+      "average-lies": {
+        "issues": [],
+        "a": 1.0
+      },
+      "mitigations": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "adaptive": {
         "issues": [],
         "a": 1.0
       },
@@ -348,33 +239,183 @@
     },
     "spec_changes": [
       {
-        "beat": "consequence",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.824
-      },
-      {
-        "beat": "consequence",
+        "beat": "distribution",
         "priority": [
           1,
           2
         ],
-        "p": 0.809
+        "p": 0.711
       }
     ],
-    "needs_review": true,
-    "reasons": [
-      "diagram meaning: beat fan-out scored 0.37 (none)",
-      "on-screen consistency: beat fan-out-math a scored 0.206 (math line: \"\u2248 -1880.0 in 100 slow\"); beat fan-out a scored 0.406 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7); beat fan-out c scored 0.311 (count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7)"
+    "needs_review": false,
+    "reasons": []
+  },
+  "quiz": {
+    "status": "ok",
+    "reasons": [],
+    "valid": 4,
+    "rounds": 2,
+    "cost_usd": 1.9e-05,
+    "questions": [
+      {
+        "stem": "Tail latency refers to which response times in a system?",
+        "beat": "percentiles",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.985,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.013,
+            "C": 0.985,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.993,
+        "problems": [],
+        "citation": "Tail latency means the high-percentile response times, usually the 95th or 99th percentile, not the average."
+      },
+      {
+        "stem": "Which is NOT a common cause of tail latency?",
+        "beat": "why",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.992,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.001,
+            "B": 0.006,
+            "C": 0.992,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.987,
+        "problems": [],
+        "citation": "Usually four things: contention over a shared resource, a link that slows down, a garbage collection pause, or a machine that is just weaker than its neighbours."
+      },
+      {
+        "stem": "A team wants to reduce tail latency in their {project}. Which technique is specifically mentioned for this?",
+        "beat": "mitigations",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.991,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.002,
+            "B": 0.005,
+            "C": 0.991,
+            "D": 0.001
+          }
+        },
+        "concept_p": 0.965,
+        "problems": [],
+        "citation": "To lessen tail latency, teams use request hedging, replication, load balancing and adaptive timeouts."
+      },
+      {
+        "stem": "A service's average latency looks good, yet users report slow requests. Why?",
+        "beat": "average-lies",
+        "correct": 3,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.997,
+          "picked": "D",
+          "probabilities": {
+            "A": 0.0,
+            "B": 0.002,
+            "C": 0.0,
+            "D": 0.997
+          }
+        },
+        "concept_p": 0.999,
+        "problems": [],
+        "citation": "A good average can hide the worst requests."
+      }
+    ],
+    "rounds_log": [
+      {
+        "round": 0,
+        "written": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "A web service has an average latency of 100 ms, but 5% of requests take over 500 ms. What does this illustrate?",
+            "beat": "average-lies",
+            "correct": 1,
+            "checks": {
+              "shape": true,
+              "size": false,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": true,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "stem is 111 chars; max 110: cut the setup, keep the question"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
+        "failed": []
+      }
     ]
   },
   "models": {
@@ -389,20 +430,26 @@
     "claims-search": "perplexity/sonar",
     "repair-claims": "DeepSeek-V4.1-Flash-1017",
     "review": "perplexity/pplx-decider-v1.2",
-    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "quiz": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge": "perplexity/pplx-decider-v1.2"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
@@ -419,234 +466,126 @@
         "tokens_out": 2,
         "cost_usd": 8e-06
       },
-      "sources-search": {
-        "calls": 1,
-        "tokens_in": 103,
-        "tokens_out": 448,
-        "cost_usd": 0.00555
-      },
-      "sources-gate-search": {
-        "calls": 1,
-        "tokens_in": 592,
-        "tokens_out": 4,
-        "cost_usd": 1.2e-05
-      },
       "plan": {
         "calls": 1,
-        "tokens_in": 2478,
-        "tokens_out": 20,
-        "cost_usd": 5e-05
+        "tokens_in": 938,
+        "tokens_out": 8,
+        "cost_usd": 1.9e-05
       },
       "draft": {
         "calls": 1,
-        "tokens_in": 11322,
-        "tokens_out": 1026,
+        "tokens_in": 11229,
+        "tokens_out": 2642,
         "cost_usd": 0.0
       },
       "repair": {
-        "calls": 5,
-        "tokens_in": 73011,
-        "tokens_out": 14404,
+        "calls": 2,
+        "tokens_in": 28435,
+        "tokens_out": 5482,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14231,
+        "tokens_out": 2820,
         "cost_usd": 0.0
       },
       "factcheck": {
-        "calls": 1,
-        "tokens_in": 2261,
-        "tokens_out": 15,
-        "cost_usd": 4.5e-05
-      },
-      "claims-search": {
         "calls": 3,
-        "tokens_in": 326,
-        "tokens_out": 357,
-        "cost_usd": 0.01568
+        "tokens_in": 11260,
+        "tokens_out": 93,
+        "cost_usd": 0.000225
       },
       "repair-claims": {
         "calls": 1,
-        "tokens_in": 14504,
-        "tokens_out": 2891,
+        "tokens_in": 14499,
+        "tokens_out": 2874,
         "cost_usd": 0.0
       },
       "review": {
-        "calls": 2,
-        "tokens_in": 12030,
-        "tokens_out": 46,
-        "cost_usd": 0.000241
+        "calls": 4,
+        "tokens_in": 19028,
+        "tokens_out": 92,
+        "cost_usd": 0.000379
       },
-      "repair-diagram": {
-        "calls": 2,
-        "tokens_in": 29818,
-        "tokens_out": 5972,
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 14305,
+        "tokens_out": 2909,
         "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 2729,
+        "tokens_out": 630,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 935,
+        "tokens_out": 8,
+        "cost_usd": 1.9e-05
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.021701
+    "total": 0.000765
   },
-  "repair_rounds": 5,
+  "repair_rounds": 3,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": false,
+    "ok": true,
     "frames": 540,
-    "issues": [
-      {
-        "beat": "fan-out",
-        "t": 43.01,
-        "scenario": "general",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"waiting on s3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "fan-out",
-        "t": 41.74,
-        "scenario": "fintech",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"payment\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "fan-out",
-        "t": 42.11,
-        "scenario": "social",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"feed load\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      },
-      {
-        "beat": "fan-out",
-        "t": 42.11,
-        "scenario": "media",
-        "level": "intro",
-        "kind": "unreadable",
-        "message": "text \"video start\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
-      }
-    ]
+    "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
-    "claims": 14,
-    "mean_score": 0.797,
-    "min_score": 0.098,
-    "overall_accuracy": 0.55,
+    "claims": 12,
+    "not_claims": 2,
+    "mean_score": 0.987,
+    "min_score": 0.923,
+    "overall_accuracy": 0.834,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "fan-out#1",
-        "beat": "fan-out",
-        "claim": "Watch every load balancer reach every service.",
-        "worked_example": false,
-        "score": 0.154
-      },
-      {
-        "id": "predict-fanout#0",
-        "beat": "predict-fanout",
-        "claim": "Before the next step, think.",
-        "worked_example": false,
-        "score": 0.098
-      },
-      {
-        "id": "predict-fanout#1",
-        "beat": "predict-fanout",
-        "claim": "You double the number of services in the fan-out.",
-        "worked_example": false,
-        "score": 0.136
-      }
-    ]
+    "passed": true,
+    "weak_claims": []
   },
   "geometry": {
     "beats": 1,
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "none",
+    "voice": null,
     "language": "en",
-    "characters": 1261,
+    "characters": 0,
     "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "timing": "estimated"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tail-latency/tail-latency.mp4",
-    "video_seconds": 87.9,
-    "wall_seconds": 185.0,
-    "cpu_seconds": 112.3,
-    "cpu_per_video_minute": 76.7,
-    "bytes": 3119230
+    "video_seconds": 108.6,
+    "wall_seconds": 122.3,
+    "cpu_seconds": 119.3,
+    "has_audio": false,
+    "cpu_per_video_minute": 65.9,
+    "bytes": 3408152
   },
   "critic": null,
   "checks": {
-    "findings": [
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fan-out",
-        "t": 43.01,
-        "explanation": "text \"waiting on s3\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fan-out",
-        "t": 41.74,
-        "explanation": "text \"payment\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fan-out",
-        "t": 42.11,
-        "explanation": "text \"feed load\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fan-out",
-        "t": 42.11,
-        "explanation": "text \"video start\" is drawn at 15px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "fan-out-math",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.206): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u2248 -1880.0 in 100 slow\". Narration: \"Each call has a 1 in 100 chance of being slow. Fan out to 20 calls and about -1880.0 in 100 of user requests wait on a slow ",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "fan-out",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.406): a number on screen contradicts the narration or another number. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across services, the tail o",
-        "source": "screen"
-      },
-      {
-        "severity": "blocker",
-        "kind": "contradiction",
-        "beat": "fan-out",
-        "t": 0.0,
-        "explanation": "on-screen consistency (score 0.311): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: group \"services \u00d720\" (s-pool) has 9 member shapes drawn (s1, s2, s3, s4, s5, s6, s7, s-more, lb); 9 alive. Narration: \"When work fans out across servic",
-        "source": "screen"
-      }
-    ],
+    "findings": [],
     "qa_ran": true,
     "screen_ran": true
   },
   "provisional": null,
-  "rights_paraphrased": null,
-  "video_seconds": 87.9
+  "rights_paraphrased": [
+    "distribution",
+    "why"
+  ],
+  "video_seconds": 108.6
 }
