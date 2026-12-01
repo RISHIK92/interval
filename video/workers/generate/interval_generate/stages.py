@@ -122,6 +122,47 @@ def draft(w: Work, sources: list[dict], max_calls_left: list[int]) -> dict:
     return _spec_call(w, msgs, "draft", max_calls_left, schema)
 
 
+ARROW_LABEL_MAX = 20  # spec.ts
+
+
+def normalize_spec(spec: dict) -> tuple[dict, list[str]]:
+    """Fixes code can make without the model, before validation (golden-2: websockets failed
+    5 repair rounds on these): arrow labels over the limit are cut at a word boundary, and a
+    second arrow joining the same pair of shapes is merged into the first (a response rides
+    its request's arrow back), its label kept and steps pointed at the survivor."""
+    changes: list[str] = []
+    for b in spec.get("beats") or []:
+        v = b.get("visual") if isinstance(b, dict) else None
+        if not isinstance(v, dict) or v.get("kind") != "diagram" or not isinstance(v.get("diagram"), dict):
+            continue
+        kept: list[dict] = []
+        renamed: dict[str, str] = {}
+        for a in v["diagram"].get("arrows") or []:
+            if not isinstance(a, dict):
+                continue
+            twin = next((k for k in kept if {k.get("from"), k.get("to")} == {a.get("from"), a.get("to")}), None)
+            if twin is not None:
+                renamed[f"{a.get('from')}->{a.get('to')}"] = f"{twin['from']}->{twin['to']}"
+                if a.get("label") and not twin.get("label"):
+                    twin["label"] = a["label"]
+                changes.append(f"beat {b.get('id')}: merged arrow {a.get('from')}->{a.get('to')} into {twin['from']}->{twin['to']}")
+                continue
+            kept.append(a)
+        for a in kept:
+            lab = a.get("label")
+            if isinstance(lab, str) and len(lab) > ARROW_LABEL_MAX:
+                cut = lab[: ARROW_LABEL_MAX + 1].rsplit(" ", 1)[0].rstrip(" ,;:-") or lab[:ARROW_LABEL_MAX]
+                a["label"] = cut[:ARROW_LABEL_MAX]
+                changes.append(f"beat {b.get('id')}: arrow label \"{lab}\" cut to \"{a['label']}\"")
+        v["diagram"]["arrows"] = kept
+        if renamed:
+            for st in v.get("steps") or []:
+                for key in ("show", "hide", "highlight"):
+                    if isinstance(st.get(key), list):
+                        st[key] = list(dict.fromkeys(renamed.get(x, x) for x in st[key]))
+    return spec, changes
+
+
 def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: dict | None = None) -> dict:
     """A call that must return a spec. Invalid JSON is a repair round, not a crash: the
     parse error goes back to the model while calls are left (cheap models slip)."""
@@ -137,6 +178,9 @@ def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: d
             msgs = [*msgs, {"role": "assistant", "content": c.text}, {"role": "user", "content": f"That is not valid JSON: {e.msg} at character {e.pos}, near: {near!r}. Return the complete corrected spec as one JSON object, nothing else."}]
             stage = "repair-json"
             continue
+        spec, normalized = normalize_spec(spec)
+        if normalized:
+            w.results.setdefault("normalized", []).extend(normalized)
         w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
         solve_layout(w, stage)
         return w.spec()
