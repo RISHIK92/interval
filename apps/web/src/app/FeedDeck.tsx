@@ -264,7 +264,7 @@ export function FeedDeck({
       aria-labelledby="up-next"
       className="mt-6 grid grid-cols-1 gap-y-3.5 lg:mt-2 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-x-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5">
           <h2
             id="up-next"
@@ -331,7 +331,7 @@ export function FeedDeck({
           event.preventDefault();
           event.stopPropagation();
         }}
-        className={`relative isolate min-w-0 touch-pan-y overflow-hidden overscroll-x-contain rounded-[28px] bg-well [background-image:radial-gradient(var(--track)_1.2px,transparent_1.2px)] [background-size:20px_20px] px-2 pt-7 pb-13 select-none lg:px-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-select ${drag === null ? "cursor-grab" : "cursor-grabbing"}`}
+        className={`relative isolate min-w-0 lg:col-start-1 lg:row-start-2 touch-pan-y overflow-hidden overscroll-x-contain rounded-[28px] bg-well [background-image:radial-gradient(var(--track)_1.2px,transparent_1.2px)] [background-size:20px_20px] px-2 pt-7 pb-13 select-none lg:px-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-select ${drag === null ? "cursor-grab" : "cursor-grabbing"}`}
       >
         <ul className="grid">
           {cards.map((card, index) => {
