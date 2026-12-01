@@ -52,6 +52,8 @@ export default function RootLayout() {
           <Stack.Screen name="books/[id]/index" />
           <Stack.Screen name="books/[id]/checkpoint/[chapter]" />
           <Stack.Screen name="boards" options={{ title: "Boards" }} />
+          {/* ADR-0064: Reels took Library's tab; Library opens from Profile. */}
+          <Stack.Screen name="library" options={{ title: "Library" }} />
           <Stack.Screen
             name="listen"
             options={{ title: "Player", presentation: "modal" }}

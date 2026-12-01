@@ -7,13 +7,13 @@ export type Sketch = { d: string; paint: Paint };
 export type SketchOpts = {
   stroke?: string;
   strokeWidth?: number;
-  fill?: string;
+  fill?: string | undefined;
   fillStyle?: "solid" | "hachure" | "cross-hatch";
   roughness?: number;
   bowing?: number;
   hachureGap?: number;
   fillWeight?: number;
-  dash?: number[];
+  dash?: number[] | undefined;
 };
 
 const gen = rough.generator();
@@ -33,11 +33,11 @@ type Drawable = ReturnType<typeof gen.line>;
 
 function toSketch(dr: Drawable, o: SketchOpts): Sketch[] {
   return gen.toPaths(dr).map((p) => {
-    const filled = p.fill !== undefined && p.fill !== "none";
-    const paint: Paint = filled
-      ? { fill: p.fill, stroke: "none" }
+    const fill = p.fill !== undefined && p.fill !== "none" ? p.fill : null;
+    const paint: Paint = fill !== null
+      ? { fill, stroke: "none" }
       : { stroke: p.stroke, strokeWidth: p.strokeWidth, fill: "none", lineCap: "round" };
-    if (!filled && o.dash !== undefined) paint.dash = o.dash;
+    if (fill === null && o.dash !== undefined) paint.dash = o.dash;
     return { d: p.d, paint };
   });
 }
@@ -48,11 +48,13 @@ function opts(o: SketchOpts, key: string, ...geom: number[]) {
     bowing: o.bowing ?? 1,
     strokeWidth: o.strokeWidth ?? 3,
     stroke: o.stroke ?? "#101217",
-    fill: o.fill,
+    // Left out when unset rather than set to undefined (the app compiles this with
+    // exactOptionalPropertyTypes); rough.js has no default for either.
+    ...(o.fill === undefined ? {} : { fill: o.fill }),
     fillStyle: o.fillStyle ?? "hachure",
     hachureGap: o.hachureGap ?? 9,
     fillWeight: o.fillWeight ?? 2,
-    strokeLineDash: o.dash,
+    ...(o.dash === undefined ? {} : { strokeLineDash: o.dash }),
     fixedDecimalPlaceDigits: 1,
     seed: seedOf(key, ...geom),
   };

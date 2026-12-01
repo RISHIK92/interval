@@ -81,6 +81,7 @@ jest.mock("expo-audio", () => ({
     setActiveForLockScreen: jest.fn(),
     clearLockScreenControls: jest.fn(),
     addListener: jest.fn(() => ({ remove: jest.fn() })),
+    remove: jest.fn(),
   })),
   setAudioModeAsync: jest.fn(() => Promise.resolve()),
 }));

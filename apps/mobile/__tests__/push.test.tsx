@@ -235,8 +235,9 @@ test("the notification that launched the app opens its page, then is cleared", a
 });
 
 test("one tapped while the app runs opens too; another site's never", async () => {
-  await renderRouter("./app", { initialUrl: "/library" });
-  await screen.findByText("Audio queue");
+  // ADR-0064: a tab (Library, which was one, is now opened from Profile).
+  await renderRouter("./app", { initialUrl: "/explore" });
+  await screen.findByText("Arrives in a later phase.");
   const listener =
     mocked.addNotificationResponseReceivedListener.mock.calls[0]?.[0];
   if (listener === undefined) throw new Error("no listener");
@@ -250,7 +251,7 @@ test("one tapped while the app runs opens too; another site's never", async () =
       listener(tap(away));
       await Promise.resolve();
     });
-    expect(screen.getByText("Audio queue")).toBeOnTheScreen();
+    expect(screen.getByText("Arrives in a later phase.")).toBeOnTheScreen();
   }
   await act(async () => {
     listener(tap("/play"));

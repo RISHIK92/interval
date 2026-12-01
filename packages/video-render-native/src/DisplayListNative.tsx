@@ -14,6 +14,14 @@ export type Props = {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
+// Unset props left out, not passed as undefined: react-native-svg's prop types don't take
+// undefined under exactOptionalPropertyTypes, which the app compiles this with.
+function present<T extends Record<string, unknown>>(props: T): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+}
+
 function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["onChoose"]): React.ReactElement {
   switch (n.t) {
     case "path": {
@@ -28,14 +36,13 @@ function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["on
         offset = len * (1 - draw);
       }
       return (
-        <Path key={key} d={n.d} stroke={p.stroke} strokeWidth={p.strokeWidth} fill={p.fill ?? "none"}
-          opacity={p.opacity ?? 1} strokeLinecap={p.lineCap ?? "round"} strokeLinejoin="round"
-          strokeDasharray={dash} strokeDashoffset={offset} />
+        <Path key={key} d={n.d} {...present({ stroke: p.stroke, strokeWidth: p.strokeWidth, strokeDasharray: dash, strokeDashoffset: offset })}
+          fill={p.fill ?? "none"} opacity={p.opacity ?? 1} strokeLinecap={p.lineCap ?? "round"} strokeLinejoin="round" />
       );
     }
     case "circle": {
       const p = n.paint;
-      return <Circle key={key} cx={n.cx} cy={n.cy} r={n.r} stroke={p.stroke} strokeWidth={p.strokeWidth}
+      return <Circle key={key} cx={n.cx} cy={n.cy} r={n.r} {...present({ stroke: p.stroke, strokeWidth: p.strokeWidth })}
         fill={p.fill ?? "none"} opacity={p.opacity ?? 1} />;
     }
     case "text": {
@@ -43,8 +50,10 @@ function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["on
       const text = (
         <SvgText key={key} x={n.x} y={n.y} fontFamily={FONTS[n.font]} fontSize={n.size} fontWeight={n.weight}
           fill={n.color} textAnchor={n.anchor} opacity={n.opacity ?? 1}
-          letterSpacing={n.letterSpacing ? n.letterSpacing * n.size : undefined}
-          clipPath={reveal < 1 ? `url(#${key}-clip)` : undefined}>
+          {...present({
+            letterSpacing: n.letterSpacing ? n.letterSpacing * n.size : undefined,
+            clipPath: reveal < 1 ? `url(#${key}-clip)` : undefined,
+          })}>
           <TSpan>{n.text}</TSpan>
         </SvgText>
       );

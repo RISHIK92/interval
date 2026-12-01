@@ -1,0 +1,141 @@
+{
+  "version": 2,
+  "concept": "caching",
+  "title": "Caching",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "store",
+      "kind": "tech",
+      "default": "Redis",
+      "options": ["Redis", "In-process caches", "TanStack Query and SWR"]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "requests": 200000,
+    "hitRate": 0.9,
+    "originCap": 50000,
+    "cacheMs": 2,
+    "originMs": 45
+  },
+  "derived": {
+    "hits": "round(requests*hitRate)",
+    "misses": "requests-hits",
+    "originLoad": "requests*(1-hitRate)",
+    "saved": "requests*hits/requests",
+    "hitPct": "hits/requests",
+    "missPct": "misses/requests",
+    "avgCache": "hits/requests*cacheMs",
+    "avgMiss": "misses/requests*originMs",
+    "avgNow": "avgCache+avgMiss",
+    "avgBefore": "originMs",
+    "speedup": "avgBefore/avgNow",
+    "headroom": "originCap-originLoad"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Read-heavy app",
+      "vars": {},
+      "words": {
+        "thing": "page"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Same answer, again"
+      },
+      "narration": "{project} gets {=requests|k} reads a second for the same {w:thing}. What if most of them could be served from a cache instead?",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{=requests|k} reads a second",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "the same {w:thing}",
+            "at": 4,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "served from a cache",
+            "at": 8,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a large stream of identical reads asks to be served from a cache."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Predict before the reveal: if the origin was already near its limit, what does adding this cache do to the origin's load?",
+      "visual": {
+        "kind": "predict",
+        "question": "What happens to the origin's load with a {=hitPct|pct} hit rate?",
+        "options": [
+          "It stays the same",
+          "It drops to about {=missPct|pct} of the reads",
+          "It doubles"
+        ],
+        "answer": 1,
+        "explain": "Only misses go to the origin, so its load falls to the miss share of traffic.",
+        "concept": "request collapse"
+      },
+      "describe": "Predict how the origin's load changes once a cache absorbs hits."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Caching"
+      },
+      "narration": "Recap: a cache reuse makes future reads faster. Hit rate is the share of accesses that hit. And only misses reach the origin.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Hits are served from the cache",
+            "at": 0
+          },
+          {
+            "text": "Hit rate = hits \u00f7 accesses",
+            "at": 8
+          },
+          {
+            "text": "Only misses reach the origin",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9111: HTTP Caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html"
+    }
+  ]
+}

@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { MiniPlayer } from "../../components/MiniPlayer";
 import { useColors } from "../../components/theme";
 
-// §4.1: Home, Explore, Paths, Play and Library; Profile from the avatar, not a tab.
+// §4.1: Home, Explore, Paths, Play and Reels (ADR-0064: in place of Library, which opens
+// from Profile); Profile from the avatar, not a tab.
 function Avatar() {
   const c = useColors();
   return (
@@ -77,7 +78,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="explore" options={{ title: "Explore" }} />
         <Tabs.Screen name="paths" options={{ title: "Paths" }} />
         <Tabs.Screen name="play" options={{ title: "Play" }} />
-        <Tabs.Screen name="library" options={{ title: "Library" }} />
+        <Tabs.Screen name="reels" options={{ title: "Reels" }} />
       </Tabs>
       <OpenTapped />
     </>

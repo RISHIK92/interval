@@ -20,6 +20,8 @@
     "@interval/game-client": "workspace:*",
     "@interval/scoring": "workspace:*",
     "@interval/tokens": "workspace:*",
+    "@interval/video-core": "workspace:*",
+    "@interval/video-render-native": "workspace:*",
     "better-auth": "1.7.12",
     "expo": "58.0.19",
     "expo-audio": "58.0.10",

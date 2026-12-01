@@ -376,6 +376,15 @@ export function createListen(deps: ListenDeps) {
 
 type Listen = ReturnType<typeof createListen>;
 
+// The app's one audio mode, for Listen and Reels alike (ADR-0064), so neither resets the
+// other's: plays with the ringer off, in the background, holding the audio focus.
+export const setAppAudioMode = () =>
+  setAudioModeAsync({
+    playsInSilentMode: true,
+    shouldPlayInBackground: true,
+    interruptionMode: "doNotMix",
+  });
+
 let shared: Listen | null = null;
 
 export function listen(): Listen {
@@ -387,12 +396,7 @@ export function listen(): Listen {
       keepAudioSessionActive: true,
     }),
     api,
-    setMode: () =>
-      setAudioModeAsync({
-        playsInSilentMode: true,
-        shouldPlayInBackground: true,
-        interruptionMode: "doNotMix",
-      }),
+    setMode: setAppAudioMode,
     onBackground: (save) => {
       AppState.addEventListener("change", (next) => {
         if (next !== "active") save();

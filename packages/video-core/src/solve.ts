@@ -19,7 +19,7 @@ import { segsCross, type Seg } from "./place";
 import { Explainer } from "./spec";
 import { SAFE_WIDTH, measure } from "./text";
 
-export type Change = { beat: string; strategy: string; shape?: string; reason: string };
+export type Change = { beat: string; strategy: string; shape?: string | undefined; reason: string };
 export type Unsolved = { beat: string; kind: string; message: string };
 export type SolveResult = { spec: unknown; changes: Change[]; unsolved: Unsolved[] };
 

@@ -8,8 +8,8 @@ export const defaultMeasure: Measure = (text, _f, size, weight) => text.length *
 
 // Normalised, renderer-neutral tree. Web and native renderers are both checked against this.
 export type TNode =
-  | { kind: "path"; d: string; stroke?: string; strokeWidth?: number; fill?: string; opacity: number; draw: number; dash?: number[]; lineCap?: string }
-  | { kind: "circle"; cx: number; cy: number; r: number; stroke?: string; strokeWidth?: number; fill?: string; opacity: number }
+  | { kind: "path"; d: string; stroke?: string | undefined; strokeWidth?: number | undefined; fill?: string | undefined; opacity: number; draw: number; dash?: number[] | undefined; lineCap?: string | undefined }
+  | { kind: "circle"; cx: number; cy: number; r: number; stroke?: string | undefined; strokeWidth?: number | undefined; fill?: string | undefined; opacity: number }
   | { kind: "text"; x: number; y: number; text: string; size: number; weight: number; font: string; color: string; anchor: string; opacity: number; reveal: number; letterSpacing: number }
   | { kind: "group"; opacity: number; translate: [number, number]; children: TNode[] }
   | { kind: "choice"; id: string; x: number; y: number; w: number; h: number; label: string };

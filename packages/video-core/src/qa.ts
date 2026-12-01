@@ -21,7 +21,7 @@ import type { GeometryClip } from "./resolved";
 import { segHitsRect, segsCross, type Rect, type Seg } from "./place";
 
 // What a QA issue is about, for a program (the layout solver) rather than the model.
-export type Issue = { beat: string; t: number; scenario: string; level: string; kind: string; message: string; shapes?: string[]; arrow?: string; group?: string };
+export type Issue = { beat: string; t: number; scenario: string; level: string; kind: string; message: string; shapes?: string[] | undefined; arrow?: string | undefined; group?: string | undefined };
 export type QaOpts = { clips?: Record<string, GeometryClip>; beats?: string[] };
 export type QaResult = { ok: boolean; frames: number; issues: Issue[] };
 
@@ -165,7 +165,7 @@ for (const sc of spec.scenarios) {
       const bx = boxes(list.nodes);
       const beat = res.beats.find((b) => b.id === id)!;
       const bt = timing.beats.find((b) => b.id === id)!;
-      const rec = (kind: string, message: string, meta: { shapes?: string[]; arrow?: string; group?: string } = {}) => {
+      const rec = (kind: string, message: string, meta: { shapes?: string[] | undefined; arrow?: string | undefined; group?: string | undefined } = {}) => {
         const key = `${id}|${kind}|${message}`;
         if (seen.has(key)) return;
         seen.add(key);

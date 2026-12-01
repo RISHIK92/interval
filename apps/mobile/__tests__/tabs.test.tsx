@@ -2,9 +2,10 @@ import { fireEvent, screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 // P4-W19-S01 (§4.1, Q-P4-01): the five areas as tabs, Profile from the avatar.
+// ADR-0064: Reels in Library's place.
 test("the five areas are tabs, Home first", async () => {
   await renderRouter("./app", { initialUrl: "/" });
-  for (const tab of ["Home", "Explore", "Paths", "Play", "Library"])
+  for (const tab of ["Home", "Explore", "Paths", "Play", "Reels"])
     expect(await screen.findAllByText(tab)).not.toHaveLength(0);
   // P4-W20-S01: Home is the feed (here with no network).
   expect(await screen.findByText(/Couldn't load your feed/)).toBeOnTheScreen();
@@ -27,6 +28,16 @@ test("/explore opens its own area", async () => {
 test("/library opens the audio queue", async () => {
   await renderRouter("./app", { initialUrl: "/library" });
   expect(await screen.findByText("Audio queue")).toBeOnTheScreen();
+});
+
+// ADR-0064: with its tab gone to Reels, Library opens from a row on Profile.
+test("Profile opens Library", async () => {
+  await renderRouter("./app", { initialUrl: "/profile" });
+  await fireEvent.press(await screen.findByRole("link", { name: "Library" }));
+  expect(
+    await screen.findByText("Couldn’t load your audio queue."),
+  ).toBeOnTheScreen();
+  expect(screen.getByRole("header", { name: "Audio queue" })).toBeOnTheScreen();
 });
 
 // P4-W21-S01: Play is filled (its tests: play.test.tsx); here, its tab opens it.
