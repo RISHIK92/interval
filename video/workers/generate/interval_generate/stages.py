@@ -23,6 +23,7 @@ REMOTION = REPO / "packages/remotion"
 MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
 CLAIM_MIN = 0.7  # a narration claim below this needs review
+GENERAL_MIN = 0.5  # a sentence below this is an instruction, a set-up or a picture description
 SLOT_MIN, PREREQ_MIN, PREDICT_MIN = 0.6, 0.5, 0.6
 DIAGRAM_MIN = 0.6  # a diagram beat that depicts its narration less than this is repaired (api-gateway: partitioning drawn as redundancy)
 DIAGRAM_PROBLEMS = {
@@ -454,16 +455,24 @@ def factcheck(w: Work, sources: list[dict], mode: str = "decisions") -> dict:
         return factcheck_llm(w, sources)
     claims = _claims(w)
     q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\"" + (f" (it follows: \"{c['context']}\", read it in that context)" if c.get("context") else "") + f" (N stands for an illustrative figure from the explainer's own worked example: judge only the general statement, never the figure)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
+    # Only general statements are fact-checked: an instruction to the viewer ("Before the next
+    # step, predict.") or an example's set-up ("Two threads withdraw the same balance") is not
+    # a claim about the world (golden-4). Same decision call, one extra question per sentence.
+    for c in claims:
+        q[f"general:{c['id']}"] = _noul_q(f"Is this sentence a general factual statement about how {w.title or w.concept} or the technology works? Sentence: \"{c['claim']}\"", "It states a general fact, rule or mechanism that could be true or false in the real world", "It is an instruction or question to the viewer, the set-up or story of an example, or a description of what the picture shows")
     q["overall"] = {"type": "score", "instructions": "Overall, how accurate is this explainer narration against the source passages?\nNarration:\n" + "\n".join(c["claim"] for c in claims), "criteria": _ACCURACY}
     d = decide(ledger=w.ledger, stage="factcheck", state=_state(w, sources), questions=q)
-    for c in claims: c["score"] = round(d.noul(c["id"]), 3)
-    scores = [c["score"] for c in claims]
-    mean = sum(scores) / len(scores) if scores else 0.0
-    weak = [c for c in claims if c["score"] < CLAIM_MIN]
+    for c in claims:
+        c["score"] = round(d.noul(c["id"]), 3)
+        c["general"] = round(d.noul(f"general:{c['id']}"), 3)
+    checked = [c for c in claims if c["general"] >= GENERAL_MIN]
+    scores = [c["score"] for c in checked]
+    mean = sum(scores) / len(scores) if scores else 1.0  # nothing general to check is not a failure
+    weak = [c for c in checked if c["score"] < CLAIM_MIN]
     out = {
-        "mode": "decisions", "model": d.model, "claims": len(claims), "mean_score": round(mean, 3),
+        "mode": "decisions", "model": d.model, "claims": len(checked), "not_claims": len(claims) - len(checked), "mean_score": round(mean, 3),
         "min_score": round(min(scores), 3) if scores else 0.0, "overall_accuracy": round(d.score("overall") / (len(_ACCURACY) - 1), 3),
-        "threshold": FACTCHECK_THRESHOLD, "claim_min": CLAIM_MIN, "passed": bool(scores) and mean >= FACTCHECK_THRESHOLD and not weak,
+        "threshold": FACTCHECK_THRESHOLD, "claim_min": CLAIM_MIN, "passed": mean >= FACTCHECK_THRESHOLD and not weak,
         "weak_claims": weak, "detail": claims,
     }
     w.save(factcheck=out)
@@ -657,7 +666,8 @@ def ground_weak_claims(w: Work, base: list[dict], sources: list[dict], fc: dict,
     for c in weak:
         got, info = S.claim_search(w.ledger, w.title or w.concept, c["claim"])
         paid = add(got)
-        out["steps"].append(f"paid search ({'cached' if info.get('cached') else 'live'}): {len(paid)} source(s)")
+        how = "skipped (search off)" if info.get("skipped") else "cached" if info.get("cached") else "live"
+        out["steps"].append(f"paid search ({how}): {len(paid)} source(s)")
         if paid:
             sources = sources + paid
             fc = factcheck(w, sources, mode)

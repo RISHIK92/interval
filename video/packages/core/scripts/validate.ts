@@ -59,7 +59,9 @@ function main() {
     if (v.kind === "diagram") v.steps.forEach((s, i) => (s.label ?? []).forEach((l, j) => texts.push([`${p}/visual/steps/${i}/label/${j}`, l.text])));
     for (const [where, t] of texts) {
       const bare = t.replace(/\{=[^}]*\}/g, "").replace(/\{[^}]*\}/g, "");
-      const m = bare.match(/\d[\d,]*\.\d+|\d{2,}[\d,]*|\d+\s?(%|k\b|ms\b|s\b|x\b)/); // single digits in names ("Server 5", "L4", "N + 1") are fine
+      // A figure stands alone: digits glued to letters are part of a name (base64, SHA256,
+      // HTTP2, IPv6, L4; golden-4: jwt failed on "base64"); single digits ("Server 5") are fine.
+      const m = bare.match(/(?<![A-Za-z0-9.,])(?:\d[\d,]*\.\d+|\d{2,}[\d,]*|\d+\s?(%|k\b|ms\b|s\b|x\b))(?![A-Za-z])/);
       if (m) add(where, `bare number "${m[0]}" in "${t}": write every figure as {=expr|fmt} from vars/derived`);
       // A share spelled out after a placeholder ("{=hit|int}pct") renders as "85pct".
       if (/\}\s*(pct|percent)\b/i.test(t)) add(where, `"${t}" spells out a percentage: keep the share as a fraction (0.85) and write {=share|pct}, which renders "85%"`);
