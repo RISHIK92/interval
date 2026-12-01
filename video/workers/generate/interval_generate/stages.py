@@ -613,44 +613,55 @@ def repair_until_clean(w: Work, base: list[dict], issues: list[dict], stage: str
 
 
 # ---- c3. weak claims: search, else rewrite or cut -----------------------------------------
-MAX_CLAIM_SEARCHES = 3  # owner, 2026-12-01: the largest cost; the rest are rewritten or cut
+MAX_PAID_CLAIM_SEARCHES = 1  # owner, 2026-12-01: after a free rewrite and a free Wikipedia look-up
 
 
 def ground_weak_claims(w: Work, base: list[dict], sources: list[dict], fc: dict, mode: str) -> tuple[list[dict], dict]:
-    """Strict grounding (owner, 2026-11-30): each weak claim gets one web search. A page
-    that supports it is added as a cited source; claims still unsupported are rewritten
-    or cut in one repair round (reverted if the spec then fails validation/QA)."""
+    """Strict grounding, cheapest first (owner, 2026-12-01: paid searches were 76% of spend):
+    1. rewrite or cut the weak claims to what the passages say (Azure, free);
+    2. look the ones still weak up on Wikipedia (free);
+    3. one paid search, for the weakest claim only (cached).
+    A page found is added as a cited source and the fact-check runs again."""
     from . import sources as S
-    weak = fc["weak_claims"][:MAX_CLAIM_SEARCHES]
-    print(f"[claims] searching {len(weak)} weak claim(s)", flush=True)
-    have = {s["url"].split("#")[0] for s in sources}
-    found, log = [], []
-    for c in weak:
-        got, info = S.claim_search(w.ledger, w.title or w.concept, c["claim"])
-        log.append({k: v for k, v in info.items() if k != "model"} | {"beat": c["beat"]})
-        for s in got:
-            if s["url"].split("#")[0] not in have:
-                have.add(s["url"].split("#")[0]); found.append(s)
-    sources = sources + found
-    if found:  # cite them: the spec may only cite provided sources, and now these are
-        spec = w.spec()
-        spec.setdefault("sources", []).extend({"title": s["title"], "url": s["url"]} for s in found)
-        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
-        fc = factcheck(w, sources, mode)
-    out = {"searched": len(weak), "sources_added": [s["url"] for s in found], "log": log}
-    still = fc.get("weak_claims") or []
-    if still:
-        print(f"[claims] rewriting/cutting {len(still)} unsupported claim(s)", flush=True)
+    out: dict = {"steps": []}
+
+    def add(found: list[dict]) -> list[dict]:
+        have = {s["url"].split("#")[0] for s in sources}
+        new = [s for s in found if s["url"].split("#")[0] not in have]
+        if new:
+            spec = w.spec()
+            spec.setdefault("sources", []).extend({"title": s["title"], "url": s["url"]} for s in new)
+            w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        return new
+
+    weak = fc.get("weak_claims") or []
+    if weak:
+        print(f"[claims] rewriting {len(weak)} weak claim(s) to what the passages support", flush=True)
         backup = w.spec_path.read_text()
-        issues = [{"path": f"beats/{c['beat']}/narration", "message": f"this statement is not supported by the source passages: \"{c['claim']}\". Rewrite it so it says only what the passages support, or cut the sentence. Keep {{=expr}}/{{slot}} placeholders and every `at` anchor inside the narration's word count."} for c in still]
-        iss = repair_until_clean(w, base, issues, "repair-claims", sources)
-        if iss:
+        issues = [{"path": f"beats/{c['beat']}/narration", "message": f"this statement is not supported by the source passages: \"{c['claim']}\". Rewrite it so it says only what the passages support, or cut the sentence. Keep {{=expr}}/{{slot}} placeholders and every `at` anchor inside the narration's word count."} for c in weak]
+        if repair_until_clean(w, base, issues, "repair-claims", sources):
             w.spec_path.write_text(backup)
-            out["rewrite"] = "reverted: the rewritten spec failed validation/QA"
+            out["steps"].append("rewrite reverted: the rewritten spec failed validation/QA")
         else:
-            out["rewrite"] = f"{len(still)} claim(s) rewritten or cut"
+            out["steps"].append(f"rewrote or cut {len(weak)} claim(s)")
             w.save(video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
             fc = factcheck(w, sources, mode)
+    weak = fc.get("weak_claims") or []
+    if weak:
+        free = add([s for c in weak for s in S.free_claim_search(w.title or w.concept, c["claim"])])
+        out["steps"].append(f"wikipedia: {len(free)} source(s) for {len(weak)} claim(s)")
+        if free:
+            sources = sources + free
+            fc = factcheck(w, sources, mode)
+    weak = sorted(fc.get("weak_claims") or [], key=lambda c: c.get("score", 0))[:MAX_PAID_CLAIM_SEARCHES]
+    for c in weak:
+        got, info = S.claim_search(w.ledger, w.title or w.concept, c["claim"])
+        paid = add(got)
+        out["steps"].append(f"paid search ({'cached' if info.get('cached') else 'live'}): {len(paid)} source(s)")
+        if paid:
+            sources = sources + paid
+            fc = factcheck(w, sources, mode)
+    out["sources_added"] = [s["url"] for s in sources][-8:]
     w.save(claim_grounding=out)
     return sources, fc
 

@@ -15,6 +15,7 @@ Every model call goes through the gateway ledger under stage names `sources-*`. 
 from __future__ import annotations
 
 import hashlib
+from typing import Any
 import html as htmllib
 import json
 import os
@@ -499,7 +500,7 @@ def sufficiency(ledger: Ledger, concept: dict, kept: list[dict]) -> dict:
 
 
 # ---- layer 3: web search ----------------------------------------------------------------------
-def web_search(ledger: Ledger, concept: dict, missing: str) -> tuple[list[dict], dict]:
+def _web_search_live(ledger: Ledger, concept: dict, missing: str) -> tuple[list[dict], dict]:
     focus = {"definition": "a precise definition", "mechanism": "how it works step by step", "tradeoff": "its main trade-off or failure mode", "numbers": "typical concrete numbers and magnitudes", "none": "a clear explanation"}.get(missing, "a clear explanation")
     prompt = (f"Find authoritative web sources (official docs, standards, well-known engineering references) that explain the software-engineering concept "
               f"\"{concept['name']}\" ({concept.get('description') or ''}). Focus on {focus}. Return JSON only: "
@@ -523,7 +524,7 @@ def web_search(ledger: Ledger, concept: dict, missing: str) -> tuple[list[dict],
     return list(by.values()), info
 
 
-def claim_search(ledger: Ledger, concept: str, claim: str) -> tuple[list[dict], dict]:
+def _claim_search_live(ledger: Ledger, concept: str, claim: str) -> tuple[list[dict], dict]:
     """One weak narration claim: look for an authoritative page that states it (owner,
     2026-11-30: strict grounding, plus a search per weak claim). Returns sources in the
     usual shape; an empty list when nothing supports it."""
@@ -551,6 +552,58 @@ def needs_search(enough: float, kept_sources: int) -> bool:
     """Web search fills a gap: the passages aren't enough, or there are too few distinct
     sources to ground a video at all (golden-1: tail-latency had 1 source judged enough)."""
     return enough < ENOUGH_MIN or kept_sources < MIN_KEPT_SOURCES
+
+
+# ---- search cache --------------------------------------------------------------------------
+# Paid searches (Sonar, about $0.005 each) are cached like page fetches: golden runs repeat the
+# same concepts and paid for the same searches every time (owner, 2026-12-01: 76% of spend).
+def _cached_search(kind: str, key: list[str], live: Any) -> tuple[list[dict], dict]:
+    path = CACHE_DIR / f"search-{kind}-{hashlib.sha256(json.dumps([model_for('SEARCH_MODEL'), *key]).encode()).hexdigest()[:32]}.json"
+    try:
+        c = json.loads(path.read_text())
+        if time.time() - c["t"] < TTL_S:
+            return c["sources"], {**c["info"], "cost_usd": 0.0, "cached": True}
+    except (OSError, ValueError, KeyError):
+        pass
+    found, info = live()
+    if not info.get("error"):  # failures (quota, outages) are retried next time
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"t": time.time(), "sources": found, "info": info}))
+    return found, info
+
+
+def claim_search(ledger: Ledger, concept: str, claim: str) -> tuple[list[dict], dict]:
+    return _cached_search("claim", [concept, claim], lambda: _claim_search_live(ledger, concept, claim))
+
+
+def web_search(ledger: Ledger, concept: dict, missing: str) -> tuple[list[dict], dict]:
+    return _cached_search("concept", [concept["name"], missing], lambda: _web_search_live(ledger, concept, missing))
+
+
+# ---- free claim search ---------------------------------------------------------------------
+CLAIM_OVERLAP = 0.5  # share of the claim's content words a paragraph must contain
+
+
+def free_claim_search(concept: str, claim: str) -> list[dict]:
+    """A weak claim looked up on Wikipedia before any paid search: pages found by the concept
+    plus the claim's key words; paragraphs sharing most of the claim's content words are kept.
+    The fact-check then decides whether they support it. CC BY-SA 4.0, free."""
+    words = [t for t in _tokens(claim) if len(t) > 3]
+    if not words:
+        return []
+    q = quote(" ".join([concept, *sorted(words, key=len, reverse=True)[:5]]))
+    out = []
+    for title in _wiki_pages(f"https://en.wikipedia.org/w/rest.php/v1/search/page?q={q}&limit=2"):
+        d = _getjson(f"https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles={quote(title)}")
+        try:
+            text = next(iter(d["query"]["pages"].values())).get("extract") or ""
+        except (KeyError, StopIteration, AttributeError):
+            continue
+        want = set(words)
+        paras = [p for p in (re.sub(r"\s+", " ", x).strip() for x in re.split(r"\n\s*\n|\n", text)) if len(p) >= 40 and len(want & _tokens(p)) >= CLAIM_OVERLAP * len(want)]
+        if paras:
+            out.append({"title": f"Wikipedia: {title}", "url": "https://en.wikipedia.org/wiki/" + quote(title.replace(" ", "_")), "layer": "claim-wikipedia", "license": WIKI_LICENSE, "passages": paras[:3]})
+    return out
 
 
 # ---- the resolver -----------------------------------------------------------------------------
