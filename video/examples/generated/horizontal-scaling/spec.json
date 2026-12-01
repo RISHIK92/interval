@@ -1,0 +1,513 @@
+{
+  "version": 2,
+  "concept": "horizontal-scaling",
+  "title": "Horizontal scaling",
+  "family": "system-design",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "store",
+      "kind": "tech",
+      "default": "Redis",
+      "options": [
+        "Redis"
+      ]
+    }
+  ],
+  "vars": {
+    "rps": 6000,
+    "per": 2000,
+    "nodes": 1,
+    "service_ms": 20,
+    "cap": 6
+  },
+  "derived": {
+    "need": "ceil(rps/per)",
+    "extra": "need-nodes",
+    "share": "rps/need",
+    "headroom": "need*per",
+    "session": "need*1",
+    "downstream": "need*100"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Web tier scale-out",
+      "vars": {},
+      "words": {
+        "thing": "sessions"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout traffic",
+      "vars": {
+        "rps": 9000,
+        "per": 1500
+      },
+      "words": {
+        "thing": "shopping carts"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Game backend",
+      "vars": {
+        "rps": 12000,
+        "per": 3000
+      },
+      "words": {
+        "thing": "match state"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payments API",
+      "vars": {
+        "rps": 4500,
+        "per": 2500
+      },
+      "words": {
+        "thing": "account balances"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Social feed",
+      "vars": {
+        "rps": 15000,
+        "per": 2500
+      },
+      "words": {
+        "thing": "feed sessions"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video API",
+      "vars": {
+        "rps": 8000,
+        "per": 2000
+      },
+      "words": {
+        "thing": "playback tokens"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One web server"
+      },
+      "narration": "{project} runs on a single web server. Scaling out means adding nodes: from one web server to several.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One server.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Everything shares it.",
+            "at": 6,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 7
+      },
+      "describe": "Hook: a single web server carrying all the work."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "teaches": "load-balancing",
+      "recap": "A load balancer sits in front of many servers and spreads requests across them.",
+      "header": {
+        "tag": "02 \u00b7 the math",
+        "title": "How many servers?"
+      },
+      "narration": "The workload is {=rps|k} requests per second. One commodity server handles about {=per|k}. Dividing, that is {=need|int} servers, up {=extra|int} from today.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=rps|k} requests per second",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "\u00f7 {=per|k} per server",
+            "at": 7,
+            "size": "l"
+          },
+          {
+            "text": "= {=need|int} servers",
+            "at": 11,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "{=nodes|int} today \u2192 {=need|int} now",
+            "at": 16,
+            "size": "m",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "add nodes, not a bigger box",
+          "at": 20,
+          "color": "family"
+        }
+      },
+      "describe": "Divide total requests by per-server capacity to get the server count."
+    },
+    {
+      "id": "scaling-out",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 mechanism",
+        "title": "Scale out"
+      },
+      "narration": "Scaling out means adding nodes: from one web server to {=need|int} of them. Each one handles about {=share|k} requests per second.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "From one node to many",
+          "shapes": [
+            {
+              "id": "lb",
+              "kind": "service",
+              "label": "load balancer",
+              "at": {
+                "col": 9,
+                "row": 4
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "server {i}",
+              "at": {
+                "col": 0,
+                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "need",
+                "max": 12,
+                "dir": "row"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "lb",
+              "to": "s"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "lb",
+              "s",
+              "lb->s"
+            ],
+            "describe": "One load balancer appears above the server pool."
+          },
+          {
+            "at": 8,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "lb",
+                  "s1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s"
+                ],
+                "from": [
+                  "lb"
+                ],
+                "rate": "10"
+              }
+            ],
+            "describe": "Requests fan out across the servers in turn."
+          },
+          {
+            "at": 17,
+            "label": [
+              {
+                "id": "s1",
+                "text": "{=share|k} each",
+                "color": "go"
+              }
+            ],
+            "meter": [
+              {
+                "id": "s",
+                "value": "share/per"
+              }
+            ],
+            "describe": "Each server carries an equal share of the workload."
+          }
+        ]
+      },
+      "describe": "A load balancer spreads requests across repeated servers."
+    },
+    {
+      "id": "predict",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Consider this. What happens to your cache and database as you add web servers?",
+      "visual": {
+        "kind": "predict",
+        "question": "You scale web servers out. What happens downstream?",
+        "options": [
+          "Nothing downstream changes",
+          "Caches and databases face more simultaneous connections",
+          "The load balancer disappears"
+        ],
+        "answer": 1,
+        "explain": "Scaling out clones servers, so downstream caches and databases must handle more simultaneous connections.",
+        "concept": "downstream-scaling"
+      },
+      "describe": "Predict the downstream effect of scaling out the web tier."
+    },
+    {
+      "id": "stateless",
+      "priority": 1,
+      "emphasisFor": [
+        "stateless-servers"
+      ],
+      "extra": "A centralized store such as {store} keeps sessions out of each server, so any server can serve any request.",
+      "header": {
+        "tag": "05 \u00b7 the catch",
+        "title": "Servers must be stateless"
+      },
+      "narration": "Every clone you spin up has to stay free of {w:thing}, so no user data lives on a single box. Put it in one shared place, like {store}, and expect your downstream systems to carry {=downstream|int} extra connections.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "State moves to a central store",
+          "shapes": [
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "server {i}",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "need",
+                "max": 12,
+                "dir": "row"
+              }
+            },
+            {
+              "id": "store",
+              "kind": "cache",
+              "label": "{store}",
+              "at": {
+                "col": 2,
+                "row": 6
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "database",
+              "at": {
+                "col": 18,
+                "row": 6
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "s",
+              "to": "store"
+            },
+            {
+              "from": "s",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "s",
+              "store",
+              "db",
+              "s->store",
+              "s->db"
+            ],
+            "describe": "Every web server reaches a shared cache and database."
+          },
+          {
+            "at": 6,
+            "state": [
+              {
+                "id": "s",
+                "state": "ok"
+              }
+            ],
+            "describe": "Servers hold no user data of their own."
+          },
+          {
+            "at": 15,
+            "label": [
+              {
+                "id": "store",
+                "text": "sessions",
+                "color": "data"
+              }
+            ],
+            "flows": [
+              {
+                "id": "read",
+                "path": [
+                  "s1",
+                  "store"
+                ],
+                "from": [
+                  "s"
+                ],
+                "rate": "8"
+              }
+            ],
+            "describe": "Sessions are read from the centralized store."
+          },
+          {
+            "at": 25,
+            "meter": [
+              {
+                "id": "db",
+                "value": "min(need/12*100/100,1)"
+              }
+            ],
+            "label": [
+              {
+                "id": "db",
+                "text": "more conns",
+                "color": "family"
+              }
+            ],
+            "describe": "The database takes more connections as upstream grows."
+          }
+        ]
+      },
+      "describe": "Web servers share state through a central cache and database as the pool grows.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "queueing",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "06 \u00b7 keeps up?",
+        "title": "Utilisation vs latency"
+      },
+      "narration": "More connections means more waiting. As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "QueueingCurve",
+        "params": {
+          "service_ms": "{=service_ms}",
+          "cap": "{=cap}"
+        }
+      },
+      "describe": "A queueing curve: latency climbs steeply as utilisation approaches capacity."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Horizontal scaling"
+      },
+      "narration": "Recap: scale out by adding nodes. Cloned servers must be stateless. And downstream stores must handle the extra connections.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Scale out: add more nodes",
+            "at": 2
+          },
+          {
+            "text": "Keep servers stateless",
+            "at": 6
+          },
+          {
+            "text": "Watch downstream connections",
+            "at": 10
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Scalability",
+      "url": "https://en.wikipedia.org/wiki/Scalability"
+    },
+    {
+      "title": "Wikipedia: Scalability testing",
+      "url": "https://en.wikipedia.org/wiki/Scalability_testing"
+    },
+    {
+      "title": "System Design Primer: Horizontal scaling",
+      "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling"
+    },
+    {
+      "title": "System Design Primer: Disadvantages of horizontal scaling",
+      "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling"
+    }
+  ]
+}

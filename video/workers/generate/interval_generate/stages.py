@@ -1,0 +1,766 @@
+"""Pipeline stages. Each is a function over a Work directory (examples/generated/<concept>/)."""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import resource
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from interval_video_spec import validate_explainer
+
+from . import prompts, voice
+from .gateway import REPO, Ledger, ModelError, complete, decide, list_models, model_for, parse_json
+
+CORE = REPO / "packages/core"
+REMOTION = REPO / "packages/remotion"
+MANIM_PY = REPO / "workers/manim/.venv/bin/python"
+FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
+CLAIM_MIN = 0.7  # a narration claim below this needs review
+SLOT_MIN, PREREQ_MIN, RIGHTS_MAX, PREDICT_MIN = 0.6, 0.5, 0.5, 0.6
+DIAGRAM_MIN = 0.6  # a diagram beat that depicts its narration less than this is repaired (api-gateway: partitioning drawn as redundancy)
+DIAGRAM_PROBLEMS = {
+    "none": "The diagram depicts the narration faithfully",
+    "topology": "Topology contradicts the narration: the arrows connect the wrong things (e.g. replicas that each serve only part of the clients or services, which is partitioning, not redundancy)",
+    "failure": "A failure or its handling is not shown: a failed component is not marked dead, or traffic does not reroute to the survivors, or arrows/flows still go to the dead component",
+    "component": "A shape or label is the wrong component for what the narration names",
+    "missing": "Something the narration relies on is missing from the diagram",
+}
+TECH_MIN = 0.8  # a tech slot option must BE the thing (api-gateway got 'OpenAPI and Swagger')
+MAX_SECONDS = 120  # longer videos go to human review
+APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
+INTERVAL_SEEDS = REPO.parent / "interval/workers/jobs/seeds"
+SCENARIO_DOMAINS = {
+    "ecommerce": "an online shop: carts, checkout, catalogue, orders",
+    "gaming": "online games: players, matches, leaderboards, game servers",
+    "fintech": "payments and banking: transfers, cards, ledgers, fraud checks",
+    "social": "a social network: feeds, posts, follows, messages",
+    "media": "streaming and publishing: video, audio, articles, CDNs",
+}
+_STOP = {"the", "a", "of", "and", "to", "in", "for", "is", "what", "how", "your", "with", "on", "it"}
+
+
+@dataclass
+class Work:
+    concept: str
+    title: str = ""
+    family: str = "system-design"
+    root: Path = field(default=None)  # type: ignore[assignment]
+    results: dict = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        self.root = self.root or REPO / "examples/generated" / self.concept
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.ledger = Ledger(self.root / "ledger.jsonl")
+        f = self.root / "run.json"
+        if f.exists():
+            self.results = json.loads(f.read_text())
+
+    @property
+    def spec_path(self) -> Path:
+        return self.root / "spec.json"
+
+    def spec(self) -> dict:
+        return json.loads(self.spec_path.read_text())
+
+    def save(self, **kv: object) -> None:
+        self.results.update(kv)
+        (self.root / "run.json").write_text(json.dumps(self.results, indent=2) + "\n")
+
+
+def _node(script: str, *args: str, timeout: int = 240) -> dict:
+    r = subprocess.run(["npx", "tsx", f"scripts/{script}", *args], cwd=CORE, capture_output=True, text=True, timeout=timeout)
+    line = next((ln for ln in reversed(r.stdout.splitlines()) if ln.startswith("{")), None)
+    if line is None:
+        raise RuntimeError(f"{script} failed: {(r.stderr or r.stdout)[-600:]}")
+    return json.loads(line)
+
+
+# ---- a. draft -------------------------------------------------------------------------
+def draft(w: Work, sources: list[dict], max_calls_left: list[int]) -> dict:
+    msgs = prompts.draft_messages(w.concept, w.title, w.family, sources, w.results.get("plan"), w.results.get("further_reading"))
+    (w.root / "draft.prompt.json").write_text(json.dumps(msgs[1:], indent=1))
+    schema = None
+    if os.environ.get("EXPLAINER_STRUCTURED") == "1":
+        schema = json.loads((CORE / "schema/explainer.schema.json").read_text())
+    return _spec_call(w, msgs, "draft", max_calls_left, schema)
+
+
+def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: dict | None = None) -> dict:
+    """A call that must return a spec. Invalid JSON is a repair round, not a crash: the
+    parse error goes back to the model while calls are left (cheap models slip)."""
+    while True:
+        left[0] -= 1
+        c = complete(ledger=w.ledger, stage=stage, model=model_for("EXPLAINER_MODEL"), messages=msgs, schema=schema, schema_name="explainer", max_tokens=20000, json_mode=True)
+        try:
+            spec = parse_json(c.text)
+        except json.JSONDecodeError as e:
+            if left[0] <= 0:
+                raise ModelError(f"{stage}: invalid JSON and no calls left ({e})") from e
+            near = c.text[max(0, e.pos - 80) : e.pos + 40]
+            msgs = [*msgs, {"role": "assistant", "content": c.text}, {"role": "user", "content": f"That is not valid JSON: {e.msg} at character {e.pos}, near: {near!r}. Return the complete corrected spec as one JSON object, nothing else."}]
+            stage = "repair-json"
+            continue
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        return spec
+
+
+# ---- b. validate (+ c. qa) and repair ----------------------------------------------------
+def validate(w: Work, sources: list[dict] | None = None) -> list[dict]:
+    """Every problem the drafting model must fix, with messages it can act on. The zod
+    rules (validate.ts) always run: they name the exact field. The JSON Schema check only
+    adds what zod doesn't say, and its generic "not valid under any of the given schemas"
+    (which dumps a whole beat) is dropped once zod has reported (smoke run, 2026-11-30)."""
+    spec = w.spec()
+    zod = _node("validate.ts", str(w.spec_path))["issues"]
+    schema = [{"path": e.split(": ", 1)[0], "message": e.split(": ", 1)[-1]} for e in validate_explainer(spec)]
+    if zod:
+        schema = [i for i in schema if "is not valid under any of the given schemas" not in i["message"]]
+    for i in schema:
+        if len(i["message"]) > 300:
+            i["message"] = i["message"][:140] + " … " + i["message"][-140:]
+    issues = zod + [i for i in schema if (i["path"], i["message"]) not in {(z["path"], z["message"]) for z in zod}]
+    beats = [b for b in (spec.get("beats") or []) if isinstance(b, dict)] if isinstance(spec, dict) else []
+    if sources is not None and isinstance(spec, dict):
+        allowed = {s["url"] for s in sources}
+        for s in spec.get("sources") or []:
+            url = s.get("url") if isinstance(s, dict) else s
+            if url not in allowed:
+                issues.append({"path": "sources", "message": f"source {url} was not provided; cite only the given sources (as {{title, url}})"})
+        if not spec.get("sources"):
+            issues.append({"path": "sources", "message": "cite the provided sources"})
+    cat = prompts.scene_catalog()
+    for bi, b in enumerate(beats):
+        v = b.get("visual") if isinstance(b.get("visual"), dict) else {}
+        if v.get("kind") != "geometry":
+            continue
+        sc = cat.get(v.get("scene"))
+        if sc is None:
+            issues.append({"path": f"beats/{bi}/visual/scene", "message": f"unknown Manim scene {v.get('scene')!r}; use one of {sorted(cat)} or a non-geometry visual"})
+            continue
+        ps = v.get("params") if isinstance(v.get("params"), dict) else {}
+        for k, val in ps.items():
+            if k not in sc["params"]:
+                issues.append({"path": f"beats/{bi}/visual/params/{k}", "message": f"{v['scene']} has no param {k!r}; allowed: {sorted(sc['params'])}"})
+            elif not (isinstance(val, (int, float)) or (isinstance(val, str) and (val.startswith("{=") or re.fullmatch(r"-?\d+(\.\d+)?", val)))):
+                issues.append({"path": f"beats/{bi}/visual/params/{k}", "message": f"param {k} must be a number ({sc['params'][k]['means']}), got {val!r}"})
+    return issues
+
+
+def qa(w: Work) -> dict:
+    args = [str(w.spec_path)]
+    clips = _clip_paths(w, require=False)
+    if clips:
+        args += ["--clips", json.dumps(clips)]
+    return _node("qa.ts", *args)
+
+
+def repair(w: Work, base: list[dict], issues: list[dict], stage: str, left: list[int]) -> dict:
+    return _spec_call(w, prompts.repair_messages(base, w.spec(), issues), stage, left)
+
+
+# ---- c. factcheck -----------------------------------------------------------------------
+def factcheck_llm(w: Work, sources: list[dict]) -> dict:
+    res = _node("resolve.ts", str(w.spec_path))
+    narr = "\n".join(f"[{b['id']}] {b['narration']}" for b in res["beats"])
+    user = f"Source passages:\n\n{prompts.sources_block(sources)}\n\nNarration by beat:\n{narr}\n\nJudge every claim. `source` is the index [n] that best supports it, or 0 if none."
+    msgs = [{"role": "system", "content": prompts.FACTCHECK_SYSTEM}, {"role": "user", "content": user}]
+    c = complete(ledger=w.ledger, stage="factcheck", model=model_for("FACTCHECK_MODEL"), messages=msgs, schema=prompts.FACTCHECK_SCHEMA, schema_name="factcheck", max_tokens=6000, temperature=0)
+    data = parse_json(c.text)
+    scores = [float(x["score"]) for x in data.get("claims", [])]
+    mean = sum(scores) / len(scores) if scores else 0.0
+    weak = [x for x in data.get("claims", []) if x["score"] < 0.5]
+    out = {
+        "mode": "llm",
+        "model": c.model,
+        "claims": len(scores),
+        "mean_score": round(mean, 3),
+        "min_score": round(min(scores), 3) if scores else 0.0,
+        "threshold": FACTCHECK_THRESHOLD,
+        "passed": bool(scores) and mean >= FACTCHECK_THRESHOLD and not weak,
+        "weak_claims": weak,
+        "detail": data.get("claims", []),
+    }
+    w.save(factcheck=out)
+    return out
+
+
+# ---- decision-model helpers ----------------------------------------------------------------
+def _tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in _STOP and len(t) > 1}
+
+
+def _seed(name: str) -> dict:
+    import yaml
+    f = INTERVAL_SEEDS / name
+    return yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _state(w: Work, sources: list[dict]) -> dict:
+    return {"concept": w.title or w.concept, "source_passages": prompts.sources_block(sources)[:12000]}
+
+
+def _noul_q(instructions: str, yes: str, no: str) -> dict:
+    return {"type": "noul", "instructions": instructions, "criteria": {"true": yes, "false": no}}
+
+
+def _fmt(v: float, fmt: str) -> str:
+    if fmt == "int": return f"{round(v):,}"
+    if fmt == "k": return f"{v / 1000:g}k" if v >= 1000 else f"{v:g}"
+    if fmt == "1dp": return f"{v:.1f}"
+    if fmt == "pct": return f"{v * 100:.0f}%"
+    return f"{v:g}"
+
+
+def _resolve_text(spec: dict, text: str) -> str:
+    """Substitute {=expr|fmt} with the base scenario's values (for showing text to a decision model)."""
+    env: dict = {"ceil": math.ceil, "floor": math.floor, "round": round, "min": min, "max": max}
+    env.update(spec.get("vars", {}))
+    for k, e in spec.get("derived", {}).items():
+        try: env[k] = eval(str(e), {"__builtins__": {}}, env)
+        except Exception: pass
+    def sub(m):
+        try: return _fmt(float(eval(m.group(1), {"__builtins__": {}}, env)), m.group(2) or "raw")
+        except Exception: return m.group(0)
+    text = re.sub(r"\{=([^|}]+)(?:\|(\w+))?\}", sub, text)
+    slots = {sl["id"]: sl.get("default", "") for sl in spec.get("slots", [])}
+    return re.sub(r"\{(\w+)\}", lambda m: str(slots.get(m.group(1), m.group(0))), text)
+
+
+# ---- a0. plan (decisions only) ------------------------------------------------------------
+def plan(w: Work, sources: list[dict], prereqs: list[str] | None = None) -> dict:
+    cand_text = " ".join([w.concept.replace("-", " "), w.title] + [s["title"] for s in sources])
+    want = _tokens(cand_text)
+    # tech candidates: shortlist ~25 by keyword overlap with the concept's words
+    techs = _seed("technologies.yaml").get("technologies", [])
+    def overlap(t):
+        return len(want & (_tokens(t["name"]) | _tokens(" ".join(c.replace("-", " ") for c in t.get("concepts", [])))))
+    # Technologies Interval's seed links to this concept come first; keyword overlap after.
+    linked = lambda t: w.concept in (t.get("concepts") or [])
+    ranked = sorted(techs, key=lambda t: (not linked(t), -overlap(t)))
+    short = [t for t in ranked if linked(t) or overlap(t) > 0][:25] or ranked[:25]
+    # prerequisite candidates: --prereqs, else the concept seed's prerequisites (and their parents)
+    concepts = {c["slug"]: c for c in _seed("concepts.yaml").get("concepts", [])}
+    cand: dict[str, str] = {}
+    if prereqs:
+        for p in prereqs:
+            slug, _, name = p.partition(":")
+            cand[slug.strip()] = name.strip() or concepts.get(slug.strip(), {}).get("name", slug.strip())
+    else:
+        for sl in concepts.get(w.concept, {}).get("prerequisites", []) or []:
+            for s2 in [sl] + (concepts.get(sl, {}).get("prerequisites", []) or []):
+                if s2 in concepts: cand[s2] = concepts[s2]["name"]
+    scenes = prompts.scenes_available()
+    cat = prompts.scene_catalog()
+    scene_doc = {n: f"An animated {n} scene, for {cat[n]['for']}" for n in scenes}
+
+    q: dict[str, dict] = {}
+    for t in short:
+        q[f"tech:{t['slug']}"] = _noul_q(f"Is {t['name']} itself an implementation of {w.title or w.concept}, i.e. a tool you would deploy or call to do it (not a related spec, format or neighbouring tool)?", f"{t['name']} is a tool that does {w.title or w.concept} (e.g. it could be the box labelled {w.title or w.concept} in a diagram)", f"{t['name']} is only related to {w.title or w.concept}, or not at all")
+    for dom, desc in SCENARIO_DOMAINS.items():
+        q[f"scenario:{dom}"] = _noul_q(f"Is {w.title or w.concept} a natural, realistic problem in this domain: {desc}?", f"{w.title or w.concept} clearly arises in {dom} systems", f"{w.title or w.concept} rarely comes up in {dom} systems")
+    for slug, name in cand.items():
+        q[f"prereq:{slug}"] = _noul_q(f"Must a learner already understand {name} to follow an explainer about {w.title or w.concept}?", f"{name} is needed first; without it the explainer is hard to follow", f"{name} is not needed to follow the explainer")
+    q["manim"] = {"type": "choice", "instructions": f"Which animated geometry scene, if any, would clearly help explain {w.title or w.concept}?", "criteria": {**{n: d for n, d in scene_doc.items()}, "none": "No listed scene fits this concept; use an ordinary diagram."}}
+    d = decide(ledger=w.ledger, stage="plan", state=_state(w, sources), questions=q)
+    tech = {t["slug"]: (t["name"], d.noul(f"tech:{t['slug']}")) for t in short}
+    opts = [(n, round(p, 3)) for n, p in sorted(tech.values(), key=lambda x: -x[1]) if p > TECH_MIN]
+    pre = [{"slug": s_, "name": n, "p": round(d.noul(f"prereq:{s_}"), 3)} for s_, n in cand.items()]
+    choice, probs = d.choice("manim")
+    out = {
+        "model": d.model,
+        "tech_slots": [{"options": [n for n, _ in opts[:8]], "probabilities": dict(opts[:8])}] if opts else [],
+        "tech_candidates": len(short),
+        "scenarios": [dom for dom in SCENARIO_DOMAINS if d.noul(f"scenario:{dom}") > SLOT_MIN],
+        "scenario_probabilities": {dom: round(d.noul(f"scenario:{dom}"), 3) for dom in SCENARIO_DOMAINS},
+        "prerequisites": [p for p in pre if p["p"] > PREREQ_MIN],
+        "prerequisite_candidates": pre,
+        "manim_scene": choice,
+        "manim_probabilities": {k: round(v, 3) for k, v in probs.items()},
+        "questions": len(q),
+        "cost_usd": d.cost_usd,
+    }
+    w.save(plan=out)
+    return out
+
+
+# ---- c'. factcheck by decisions ------------------------------------------------------------
+def _claims(w: Work) -> list[dict]:
+    """Narration sentences to fact-check, from the spec (not the resolved text), so a figure
+    that comes from {=expr} is known to be the explainer's own worked example: it becomes
+    "N" and only the statement around it is judged (owner, 2026-11-30: "600 requests" was
+    scored as an unsupported claim). Such sentences are illustrations, not claims about the world, so they are not fact-checked."""
+    spec = w.spec()
+    general = next((sc for sc in spec.get("scenarios", []) if sc.get("domain") == "general"), {})
+    words = general.get("words", {}) or {}
+    out = []
+    for b in spec["beats"]:
+        for i, raw in enumerate(x for x in re.split(r"(?<=[.!?])\s+", b.get("narration", "").strip()) if x):
+            worked = "{=" in raw
+            t = re.sub(r"\{=[^}]*\}", "N", raw)
+            t = re.sub(r"\{w:(\w+)\}", lambda m: str(words.get(m.group(1), m.group(1))), t)
+            t = _resolve_text(spec, t)
+            if len(t.split()) < 5 or t.rstrip().endswith("?") or t.lower().startswith("pause"):
+                continue
+            if worked:
+                continue  # the explainer's own worked example: its maths is checked by the expressions
+            out.append({"id": f"{b['id']}#{i}", "beat": b["id"], "claim": t, "worked_example": worked})
+    return out
+
+
+_ACCURACY = ["Mostly unsupported or wrong", "Several claims unsupported", "Mostly supported with gaps", "Supported with minor gaps", "Fully supported by the passages"]
+
+
+def factcheck(w: Work, sources: list[dict], mode: str = "decisions") -> dict:
+    if mode == "llm":
+        return factcheck_llm(w, sources)
+    claims = _claims(w)
+    q = {c["id"]: _noul_q(f"Is this narration claim supported by the source passages? Claim: \"{c['claim']}\" (N stands for an illustrative figure from the explainer's own worked example: judge only the general statement, never the figure)", "The passages state it or it follows directly from them", "The passages do not support it or contradict it") for c in claims}
+    q["overall"] = {"type": "score", "instructions": "Overall, how accurate is this explainer narration against the source passages?\nNarration:\n" + "\n".join(c["claim"] for c in claims), "criteria": _ACCURACY}
+    d = decide(ledger=w.ledger, stage="factcheck", state=_state(w, sources), questions=q)
+    for c in claims: c["score"] = round(d.noul(c["id"]), 3)
+    scores = [c["score"] for c in claims]
+    mean = sum(scores) / len(scores) if scores else 0.0
+    weak = [c for c in claims if c["score"] < CLAIM_MIN]
+    out = {
+        "mode": "decisions", "model": d.model, "claims": len(claims), "mean_score": round(mean, 3),
+        "min_score": round(min(scores), 3) if scores else 0.0, "overall_accuracy": round(d.score("overall") / (len(_ACCURACY) - 1), 3),
+        "threshold": FACTCHECK_THRESHOLD, "claim_min": CLAIM_MIN, "passed": bool(scores) and mean >= FACTCHECK_THRESHOLD and not weak,
+        "weak_claims": weak, "detail": claims,
+    }
+    w.save(factcheck=out)
+    return out
+
+
+# ---- c''. review (decisions only) ------------------------------------------------------------
+LEVELS = {"intro": ["intro", "core", "deep"], "core": ["core", "deep"], "deep": ["deep"]}
+
+
+def review(w: Work, sources: list[dict]) -> dict:
+    spec = w.spec()
+    res = _node("resolve.ts", str(w.spec_path))
+    narr = {b["id"]: b["narration"] for b in res["beats"]}
+    reasons: list[str] = []
+    out: dict = {"model": None, "cost_usd": 0.0}
+    # predict check, blind: only the question and options
+    pb = next((b for b in spec["beats"] if b["visual"].get("kind") == "predict"), None)
+    if pb:
+        v = pb["visual"]
+        letters = "ABCDEFG"[: len(v["options"])]
+        state = {"concept": w.title or w.concept, "question": _resolve_text(spec, v["question"]), "options": {l: _resolve_text(spec, o) for l, o in zip(letters, v["options"])}}
+        qq = {"predict": {"type": "choice", "instructions": "Answer the question as a knowledgeable engineer would.", "criteria": {l: _resolve_text(spec, o) for l, o in zip(letters, v["options"])}}}
+        d = decide(ledger=w.ledger, stage="review", state=state, questions=qq)
+        pick, probs = d.choice("predict")
+        right = letters[v["answer"]]
+        top = max(probs.values()) if probs else 0.0
+        out["predict"] = {"beat": pb["id"], "picked": pick, "expected": right, "top_probability": round(top, 3), "probabilities": {k: round(x, 3) for k, x in probs.items()}}
+        out["cost_usd"] += d.cost_usd; out["model"] = d.model
+        if pick != right or top < PREDICT_MIN:
+            reasons.append(f"ambiguous predict: model picked {pick} (p={top:.2f}), spec answer is {right}")
+    # per beat: level, priority, rights
+    q: dict[str, dict] = {}
+    for b in spec["beats"]:
+        n = narr.get(b["id"], "")
+        q[f"level:{b['id']}"] = {"type": "choice", "instructions": f"For the beat \"{b['id']}\" narrating: \"{n}\"\nWhat is the lowest learner level this beat is needed for?", "criteria": {"intro": "Needed even by a complete beginner (the basic idea)", "core": "Needed by a typical working engineer, but a beginner can skip it", "deep": "Extra depth: only for learners who want the details"}}
+        q[f"priority:{b['id']}"] = {"type": "choice", "instructions": f"For the beat \"{b['id']}\" narrating: \"{n}\"\nHow important is it if the video must be shortened?", "criteria": {"1": "Essential: the explanation breaks without it", "2": "Useful: helps understanding but can be dropped", "3": "Optional: a nice extra, drop first"}}
+        q[f"rights:{b['id']}"] = _noul_q(f"Does this narration reproduce source wording closely? Narration: \"{n}\"", "It copies or nearly copies sentences or distinctive phrasing from the source passages", "It is in the author's own words")
+    # diagram meaning, per diagram beat: a plain-text step-by-step description (resolve.ts
+    # --diagram-steps) judged against the narration. Same decision call as the rest.
+    dsteps = {x["beat"]: x for x in _node("resolve.ts", str(w.spec_path), "--diagram-steps").get("diagrams", [])}
+    for bid, x in dsteps.items():
+        desc = "\n".join(f"Step {st['step']} (as the narrator says \"{st['said']}\"; intended: {st['describe']}):\n{st['state']}" for st in x["steps"])
+        ask = f"A diagram is shown beside this narration, built up in steps. Narration: \"{x['narration']}\"\nThe diagram, step by step, as plain text:\n{desc}\n"
+        q[f"diagram:{bid}"] = _noul_q(ask + "Does this diagram, step by step, depict exactly what the narration says (for example: redundancy means every client and service can reach every replica; a failure reroutes traffic to the survivors), with nothing contradicting it?", "Yes: the diagram depicts what the narration says, step by step, and nothing in it contradicts the narration", "No: something in the diagram contradicts, omits or misrepresents what the narration says")
+        q[f"diagram-problem:{bid}"] = {"type": "choice", "instructions": ask + "What is the main problem, if any, with how this diagram depicts the narration?", "criteria": DIAGRAM_PROBLEMS}
+    d = decide(ledger=w.ledger, stage="review", state=_state(w, sources), questions=q)
+    out["cost_usd"] = round(out["cost_usd"] + d.cost_usd, 8); out["model"] = d.model
+    backup = json.loads(json.dumps(spec))
+    changes, rights = [], {}
+    for b in spec["beats"]:
+        if b["visual"].get("kind") == "predict" and False: continue
+        lv, lp = d.choice(f"level:{b['id']}"); pr, pp = d.choice(f"priority:{b['id']}")
+        old_l, old_p = b.get("levels") or ["intro", "core", "deep"], b.get("priority", 1)
+        if lp.get(lv, 0) >= APPLY_MIN and LEVELS[lv] != old_l:
+            changes.append({"beat": b["id"], "levels": [old_l, LEVELS[lv]], "p": round(lp[lv], 3)})
+            if lv == "intro": b.pop("levels", None)
+            else: b["levels"] = LEVELS[lv]
+        if pp.get(pr, 0) >= APPLY_MIN and b['visual'].get('kind') != 'predict' and int(pr) != old_p:
+            changes.append({"beat": b["id"], "priority": [old_p, int(pr)], "p": round(pp[pr], 3)})
+            b["priority"] = int(pr)
+        r = round(d.noul(f"rights:{b['id']}"), 3); rights[b["id"]] = r
+        if r > RIGHTS_MAX: reasons.append(f"ING-2 rights: beat {b['id']} reproduces source wording closely (p={r})")
+    out["rights"] = rights
+    diagrams = {}
+    for bid, x in dsteps.items():
+        sc = round(d.noul(f"diagram:{bid}"), 3)
+        kind, kp = d.choice(f"diagram-problem:{bid}")
+        diagrams[bid] = {"score": sc, "problem": kind if sc < DIAGRAM_MIN else "none", "problem_p": round(kp.get(kind, 0), 3), "claim": x["narration"]}
+    out["diagrams"] = diagrams
+    if changes:
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        issues = _node("validate.ts", str(w.spec_path))["issues"]
+        if issues:
+            w.spec_path.write_text(json.dumps(backup, indent=2) + "\n")
+            out["reverted"] = {"reason": "validate.ts rejected the decided levels/priorities", "issues": issues[:5]}
+            reasons.append("review's level/priority changes were reverted: validation failed")
+            changes = []
+    out["spec_changes"] = changes
+    if any(v["score"] < DIAGRAM_MIN for v in diagrams.values()):
+        reasons.append("diagram meaning: " + "; ".join(f"beat {b} scored {v['score']} ({v['problem']})" for b, v in diagrams.items() if v["score"] < DIAGRAM_MIN))
+    out["needs_review"] = bool(reasons)
+    out["reasons"] = reasons
+    w.save(review=out)
+    return out
+
+
+# ---- c3. weak claims: search, else rewrite or cut -----------------------------------------
+MAX_CLAIM_SEARCHES = 3  # owner, 2026-12-01: the largest cost; the rest are rewritten or cut
+
+
+def ground_weak_claims(w: Work, base: list[dict], sources: list[dict], fc: dict, mode: str) -> tuple[list[dict], dict]:
+    """Strict grounding (owner, 2026-11-30): each weak claim gets one web search. A page
+    that supports it is added as a cited source; claims still unsupported are rewritten
+    or cut in one repair round (reverted if the spec then fails validation/QA)."""
+    from . import sources as S
+    weak = fc["weak_claims"][:MAX_CLAIM_SEARCHES]
+    print(f"[claims] searching {len(weak)} weak claim(s)", flush=True)
+    have = {s["url"].split("#")[0] for s in sources}
+    found, log = [], []
+    for c in weak:
+        got, info = S.claim_search(w.ledger, w.title or w.concept, c["claim"])
+        log.append({k: v for k, v in info.items() if k != "model"} | {"beat": c["beat"]})
+        for s in got:
+            if s["url"].split("#")[0] not in have:
+                have.add(s["url"].split("#")[0]); found.append(s)
+    sources = sources + found
+    if found:  # cite them: the spec may only cite provided sources, and now these are
+        spec = w.spec()
+        spec.setdefault("sources", []).extend({"title": s["title"], "url": s["url"]} for s in found)
+        w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+        fc = factcheck(w, sources, mode)
+    out = {"searched": len(weak), "sources_added": [s["url"] for s in found], "log": log}
+    still = fc.get("weak_claims") or []
+    if still:
+        print(f"[claims] rewriting/cutting {len(still)} unsupported claim(s)", flush=True)
+        backup = w.spec_path.read_text()
+        issues = [{"path": f"beats/{c['beat']}/narration", "message": f"this statement is not supported by the source passages: \"{c['claim']}\". Rewrite it so it says only what the passages support, or cut the sentence. Keep {{=expr}}/{{slot}} placeholders and every `at` anchor inside the narration's word count."} for c in still]
+        left = [2]
+        try:
+            repair(w, base, issues, "repair-claims", left)
+            iss = validate(w, sources)
+            if iss and left[0] > 0:
+                repair(w, base, iss, "repair-claims", left)
+                iss = validate(w, sources)
+        except (ModelError, ValueError) as e:
+            iss = [{"path": "(claims)", "message": str(e)}]
+        if iss or not qa(w)["ok"]:
+            w.spec_path.write_text(backup)
+            out["rewrite"] = "reverted: the rewritten spec failed validation/QA"
+        else:
+            out["rewrite"] = f"{len(still)} claim(s) rewritten or cut"
+            w.save(video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+            fc = factcheck(w, sources, mode)
+    w.save(claim_grounding=out)
+    return sources, fc
+
+
+# ---- e. geometry ------------------------------------------------------------------------
+def _num(v):
+    if isinstance(v, str):
+        try:
+            f = float(v)
+            return int(f) if f.is_integer() else f
+        except ValueError:
+            return v
+    return v
+
+
+def _clip_paths(w: Work, require: bool) -> dict[str, str]:
+    d = w.results.get("geometry", {}).get("clips", {})
+    return {k: v for k, v in d.items() if Path(v).exists()}
+
+
+def geometry(w: Work) -> dict:
+    res = _node("resolve.ts", str(w.spec_path))
+    scenes = set(prompts.scenes_available())
+    clips: dict[str, str] = {}
+    for g in res["geometry"]:
+        if g["scene"] not in scenes:
+            raise RuntimeError(f"beat {g['beat']} needs Manim scene {g['scene']!r}, which does not exist (available: {sorted(scenes)}); write the scene in workers/manim or redraft without geometry")
+        out = w.root / "assets" / f"{g['beat']}.clip.json"
+        spec_ps = prompts.scene_catalog()[g["scene"]]["params"]
+        params, dropped = {}, []
+        for k, v in g["params"].items():  # last guard: the validator should have caught these
+            n = _num(v)
+            if k in spec_ps and isinstance(n, (int, float)):
+                params[k] = n
+            else:
+                dropped.append(k)
+        if dropped:
+            w.results.setdefault("geometry_warnings", []).append(f"{g['beat']}: dropped params {dropped}, scene defaults used")
+        r = subprocess.run([str(MANIM_PY), "-m", "interval_manim", "export", g["scene"], "--params", json.dumps(params), "--out", str(out)], cwd=REPO / "workers/manim", capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            raise RuntimeError(f"manim export failed for {g['beat']}: {r.stderr[-500:]}")
+        clips[g["scene"]] = str(out)  # remotion keys clips by scene name (or beat id)
+        clips[g["beat"]] = str(out)
+    w.save(geometry={"beats": len(res["geometry"]), "clips": clips, "cost_usd": 0.0})
+    return w.results["geometry"]
+
+
+# ---- f. voice ---------------------------------------------------------------------------
+def voice_stage(w: Work, provider: str | None = None, language: str = "en") -> dict:
+    tts = voice.provider(provider)
+    res = _node("resolve.ts", str(w.spec_path))
+    cache = REPO / "workers/generate/.tts-cache"
+    items, cost, chars = [], 0.0, 0
+    for b in res["beats"]:
+        s = tts.speak(b["narration"], language, cache)
+        items.append({"beat": b["id"], "key": s.key, "chars": s.characters, "seconds_est": round(s.seconds, 1), "audio": s.audio_path, "cached": s.cached})
+        cost += s.cost_usd
+        chars += s.characters
+    out = {"provider": tts.name, "voice": tts.voice, "language": language, "characters": chars, "cost_usd": round(cost, 6), "timing": "estimated" if tts.name == "stub" else "provider", "beats": items,
+           "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"}
+    w.save(voice=out)
+    return out
+
+
+# ---- g. render --------------------------------------------------------------------------
+def render(w: Work, timeout: int = 900) -> dict:
+    public = REMOTION / "public/specs/generated"
+    public.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(w.spec_path, public / f"{w.concept}.json")
+    clip_paths = {}
+    for k, p in w.results.get("geometry", {}).get("clips", {}).items():
+        dst = public / f"{w.concept}.{Path(p).name}"
+        shutil.copyfile(p, dst)
+        clip_paths[k] = f"specs/generated/{dst.name}"
+    props = {"specPath": f"specs/generated/{w.concept}.json", "learner": {"level": "core"}, "clipPaths": clip_paths}
+    props_file = w.root / "props.json"
+    props_file.write_text(json.dumps(props, indent=2) + "\n")
+    mp4 = w.root / f"{w.concept}.mp4"
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    t0 = time.time()
+    try:
+        r = subprocess.run(["npx", "remotion", "render", "src/index.ts", "Explainer", str(mp4), f"--props={props_file}"], cwd=REMOTION, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        out = {"status": "skipped", "reason": f"render exceeded {timeout}s"}
+        w.save(render=out)
+        return out
+    wall = time.time() - t0
+    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    cpu = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
+    if r.returncode != 0:
+        out = {"status": "failed", "error": (r.stderr or r.stdout)[-600:]}
+    else:
+        res = _node("resolve.ts", str(w.spec_path))
+        out = {"status": "ok", "mp4": str(mp4), "video_seconds": res["seconds"], "wall_seconds": round(wall, 1), "cpu_seconds": round(cpu, 1), "cpu_per_video_minute": round(cpu / (res["seconds"] / 60), 1), "bytes": mp4.stat().st_size}
+    w.save(render=out)
+    return out
+
+
+# ---- h. manifest ------------------------------------------------------------------------
+def manifest(w: Work) -> dict:
+    by_stage = w.ledger.by_stage()
+    total = round(sum(s["cost_usd"] for s in by_stage.values()) + w.results.get("voice", {}).get("cost_usd", 0.0), 6)
+    models = {r["stage"]: r["model"] for r in w.ledger.rows() if r.get("ok", True)}
+    prices = {}
+    azure = {r["model"] for r in w.ledger.rows() if r.get("provider") == "azure"}
+    for m in azure:  # Azure's rate card comes from env (gateway.azure_cost); None when unset
+        prices[m] = {"usd_per_mtok_in": float(os.environ.get("AZURE_PRICE_IN") or 0) or None, "usd_per_mtok_out": float(os.environ.get("AZURE_PRICE_OUT") or 0) or None}
+    try:
+        for m in set(models.values()) - azure:
+            p = list_models().get(m, {}).get("pricing", {})
+            prices[m] = {"usd_per_mtok_in": round(float(p.get("prompt", 0)) * 1e6, 4), "usd_per_mtok_out": round(float(p.get("completion", 0)) * 1e6, 4)}
+    except Exception:
+        pass
+    status, reasons = w.results.get("status", "unknown"), list(w.results.get("status_reasons", []))
+    fc, rv = w.results.get("factcheck"), w.results.get("review")
+    if status != "failed":
+        if fc and not fc.get("passed"):
+            status = "needs_review"
+            r_ = f"factcheck ({fc.get('mode', 'llm')}) mean {fc['mean_score']} (threshold {fc['threshold']}), {len(fc['weak_claims'])} weak claim(s)"
+            if r_ not in reasons: reasons.append(r_)
+        if rv and rv.get("needs_review"):
+            status = "needs_review"
+            reasons += [r_ for r_ in rv["reasons"] if r_ not in reasons]
+    m = {
+        "concept": w.concept,
+        "title": w.title,
+        "spec": str(w.spec_path.relative_to(REPO)),
+        "status": status,
+        "status_reasons": reasons,
+        "plan": w.results.get("plan"),
+        "sources": w.results.get("sources_report"),
+        "further_reading": w.results.get("further_reading"),
+        "review": w.results.get("review"),
+        "models": models,
+        "model_prices": prices,
+        "cost_usd": {"by_stage": by_stage, "voice": w.results.get("voice", {}).get("cost_usd", 0.0), "render_compute": "not metered (local CPU)", "total": total},
+        "repair_rounds": w.results.get("repair_rounds", 0),
+        "validation": w.results.get("validation"),
+        "qa": w.results.get("qa"),
+        "factcheck": {k: v for k, v in w.results.get("factcheck", {}).items() if k != "detail"} or None,
+        "geometry": {k: v for k, v in w.results.get("geometry", {}).items() if k != "clips"} or None,
+        "voice": {k: v for k, v in w.results.get("voice", {}).items() if k != "beats"} or None,
+        "render": w.results.get("render"),
+        "critic": w.results.get("critic"),
+        # Provisional when OpenRouter was out of quota: decisions answered on Azure, web
+        # search and the vision critic skipped (owner, 2026-12-01).
+        "provisional": ({"why": "openrouter quota", "decisions_on_azure": gateway.EMULATED["decisions"], "search_and_critic": "skipped"} if gateway.OPENROUTER_SPENT["value"] else None),
+        "rights_paraphrased": w.results.get("rights_paraphrased"),
+        "video_seconds": w.results.get("video_seconds"),
+    }
+    (w.root / "manifest.json").write_text(json.dumps(m, indent=2) + "\n")
+    return m
+
+
+# ---- the whole thing -----------------------------------------------------------------------
+def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None) -> dict:
+    from . import gateway
+    if gateway.RUN["id"] is None:  # run directly (not via the worker)
+        gateway.new_run()
+    w = Work(concept, title, family)
+    w.results = {}
+    w.save(further_reading=further_reading or [], sources_report=sources_report)
+    left = [max_draft_calls]
+    reasons: list[str] = []
+    print(f"[plan] {model_for('DECISION_MODEL')}", flush=True)
+    pl = plan(w, sources, prereqs)
+    base = prompts.draft_messages(concept, title, family, sources, pl, further_reading)
+    print(f"[draft] {model_for('EXPLAINER_MODEL')}", flush=True)
+    draft(w, sources, left)
+    rounds, issues, qa_res = 0, [], {}
+    while True:
+        issues = validate(w, sources)
+        stage = "repair"
+        if not issues:
+            qa_res = qa(w)
+            if not qa_res["ok"]:
+                issues, stage = [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in qa_res["issues"]], "repair-qa"
+        print(f"[validate/qa] round {rounds}: {len(issues)} issues", flush=True)
+        if not issues or left[0] <= 0:
+            break
+        rounds += 1
+        try:
+            repair(w, base, issues, stage, left)
+        except (ModelError, ValueError) as e:  # unparsable repair output counts as a spent round
+            reasons.append(f"repair round {rounds} failed: {e}")
+            if left[0] <= 0:
+                break
+    w.save(repair_rounds=rounds)
+    validation_ok = not any(not i["path"].startswith("qa/") for i in issues)
+    w.save(validation={"ok": validation_ok, "issues": [i for i in issues if not i["path"].startswith("qa/")]})
+    if not validation_ok:
+        w.save(status="failed", status_reasons=reasons + ["spec still invalid after repair budget"], qa=qa_res or None)
+        return manifest(w)
+    qa_res = qa(w) if not qa_res else qa_res
+    w.save(qa=qa_res, video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+    status = "ready"
+    secs = w.results.get("video_seconds") or 0
+    if secs > MAX_SECONDS:  # owner, 2026-11-30: flag, never reject
+        status = "needs_review"
+        reasons.append(f"long video: {secs:.0f}s (over {MAX_SECONDS}s)")
+    if not qa_res["ok"]:
+        status = "needs_review"
+        reasons.append(f"QA still has {len(qa_res['issues'])} overlap/offcanvas issue(s) after repair budget")
+    if max_factcheck_calls > 0:
+        fc = factcheck(w, sources, factcheck_mode)  # a failed check sets needs_review in manifest()
+        if fc.get("weak_claims"):
+            sources, fc = ground_weak_claims(w, base, sources, fc, factcheck_mode)
+        rv = review(w, sources)
+        # ING-2: a beat too close to the source wording is rewritten, not just flagged
+        # (owner, 2026-11-30). One paraphrase round (its own call, outside the draft
+        # budget), re-validated, then factcheck and review run again on the new text.
+        flagged = [b for b, p in (rv.get("rights") or {}).items() if p > RIGHTS_MAX]
+        if flagged:
+            print(f"[rights] paraphrasing {', '.join(flagged)}", flush=True)
+            backup = w.spec_path.read_text()
+            para = [{"path": f"beats/{b}/narration", "message": "too close to the source passages' wording (ING-2). Rewrite this beat's narration in your own words: new sentence structure and phrasing, same meaning, same {=expr}/{slot} placeholders, about the same word count. Keep every `at` anchor in its visual inside the new narration's word count."} for b in flagged]
+            plft = [2]
+            try:
+                repair(w, base, para, "repair-rights", plft)
+                iss = validate(w, sources)
+                if iss and plft[0] > 0:
+                    repair(w, base, iss, "repair-rights", plft)
+                    iss = validate(w, sources)
+            except (ModelError, ValueError) as e:
+                iss = [{"path": "(rights)", "message": str(e)}]
+            if iss or not qa(w)["ok"]:
+                w.spec_path.write_text(backup)
+                reasons.append("rights paraphrase reverted: the rewritten spec failed validation/QA")
+            else:
+                w.save(rights_paraphrased=flagged, video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+                factcheck(w, sources, factcheck_mode)
+                rv = review(w, sources)
+        # Diagram meaning (owner, 2026-11-30: api-gateway drew partitioning for "run two so one
+        # can fail"). One repair round with its own budget, then the check runs again; a
+        # still-failing beat is flagged for a human.
+        bad = {b: v for b, v in (rv.get("diagrams") or {}).items() if v["score"] < DIAGRAM_MIN}
+        if bad:
+            print(f"[diagram] repairing {', '.join(bad)}", flush=True)
+            backup = w.spec_path.read_text()
+            fixes = [{"path": f"beats/{b}/visual", "message": f"the diagram does not depict the narration (reviewer score {v['score']}, problem: {v['problem']}). Narration claim: \"{v['claim']}\". Redraw this beat's diagram so every step shows exactly what the narration says: redundancy means every client and every service can reach every replica (draw all those arrows); a failure marks the component dead (state dead, cross) and the next step reroutes flows through the survivors to all services; no arrow or flow may use a dead component as the active path. Keep every shape and arrow id used in steps.show, keep the narration and its `at` anchors valid."} for b, v in bad.items()]
+            dlft = [2]
+            try:
+                repair(w, base, fixes, "repair-diagram", dlft)
+                iss = validate(w, sources)
+                if iss and dlft[0] > 0:
+                    repair(w, base, iss, "repair-diagram", dlft)
+                    iss = validate(w, sources)
+                if not iss:
+                    qr = qa(w)
+                    if not qr["ok"] and dlft[0] > 0:
+                        repair(w, base, [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in qr["issues"]], "repair-diagram", dlft)
+                        iss = validate(w, sources)
+                        qr = qa(w) if not iss else qr
+                    if not iss and not qr["ok"]:
+                        iss = [{"path": "(qa)", "message": f"{len(qr['issues'])} QA issue(s)"}]
+            except (ModelError, ValueError) as e:
+                iss = [{"path": "(diagram)", "message": str(e)}]
+            if iss:
+                w.spec_path.write_text(backup)
+                status = "needs_review"
+                reasons.append("diagram repair reverted: the redrawn spec failed validation/QA")
+                reasons += [f"diagram meaning: beat {b} scored {v['score']} ({v['problem']}): {v['claim'][:80]}" for b, v in bad.items()]
+            else:
+                w.save(diagram_repaired=list(bad), video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
+                factcheck(w, sources, factcheck_mode)
+                rv = review(w, sources)
+                still = {b: v for b, v in (rv.get("diagrams") or {}).items() if v["score"] < DIAGRAM_MIN}
+                if still:
+                    status = "needs_review"
+                    reasons += [f"diagram meaning: beat {b} still scored {v['score']} ({v['problem']}) after repair: {v['claim'][:80]}" for b, v in still.items()]
+    else:
+        status = "needs_review"
+        reasons.append("factcheck skipped")
+    try:
+        geometry(w)
+    except RuntimeError as e:
+        w.save(status="failed", status_reasons=reasons + [str(e)])
+        return manifest(w)
+    if w.results.get("geometry_warnings"):  # a clip drawn with defaults may not match the narration
+        status = "needs_review"
+        reasons += [f"geometry: {x}" for x in w.results["geometry_warnings"]]
+    voice_stage(w, tts)
+    if skip_render:
+        w.save(render={"status": "skipped", "reason": "--skip-render"})
+    else:
+        rr = render(w, render_timeout)
+        if rr.get("status") == "ok":  # frame critic: a vision model looks at keyframes of the real MP4
+            try:
+                from . import critic
+                print(f"[critic] {critic.vision_model()}", flush=True)
+                cr = critic.critique(w.spec_path, Path(rr["mp4"]), w.ledger, w.root / "critic")
+                w.save(critic=cr)
+                if cr["blockers"] or cr["errors"] and len(cr["errors"]) == len(cr["frames"]):
+                    status = "needs_review"  # TODO: a repair round (redraw the beat from the finding) instead of only flagging
+                    reasons += critic.reasons(cr)
+            except Exception as e:  # the critic never fails a render; the scorecard counts unchecked videos
+                w.save(critic={"error": f"{type(e).__name__}: {str(e)[:200]}", "findings": [], "blockers": 0, "minors": 0, "frames": [], "errors": [str(e)[:200]], "cost_usd": 0.0})
+    w.save(status=status, status_reasons=reasons)
+    return manifest(w)

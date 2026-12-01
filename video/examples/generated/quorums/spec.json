@@ -1,0 +1,367 @@
+{
+  "version": 2,
+  "concept": "quorums",
+  "title": "Quorums",
+  "family": "distributed-systems",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "db",
+      "kind": "tech",
+      "default": "Cassandra",
+      "options": [
+        "Cassandra"
+      ]
+    }
+  ],
+  "vars": {
+    "n": 5,
+    "r": 3,
+    "w": 3
+  },
+  "derived": {
+    "overlap": "r+w-n",
+    "all": "2*n",
+    "sum": "r+w"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Replicated store, 5 copies",
+      "vars": {},
+      "words": {
+        "thing": "record"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Ledger, 5 copies",
+      "vars": {
+        "n": 7,
+        "r": 4,
+        "w": 4
+      },
+      "words": {
+        "thing": "balance"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "A vote to write"
+      },
+      "narration": "A quorum is the minimum number of votes an operation needs in {project}. With {=n|int} copies, a write must obtain {=w|int} votes before it is allowed.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "A write needs votes.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=w|int} of {=n|int} copies",
+            "at": 10,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "a quorum",
+            "at": 16,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 10
+      },
+      "describe": "Hook: a distributed write requires a minimum number of votes."
+    },
+    {
+      "id": "replication-recap",
+      "priority": 1,
+      "teaches": "replication",
+      "recap": "Replication keeps several copies of the same data on different nodes.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Copies can disagree"
+      },
+      "narration": "Replication puts {=n|int} copies of a {w:thing} on separate nodes. If a partition splits the nodes, they cannot all talk. Which copies are allowed to decide?",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Copies split apart",
+          "shapes": [
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "copy {i}",
+              "at": {
+                "col": 0,
+                "row": 2
+              },
+              "size": {
+                "cols": 10,
+                "rows": 4
+              },
+              "repeat": {
+                "count": "n",
+                "max": 9,
+                "dir": "row"
+              }
+            },
+            {
+              "id": "b",
+              "kind": "note",
+              "label": "partition",
+              "at": {
+                "col": 11,
+                "row": 8
+              },
+              "size": {
+                "cols": 3,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": []
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "a",
+              "b"
+            ],
+            "describe": "The copies sit on separate nodes with a partition between them."
+          }
+        ]
+      },
+      "describe": "Replicated copies cannot all communicate during a partition."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "R plus W beats N"
+      },
+      "narration": "Give each operation a quorum: a write needs W votes, a read needs R. With {=n|int} copies, R plus W is {=sum|int}, which is more than N. So the sets must share {=overlap|int} node.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "N = {=n|int} copies",
+            "at": 4,
+            "size": "l"
+          },
+          {
+            "text": "W = {=w|int} writes, R = {=r|int} reads",
+            "at": 7,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "R + W = {=sum|int} > N",
+            "at": 12,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "shared \u2265 {=overlap|int} node",
+            "at": 16,
+            "size": "l",
+            "color": "go"
+          }
+        ],
+        "callout": {
+          "text": "R + W > N",
+          "at": 18,
+          "color": "family"
+        }
+      },
+      "describe": "R plus W exceeds N, so read and write quorums must share a node.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "overlap",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "One node in both"
+      },
+      "narration": "The write stickers {=w|int} nodes, the read stickers {=r|int}. There are {=sum|int} stickers but only {=n|int} nodes, so at least one node carries both and returns the latest write.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "QuorumOverlap",
+        "params": {
+          "n": "{=n}",
+          "r": "{=r}",
+          "w": "{=w}"
+        }
+      },
+      "describe": "Read and write quorums overlap on at least one replica.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "predict-partition",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now a partition leaves only two of the {=n|int} copies reachable. Stop and think: can a write with W equal to {=w|int} succeed there?",
+      "visual": {
+        "kind": "predict",
+        "question": "Only 2 of {=n|int} copies are reachable. Can a W = {=w|int} write succeed?",
+        "options": [
+          "Yes, votes are just a formality",
+          "No, it cannot collect enough votes",
+          "Yes, because R plus W exceeds N"
+        ],
+        "answer": 1,
+        "explain": "A site can only vote if it is reachable, so a minority partition cannot gather W votes.",
+        "concept": "quorum-progress"
+      },
+      "describe": "Predict whether a write can complete without enough reachable votes.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "no-progress",
+      "priority": 1,
+      "emphasisFor": [
+        "quorum-progress"
+      ],
+      "extra": "The quorum protocol activates during a partition but can stall without progress, so the system may sacrifice consistency or availability, or exit early.",
+      "header": {
+        "tag": "06 \u00b7 the cost",
+        "title": "No guarantee of progress"
+      },
+      "narration": "A quorum protocol cannot guarantee progress. During a partition it can loop without deciding, so the system sacrifices consistency or availability, or exits early.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Loop",
+            "body": "No decision is reached.",
+            "color": "data",
+            "at": 5
+          },
+          {
+            "title": "Sacrifice",
+            "body": "Consistency or availability goes.",
+            "color": "family",
+            "at": 12
+          },
+          {
+            "title": "Early exit",
+            "body": "The system stops waiting.",
+            "color": "control",
+            "at": 19
+          }
+        ]
+      },
+      "describe": "A quorum protocol may stall during a partition."
+    },
+    {
+      "id": "cassandra",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 tuning",
+        "title": "Setting R and W"
+      },
+      "narration": "{db} stores N copies of a {w:thing}, so a write contacts at least W nodes and a later read at least R. Going all the way to R equals N and W equals N means {=all|int} stickers.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "write \u2192 W = {=w|int} nodes",
+            "at": 4,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "read \u2192 R = {=r|int} nodes",
+            "at": 7,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "R = N, W = N \u2192 {=all|int}",
+            "at": 14,
+            "size": "m",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "In Cassandra the write and read contact at least W and R nodes."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Quorums"
+      },
+      "narration": "Recap: a write needs W votes and a read needs R. When R plus W exceeds N, at least one node answers both. A partition can still stall progress.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Writes need W votes, reads need R",
+            "at": 3
+          },
+          {
+            "text": "R + W > N means one shared node",
+            "at": 9
+          },
+          {
+            "text": "A partition can stall progress",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Three takeaways about quorums."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Quorum",
+      "url": "https://en.wikipedia.org/wiki/Quorum"
+    },
+    {
+      "title": "Wikipedia: Quorum (distributed computing)",
+      "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29"
+    },
+    {
+      "title": "Stack Exchange: Does quorum protocols circumvent fundamental limitations posed by the CAP theorem?",
+      "url": "https://softwareengineering.stackexchange.com/a/455824"
+    },
+    {
+      "title": "Stack Exchange: What are the implications of R + W > N for Cassandra clusters?",
+      "url": "https://stackoverflow.com/a/7823201"
+    }
+  ]
+}

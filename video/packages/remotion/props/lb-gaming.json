@@ -1,0 +1,1 @@
+{ "specPath": "specs/load-balancer.json", "learner": { "level": "core", "domain": "gaming", "tech": ["haproxy"], "project": "raid-api" } }

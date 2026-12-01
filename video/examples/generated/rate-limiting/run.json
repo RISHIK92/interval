@@ -1,0 +1,407 @@
+{
+  "repair_rounds": 0,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 212,
+    "issues": []
+  },
+  "video_seconds": 88.7,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 20,
+    "mean_score": 0.675,
+    "min_score": 0.055,
+    "overall_accuracy": 0.599,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app has a login endpoint.",
+        "score": 0.516
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "A bot hammers it with 5k attempts in 60 seconds.",
+        "score": 0.313
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "Without a cap, one source can use up everything.",
+        "score": 0.604
+      },
+      {
+        "id": "the-problem#0",
+        "beat": "the-problem",
+        "claim": "A bot and a real user share one server.",
+        "score": 0.302
+      },
+      {
+        "id": "the-math#1",
+        "beat": "the-math",
+        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
+        "score": 0.055
+      },
+      {
+        "id": "the-math#2",
+        "beat": "the-math",
+        "claim": "Of 5k sent, 4,990 are refused.",
+        "score": 0.069
+      },
+      {
+        "id": "the-limiter#0",
+        "beat": "the-limiter",
+        "claim": "Put a check in front of the server.",
+        "score": 0.454
+      },
+      {
+        "id": "the-limiter#2",
+        "beat": "the-limiter",
+        "claim": "Enforce it at the edge, for example with a rate limiter.",
+        "score": 0.136
+      },
+      {
+        "id": "predict-over-limit#0",
+        "beat": "predict-over-limit",
+        "claim": "The window is still open and one client has used all 10 of its requests.",
+        "score": 0.187
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app has a login endpoint.",
+        "score": 0.516
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "A bot hammers it with 5k attempts in 60 seconds.",
+        "score": 0.313
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "Without a cap, one source can use up everything.",
+        "score": 0.604
+      },
+      {
+        "id": "the-problem#0",
+        "beat": "the-problem",
+        "claim": "A bot and a real user share one server.",
+        "score": 0.302
+      },
+      {
+        "id": "the-problem#1",
+        "beat": "the-problem",
+        "claim": "The bot repeats an action over and over, so the flood strains the server and slows everyone else down.",
+        "score": 0.874
+      },
+      {
+        "id": "the-math#0",
+        "beat": "the-math",
+        "claim": "A rate limit is a number per time window.",
+        "score": 0.999
+      },
+      {
+        "id": "the-math#1",
+        "beat": "the-math",
+        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
+        "score": 0.055
+      },
+      {
+        "id": "the-math#2",
+        "beat": "the-math",
+        "claim": "Of 5k sent, 4,990 are refused.",
+        "score": 0.069
+      },
+      {
+        "id": "the-limiter#0",
+        "beat": "the-limiter",
+        "claim": "Put a check in front of the server.",
+        "score": 0.454
+      },
+      {
+        "id": "the-limiter#1",
+        "beat": "the-limiter",
+        "claim": "It counts requests per client, by IP address or API key, inside the window.",
+        "score": 1.0
+      },
+      {
+        "id": "the-limiter#2",
+        "beat": "the-limiter",
+        "claim": "Enforce it at the edge, for example with a rate limiter.",
+        "score": 0.136
+      },
+      {
+        "id": "predict-over-limit#0",
+        "beat": "predict-over-limit",
+        "claim": "The window is still open and one client has used all 10 of its requests.",
+        "score": 0.187
+      },
+      {
+        "id": "the-response#0",
+        "beat": "the-response",
+        "claim": "The refusal is HTTP status 429, Too Many Requests.",
+        "score": 1.0
+      },
+      {
+        "id": "the-response#1",
+        "beat": "the-response",
+        "claim": "A Retry-After header says how long to wait, and RateLimit fields report the limit, what remains, and when the window resets.",
+        "score": 0.999
+      },
+      {
+        "id": "retry-spread#0",
+        "beat": "retry-spread",
+        "claim": "A told client should not retry at once.",
+        "score": 1.0
+      },
+      {
+        "id": "retry-spread#1",
+        "beat": "retry-spread",
+        "claim": "If every blocked client retries at the same moment, a burst arrives together.",
+        "score": 0.998
+      },
+      {
+        "id": "retry-spread#2",
+        "beat": "retry-spread",
+        "claim": "Spreading retries out over time avoids another burst.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: count requests per client in a time window.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Over the limit means refused with a clear status.",
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Tell clients when to retry, and spread retries out.",
+        "score": 0.999
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1207,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "e34cdd82ffcd5fd3c74745f458797940ef63b5099ae7c9f6c86e62271480eed5",
+        "chars": 128,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-problem",
+        "key": "1e8dcc81f00c3184acc6328fa431bd9298cacff98d914589a6f4cc39fb83b54b",
+        "chars": 142,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "4d96e850afa63c8e1424b4673b851b72670492375a4e2446321963a8fbef78a4",
+        "chars": 128,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-limiter",
+        "key": "6eae24a734d7d0e41f757364de75f023997da1b958dd33b1338e62bf747260a3",
+        "chars": 168,
+        "seconds_est": 12.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-over-limit",
+        "key": "067ff6d8cf0fc58a1f41389efdba70dc5896c5bb3edf6146f57406053fe513fc",
+        "chars": 143,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-response",
+        "key": "1627d43b80097242f3a8910b6b984585c9746e96753b495749996f0bc8411d9f",
+        "chars": 175,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "retry-spread",
+        "key": "a6eb27bd46fa8a31afdc12d25a2cee2802c3b1d0758ff99e02506719d117adaa",
+        "chars": 171,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "ce23c34a5ee07ed9e0029f8e2917b4df5a6088948c570537cb8ece2986f7e4ad",
+        "chars": 152,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 88.7,
+    "wall_seconds": 99.7,
+    "cpu_seconds": 97.9,
+    "cpu_per_video_minute": 66.2,
+    "bytes": 2742946
+  },
+  "status": "ready",
+  "status_reasons": [],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Redis",
+          "Rate-limiting libraries",
+          "Fastify",
+          "Express",
+          "Flask",
+          "Hono and Koa",
+          "Gin",
+          "Echo"
+        ],
+        "probabilities": {
+          "Redis": 0.999,
+          "Rate-limiting libraries": 0.998,
+          "Fastify": 0.973,
+          "Express": 0.956,
+          "Flask": 0.94,
+          "Hono and Koa": 0.895,
+          "Gin": 0.893,
+          "Echo": 0.857
+        }
+      }
+    ],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.994,
+      "gaming": 0.995,
+      "fintech": 0.999,
+      "social": 1.0,
+      "media": 0.993
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.01,
+      "none": 0.99
+    },
+    "questions": 21,
+    "cost_usd": 3.348e-05
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 6.35e-05,
+    "predict": {
+      "beat": "predict-over-limit",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.996,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.996,
+        "C": 0.002
+      }
+    },
+    "rights": {
+      "hook": 0.069,
+      "the-problem": 0.066,
+      "the-math": 0.073,
+      "the-limiter": 0.199,
+      "predict-over-limit": 0.011,
+      "the-response": 0.616,
+      "retry-spread": 0.685,
+      "recap": 0.193
+    },
+    "spec_changes": [
+      {
+        "beat": "the-response",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.8
+      },
+      {
+        "beat": "retry-spread",
+        "priority": [
+          3,
+          2
+        ],
+        "p": 0.801
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.704
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat the-response reproduces source wording closely (p=0.616)",
+      "ING-2 rights: beat retry-spread reproduces source wording closely (p=0.685)"
+    ]
+  }
+}

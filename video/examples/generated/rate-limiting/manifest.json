@@ -1,0 +1,272 @@
+{
+  "concept": "rate-limiting",
+  "title": "Rate-limiting",
+  "spec": "examples/generated/rate-limiting/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "factcheck (decisions) mean 0.675 (threshold 0.8), 9 weak claim(s)",
+    "ING-2 rights: beat the-response reproduces source wording closely (p=0.616)",
+    "ING-2 rights: beat retry-spread reproduces source wording closely (p=0.685)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Redis",
+          "Rate-limiting libraries",
+          "Fastify",
+          "Express",
+          "Flask",
+          "Hono and Koa",
+          "Gin",
+          "Echo"
+        ],
+        "probabilities": {
+          "Redis": 0.999,
+          "Rate-limiting libraries": 0.998,
+          "Fastify": 0.973,
+          "Express": 0.956,
+          "Flask": 0.94,
+          "Hono and Koa": 0.895,
+          "Gin": 0.893,
+          "Echo": 0.857
+        }
+      }
+    ],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.994,
+      "gaming": 0.995,
+      "fintech": 0.999,
+      "social": 1.0,
+      "media": 0.993
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.01,
+      "none": 0.99
+    },
+    "questions": 21,
+    "cost_usd": 3.348e-05
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 6.35e-05,
+    "predict": {
+      "beat": "predict-over-limit",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.996,
+      "probabilities": {
+        "A": 0.002,
+        "B": 0.996,
+        "C": 0.002
+      }
+    },
+    "rights": {
+      "hook": 0.069,
+      "the-problem": 0.066,
+      "the-math": 0.073,
+      "the-limiter": 0.199,
+      "predict-over-limit": 0.011,
+      "the-response": 0.616,
+      "retry-spread": 0.685,
+      "recap": 0.193
+    },
+    "spec_changes": [
+      {
+        "beat": "the-response",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.8
+      },
+      {
+        "beat": "retry-spread",
+        "priority": [
+          3,
+          2
+        ],
+        "p": 0.801
+      },
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.704
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat the-response reproduces source wording closely (p=0.616)",
+      "ING-2 rights: beat retry-spread reproduces source wording closely (p=0.685)"
+    ]
+  },
+  "models": {
+    "draft": "anthropic/claude-sonnet-5.5",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "review": "perplexity/pplx-decider-v1.2"
+  },
+  "model_prices": {
+    "anthropic/claude-sonnet-5.5": {
+      "usd_per_mtok_in": 2.0,
+      "usd_per_mtok_out": 10.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12220,
+        "tokens_out": 10779,
+        "cost_usd": 0.13223
+      },
+      "factcheck": {
+        "calls": 3,
+        "tokens_in": 6415,
+        "tokens_out": 2773,
+        "cost_usd": 0.001619
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 1674,
+        "tokens_out": 21,
+        "cost_usd": 3.3e-05
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 6350,
+        "tokens_out": 50,
+        "cost_usd": 0.000126
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.134008
+  },
+  "repair_rounds": 0,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 212,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 20,
+    "mean_score": 0.675,
+    "min_score": 0.055,
+    "overall_accuracy": 0.599,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app has a login endpoint.",
+        "score": 0.516
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "A bot hammers it with 5k attempts in 60 seconds.",
+        "score": 0.313
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "Without a cap, one source can use up everything.",
+        "score": 0.604
+      },
+      {
+        "id": "the-problem#0",
+        "beat": "the-problem",
+        "claim": "A bot and a real user share one server.",
+        "score": 0.302
+      },
+      {
+        "id": "the-math#1",
+        "beat": "the-math",
+        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
+        "score": 0.055
+      },
+      {
+        "id": "the-math#2",
+        "beat": "the-math",
+        "claim": "Of 5k sent, 4,990 are refused.",
+        "score": 0.069
+      },
+      {
+        "id": "the-limiter#0",
+        "beat": "the-limiter",
+        "claim": "Put a check in front of the server.",
+        "score": 0.454
+      },
+      {
+        "id": "the-limiter#2",
+        "beat": "the-limiter",
+        "claim": "Enforce it at the edge, for example with a rate limiter.",
+        "score": 0.136
+      },
+      {
+        "id": "predict-over-limit#0",
+        "beat": "predict-over-limit",
+        "claim": "The window is still open and one client has used all 10 of its requests.",
+        "score": 0.187
+      }
+    ]
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1207,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/rate-limiting/rate-limiting.mp4",
+    "video_seconds": 88.7,
+    "wall_seconds": 99.7,
+    "cpu_seconds": 97.9,
+    "cpu_per_video_minute": 66.2,
+    "bytes": 2742946
+  },
+  "video_seconds": 88.7
+}

@@ -1,0 +1,450 @@
+{
+  "further_reading": [
+    {
+      "title": "1.5+ million PDFs in 25 minutes",
+      "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+      "id": 31659
+    },
+    {
+      "title": "Capturing A Billion Emo(j)i-ons",
+      "url": "https://highscalability.com/capturing-a-billion-emo-j-i-ons/",
+      "id": 31607
+    },
+    {
+      "title": "Essential Non Functional Requirements",
+      "url": "https://newsletter.systemdesigncodex.com/p/essential-non-functional-requirements",
+      "id": 31598
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 9,
+        "candidates": 9,
+        "kept": 3,
+        "dropped": 6
+      },
+      "system-design-primer": {
+        "sources": 2,
+        "raw_passages": 3,
+        "candidates": 3,
+        "kept": 3,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6,
+        "cost_usd": 3.03e-05
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "scale out",
+      "scaling out",
+      "scale horizontally",
+      "horizontally scalable",
+      "horizontal scalability"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability_testing",
+        "passages": 4
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.986,
+      "missing": "none",
+      "cost_usd": 1.422e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Scalability_testing",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling",
+        "license": "CC BY 4.0 (System Design Primer, Donne Martin)",
+        "passages": 2
+      },
+      {
+        "layer": "system-design-primer",
+        "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling",
+        "license": "CC BY 4.0 (System Design Primer, Donne Martin)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 6,
+    "dropped_passages": 6,
+    "cost_usd": 4.5e-05,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Redis"
+        ],
+        "probabilities": {
+          "Redis": 0.929
+        }
+      }
+    ],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.996,
+      "gaming": 0.998,
+      "fintech": 0.987,
+      "social": 1.0,
+      "media": 0.998
+    },
+    "prerequisites": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.755
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.755
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.338
+      }
+    ],
+    "manim_scene": "QueueingCurve",
+    "manim_probabilities": {
+      "BTreeSplit": 0.018,
+      "BackoffJitter": 0.023,
+      "HashRing": 0.194,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.401,
+      "QuorumOverlap": 0.008,
+      "none": 0.346
+    },
+    "questions": 23,
+    "cost_usd": 4.09e-05
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 486,
+    "issues": []
+  },
+  "video_seconds": 62.5,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 8,
+    "mean_score": 0.971,
+    "min_score": 0.902,
+    "overall_accuracy": 0.831,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app runs on a single web server.",
+        "worked_example": false,
+        "score": 0.902
+      },
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Scaling out means adding nodes: from one web server to several.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "stateless#0",
+        "beat": "stateless",
+        "claim": "Every clone you spin up has to stay free of sessions, so no user data lives on a single box.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "queueing#0",
+        "beat": "queueing",
+        "claim": "More connections means more waiting.",
+        "worked_example": false,
+        "score": 0.917
+      },
+      {
+        "id": "queueing#1",
+        "beat": "queueing",
+        "claim": "As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
+        "worked_example": false,
+        "score": 0.962
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: scale out by adding nodes.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Cloned servers must be stateless.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "And downstream stores must handle the extra connections.",
+        "worked_example": false,
+        "score": 0.996
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 5,
+    "sources_added": [
+      "https://www.metabase.com/glossary/horizontal-scaling",
+      "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out"
+    ],
+    "log": [
+      {
+        "claim": "your app started on a single web server.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://www.metabase.com/glossary/horizontal-scaling",
+        "beat": "hook"
+      },
+      {
+        "claim": "That was fine until every request had to share one machine.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "hook"
+      },
+      {
+        "claim": "Before you go on, predict this.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "predict"
+      },
+      {
+        "claim": "More connections means more waiting.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "queueing"
+      },
+      {
+        "claim": "As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
+        "cost_usd": 0.00524,
+        "supported": true,
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out",
+        "beat": "queueing"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 6.144e-05,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.969,
+      "probabilities": {
+        "A": 0.03,
+        "B": 0.969,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.333,
+      "the-math": 0.045,
+      "scaling-out": 0.297,
+      "predict": 0.05,
+      "stateless": 0.273,
+      "queueing": 0.225,
+      "recap": 0.306
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "stateless"
+  ],
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "QueueingCurve": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/assets/queueing.clip.json",
+      "queueing": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/assets/queueing.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 877,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "11d67d524b68bbdad44e1bc0970c7afc57b35d000dbdda661ba05b51023d6644",
+        "chars": 101,
+        "seconds_est": 7.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "6a3d91c6a6e7991e8cffac032c040d21d9d71b6559558307352d048f15e00a2f",
+        "chars": 124,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "scaling-out",
+        "key": "15d9f1173b2bc6ad9113485acbbe22a75462d20a1febeea6987a56867227bf6b",
+        "chars": 112,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "30063c5c009abd0bca33bfda158141e8e2f493bb75c686279d2e2d61a1e8d3f8",
+        "chars": 78,
+        "seconds_est": 5.2,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "stateless",
+        "key": "46fcfcd0878d9218de0bf3196f0b3ea81cd9af1362fb365714187ab62dab6bd8",
+        "chars": 199,
+        "seconds_est": 14.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "queueing",
+        "key": "4658d086012646bc39cc3de8db2d6be9346754b57e8bfbb17fb9fe1f3c979121",
+        "chars": 139,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "4a98bab8879627cd20f38b3b393c4c668dd0d4705f88afaa9aa0e114fc781ac8",
+        "chars": 124,
+        "seconds_est": 7.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/horizontal-scaling.mp4",
+    "video_seconds": 62.5,
+    "wall_seconds": 77.0,
+    "cpu_seconds": 75.8,
+    "cpu_per_video_minute": 72.8,
+    "bytes": 2190701
+  },
+  "status": "ready",
+  "status_reasons": []
+}

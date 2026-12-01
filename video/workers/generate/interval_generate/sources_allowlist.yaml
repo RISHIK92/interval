@@ -1,0 +1,67 @@
+# Known reference pages per concept keyword (substring of the concept slug). Fetched politely
+# (robots.txt, User-Agent IntervalExplainerBot/0.1, 30-day disk cache). Used only as grounding
+# text; the narration is written in our own words. Keep entries to official/standards docs.
+licenses:
+  rfc: "IETF Trust Legal Provisions (RFC text; quoted for grounding only)"
+  mdn: "CC BY-SA 2.5 (MDN Web Docs content)"
+  postgres: "PostgreSQL Licence (docs)"
+  redis: "Redis docs: CC BY-SA 4.0 (see redis.io/docs)"
+  k8s: "CC BY 4.0 (Kubernetes docs)"
+  owasp: "CC BY-SA 4.0 (OWASP Cheat Sheet Series)"
+  prometheus: "Apache-2.0 (Prometheus docs)"
+  otel: "CC BY 4.0 (OpenTelemetry docs)"
+  sqlite: "Public domain (SQLite docs)"
+  kafka: "Apache-2.0 (Apache Kafka docs)"
+pages:
+  # IETF RFCs
+  - {match: [http-caching, cache-invalidation, caching], key: rfc, title: "RFC 9111: HTTP Caching", url: "https://www.rfc-editor.org/rfc/rfc9111.html"}
+  - {match: [http-methods, idempotency, rest-api, http-request], key: rfc, title: "RFC 9110: HTTP Semantics", url: "https://www.rfc-editor.org/rfc/rfc9110.html"}
+  - {match: [http2, http3], key: rfc, title: "RFC 9113: HTTP/2", url: "https://www.rfc-editor.org/rfc/rfc9113.html"}
+  - {match: [http2, http3], key: rfc, title: "RFC 9000: QUIC", url: "https://www.rfc-editor.org/rfc/rfc9000.html"}
+  - {match: [tls-handshake, encryption], key: rfc, title: "RFC 8446: TLS 1.3", url: "https://www.rfc-editor.org/rfc/rfc8446.html"}
+  - {match: [tcp-connection, timeouts, latency], key: rfc, title: "RFC 9293: TCP", url: "https://www.rfc-editor.org/rfc/rfc9293.html"}
+  - {match: [udp], key: rfc, title: "RFC 768: UDP", url: "https://www.rfc-editor.org/rfc/rfc768.html"}
+  - {match: [dns], key: rfc, title: "RFC 1034: Domain names, concepts", url: "https://www.rfc-editor.org/rfc/rfc1034.html"}
+  - {match: [oauth], key: rfc, title: "RFC 6749: OAuth 2.0", url: "https://www.rfc-editor.org/rfc/rfc6749.html"}
+  - {match: [jwt], key: rfc, title: "RFC 7519: JSON Web Token", url: "https://www.rfc-editor.org/rfc/rfc7519.html"}
+  - {match: [websocket], key: rfc, title: "RFC 6455: The WebSocket Protocol", url: "https://www.rfc-editor.org/rfc/rfc6455.html"}
+  - {match: [retries, backoff], key: rfc, title: "RFC 9110 section on retries and idempotent methods", url: "https://www.rfc-editor.org/rfc/rfc9110.html"}
+  # MDN
+  - {match: [http-caching], key: mdn, title: "MDN: HTTP caching", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"}
+  - {match: [cors], key: mdn, title: "MDN: Cross-Origin Resource Sharing", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"}
+  - {match: [http-methods], key: mdn, title: "MDN: HTTP request methods", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"}
+  - {match: [http-methods], key: mdn, title: "MDN: HTTP response status codes", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"}
+  - {match: [websocket], key: mdn, title: "MDN: WebSockets API", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"}
+  - {match: [server-sent], key: mdn, title: "MDN: Using server-sent events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"}
+  - {match: [event-loop], key: mdn, title: "MDN: The event loop", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Event_loop"}
+  - {match: [session, csrf], key: mdn, title: "MDN: Using HTTP cookies", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"}
+  # PostgreSQL
+  - {match: [index, b-tree], key: postgres, title: "PostgreSQL: Index types", url: "https://www.postgresql.org/docs/current/indexes-types.html"}
+  - {match: [composite-index], key: postgres, title: "PostgreSQL: Multicolumn indexes", url: "https://www.postgresql.org/docs/current/indexes-multicolumn.html"}
+  - {match: [covering-index], key: postgres, title: "PostgreSQL: Index-only scans", url: "https://www.postgresql.org/docs/current/indexes-index-only-scans.html"}
+  - {match: [acid, isolation, mvcc, transaction], key: postgres, title: "PostgreSQL: Transaction isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html"}
+  - {match: [deadlock, locks], key: postgres, title: "PostgreSQL: Explicit locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html"}
+  - {match: [backup, point-in-time, wal], key: postgres, title: "PostgreSQL: Continuous archiving and PITR", url: "https://www.postgresql.org/docs/current/continuous-archiving.html"}
+  - {match: [connection-pool, connection-limits], key: postgres, title: "PostgreSQL: Connections and authentication settings", url: "https://www.postgresql.org/docs/current/runtime-config-connection.html"}
+  # Redis
+  - {match: [cache-eviction, caching], key: redis, title: "Redis: Key eviction", url: "https://redis.io/docs/latest/develop/reference/eviction/"}
+  - {match: [publish-subscribe, pubsub], key: redis, title: "Redis: Pub/sub", url: "https://redis.io/docs/latest/develop/pubsub/"}
+  - {match: [rate-limit, token-bucket], key: redis, title: "Redis: Rate limiting with INCR", url: "https://redis.io/docs/latest/commands/incr/"}
+  # Kubernetes
+  - {match: [health-check, graceful-shutdown], key: k8s, title: "Kubernetes: Liveness, readiness and startup probes", url: "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"}
+  - {match: [graceful-shutdown], key: k8s, title: "Kubernetes: Pod lifecycle", url: "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"}
+  - {match: [load-balanc, reverse-proxy, service-discovery], key: k8s, title: "Kubernetes: Service", url: "https://kubernetes.io/docs/concepts/services-networking/service/"}
+  - {match: [secrets], key: k8s, title: "Kubernetes: Secrets", url: "https://kubernetes.io/docs/concepts/configuration/secret/"}
+  # OWASP
+  - {match: [cross-site-scripting], key: owasp, title: "OWASP: XSS Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"}
+  - {match: [csrf], key: owasp, title: "OWASP: CSRF Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"}
+  - {match: [sql-injection], key: owasp, title: "OWASP: SQL Injection Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"}
+  - {match: [password-hashing], key: owasp, title: "OWASP: Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"}
+  - {match: [session-management], key: owasp, title: "OWASP: Session Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"}
+  - {match: [secrets-management], key: owasp, title: "OWASP: Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"}
+  # Prometheus / OpenTelemetry / SQLite / Kafka
+  - {match: [metrics, latency, observability], key: prometheus, title: "Prometheus: Histograms and summaries", url: "https://prometheus.io/docs/practices/histograms/"}
+  - {match: [distributed-tracing, observability], key: otel, title: "OpenTelemetry: Traces", url: "https://opentelemetry.io/docs/concepts/signals/traces/"}
+  - {match: [structured-logging, observability], key: otel, title: "OpenTelemetry: Logs", url: "https://opentelemetry.io/docs/concepts/signals/logs/"}
+  - {match: [backup, wal, durability], key: sqlite, title: "SQLite: Write-ahead logging", url: "https://www.sqlite.org/wal.html"}
+  - {match: [message-queue, message-ordering, at-least-once, publish-subscribe, dead-letter], key: kafka, title: "Apache Kafka: Documentation", url: "https://kafka.apache.org/documentation/"}

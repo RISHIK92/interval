@@ -1,0 +1,841 @@
+{
+  "version": 2,
+  "concept": "autoscaling",
+  "title": "Autoscaling",
+  "family": "system-design",
+  "slots": [
+    {
+      "id": "cloud",
+      "kind": "tech",
+      "default": "AWS SDKs",
+      "options": [
+        "AWS SDKs",
+        "AWS CDK"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "users": 50000,
+    "perServer": 10000,
+    "minServers": 2,
+    "maxServers": 8,
+    "spare": 1,
+    "idleScore": 1
+  },
+  "derived": {
+    "need": "ceil(users/perServer)",
+    "desired": "min(need+spare,maxServers)",
+    "idle": "max(minServers,desired-2)",
+    "perNow": "users/desired",
+    "perIdle": "users/idle",
+    "overload": "users-(maxServers*perServer)"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Daily traffic swing",
+      "vars": {},
+      "words": {
+        "thing": "traffic"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Black Friday checkout",
+      "vars": {
+        "users": 80000,
+        "perServer": 12000,
+        "maxServers": 10
+      },
+      "words": {
+        "thing": "checkout traffic"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Launch day sessions",
+      "vars": {
+        "users": 120000,
+        "perServer": 15000,
+        "maxServers": 12
+      },
+      "words": {
+        "thing": "launch-day traffic"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Salary-day payments",
+      "vars": {
+        "users": 30000,
+        "perServer": 10000,
+        "maxServers": 6
+      },
+      "words": {
+        "thing": "payment traffic"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Viral post spike",
+      "vars": {
+        "users": 90000,
+        "perServer": 12000,
+        "maxServers": 9
+      },
+      "words": {
+        "thing": "viral traffic"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Prime-time streaming",
+      "vars": {
+        "users": 70000,
+        "perServer": 14000,
+        "maxServers": 7
+      },
+      "words": {
+        "thing": "streaming traffic"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Traffic goes up and down"
+      },
+      "narration": "{project} sees about {=users|k} requests per second, but only at peak. At night the {w:thing} falls away, and idle servers still cost money.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{project} at peak.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=users|k} req/s",
+            "at": 4,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "idle servers still cost money",
+            "at": 12,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: peak traffic versus idle servers that still cost money."
+    },
+    {
+      "id": "problem",
+      "priority": 1,
+      "teaches": "load-balancing",
+      "recap": "Load balancing spreads incoming requests across several servers so no single one does all the work.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Fixed servers waste money"
+      },
+      "narration": "A fixed number of servers is wrong in both directions. Run enough for peak and most of them sit idle. Run fewer and a sudden spike has nowhere to go.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "size for peak: {=maxServers|int} servers",
+            "at": 3,
+            "size": "l"
+          },
+          {
+            "text": "at night: {=users/2|k} req/s of {=users|k}",
+            "at": 9,
+            "size": "m",
+            "color": "muted"
+          },
+          {
+            "text": "idle servers still bill",
+            "at": 15,
+            "size": "m",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "just enough servers",
+          "at": 17,
+          "color": "family"
+        }
+      },
+      "describe": "Why a fixed server count is either expensive or fragile."
+    },
+    {
+      "id": "the-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "How many now?"
+      },
+      "narration": "Autoscaling sizes the farm to the load. {=users|k} divided by {=perServer|k} is {=need|int}. Add {=spare|int} spare, keep it between {=minServers|int} and {=maxServers|int}, and the target is {=desired|int} servers.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=users|k} req/s \u00f7 {=perServer|k}",
+            "at": 5,
+            "size": "l"
+          },
+          {
+            "text": "= {=need|int} servers",
+            "at": 8,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "+ {=spare|int} spare = {=desired|int}",
+            "at": 11,
+            "size": "l",
+            "color": "go"
+          },
+          {
+            "text": "clamp to {=minServers|int} \u2026 {=maxServers|int}",
+            "at": 18,
+            "size": "m",
+            "font": "mono"
+          }
+        ],
+        "callout": {
+          "text": "scale out when activity is high",
+          "at": 22,
+          "color": "family"
+        }
+      },
+      "describe": "Divide load by per-server capacity, add a spare, then clamp to min and max."
+    },
+    {
+      "id": "scaling",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 mechanism",
+        "title": "Scale out, then in"
+      },
+      "narration": "When activity rises, new servers launch behind the front door. When it falls, extras are terminated down to the minimum. The number tracks the load, not a clock.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A scaling group adds and removes servers",
+          "shapes": [
+            {
+              "id": "c1",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 1,
+                "row": 0
+              }
+            },
+            {
+              "id": "c2",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 5,
+                "row": 0
+              }
+            },
+            {
+              "id": "c3",
+              "kind": "client",
+              "label": "user",
+              "at": {
+                "col": 9,
+                "row": 0
+              }
+            },
+            {
+              "id": "grp",
+              "kind": "group",
+              "label": "autoscaling group",
+              "at": {
+                "col": 13,
+                "row": 4
+              },
+              "size": {
+                "cols": 10,
+                "rows": 6
+              }
+            },
+            {
+              "id": "s1",
+              "kind": "service",
+              "label": "server 1",
+              "at": {
+                "col": 0,
+                "row": 12
+              }
+            },
+            {
+              "id": "s2",
+              "kind": "service",
+              "label": "server 2",
+              "at": {
+                "col": 4,
+                "row": 12
+              }
+            },
+            {
+              "id": "s3",
+              "kind": "service",
+              "label": "server 3",
+              "at": {
+                "col": 8,
+                "row": 12
+              }
+            },
+            {
+              "id": "s4",
+              "kind": "service",
+              "label": "server 4",
+              "at": {
+                "col": 12,
+                "row": 12
+              }
+            },
+            {
+              "id": "s5",
+              "kind": "service",
+              "label": "server 5",
+              "at": {
+                "col": 16,
+                "row": 12
+              }
+            },
+            {
+              "id": "s6",
+              "kind": "service",
+              "label": "server 6",
+              "at": {
+                "col": 20,
+                "row": 12
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c1",
+              "to": "s1"
+            },
+            {
+              "from": "c2",
+              "to": "s2"
+            },
+            {
+              "from": "c3",
+              "to": "s3"
+            },
+            {
+              "from": "s1",
+              "to": "grp",
+              "style": "dashed"
+            },
+            {
+              "from": "s2",
+              "to": "grp",
+              "style": "dashed"
+            },
+            {
+              "from": "s3",
+              "to": "grp",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c1",
+              "c2",
+              "c3",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "grp",
+              "c1->s1",
+              "c2->s2",
+              "c3->s3",
+              "s1->grp",
+              "s2->grp",
+              "s3->grp"
+            ],
+            "state": [
+              {
+                "id": "s1",
+                "state": "ok"
+              },
+              {
+                "id": "s2",
+                "state": "ok"
+              },
+              {
+                "id": "s3",
+                "state": "ok"
+              }
+            ],
+            "label": [
+              {
+                "id": "grp",
+                "text": "{=minServers|int} running",
+                "color": "muted"
+              }
+            ],
+            "describe": "Traffic is handled by the minimum number of servers."
+          },
+          {
+            "at": 8,
+            "meter": [
+              {
+                "id": "s1",
+                "value": "users/(minServers*perServer)"
+              },
+              {
+                "id": "s2",
+                "value": "users/(minServers*perServer)"
+              },
+              {
+                "id": "s3",
+                "value": "users/(minServers*perServer)"
+              }
+            ],
+            "state": [
+              {
+                "id": "s1",
+                "state": "hot"
+              },
+              {
+                "id": "s2",
+                "state": "hot"
+              },
+              {
+                "id": "s3",
+                "state": "hot"
+              }
+            ],
+            "highlight": [
+              "grp"
+            ],
+            "describe": "Utilisation rises and the group is signalled."
+          },
+          {
+            "at": 14,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "c1",
+                  "s4"
+                ],
+                "from": [
+                  "c1",
+                  "c2",
+                  "c3"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s1",
+                  "s2",
+                  "s3",
+                  "s4",
+                  "s5",
+                  "s6"
+                ],
+                "rate": "10"
+              }
+            ],
+            "label": [
+              {
+                "id": "grp",
+                "text": "{=desired|int} running",
+                "color": "go"
+              }
+            ],
+            "meter": [
+              {
+                "id": "s4",
+                "value": "users/(desired*perServer)"
+              }
+            ],
+            "describe": "New servers launch to meet the target count."
+          },
+          {
+            "at": 26,
+            "stop": [
+              "req"
+            ],
+            "state": [
+              {
+                "id": "s5",
+                "state": "dead"
+              },
+              {
+                "id": "s6",
+                "state": "dead"
+              }
+            ],
+            "label": [
+              {
+                "id": "grp",
+                "text": "{=minServers|int} running",
+                "color": "muted"
+              }
+            ],
+            "describe": "Extras are terminated when activity falls, never below the minimum."
+          }
+        ]
+      },
+      "describe": "The group scales out when load rises and back in down to the minimum."
+    },
+    {
+      "id": "predict-idle",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Each group has a cap on how many instances it may run. Suppose the scale-up alarm keeps firing and never clears. How large can the group actually grow?",
+      "visual": {
+        "kind": "predict",
+        "question": "If the scale-up alarm stays triggered, how many instances does the group run?",
+        "options": [
+          "More than the maximum",
+          "Never more than the maximum",
+          "Exactly the minimum"
+        ],
+        "answer": 1,
+        "explain": "If the scale-up alarm stays triggered, the group never creates instances beyond the maximum.",
+        "concept": "autoscaling-limits"
+      },
+      "describe": "Predict what the group does when a scale-up alarm stays triggered."
+    },
+    {
+      "id": "limits",
+      "priority": 1,
+      "emphasisFor": [
+        "autoscaling-limits"
+      ],
+      "extra": "Minimum and maximum are the floor and the ceiling of the group; desired is the number it is currently trying to reach.",
+      "header": {
+        "tag": "06 \u00b7 limits",
+        "title": "Min, desired, max"
+      },
+      "narration": "Min is the floor: a scale-down never terminates below it. Max is the ceiling: a persistent scale-up never creates beyond it. Desired is the number the group reaches for right now.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Min",
+            "body": "Scale down never goes below {=minServers|int}.",
+            "color": "muted",
+            "at": 3
+          },
+          {
+            "title": "Desired",
+            "body": "The count the group reaches for: {=desired|int}.",
+            "color": "go",
+            "at": 15
+          },
+          {
+            "title": "Max",
+            "body": "Scale up never goes above {=maxServers|int}.",
+            "color": "data",
+            "at": 25
+          }
+        ],
+        "footer": [
+          {
+            "text": "capacity at max: {=maxServers*perServer|k} req/s",
+            "at": 31,
+            "size": "m",
+            "color": "muted"
+          }
+        ]
+      },
+      "describe": "Minimum, desired and maximum define the group's range.",
+      "levels": [
+        "core",
+        "deep"
+      ]
+    },
+    {
+      "id": "consequence",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 consequence",
+        "title": "How low can it go?"
+      },
+      "narration": "At low activity the group shrinks toward the minimum, so fewer servers cost money to run. If {=users|k} requests arrive on only {=minServers|int} servers, that is about {=perIdle|k} each.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Scaling in toward the minimum",
+          "shapes": [
+            {
+              "id": "grp",
+              "kind": "group",
+              "label": "autoscaling group",
+              "at": {
+                "col": 1,
+                "row": 6
+              },
+              "size": {
+                "cols": 10,
+                "rows": 6
+              }
+            },
+            {
+              "id": "s1",
+              "kind": "service",
+              "label": "server 1",
+              "at": {
+                "col": 14,
+                "row": 2
+              }
+            },
+            {
+              "id": "s2",
+              "kind": "service",
+              "label": "server 2",
+              "at": {
+                "col": 18,
+                "row": 2
+              }
+            },
+            {
+              "id": "s3",
+              "kind": "service",
+              "label": "server 3",
+              "at": {
+                "col": 14,
+                "row": 8
+              }
+            },
+            {
+              "id": "s4",
+              "kind": "service",
+              "label": "server 4",
+              "at": {
+                "col": 18,
+                "row": 8
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "s1",
+              "to": "grp",
+              "style": "dashed"
+            },
+            {
+              "from": "s2",
+              "to": "grp",
+              "style": "dashed"
+            },
+            {
+              "from": "s3",
+              "to": "grp",
+              "style": "dashed"
+            },
+            {
+              "from": "s4",
+              "to": "grp",
+              "style": "dashed"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "grp",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s1->grp",
+              "s2->grp",
+              "s3->grp",
+              "s4->grp"
+            ],
+            "state": [
+              {
+                "id": "s1",
+                "state": "ok"
+              },
+              {
+                "id": "s2",
+                "state": "ok"
+              },
+              {
+                "id": "s3",
+                "state": "ok"
+              },
+              {
+                "id": "s4",
+                "state": "ok"
+              }
+            ],
+            "label": [
+              {
+                "id": "grp",
+                "text": "{=desired|int} running",
+                "color": "go"
+              }
+            ],
+            "describe": "The group runs at its desired count."
+          },
+          {
+            "at": 12,
+            "state": [
+              {
+                "id": "s3",
+                "state": "dead"
+              },
+              {
+                "id": "s4",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "s3",
+              "s4"
+            ],
+            "label": [
+              {
+                "id": "grp",
+                "text": "{=idle|int} running",
+                "color": "muted"
+              }
+            ],
+            "meter": [
+              {
+                "id": "s1",
+                "value": "users/(idle*perServer)"
+              },
+              {
+                "id": "s2",
+                "value": "users/(idle*perServer)"
+              }
+            ],
+            "describe": "Activity falls and extras are terminated, down toward the minimum."
+          },
+          {
+            "at": 28,
+            "highlight": [
+              "grp"
+            ],
+            "describe": "Fewer active servers, lower cost, still within the limit."
+          }
+        ]
+      },
+      "describe": "When load drops the group scales in toward the minimum."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Autoscaling"
+      },
+      "narration": "Recap: autoscaling adjusts the server count to the load. Min and max bound it, desired follows the metrics. Unexpected spikes are handled better than a fixed schedule.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Server count follows the load",
+            "at": 3
+          },
+          {
+            "text": "Min and max bound the group",
+            "at": 9
+          },
+          {
+            "text": "Better than a fixed schedule",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Three takeaways about autoscaling."
+    },
+    {
+      "id": "fixed-schedule",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 depth",
+        "title": "Why not a schedule?"
+      },
+      "narration": "Some teams scale on a fixed daily cycle. But a fixed schedule can leave too few servers on a night when people happen to use the internet more.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Fixed schedule",
+            "body": "Servers sleep at set times.",
+            "color": "muted",
+            "at": 3
+          },
+          {
+            "title": "Actual usage",
+            "body": "A viral night is not in the plan.",
+            "color": "data",
+            "at": 8
+          }
+        ],
+        "footer": [
+          {
+            "text": "autoscaling is responsive to actual usage",
+            "at": 16,
+            "size": "m",
+            "color": "go"
+          }
+        ]
+      },
+      "describe": "A fixed schedule versus responsive autoscaling."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Autoscaling",
+      "url": "https://en.wikipedia.org/wiki/Autoscaling"
+    },
+    {
+      "title": "Stack Exchange: AWS EC2 Auto Scaling Groups: I get Min and Max, but what's Desired instances limit for?",
+      "url": "https://stackoverflow.com/a/39406170"
+    },
+    {
+      "title": "About instance autoscaling in Cloud Run services",
+      "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+    }
+  ]
+}

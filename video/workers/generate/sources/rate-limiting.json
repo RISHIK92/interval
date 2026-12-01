@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Cloudflare Learning Center: What is rate limiting?",
+    "url": "https://www.cloudflare.com/learning/bots/what-is-rate-limiting/",
+    "passages": [
+      "Rate limiting is a strategy for limiting network traffic. It puts a cap on how often someone can repeat an action within a certain timeframe, for instance trying to log in to an account.",
+      "Rate limiting can help stop certain kinds of malicious bot activity. It can also reduce strain on web servers. Rate limiting is commonly used to protect against brute force login attempts, denial-of-service attacks and web scraping.",
+      "Rate limiting works by counting the number of requests made from a particular IP address, or an API key, within a set time window. If the number of requests exceeds the limit, the server stops serving requests from that source until the time window resets, and typically replies with an HTTP 429 'Too Many Requests' error."
+    ]
+  },
+  {
+    "title": "IETF draft: RateLimit header fields for HTTP",
+    "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
+    "passages": [
+      "Servers use HTTP status 429 (Too Many Requests) when a client exceeds a limit, and may add a Retry-After header to say how long the client should wait before trying again.",
+      "The RateLimit header fields let a server tell a client about its quota: the limit (how many requests are allowed in the current window), the remaining requests in that window, and the time until the window resets. A well-behaved client uses these hints to slow down before it is rejected.",
+      "Clients that are told to back off should not retry immediately; spreading retries out over time avoids a burst of retries arriving at the same moment."
+    ]
+  }
+]

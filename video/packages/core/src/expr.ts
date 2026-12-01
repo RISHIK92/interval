@@ -1,0 +1,180 @@
+// Safe evaluator for the Expr mini-language (no eval, no Function).
+// Grammar: expr = term (('+'|'-') term)* ; term = unary (('*'|'/') unary)* ;
+// unary = '-' unary | primary ; primary = number | name | name '(' args ')' | '(' expr ')'.
+
+export type Ast =
+  | { t: "num"; v: number }
+  | { t: "var"; name: string }
+  | { t: "neg"; a: Ast }
+  | { t: "bin"; op: "+" | "-" | "*" | "/"; a: Ast; b: Ast }
+  | { t: "call"; fn: string; args: Ast[] };
+
+const FUNCS: Record<string, (...a: number[]) => number> = {
+  ceil: Math.ceil,
+  floor: Math.floor,
+  round: Math.round,
+  min: Math.min,
+  max: Math.max,
+};
+const ARITY: Record<string, [number, number]> = { ceil: [1, 1], floor: [1, 1], round: [1, 1], min: [1, 8], max: [1, 8] };
+
+type Tok = { k: "num"; v: number } | { k: "id"; v: string } | { k: "op"; v: string };
+
+function tokenize(src: string): Tok[] {
+  const toks: Tok[] = [];
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i]!;
+    if (/\s/.test(c)) { i++; continue; }
+    const num = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(src.slice(i));
+    if (num) { toks.push({ k: "num", v: Number(num[0]) }); i += num[0].length; continue; }
+    const id = /^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
+    if (id) { toks.push({ k: "id", v: id[0] }); i += id[0].length; continue; }
+    if ("+-*/(),".includes(c)) { toks.push({ k: "op", v: c }); i++; continue; }
+    throw new Error(`Expr: unexpected character '${c}' at ${i} in "${src}"`);
+  }
+  return toks;
+}
+
+export function parseExpr(src: string): Ast {
+  const toks = tokenize(src);
+  let p = 0;
+  const fail = (m: string): never => { throw new Error(`Expr: ${m} in "${src}"`); };
+  const peekOp = (v: string) => { const t = toks[p]; return t !== undefined && t.k === "op" && t.v === v; };
+  const expect = (v: string) => { if (!peekOp(v)) fail(`expected '${v}'`); p++; };
+
+  function expr(): Ast {
+    let a = term();
+    while (peekOp("+") || peekOp("-")) {
+      const op = (toks[p++] as { v: "+" | "-" }).v;
+      a = { t: "bin", op, a, b: term() };
+    }
+    return a;
+  }
+  function term(): Ast {
+    let a = unary();
+    while (peekOp("*") || peekOp("/")) {
+      const op = (toks[p++] as { v: "*" | "/" }).v;
+      a = { t: "bin", op, a, b: unary() };
+    }
+    return a;
+  }
+  function unary(): Ast {
+    if (peekOp("-")) { p++; return { t: "neg", a: unary() }; }
+    return primary();
+  }
+  function primary(): Ast {
+    const t = toks[p++];
+    if (!t) return fail("unexpected end");
+    if (t.k === "num") return { t: "num", v: t.v };
+    if (t.k === "id") {
+      if (peekOp("(")) {
+        if (!(t.v in FUNCS)) fail(`unknown function '${t.v}'`);
+        p++;
+        const args: Ast[] = [];
+        if (!peekOp(")")) {
+          args.push(expr());
+          while (peekOp(",")) { p++; args.push(expr()); }
+        }
+        expect(")");
+        const [lo, hi] = ARITY[t.v]!;
+        if (args.length < lo || args.length > hi) fail(`${t.v}() takes ${lo === hi ? lo : `${lo}-${hi}`} argument(s)`);
+        return { t: "call", fn: t.v, args };
+      }
+      return { t: "var", name: t.v };
+    }
+    if (t.v === "(") { const e = expr(); expect(")"); return e; }
+    return fail(`unexpected '${t.v}'`);
+  }
+
+  const ast = expr();
+  if (p < toks.length) fail(`unexpected trailing input`);
+  return ast;
+}
+
+export function exprVars(src: string): string[] {
+  const out = new Set<string>();
+  const walk = (a: Ast): void => {
+    if (a.t === "var") out.add(a.name);
+    else if (a.t === "neg") walk(a.a);
+    else if (a.t === "bin") { walk(a.a); walk(a.b); }
+    else if (a.t === "call") a.args.forEach(walk);
+  };
+  walk(parseExpr(src));
+  return [...out];
+}
+
+function run(a: Ast, vars: Record<string, number>, src: string): number {
+  switch (a.t) {
+    case "num": return a.v;
+    case "var": {
+      const v = Object.hasOwn(vars, a.name) ? vars[a.name] : undefined;
+      if (v === undefined) throw new Error(`Expr: unknown variable '${a.name}' in "${src}"`);
+      return v;
+    }
+    case "neg": return -run(a.a, vars, src);
+    case "bin": {
+      const x = run(a.a, vars, src), y = run(a.b, vars, src);
+      if (a.op === "+") return x + y;
+      if (a.op === "-") return x - y;
+      if (a.op === "*") return x * y;
+      if (y === 0) throw new Error(`Expr: division by zero in "${src}"`);
+      return x / y;
+    }
+    case "call": return FUNCS[a.fn]!(...a.args.map((x) => run(x, vars, src)));
+  }
+}
+
+export function evalExpr(src: string, vars: Record<string, number> = {}): number {
+  return run(parseExpr(src), vars, src);
+}
+
+export type Fmt = "int" | "k" | "1dp" | "pct" | "raw";
+
+function trim1(n: number): string {
+  return n.toFixed(1).replace(/\.0$/, "");
+}
+
+export function format(n: number, fmt: Fmt | string = "raw"): string {
+  switch (fmt) {
+    case "int": return Math.round(n).toLocaleString("en-US");
+    case "k": {
+      const a = Math.abs(n);
+      if (a < 1000) return String(Math.round(n));
+      if (a < 1_000_000) return `${trim1(n / 1000)}k`;
+      return `${trim1(n / 1_000_000)}M`;
+    }
+    case "1dp": return n.toFixed(1);
+    case "pct": return `${Math.round(n * 100)}%`;
+    case "raw": return String(Number(n.toFixed(6)));
+    default: throw new Error(`Expr: unknown format '${fmt}'`);
+  }
+}
+
+export type FillCtx = {
+  slots?: Record<string, string>;
+  words?: Record<string, string>;
+  vars?: Record<string, number>;
+};
+
+// Replace {slot}, {w:word} and {=expr|fmt} in text.
+export function fill(text: string, ctx: FillCtx): string {
+  return text.replace(/\{([^{}]*)\}/g, (_m, inner: string) => {
+    if (inner.startsWith("=")) {
+      const body = inner.slice(1);
+      const bar = body.lastIndexOf("|");
+      const src = bar >= 0 ? body.slice(0, bar) : body;
+      const fmt = bar >= 0 ? body.slice(bar + 1).trim() : "raw";
+      return format(evalExpr(src, ctx.vars ?? {}), fmt);
+    }
+    if (inner.startsWith("w:")) {
+      const k = inner.slice(2);
+      const v = ctx.words && Object.hasOwn(ctx.words, k) ? ctx.words[k] : undefined;
+      if (v === undefined) throw new Error(`fill: unknown word '${k}' in "${text}"`);
+      return v;
+    }
+    const v = ctx.slots && Object.hasOwn(ctx.slots, inner) ? ctx.slots[inner] : undefined;
+    if (v === undefined) throw new Error(`fill: unknown slot '${inner}' in "${text}"`);
+    return v;
+  });
+}

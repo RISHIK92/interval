@@ -1,0 +1,523 @@
+{
+  "further_reading": [
+    {
+      "title": "September 29 Outage Incident Report: What we learnt",
+      "url": "https://engineering.atspotify.com/2026/11/september-29-outage-incident-report-what-we-learnt",
+      "id": 31648
+    },
+    {
+      "title": "Capturing A Billion Emo(j)i-ons",
+      "url": "https://highscalability.com/capturing-a-billion-emo-j-i-ons/",
+      "id": 31607
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 2,
+        "raw_passages": 13,
+        "candidates": 13,
+        "kept": 9,
+        "dropped": 4,
+        "fetch_failures": [
+          "HTTP 429 en.wikipedia.org"
+        ]
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 3,
+        "dropped": 4
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 20,
+        "kept": 9,
+        "dropped": 11,
+        "cost_usd": 4.754e-05
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "auto-scaling",
+      "auto scaling",
+      "autoscaler",
+      "Horizontal Pod Autoscaler",
+      "HPA",
+      "scale to zero"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Autoscaling",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Denial-of-service_attack",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/39406170",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/32046332",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.732,
+      "missing": "tradeoff",
+      "cost_usd": 1.85e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Autoscaling",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/39406170",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      }
+    ],
+    "kept_passages": 9,
+    "dropped_passages": 11,
+    "cost_usd": 6.6e-05,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "AWS SDKs",
+          "AWS CDK"
+        ],
+        "probabilities": {
+          "AWS SDKs": 0.909,
+          "AWS CDK": 0.817
+        }
+      }
+    ],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.974,
+      "gaming": 0.969,
+      "fintech": 0.925,
+      "social": 0.998,
+      "media": 0.996
+    },
+    "prerequisites": [
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.682
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "horizontal-scaling",
+        "name": "Horizontal scaling",
+        "p": 0.412
+      },
+      {
+        "slug": "load-balancing",
+        "name": "Load balancing",
+        "p": 0.682
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.051,
+      "none": 0.949
+    },
+    "questions": 11,
+    "cost_usd": 3.04e-05
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 282,
+    "issues": []
+  },
+  "video_seconds": 99.7,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 19,
+    "mean_score": 0.98,
+    "min_score": 0.872,
+    "overall_accuracy": 0.858,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "At night the traffic falls away, and idle servers still cost money.",
+        "worked_example": false,
+        "score": 0.986
+      },
+      {
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "A fixed number of servers is wrong in both directions.",
+        "worked_example": false,
+        "score": 0.977
+      },
+      {
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "Run enough for peak and most of them sit idle.",
+        "worked_example": false,
+        "score": 0.872
+      },
+      {
+        "id": "problem#2",
+        "beat": "problem",
+        "claim": "Run fewer and a sudden spike has nowhere to go.",
+        "worked_example": false,
+        "score": 0.951
+      },
+      {
+        "id": "the-math#0",
+        "beat": "the-math",
+        "claim": "Autoscaling sizes the farm to the load.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "scaling#0",
+        "beat": "scaling",
+        "claim": "When activity rises, new servers launch behind the front door.",
+        "worked_example": false,
+        "score": 0.962
+      },
+      {
+        "id": "scaling#1",
+        "beat": "scaling",
+        "claim": "When it falls, extras are terminated down to the minimum.",
+        "worked_example": false,
+        "score": 0.974
+      },
+      {
+        "id": "scaling#2",
+        "beat": "scaling",
+        "claim": "The number tracks the load, not a clock.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "predict-idle#0",
+        "beat": "predict-idle",
+        "claim": "Each group has a cap on how many instances it may run.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "predict-idle#1",
+        "beat": "predict-idle",
+        "claim": "Suppose the scale-up alarm keeps firing and never clears.",
+        "worked_example": false,
+        "score": 0.974
+      },
+      {
+        "id": "limits#0",
+        "beat": "limits",
+        "claim": "Min is the floor: a scale-down never terminates below it.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "limits#1",
+        "beat": "limits",
+        "claim": "Max is the ceiling: a persistent scale-up never creates beyond it.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "limits#2",
+        "beat": "limits",
+        "claim": "Desired is the number the group reaches for right now.",
+        "worked_example": false,
+        "score": 0.988
+      },
+      {
+        "id": "consequence#0",
+        "beat": "consequence",
+        "claim": "At low activity the group shrinks toward the minimum, so fewer servers cost money to run.",
+        "worked_example": false,
+        "score": 0.989
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: autoscaling adjusts the server count to the load.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Min and max bound it, desired follows the metrics.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Unexpected spikes are handled better than a fixed schedule.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "fixed-schedule#0",
+        "beat": "fixed-schedule",
+        "claim": "Some teams scale on a fixed daily cycle.",
+        "worked_example": false,
+        "score": 0.986
+      },
+      {
+        "id": "fixed-schedule#1",
+        "beat": "fixed-schedule",
+        "claim": "But a fixed schedule can leave too few servers on a night when people happen to use the internet more.",
+        "worked_example": false,
+        "score": 0.994
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+    ],
+    "log": [
+      {
+        "claim": "Before the next step, think.",
+        "cost_usd": 0.00522,
+        "supported": false,
+        "beat": "predict-idle"
+      },
+      {
+        "claim": "A midnight spike pushes load above the maximum.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling",
+        "beat": "predict-idle"
+      }
+    ],
+    "rewrite": "2 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 8.008e-05,
+    "predict": {
+      "beat": "predict-idle",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.102,
+      "problem": 0.097,
+      "the-math": 0.037,
+      "scaling": 0.08,
+      "predict-idle": 0.272,
+      "limits": 0.472,
+      "consequence": 0.023,
+      "recap": 0.053,
+      "fixed-schedule": 0.467
+    },
+    "spec_changes": [
+      {
+        "beat": "recap",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.727
+      },
+      {
+        "beat": "fixed-schedule",
+        "priority": [
+          3,
+          2
+        ],
+        "p": 0.726
+      }
+    ],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "predict-idle"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1368,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "75070e1f189b5ac4c83797a551a87203b341f894b8dd3d38a0c4c6d236aa774a",
+        "chars": 130,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "problem",
+        "key": "c9540cf09888c138c9e412775fc135f6fcb50db17546f4c66787ede0d4001b8e",
+        "chars": 149,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "560d0264b6a628203796d323721178a92bfabb2cab870474358af56e7e069df0",
+        "chars": 131,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "scaling",
+        "key": "dbf454684badf9e8144132dacf90e27403e4109996472ad681a029860b38a785",
+        "chars": 161,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-idle",
+        "key": "58c5a81ad0509efe7befc59dc30bc2d165cecde727f0d8475aebfc551108e14f",
+        "chars": 151,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "limits",
+        "key": "ba2b956070ca839a58bbe2efe456e82c8ac84cf82614acdaa21519ddd01cb3da",
+        "chars": 179,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "1d434ecb7c46933914bf34e40eb68930f05f5ab997a22634c12b4009701823f6",
+        "chars": 157,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "776751df551cc0936fba06a0d53100910afd53289821dc3665708b6e8c0cc753",
+        "chars": 167,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "fixed-schedule",
+        "key": "541b5d0b380e44da4e003e35389d0e5dd30bdb70fcf0af939f45ce62cc9c14e0",
+        "chars": 143,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/autoscaling/autoscaling.mp4",
+    "video_seconds": 99.7,
+    "wall_seconds": 171.1,
+    "cpu_seconds": 123.1,
+    "cpu_per_video_minute": 74.1,
+    "bytes": 3048097
+  },
+  "status": "ready",
+  "status_reasons": []
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=Interval daily concept explainer generation
+
+[Service]
+Type=oneshot
+WorkingDirectory=/Users/rishikchowdarykaruturi/interval-video/workers/generate
+ExecStart=/Users/rishikchowdarykaruturi/interval-video/workers/generate/.venv/bin/python -m interval_generate.worker daily --limit 10 --max-usd 0.50

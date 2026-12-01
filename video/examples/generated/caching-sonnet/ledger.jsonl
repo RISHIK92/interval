@@ -1,0 +1,5 @@
+{"ts": "2026-11-30T17:04:57Z", "stage": "plan", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 1440, "tokens_out": 19, "cost_usd": 2.88e-05, "seconds": 1.26, "kind": "decision", "questions": 19, "ok": true}
+{"ts": "2026-11-30T17:06:10Z", "stage": "draft", "model": "anthropic/claude-sonnet-5.5", "tokens_in": 12311, "tokens_out": 11647, "cost_usd": 0.141092, "seconds": 72.65, "finish": "stop", "ok": true}
+{"ts": "2026-11-30T17:06:17Z", "stage": "factcheck", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 1905, "tokens_out": 17, "cost_usd": 3.81e-05, "seconds": 1.52, "kind": "decision", "questions": 17, "ok": true}
+{"ts": "2026-11-30T17:06:19Z", "stage": "review", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 176, "tokens_out": 1, "cost_usd": 3.52e-06, "seconds": 0.86, "kind": "decision", "questions": 1, "ok": true}
+{"ts": "2026-11-30T17:06:21Z", "stage": "review", "model": "perplexity/pplx-decider-v1.2", "tokens_in": 2813, "tokens_out": 24, "cost_usd": 5.626e-05, "seconds": 1.42, "kind": "decision", "questions": 24, "ok": true}

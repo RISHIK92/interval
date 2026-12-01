@@ -1,0 +1,474 @@
+"""The one way to a model: every LLM call in this pipeline goes through `complete()`.
+
+Mirrors ../interval workers/jobs ai/gateway.py (not imported): OpenRouter chat completions
+with `usage: {include: true}` so the response carries the real cost, one call site, model ids
+from env (EXPLAINER_MODEL, FACTCHECK_MODEL), and a "call" record of model, tokens in/out and
+cost_usd per call, here appended to a JSONL ledger instead of the jobs DB.
+
+Providers by model prefix (as interval's gateway routes "groq:"/"google:"): "azure:<deployment>"
+is the Azure AI Foundry OpenAI-compatible endpoint (AZURE_AI_BASE_URL); anything else is
+OpenRouter. Decision models stay on OpenRouter: Azure has no Decisions API.
+
+API keys: only OPENROUTER_API_KEY and AZURE_AI_API_KEY are read, from the environment, this
+repo's .env, or ../interval/.env. Each is used in one request header and is never printed,
+logged or written anywhere.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from dataclasses import dataclass
+from typing import Any
+from pathlib import Path
+
+import httpx
+
+URL = "https://openrouter.ai/api/v1/chat/completions"
+MODELS_URL = "https://openrouter.ai/api/v1/models"
+REPO = Path(__file__).resolve().parents[3]
+DEFAULT_ENV_FILE = REPO.parent / "interval" / ".env"
+AZURE_BASE_URL = "https://veddeepseek-resource.services.ai.azure.com/openai/v1"
+LOCAL_ENV_FILE = REPO / ".env"
+DEFAULTS = {
+    # Owner, 2026-11-30: generation runs on the Azure deployment, not OpenRouter.
+    # AZURE_AI_DEPLOYMENT names the deployment; "azure:" alone means "use that".
+    "EXPLAINER_MODEL": "azure:",
+    "FACTCHECK_MODEL": "azure:",
+    # When Azure fails, the same request goes to OpenRouter (owner, 2026-11-30: DeepSeek
+    # v4.1 flash there too, not Sonnet). "" turns the fallback off.
+    "FALLBACK_MODEL": "deepseek/deepseek-v4.1-flash",
+    # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
+    "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
+    # Sufficiency decision (is the reference material enough, or is web search needed?).
+    # Owner, 2026-11-30: pplx-decider everywhere, not Jev.
+    "SUFFICIENCY_MODEL": "decisions:perplexity/pplx-decider-v1.2",
+    # Web-search fallback (OpenRouter chat, Perplexity Sonar; listed at openrouter.ai/api/v1/models).
+    "SEARCH_MODEL": "perplexity/sonar",
+}
+DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
+TIMEOUT_S = 300.0
+RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
+
+
+# The run every ledger row belongs to; set by the worker before resolving sources (so
+# their cost counts) or by stages.run. One ledger file holds every run of a concept.
+RUN: dict[str, str | None] = {"id": None}
+
+
+def new_run() -> str:
+    import uuid
+    RUN["id"] = uuid.uuid4().hex[:12]
+    return RUN["id"]
+
+
+class ModelError(RuntimeError):
+    pass
+
+
+class QuotaExhausted(ModelError):
+    """The provider refuses for money, not for this request (a key's spend limit, no
+    credits). Nothing after it can succeed: callers stop the whole batch."""
+
+
+# Set once OpenRouter refuses for quota in this process: later calls don't retry it.
+# Decisions then run on Azure (decide_on_azure); searches and the critic are skipped.
+OPENROUTER_SPENT = {"value": False, "why": ""}
+
+
+def _spent(why: str) -> QuotaExhausted:
+    OPENROUTER_SPENT["value"], OPENROUTER_SPENT["why"] = True, why[:160]
+    return QuotaExhausted(why)
+
+
+def _quota(status: int, body: str) -> bool:
+    b = body.lower()
+    return status in (402, 403) and any(k in b for k in ("limit exceeded", "insufficient credits", "key limit", "credit"))
+
+
+# Owner, 2026-11-30: use the models already configured in ../interval/.env, don't add new
+# settings. Each role reads Interval's variable; the DEFAULTS above apply only when it is
+# unset. Decisions = TAGGING_MODEL (pplx-decider); the OpenRouter LLM = PATHS_MODEL
+# (synchronous; QUESTIONS/NOTES_MODEL are batch tiers, results hours later).
+INTERVAL_VARS = {
+    "DECISION_MODEL": "TAGGING_MODEL",
+    "SUFFICIENCY_MODEL": "TAGGING_MODEL",
+    "FALLBACK_MODEL": "PATHS_MODEL",
+}
+
+
+def model_for(role: str) -> str:
+    if os.environ.get(role):  # an explicit override for this run
+        return os.environ[role]
+    alias = INTERVAL_VARS.get(role)
+    return (load_env_var(alias) if alias else None) or DEFAULTS[role]
+
+
+def load_env_var(name: str) -> str | None:
+    """Put one named variable into this process's environment from the environment, this
+    repo's .env or ../interval/.env (first found); return it or None. Nothing else is read."""
+    if os.environ.get(name):
+        return os.environ[name]
+    for path in (LOCAL_ENV_FILE, Path(os.environ.get("INTERVAL_ENV_FILE", DEFAULT_ENV_FILE))):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        m = re.search(rf"^\s*(?:export\s+)?{name}\s*=\s*(.*?)\s*$", text, re.M)
+        value = m.group(1).strip().strip("'\"") if m else ""
+        if value:
+            os.environ[name] = value
+            return value
+    return None
+
+
+def load_api_key() -> str | None:
+    return load_env_var("OPENROUTER_API_KEY")
+
+
+@dataclass(frozen=True)
+class Route:
+    provider: str  # "openrouter" | "azure"
+    url: str
+    headers: dict[str, str]
+    model: str  # what the provider calls it
+
+
+def route(model: str) -> Route:
+    """Which provider serves `model`, with its URL and auth header."""
+    prefix, sep, bare = model.partition(":")
+    if sep and prefix == "azure":
+        key = load_env_var("AZURE_AI_API_KEY")
+        if not key:
+            raise ModelError("AZURE_AI_API_KEY is not set (environment, ./.env or ../interval/.env)")
+        deployment = bare or load_env_var("AZURE_AI_DEPLOYMENT") or ""
+        if not deployment:
+            raise ModelError("no Azure deployment: use azure:<deployment> or set AZURE_AI_DEPLOYMENT")
+        base = (load_env_var("AZURE_AI_BASE_URL") or AZURE_BASE_URL).rstrip("/")
+        return Route("azure", f"{base}/chat/completions", {"api-key": key}, deployment)
+    key = load_api_key()
+    if not key:
+        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
+    return Route("openrouter", URL, {"authorization": f"Bearer {key}"}, bare if sep and prefix == "openrouter" else model)
+
+
+def azure_cost(tokens_in: int, tokens_out: int) -> float:
+    """Azure doesn't report cost per call: priced from AZURE_PRICE_IN/OUT (USD per million
+    tokens, the deployment's rate card); 0 when unset, and the ledger says so."""
+    try:
+        pin = float(load_env_var("AZURE_PRICE_IN") or 0)
+        pout = float(load_env_var("AZURE_PRICE_OUT") or 0)
+    except ValueError:
+        return 0.0
+    return (tokens_in * pin + tokens_out * pout) / 1e6
+
+
+@dataclass(frozen=True)
+class Completion:
+    text: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    model: str
+    seconds: float
+    citations: tuple = ()  # URLs the provider cited (search models: `citations` / url_citation annotations)
+
+
+class Ledger:
+    """Append-only JSONL: one line per call (the 'ai: call' log line of the real gateway)."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+    def record(self, **row: object) -> None:
+        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run": RUN["id"], **row}
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        print(
+            f"ai: call stage={row.get('stage')} model={row.get('model')} in={row.get('tokens_in')} "
+            f"out={row.get('tokens_out')} cost_usd={row.get('cost_usd')}",
+            flush=True,
+        )
+
+    def rows(self) -> list[dict]:
+        if not self.path.exists():
+            return []
+        return [json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+    def by_stage(self) -> dict[str, dict]:
+        """Calls of the current run only (RUN), so a re-run's cost isn't added to the last."""
+        out: dict[str, dict] = {}
+        for r in self.rows():
+            if not r.get("ok", True) or (RUN["id"] and r.get("run") != RUN["id"]):
+                continue
+            s = out.setdefault(r["stage"], {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0})
+            s["calls"] += 1
+            s["tokens_in"] += r.get("tokens_in") or 0
+            s["tokens_out"] += r.get("tokens_out") or 0
+            s["cost_usd"] = round(s["cost_usd"] + (r.get("cost_usd") or 0.0), 6)
+        return out
+
+
+_models_cache: dict[str, dict] | None = None
+
+
+def list_models(client: httpx.Client | None = None) -> dict[str, dict]:
+    """The public OpenRouter model list by id (pricing, supported_parameters)."""
+    global _models_cache
+    if _models_cache is None:
+        r = (client or httpx).get(MODELS_URL, timeout=60)
+        r.raise_for_status()
+        _models_cache = {m["id"]: m for m in r.json()["data"]}
+    return _models_cache
+
+
+def supports_schema(model: str) -> bool:
+    try:
+        params = list_models().get(model, {}).get("supported_parameters") or []
+    except httpx.HTTPError:
+        return False
+    return "structured_outputs" in params or "response_format" in params
+
+
+def _complete_once(
+    *,
+    ledger: Ledger,
+    stage: str,
+    model: str,
+    messages: list[dict],
+    schema: dict | None = None,
+    schema_name: str = "result",
+    max_tokens: int = 16000,
+    temperature: float | None = None,
+    json_mode: bool = False,
+    retries: int = 3,
+    client: httpx.Client | None = None,
+) -> Completion:
+    rt = route(model)
+    body: dict = {"model": rt.model, "messages": messages, "max_tokens": max_tokens}
+    if rt.provider == "openrouter":
+        body["usage"] = {"include": True}  # the real cost comes back on the response
+    if temperature is not None:
+        body["temperature"] = temperature
+    if schema is not None and (rt.provider == "azure" or supports_schema(rt.model)):
+        body["response_format"] = {"type": "json_schema", "json_schema": {"name": schema_name, "strict": True, "schema": schema}}
+    elif json_mode:
+        body["response_format"] = {"type": "json_object"}  # valid JSON, any shape
+    http = client or httpx.Client(timeout=TIMEOUT_S)
+    last = ""
+    for attempt in range(retries + 1):
+        t0 = time.time()
+        try:
+            r = http.post(rt.url, json=body, headers=rt.headers, timeout=TIMEOUT_S)
+        except httpx.HTTPError as e:
+            last = f"{type(e).__name__}"
+            r = None
+        if r is not None and r.status_code == 400 and "response_format" in body:
+            # The provider rejected the schema (strict-mode keyword limits): retry plain, the JSON
+            # is still checked by the validator stage.
+            body.pop("response_format")
+            last = "schema rejected; retrying without response_format"
+            continue
+        if r is not None and r.status_code == 200:
+            data = r.json()
+            if data.get("error") or not data.get("choices"):
+                last = f"error body: {str(data.get('error'))[:200]}"
+            else:
+                u = data.get("usage") or {}
+                # Reasoning models (DeepSeek R1-style) may put their thinking before the answer.
+                text = re.sub(r"<think>.*?</think>", "", data["choices"][0]["message"].get("content") or "", flags=re.S).strip()
+                tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+                cost = float(u.get("cost") or 0.0) if rt.provider == "openrouter" else azure_cost(tin, tout)
+                msg = data["choices"][0]["message"]
+                cites = list(data.get("citations") or []) + [a.get("url_citation", {}).get("url") or a.get("url") for a in (msg.get("annotations") or []) if isinstance(a, dict)]
+                c = Completion(text, tin, tout, cost, model, round(time.time() - t0, 2), tuple(dict.fromkeys(u for u in cites if u)))
+                ledger.record(stage=stage, provider=rt.provider, model=rt.model, tokens_in=tin, tokens_out=tout, cost_usd=cost,
+                              cost_source="provider" if rt.provider == "openrouter" else ("rate card" if cost else "free (Foundry, owner 2026-11-30)"),
+                              seconds=c.seconds, finish=data["choices"][0].get("finish_reason"), ok=True)
+                return c
+        elif r is not None:
+            last = f"HTTP {r.status_code}: {r.text[:200]}"
+            if _quota(r.status_code, r.text):
+                raise _spent(f"{rt.provider} refused for quota: {r.text[:160]}")
+            if r.status_code not in RETRY_STATUS:
+                break
+        if attempt < retries:
+            time.sleep(min(2**attempt * 2, 20))
+    ledger.record(stage=stage, model=model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
+    raise ModelError(f"{stage} {model}: {last}")
+
+
+def complete(**kw: Any) -> Completion:
+    """One model call; an Azure model that fails falls back to FALLBACK_MODEL on OpenRouter."""
+    if OPENROUTER_SPENT["value"] and not str(kw.get("model", "")).startswith("azure:"):
+        raise QuotaExhausted(f"openrouter key spent earlier in this run: {OPENROUTER_SPENT['why']}")
+    try:
+        return _complete_once(**kw)
+    except QuotaExhausted:
+        raise
+    except ModelError:
+        fallback = model_for("FALLBACK_MODEL")
+        if OPENROUTER_SPENT["value"]:
+            raise
+        if not str(kw.get("model", "")).startswith("azure:") or not fallback:
+            raise
+        return _complete_once(**{**kw, "model": fallback, "stage": f"{kw['stage']} (fallback)"})
+
+
+def parse_json(text: str) -> dict:
+    """Model text -> JSON object (tolerates a code fence or prose around it)."""
+    t = text.strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
+    if m:
+        t = m.group(1).strip()
+    if not t.startswith("{"):
+        i, j = t.find("{"), t.rfind("}")
+        if i >= 0 and j > i:
+            t = t[i : j + 1]
+    return json.loads(t)
+
+
+@dataclass(frozen=True)
+class Decision:
+    """answers by question name: choice -> {"choice", "probabilities"}, score -> {"score"}, noul -> {"noul"}."""
+    answers: dict[str, dict]
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    model: str
+    seconds: float
+
+    def noul(self, name: str) -> float:
+        return float(self._get(name, "noul")["noul"])
+
+    def score(self, name: str) -> float:
+        return float(self._get(name, "score")["score"])
+
+    def choice(self, name: str) -> tuple[str, dict[str, float]]:
+        a = self._get(name, "choice")
+        return a["choice"], {k: float(v) for k, v in (a.get("probabilities") or {}).items()}
+
+    def _get(self, name: str, kind: str) -> dict:
+        a = self.answers.get(name)
+        if not a or a.get("type") != kind:
+            raise ModelError(f"decision has no {kind} answer for {name!r}")
+        return a
+
+
+def decide(**kw: Any) -> Decision:
+    """A decision; when OpenRouter refuses for quota, the same typed questions are answered
+    on Azure (owner, 2026-12-01: free fallback). The run records that it was emulated."""
+    if not OPENROUTER_SPENT["value"]:
+        try:
+            return _decide_openrouter(**kw)
+        except QuotaExhausted:
+            pass
+    return decide_on_azure(**kw)
+
+
+EMULATED = {"decisions": 0}
+
+_EMU_SYSTEM = """You answer typed questions about a STATE, like a calibrated decision model. Reply with JSON only:
+{"answers": {"<question name>": <answer>, ...}} with one answer per question, using its type:
+- noul: {"type":"noul","noul": <probability 0..1 that the "true" criterion holds>}
+- score: {"type":"score","score": <0-based index of the rubric entry that fits best (criteria is an ordered list)>}
+- choice: {"type":"choice","choice": "<one key of criteria>","probabilities": {"<key>": p, ...} summing to 1}
+Be calibrated: 0.5 means unsure. Judge only from the STATE."""
+
+
+def decide_on_azure(*, ledger: Ledger, stage: str, state: dict, questions: dict, model: str | None = None, **_: Any) -> Decision:
+    msgs = [{"role": "system", "content": _EMU_SYSTEM},
+            {"role": "user", "content": "STATE:\n" + json.dumps(state, ensure_ascii=False)[:24000] + "\n\nQUESTIONS:\n" + json.dumps(questions, ensure_ascii=False)}]
+    last = ""
+    for _attempt in range(2):
+        c = _complete_once(ledger=ledger, stage=f"{stage} (decisions on azure)", model="azure:", messages=msgs, max_tokens=6000, temperature=0.0, json_mode=True)
+        try:
+            raw = parse_json(c.text).get("answers") or {}
+        except ValueError as e:
+            last = str(e); continue
+        answers: dict[str, dict] = {}
+        for name, q in questions.items():
+            a = raw.get(name)
+            if not isinstance(a, dict):
+                continue
+            t = q.get("type")
+            try:
+                if t == "noul":
+                    answers[name] = {"type": "noul", "noul": min(1.0, max(0.0, float(a.get("noul", a.get("probability")))))}
+                elif t == "score":
+                    answers[name] = {"type": "score", "score": float(a.get("score"))}
+                elif t == "choice":
+                    keys = list((q.get("criteria") or {}).keys())
+                    probs = {k: float(v) for k, v in (a.get("probabilities") or {}).items() if k in keys}
+                    pick = a.get("choice") if a.get("choice") in keys else (max(probs, key=probs.get) if probs else None)
+                    if pick is None:
+                        continue
+                    if not probs:
+                        probs = {k: (1.0 if k == pick else 0.0) for k in keys}
+                    answers[name] = {"type": "choice", "choice": pick, "probabilities": probs}
+            except (TypeError, ValueError):
+                continue
+        missing = [q for q in questions if q not in answers]
+        if not missing:
+            EMULATED["decisions"] += 1
+            return Decision(answers, c.input_tokens, c.output_tokens, c.cost_usd, f"azure-emulated:{c.model}", c.seconds)
+        last = f"no usable answer for {missing[:3]}"
+        msgs = [*msgs, {"role": "assistant", "content": c.text}, {"role": "user", "content": f"Missing or malformed answers for {missing}. Return the complete JSON with every question answered."}]
+    raise ModelError(f"{stage} decisions on azure: {last}")
+
+
+def _decide_openrouter(
+    *,
+    ledger: Ledger,
+    stage: str,
+    state: dict,
+    questions: dict,
+    model: str | None = None,
+    retries: int = 3,
+    client: httpx.Client | None = None,
+) -> Decision:
+    """OpenRouter Decisions API (mirrors interval_jobs.adapters.openrouter_decisions): POST
+    {model, state, questions}; typed answers by question name and usage.cost. Logged to the ledger."""
+    key = load_api_key()
+    if not key:
+        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
+    full = model or model_for("DECISION_MODEL")
+    api_model = full.removeprefix("decisions:")
+    body = {"model": api_model, "state": state, "questions": questions}
+    http = client or httpx.Client(timeout=TIMEOUT_S)
+    last = ""
+    for attempt in range(retries + 1):
+        t0 = time.time()
+        try:
+            r = http.post(DECISIONS_URL, json=body, headers={"authorization": f"Bearer {key}"}, timeout=120.0)
+        except httpx.HTTPError as e:
+            last, r = type(e).__name__, None
+        if r is not None and r.status_code == 200:
+            try:
+                data = r.json()
+                u = data["usage"]
+                d = Decision(data["answers"], int(u["input_tokens"]), int(u["output_tokens"]), float(u["cost"]), api_model, round(time.time() - t0, 2))
+            except (KeyError, ValueError, TypeError) as e:
+                last = f"unexpected response ({type(e).__name__}): {r.text[:200]}"
+            else:
+                missing = [q for q in questions if q not in d.answers]
+                if missing:
+                    last = f"no answer for {missing[:3]}"
+                    ledger.record(stage=stage, model=api_model, tokens_in=d.input_tokens, tokens_out=d.output_tokens, cost_usd=d.cost_usd, seconds=d.seconds, ok=False, error=last)
+                    raise ModelError(f"{stage} decisions {api_model}: {last}")
+                ledger.record(stage=stage, model=api_model, tokens_in=d.input_tokens, tokens_out=d.output_tokens, cost_usd=d.cost_usd, seconds=d.seconds, kind="decision", questions=len(questions), ok=True)
+                return d
+        elif r is not None:
+            last = f"HTTP {r.status_code}: {r.text[:300]}"
+            if _quota(r.status_code, r.text):
+                raise _spent(f"openrouter refused for quota: {r.text[:160]}")
+            if r.status_code not in RETRY_STATUS:
+                ledger.record(stage=stage, model=api_model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
+                hint = " (the endpoint rejected this model: is it a decision model? set DECISION_MODEL=decisions:<id>)" if r.status_code in (400, 404, 422) else ""
+                raise ModelError(f"{stage} decisions {api_model}: {last}{hint}")
+        if attempt < retries:
+            time.sleep(min(2**attempt * 2, 20))
+    ledger.record(stage=stage, model=api_model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
+    raise ModelError(f"{stage} decisions {api_model}: {last}")

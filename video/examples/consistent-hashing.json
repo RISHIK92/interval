@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "concept": "consistent-hashing",
+  "title": "Consistent hashing",
+  "family": "distributed-systems",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "nodes": 5
+  },
+  "derived": {},
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Cache cluster",
+      "vars": {},
+      "words": {
+        "thing": "cache"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Game session servers",
+      "vars": {
+        "nodes": 8
+      },
+      "words": {
+        "thing": "session"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 · hook",
+        "title": "Adding a server"
+      },
+      "narration": "You add one server to a cluster of {=nodes|int}. With plain modulo hashing, almost every key moves.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "Add one server.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Most keys move.",
+            "at": 8,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "circle": 9
+      },
+      "describe": "Hook: modulo hashing reshuffles nearly every key."
+    },
+    {
+      "id": "modulo-problem",
+      "priority": 1,
+      "teaches": "hashing",
+      "recap": "A hash function turns any key into a number, the same number every time.",
+      "header": {
+        "tag": "02 · the problem",
+        "title": "Modulo reshuffles"
+      },
+      "narration": "Modulo picks a server with hash mod {=nodes|int}. Change that number and nearly every key lands somewhere new.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "server = hash(key) mod {=nodes|int}",
+            "at": 2,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "{=nodes|int} to {=nodes+1|int} servers",
+            "at": 13,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "nearly all keys move",
+          "at": 16,
+          "color": "data"
+        }
+      },
+      "describe": "Why modulo hashing fails when the server count changes."
+    },
+    {
+      "id": "the-ring",
+      "priority": 1,
+      "header": {
+        "tag": "03 · the ring",
+        "title": "Hash ring"
+      },
+      "narration": "Instead, place servers and keys on a ring. Each key walks clockwise to the first server it meets.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "HashRing",
+        "params": {
+          "nodes": "{=nodes}",
+          "keys": 12,
+          "highlight": "key-3"
+        }
+      },
+      "describe": "Servers and keys on a hash ring; keys go clockwise to the next server."
+    },
+    {
+      "id": "add-node",
+      "priority": 1,
+      "emphasisFor": [
+        "rebalancing"
+      ],
+      "extra": "Virtual nodes give each server many points on the ring, which evens out the load.",
+      "header": {
+        "tag": "04 · adding",
+        "title": "Only a slice moves"
+      },
+      "narration": "Add a server and it takes over only the keys just before it. Every other key stays put.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "HashRing",
+        "params": {
+          "nodes": "{=nodes+1}",
+          "keys": 12,
+          "highlight": "new-node"
+        }
+      },
+      "describe": "Adding a node moves only the keys in one arc."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Consistent hashing"
+      },
+      "narration": "Recap: servers live on a ring. Keys go clockwise. Changes move only a small slice.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Servers and keys share a ring",
+            "at": 2
+          },
+          {
+            "text": "Keys go clockwise to a server",
+            "at": 6
+          },
+          {
+            "text": "Changes move only a slice",
+            "at": 10
+          }
+        ]
+      },
+      "describe": "Three takeaways."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Consistent hashing",
+      "url": "https://en.wikipedia.org/wiki/Consistent_hashing"
+    },
+    {
+      "title": "Cloudflare: What is a load balancer? (hashing methods)",
+      "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+    }
+  ]
+}

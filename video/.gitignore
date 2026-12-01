@@ -1,0 +1,14 @@
+node_modules
+out
+.DS_Store
+.venv
+__pycache__
+.pytest_cache
+*.egg-info
+manim-fork/
+packages/remotion/public/specs
+workers/manim/media/
+*.mp4
+.env
+state-patches/
+.claude/worktrees/

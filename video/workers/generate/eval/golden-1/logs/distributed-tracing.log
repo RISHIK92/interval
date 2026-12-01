@@ -1,0 +1,3 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=6161 out=804 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=577 out=85 cost_usd=0.0
+{"concept": "distributed-tracing", "status": "skipped", "reason": "1 relevant source(s) < 2", "cost_usd": 0, "seconds": 8.1}

@@ -1,0 +1,416 @@
+{
+  "further_reading": [
+    {
+      "title": "Top System Design Performance Metrics",
+      "url": "https://newsletter.systemdesigncodex.com/p/top-system-design-performance-metrics",
+      "id": 31597
+    },
+    {
+      "title": "Distributed, high-performance blob storage on SQLite",
+      "url": "https://zerodha.tech/blog/high-performance-distributed-blob-storage/",
+      "id": 31657
+    },
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    },
+    {
+      "title": "Traffic mix matters",
+      "url": "https://brooker.co.za/blog/2026/11/18/workload-mix.html",
+      "id": 31585
+    },
+    {
+      "title": "DoorDash Cuts LLM Search Costs by 98% by Decoupling Retrieval from Reasoning",
+      "url": "https://www.infoq.com/news/2026/11/doordash-decoupled-search/",
+      "id": 31610
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "reference",
+      "allowlist",
+      "search"
+    ],
+    "gate": [
+      {
+        "layer": "reference+allowlist",
+        "candidates": 24,
+        "kept": 3,
+        "dropped": 21,
+        "cost_usd": 7.402e-05
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.248e-05
+      }
+    ],
+    "search_ran": true,
+    "candidates": [
+      {
+        "layer": "reference",
+        "url": "https://en.wikipedia.org/wiki/Network_performance",
+        "passages": 8
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://prometheus.io/docs/practices/histograms/",
+        "passages": 12
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.576,
+      "missing": "numbers",
+      "cost_usd": 9.54e-06
+    },
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "numbers",
+      "cost_usd": 0.00561,
+      "citations": [
+        "https://www.datainterview.com/courses/system-design/playbook-numbers",
+        "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
+        "https://en.wikipedia.org/wiki/Latency_(engineering)",
+        "https://www.cs.uic.edu/~jakob/cs463_book.pdf",
+        "https://www.calibreos.com/learn/hld-numbers-cheat-sheet",
+        "https://ngpestelos.com/reference/latency/",
+        "https://github.com/Sunchit/SystemDesignCrashCourse/blob/main/01-fundamentals/03-latency-numbers.md",
+        "https://docs.anyscale.com/llm/serving/benchmarking/metrics",
+        "https://docs.amd.com/r/2024.2-English/ug1076-ai-engine-environment/Latency-and-Throughput-Estimates",
+        "https://github.com/handbook-academy/engineering-handbook/blob/main/content/hld/part-1-core-fundamentals/01-latency-and-throughput.md",
+        "https://estuary.dev/blog/latency-vs-throughput/",
+        "https://ngpestelos.com/reference/throughput/",
+        "https://github.com/bhaskarjha-dev/genai-notes/blob/main/production/latency-and-throughput-engineering.md",
+        "https://github.com/Sumukhmg/System-Design-hld-lld-/blob/main/fundamentals/03-latency-throughput.md",
+        "https://dev.to/gowthampotureddi/latency-vs-throughput-for-system-design-interviews-explained-2mea"
+      ],
+      "urls_cited_not_returned": [
+        "https://en.wikipedia.org/wiki/Latency_(engineering)",
+        "https://www.calibreos.com/learn/hld-numbers-cheat-sheet",
+        "https://ngpestelos.com/reference/latency/",
+        "https://github.com/Sunchit/SystemDesignCrashCourse/blob/main/01-fundamentals/03-latency-numbers.md",
+        "https://docs.anyscale.com/llm/serving/benchmarking/metrics",
+        "https://github.com/handbook-academy/engineering-handbook/blob/main/content/hld/part-1-core-fundamentals/01-latency-and-throughput.md",
+        "https://estuary.dev/blog/latency-vs-throughput/",
+        "https://ngpestelos.com/reference/throughput/"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "reference",
+        "url": "https://en.wikipedia.org/wiki/Network_performance",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "search",
+        "url": "https://www.cs.uic.edu/~jakob/cs463_book.pdf",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.amd.com/r/2024.2-English/ug1076-ai-engine-environment/Latency-and-Throughput-Estimates",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://www.datainterview.com/courses/system-design/playbook-numbers",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://ranajithore.github.io/system-design-bible/chapter-05-latency-throughput.html",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 7,
+    "dropped_passages": 21,
+    "cost_usd": 0.005706,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "Prometheus",
+          "Redis",
+          "Fastify",
+          "FastAPI",
+          "Gin"
+        ],
+        "probabilities": {
+          "Prometheus": 0.995,
+          "Redis": 0.882,
+          "Fastify": 0.811,
+          "FastAPI": 0.738,
+          "Gin": 0.679
+        }
+      }
+    ],
+    "tech_candidates": 16,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.998,
+      "gaming": 1.0,
+      "fintech": 0.999,
+      "social": 0.999,
+      "media": 0.999
+    },
+    "prerequisites": [],
+    "prerequisite_candidates": [],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "HashRing": 0.016,
+      "none": 0.984
+    },
+    "questions": 22,
+    "cost_usd": 4.436e-05
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 282,
+    "issues": []
+  },
+  "video_seconds": 79.5,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 11,
+    "mean_score": 0.986,
+    "min_score": 0.916,
+    "overall_accuracy": 0.835,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "That single figure hides two different questions: how long one takes, and how many finish.",
+        "worked_example": false,
+        "score": 0.965
+      },
+      {
+        "id": "two-questions#0",
+        "beat": "two-questions",
+        "claim": "Think of one request being handled start to finish: that span is latency.",
+        "worked_example": false,
+        "score": 0.992
+      },
+      {
+        "id": "two-questions#1",
+        "beat": "two-questions",
+        "claim": "Throughput counts differently: it is how many messages get delivered successfully in each unit of time.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "different-sides#1",
+        "beat": "different-sides",
+        "claim": "Beating latency means cutting per-operation time.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "different-sides#2",
+        "beat": "different-sides",
+        "claim": "Beating throughput means more work finishing per second, the rate the Prometheus scrape reports.",
+        "worked_example": false,
+        "score": 0.916
+      },
+      {
+        "id": "consequence#1",
+        "beat": "consequence",
+        "claim": "The bandwidth on offer, plus whatever the hardware can manage.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "consequence#2",
+        "beat": "consequence",
+        "claim": "You also count it across some chosen stretch of time, and that stretch often decides the number you report.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "magnitudes#0",
+        "beat": "magnitudes",
+        "claim": "Latency spans a huge range.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: latency is one operation's time.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Throughput is completions per unit time.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Keep the time window in mind, and note that light sets a floor on latency.",
+        "worked_example": false,
+        "score": 0.999
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 7.146e-05,
+    "predict": {
+      "beat": "predict-batch",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.982,
+      "probabilities": {
+        "A": 0.016,
+        "B": 0.982,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.025,
+      "two-questions": 0.47,
+      "worked-math": 0.041,
+      "different-sides": 0.044,
+      "predict-batch": 0.018,
+      "consequence": 0.288,
+      "magnitudes": 0.347,
+      "recap": 0.162
+    },
+    "spec_changes": [],
+    "needs_review": false,
+    "reasons": []
+  },
+  "rights_paraphrased": [
+    "two-questions",
+    "consequence"
+  ],
+  "geometry": {
+    "beats": 0,
+    "clips": {},
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1220,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "76ba92635718e0c7f2111a34889105d05fa5be6bfdbe7d5262b361fb1dd37e99",
+        "chars": 131,
+        "seconds_est": 8.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "two-questions",
+        "key": "15835bb90a84807363f6216709d17fdefc6ba08b93d401e0f5159d783f0eba71",
+        "chars": 177,
+        "seconds_est": 10.7,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "worked-math",
+        "key": "ae5c262899baecd575670e54ea138beca984289219324c88a8745f4f3ef02b61",
+        "chars": 119,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "different-sides",
+        "key": "8f6f37b8b577b674145a06f45a04bac4b3a7afd7db670a16b96dfae3cb701cde",
+        "chars": 171,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-batch",
+        "key": "5ff38d84c7b946f7df3e4f06e03d3c43640ebd2c0dcc698227df0307efe87292",
+        "chars": 102,
+        "seconds_est": 6.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "d6e3ddbcabea9f7302c4e161d8f43530c071ad40ebb1e3c7def10151c6746626",
+        "chars": 192,
+        "seconds_est": 11.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "magnitudes",
+        "key": "5bdccebe74ad55b6a07baf2d4f3bf3ec0d381e2fd02a08ed1e35f0c303ddce04",
+        "chars": 173,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "3e0ba4a8e344000a45e8ffa9cfe424cee2633871c3cae63b6c447c22de6b0eb3",
+        "chars": 155,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/latency-and-throughput/latency-and-throughput.mp4",
+    "video_seconds": 79.5,
+    "wall_seconds": 93.1,
+    "cpu_seconds": 90.1,
+    "cpu_per_video_minute": 68.0,
+    "bytes": 2402818
+  },
+  "status": "ready",
+  "status_reasons": []
+}

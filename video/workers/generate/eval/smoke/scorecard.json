@@ -1,0 +1,239 @@
+{
+  "label": "smoke",
+  "made": "2026-11-30T20:31:19Z",
+  "wall_total_seconds": 422.6,
+  "totals": {
+    "concepts": 4,
+    "ready": 0,
+    "needs_review": 1,
+    "failed": 3,
+    "bar": {
+      "ready_pct": {
+        "value": 0.0,
+        "bar": ">= 80.0",
+        "pass": false
+      },
+      "factual_errors_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "diagram_contradictions_in_ready": {
+        "value": 0,
+        "concepts": [],
+        "bar": "0",
+        "pass": true
+      },
+      "text_collisions_or_offcanvas": {
+        "value": 1,
+        "concepts": [
+          "distributed-tracing"
+        ],
+        "bar": "0",
+        "pass": false
+      },
+      "failed_pct": {
+        "value": 75.0,
+        "bar": "<= 5.0",
+        "pass": false
+      },
+      "cost_usd_per_video": {
+        "value": 0.0129,
+        "max": 0.040235,
+        "bar": "<= 0.02",
+        "pass": true
+      },
+      "wall_seconds_per_video": {
+        "value": 166.075,
+        "max": 412.0,
+        "bar": "<= 300",
+        "pass": true
+      }
+    },
+    "all_pass": false,
+    "cost_by_stage": {
+      "claims": 0.03132,
+      "sources": 0.016893,
+      "critic": 0.003101,
+      "plan": 0.000172,
+      "review": 0.000169,
+      "factcheck": 9.1e-05,
+      "draft": 0.0,
+      "repair": 0.0
+    },
+    "cost_total": 0.0517,
+    "unpriced_model_calls": 17,
+    "ready_but_critic_did_not_run": [],
+    "top_failure_reasons": [
+      [
+        "ING-N rights: beat X reproduces source wording closely (p=N)",
+        2
+      ],
+      [
+        "spec still invalid after repair budget",
+        2
+      ],
+      [
+        "QA still has N overlap/offcanvas issue(s) after repair budget",
+        1
+      ],
+      [
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        1
+      ],
+      [
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        1
+      ],
+      [
+        "diagram meaning: beat X scored N (topology): OpenTelemetry builds a trace as one span per hop, all sharing a s",
+        1
+      ],
+      [
+        "frame critic: beat X at Ns, contradiction: Every service has a red hatched bar, the style used for dead compon",
+        1
+      ],
+      [
+        "frame critic: beat X at Ns, contradiction: The narration describes each span linking to its parent across ever",
+        1
+      ],
+      [
+        "frame critic: beat X at Ns, contradiction: Service N and service N are crossed out and marked 'broken', yet so",
+        1
+      ],
+      [
+        "frame critic: beat X at Ns, contradiction: Services N and N are crossed out as broken, yet solid arrows from t",
+        1
+      ]
+    ]
+  },
+  "concepts": [
+    {
+      "concept": "distributed-tracing",
+      "why": "observability; spans and propagation drawn as a tree across services",
+      "wall_seconds": 412.0,
+      "status": "needs_review",
+      "reasons": [
+        "QA still has 2 overlap/offcanvas issue(s) after repair budget",
+        "rights paraphrase reverted: the rewritten spec failed validation/QA",
+        "diagram repair reverted: the redrawn spec failed validation/QA",
+        "diagram meaning: beat trace-diagram scored 0.235 (topology): OpenTelemetry builds a trace as one span per hop, all sharing a span context. Co",
+        "frame critic: beat trace-diagram at 41.02s, contradiction: Every service has a red hatched bar, the style used for dead components, yet the client sends live requests to all five services, so the picture implies they are down while they are serving traffic.",
+        "frame critic: beat trace-diagram at 41.02s, contradiction: The narration describes each span linking to its parent across every service boundary, but the diagram shows only the client fanning out directly to each service, with no service-to-service hops drawn.",
+        "frame critic: beat propagation at 61.78s, contradiction: Service 4 and service 5 are crossed out and marked 'broken', yet solid request arrows from the client still terminate on them and in-flight dots sit between them, as if they were serving traffic.",
+        "frame critic: beat propagation at 64.04s, contradiction: Services 4 and 5 are crossed out as broken, yet solid arrows from the client still run into them and travelling dots sit between them, so the diagram shows traffic being served by dead nodes.",
+        "factcheck (decisions) mean 0.755 (threshold 0.8), 5 weak claim(s)",
+        "ING-2 rights: beat propagation reproduces source wording closely (p=0.78)",
+        "ING-2 rights: beat sampling reproduces source wording closely (p=0.765)",
+        "diagram meaning: beat trace-diagram scored 0.235 (topology)"
+      ],
+      "factcheck_mean": 0.755,
+      "weak_claims": 5,
+      "factcheck_passed": false,
+      "diagram_scores": {
+        "trace-diagram": 0.235,
+        "propagation": 0.611
+      },
+      "diagram_min": 0.235,
+      "qa_issues": {
+        "line-through-text": 2
+      },
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": 93.8,
+      "cost_usd": 0.040235,
+      "cost_by_stage": {
+        "sources": 0.005523,
+        "plan": 3.1e-05,
+        "draft": 0.0,
+        "repair": 0.0,
+        "factcheck": 9.1e-05,
+        "claims": 0.03132,
+        "review": 0.000169,
+        "critic": 0.003101
+      },
+      "unpriced_calls": 9,
+      "critic": {
+        "model": "anthropic/claude-haiku-5.5",
+        "frames": 7,
+        "blockers": 4,
+        "minors": 3,
+        "errors": 0,
+        "findings": [
+          "blocker contradiction @trace-diagram 41.02s: Every service has a red hatched bar, the style used for dead components, yet the client sends live requests to all five services, so the picture implies they are down while they are serving traffic.",
+          "blocker contradiction @trace-diagram 41.02s: The narration describes each span linking to its parent across every service boundary, but the diagram shows only the client fanning out directly to each service, with no service-to-service hops drawn.",
+          "minor collision @trace-diagram 41.02s: A dashed traceparent line from service 2 runs through the faint 'context' label near the middle left of the diagram.",
+          "minor contradiction @propagation 54.37s: The diagram shows only the client fanning out directly to services 1-5, with no service-to-service hops, so it never shows context being passed along. That does not illustrate the narration or the title 'Every service must propagate'.",
+          "blocker contradiction @propagation 61.78s: Service 4 and service 5 are crossed out and marked 'broken', yet solid request arrows from the client still terminate on them and in-flight dots sit between them, as if they were serving traffic.",
+          "minor collision @propagation 61.78s: The red X strokes run through the 'service 4' and 'service 5' name labels, making those labels harder to read.",
+          "blocker contradiction @propagation 64.04s: Services 4 and 5 are crossed out as broken, yet solid arrows from the client still run into them and travelling dots sit between them, so the diagram shows traffic being served by dead nodes."
+        ]
+      }
+    },
+    {
+      "concept": "http-request-lifecycle",
+      "why": "web/HTTP basics; a long left-to-right sequence diagram, many labels",
+      "wall_seconds": 101.0,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 3,
+      "video_seconds": null,
+      "cost_usd": 0.005615,
+      "cost_by_stage": {
+        "sources": 0.005564,
+        "plan": 5.1e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 4,
+      "critic": null
+    },
+    {
+      "concept": "jwt",
+      "why": "security; precise claims about token structure and signing that fact-check must hold to",
+      "wall_seconds": 140.7,
+      "status": "failed",
+      "reasons": [
+        "spec still invalid after repair budget"
+      ],
+      "factcheck_mean": null,
+      "weak_claims": 0,
+      "factcheck_passed": null,
+      "diagram_scores": {},
+      "diagram_min": null,
+      "qa_issues": {},
+      "rights_rewrites": 0,
+      "repair_rounds": 2,
+      "video_seconds": null,
+      "cost_usd": 0.005896,
+      "cost_by_stage": {
+        "sources": 0.005806,
+        "plan": 9e-05,
+        "draft": 0.0,
+        "repair": 0.0
+      },
+      "unpriced_calls": 4,
+      "critic": null
+    },
+    {
+      "concept": "quorums",
+      "why": "Manim QuorumOverlap geometry beat; distributed systems with numbers (R+W>N) that must be right",
+      "wall_seconds": 10.6,
+      "status": "failed",
+      "reasons": [
+        "no manifest: worker failed (rc=0) AttributeError: 'str' object has no attribute 'get'"
+      ],
+      "cost_usd": 0.0
+    }
+  ]
+}
