@@ -676,19 +676,39 @@ def geometry(w: Work) -> dict:
 
 
 # ---- f. voice ---------------------------------------------------------------------------
-def voice_stage(w: Work, provider: str | None = None, language: str = "en") -> dict:
-    tts = voice.provider(provider)
-    res = _node("resolve.ts", str(w.spec_path))
-    cache = REPO / "workers/generate/.tts-cache"
-    items, cost, chars = [], 0.0, 0
-    for b in res["beats"]:
-        s = tts.speak(b["narration"], language, cache)
-        items.append({"beat": b["id"], "key": s.key, "chars": s.characters, "seconds_est": round(s.seconds, 1), "audio": s.audio_path, "cached": s.cached})
-        cost += s.cost_usd
-        chars += s.characters
-    out = {"provider": tts.name, "voice": tts.voice, "language": language, "characters": chars, "cost_usd": round(cost, 6), "timing": "estimated" if tts.name == "stub" else "provider", "beats": items,
-           "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"}
-    w.save(voice=out)
+TTS_CACHE = REPO / "workers/generate/state/tts-cache"
+
+
+def voice_stage(w: Work, provider: str | None = None, language: str = "en", aligner: str | None = None) -> dict:
+    """Voice the canonical variant (general scenario, core level) beat by beat, when VIDEO_TTS_PROVIDER names
+    a provider and the VIDEO_TTS_MAX_VIDEOS quota allows. Otherwise the video stays silent with estimated timing."""
+    from . import voicing, worker
+    name = voice.provider_name(provider)
+    if name == "none":
+        out = {"provider": "none", "voice": None, "language": language, "characters": 0, "cost_usd": 0.0, "timing": "estimated"}
+        w.save(voice=out)
+        return out
+    tts = voice.make_provider(name)
+    with voicing.quota_lock():
+        q = voicing.quota_state(w.concept)
+        if not q["allowed"]:
+            worker.log(event="tts_quota_reached", concept=w.concept, voiced=q["voiced"], max=q["max"])
+            out = {"provider": "none", "voice": None, "language": language, "characters": 0, "cost_usd": 0.0, "timing": "estimated", "skipped": "tts_quota_reached", "quota": q}
+            w.save(voice=out)
+            return out
+        beats = _node("resolve.ts", str(w.spec_path))["beats"]
+        vid = tts.default_voice(language)
+        h = voicing.beats_hash(beats, name, vid, language)
+        lines, _ = voicing.voice_beats(beats, tts, voice.make_aligner(aligner), language, TTS_CACHE, vid)
+        tm = voicing.build_timing(beats, lines)
+        (w.root / "timing.json").write_text(json.dumps(tm, indent=1) + "\n")
+        t = voicing.totals(lines)
+        out = {"provider": name, "voice": vid, "language": language, "variant": "general/core", "characters": t.characters, "audio_seconds": round(t.audio_seconds, 2), "total_seconds": tm["total"],
+               "tts_cost_usd": round(t.tts_cost_usd, 6), "stt_seconds": round(t.stt_seconds, 2), "stt_cost_usd": round(t.stt_cost_usd, 6), "cost_usd": round(t.tts_cost_usd + t.stt_cost_usd, 6),
+               "spent_now_usd": round(t.spent_now_usd, 6), "timing": lines[0].timing_source if lines else "provider", "text_hash": h, "timing_path": str(w.root / "timing.json"),
+               "beats": [{"beat": b["id"], "key": ln.key, "chars": ln.characters, "seconds": round(ln.seconds, 2), "audio": ln.audio_path, "ext": ln.ext, "cached": ln.cached} for b, ln in zip(beats, lines)]}
+        w.save(voice=out, video_seconds=tm["total"])
+        voicing.record(w.concept, h, out)
     return out
 
 
@@ -703,6 +723,15 @@ def render(w: Work, timeout: int = 900) -> dict:
         shutil.copyfile(p, dst)
         clip_paths[k] = f"specs/generated/{dst.name}"
     props = {"specPath": f"specs/generated/{w.concept}.json", "learner": {"level": "core"}, "clipPaths": clip_paths}
+    v = w.results.get("voice") or {}
+    if v.get("provider") not in (None, "none") and (w.root / "timing.json").exists():  # voiced: real word times and per-beat audio
+        shutil.copyfile(w.root / "timing.json", public / f"{w.concept}.timing.json")
+        props["timingPath"] = f"specs/generated/{w.concept}.timing.json"
+        props["audio"] = {}
+        for it in v["beats"]:
+            dst = public / f"{w.concept}.{it['beat']}.{it['ext']}"
+            shutil.copyfile(it["audio"], dst)
+            props["audio"][it["beat"]] = f"specs/generated/{dst.name}"
     props_file = w.root / "props.json"
     props_file.write_text(json.dumps(props, indent=2) + "\n")
     mp4 = w.root / f"{w.concept}.mp4"
@@ -721,7 +750,8 @@ def render(w: Work, timeout: int = 900) -> dict:
         out = {"status": "failed", "error": (r.stderr or r.stdout)[-600:]}
     else:
         res = _node("resolve.ts", str(w.spec_path))
-        out = {"status": "ok", "mp4": str(mp4), "video_seconds": res["seconds"], "wall_seconds": round(wall, 1), "cpu_seconds": round(cpu, 1), "cpu_per_video_minute": round(cpu / (res["seconds"] / 60), 1), "bytes": mp4.stat().st_size}
+        vs = json.loads((w.root / "timing.json").read_text())["total"] if "timingPath" in props else res["seconds"]
+        out = {"status": "ok", "mp4": str(mp4), "video_seconds": vs, "wall_seconds": round(wall, 1), "cpu_seconds": round(cpu, 1), "has_audio": "timingPath" in props, "cpu_per_video_minute": round(cpu / (vs / 60), 1), "bytes": mp4.stat().st_size}
     w.save(render=out)
     return out
 
