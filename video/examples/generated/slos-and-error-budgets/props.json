@@ -11,11 +11,11 @@
   "audio": {
     "hook": "specs/generated/slos-and-error-budgets.hook.mp3",
     "sli": "specs/generated/slos-and-error-budgets.sli.mp3",
-    "slo-target": "specs/generated/slos-and-error-budgets.slo-target.mp3",
+    "slo": "specs/generated/slos-and-error-budgets.slo.mp3",
     "budget": "specs/generated/slos-and-error-budgets.budget.mp3",
-    "predict-burn": "specs/generated/slos-and-error-budgets.predict-burn.mp3",
+    "burn-predict": "specs/generated/slos-and-error-budgets.burn-predict.mp3",
     "tail": "specs/generated/slos-and-error-budgets.tail.mp3",
-    "policy": "specs/generated/slos-and-error-budgets.policy.mp3",
+    "alerts": "specs/generated/slos-and-error-budgets.alerts.mp3",
     "recap": "specs/generated/slos-and-error-budgets.recap.mp3"
   }
 }

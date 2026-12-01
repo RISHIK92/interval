@@ -1,6 +1,6 @@
 {
   "concept": "dead-letter-queues",
-  "title": "Dead-letter queues",
+  "title": "",
   "spec": "examples/generated/dead-letter-queues/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -256,45 +256,20 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "factcheck": {
-        "calls": 1,
-        "tokens_in": 3512,
-        "tokens_out": 29,
-        "cost_usd": 7e-05
-      },
-      "review": {
-        "calls": 2,
-        "tokens_in": 9169,
-        "tokens_out": 45,
-        "cost_usd": 0.000183
-      },
-      "quiz": {
-        "calls": 1,
-        "tokens_in": 1284,
-        "tokens_out": 453,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 1,
-        "tokens_in": 908,
-        "tokens_out": 8,
-        "cost_usd": 1.8e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.038297,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000271
+    "total": 0.038297
   },
   "repair_rounds": 0,
   "validation": {
@@ -324,22 +299,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1088,
+    "audio_seconds": 78.94,
+    "total_seconds": 84.4516,
+    "tts_cost_usd": 0.03264,
+    "stt_seconds": 78.94,
+    "stt_cost_usd": 0.005657,
+    "cost_usd": 0.038297,
+    "spent_now_usd": 0.038297,
+    "timing": "deepgram-stt",
+    "text_hash": "5eca0d71028c5eb1d51eedea161a02cdf8b02f27dd7784f7f947b2dfeb8408d4",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/dead-letter-queues.mp4",
-    "video_seconds": 71.8,
-    "wall_seconds": 98.9,
-    "cpu_seconds": 90.7,
-    "has_audio": false,
-    "cpu_per_video_minute": 75.8,
-    "bytes": 2513669
+    "video_seconds": 84.4516,
+    "wall_seconds": 98.4,
+    "cpu_seconds": 99.3,
+    "has_audio": true,
+    "cpu_per_video_minute": 70.6,
+    "bytes": 6027130
   },
   "critic": null,
   "checks": {
@@ -349,5 +333,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 71.8
+  "video_seconds": 84.4516,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/dead-letter-queues/b1fce9faeb1a",
+    "version": "b1fce9faeb1a",
+    "at": "2026-12-01T19:25:00.169268+00:00",
+    "public_path": "/media/videos/dead-letter-queues/b1fce9faeb1a"
+  }
 }

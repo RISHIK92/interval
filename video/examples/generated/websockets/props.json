@@ -3,5 +3,18 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/websockets.timing.json",
+  "audio": {
+    "hook": "specs/generated/websockets.hook.mp3",
+    "polling-problem": "specs/generated/websockets.polling-problem.mp3",
+    "handshake": "specs/generated/websockets.handshake.mp3",
+    "two-way": "specs/generated/websockets.two-way.mp3",
+    "scale-math": "specs/generated/websockets.scale-math.mp3",
+    "servers": "specs/generated/websockets.servers.mp3",
+    "strategies": "specs/generated/websockets.strategies.mp3",
+    "predict-backpressure": "specs/generated/websockets.predict-backpressure.mp3",
+    "buffer": "specs/generated/websockets.buffer.mp3",
+    "recap": "specs/generated/websockets.recap.mp3"
+  }
 }

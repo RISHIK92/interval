@@ -6,5 +6,17 @@
   "clipPaths": {
     "BTreeSplit": "specs/generated/b-tree-index.insert-split.clip.json",
     "insert-split": "specs/generated/b-tree-index.insert-split.clip.json"
+  },
+  "timingPath": "specs/generated/b-tree-index.timing.json",
+  "audio": {
+    "hook": "specs/generated/b-tree-index.hook.mp3",
+    "scan-problem": "specs/generated/b-tree-index.scan-problem.mp3",
+    "tree-shape": "specs/generated/b-tree-index.tree-shape.mp3",
+    "height-math": "specs/generated/b-tree-index.height-math.mp3",
+    "insert-split": "specs/generated/b-tree-index.insert-split.mp3",
+    "predict-split": "specs/generated/b-tree-index.predict-split.mp3",
+    "range-scan": "specs/generated/b-tree-index.range-scan.mp3",
+    "sorted-order": "specs/generated/b-tree-index.sorted-order.mp3",
+    "recap": "specs/generated/b-tree-index.recap.mp3"
   }
 }

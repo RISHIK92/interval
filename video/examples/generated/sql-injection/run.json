@@ -304,7 +304,7 @@
     "frames": 594,
     "issues": []
   },
-  "video_seconds": 103.4,
+  "video_seconds": 113.7834,
   "factcheck": {
     "mode": "decisions",
     "model": "azure-emulated:azure:",
@@ -755,96 +755,114 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1518,
-    "cost_usd": 0.0,
-    "timing": "estimated",
+    "audio_seconds": 107.78,
+    "total_seconds": 113.7834,
+    "tts_cost_usd": 0.04554,
+    "stt_seconds": 107.78,
+    "stt_cost_usd": 0.007724,
+    "cost_usd": 0.053264,
+    "spent_now_usd": 0.053264,
+    "timing": "deepgram-stt",
+    "text_hash": "976e15ca8b221b05c4a2f4f8c170db0ef1cc1518dc2f836c502c012a4c4bf300",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/timing.json",
     "beats": [
       {
         "beat": "hook",
-        "key": "67f81f9edc7b7b945df3094f0d49efa7054f3846cacf83ff92c1e3313fc9c94e",
+        "key": "363adc14d4dba30d000b6139c0e4703f11b4290d085bd552e6b10e03993ac58d",
         "chars": 176,
-        "seconds_est": 12.2,
-        "audio": null,
+        "seconds": 10.97,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/363adc14d4dba30d000b6139c0e4703f11b4290d085bd552e6b10e03993ac58d.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "data-vs-command",
-        "key": "4497b4e026e7a8faecb3d5ec9821bfb8523d963d7cbe87825e62c02a3b06f087",
+        "key": "ee3353460a4d089347547245812efb7e163fb4a0c0b0159fec12bd835a305012",
         "chars": 206,
-        "seconds_est": 13.3,
-        "audio": null,
+        "seconds": 13.42,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/ee3353460a4d089347547245812efb7e163fb4a0c0b0159fec12bd835a305012.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "concat-math",
-        "key": "c0e1463fb27c423acd82894129ded657f015b8c3bfd2ae99940f23438fb4263e",
+        "key": "725ab3b664c857a15f656e16fdcd91edb2b2f6b12b5cf2dcde6569592c78f05e",
         "chars": 139,
-        "seconds_est": 10.7,
-        "audio": null,
+        "seconds": 11.06,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/725ab3b664c857a15f656e16fdcd91edb2b2f6b12b5cf2dcde6569592c78f05e.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "the-attack",
-        "key": "7ca7dff66ed9a0b98316dc96264e6003bda65ce95e5c5b0f5f444c407125ea58",
+        "key": "4991a15380a3b618d09f3e24a3d5669cbce2f10e1a584b1fcdc20d88a1e6fa41",
         "chars": 192,
-        "seconds_est": 12.6,
-        "audio": null,
+        "seconds": 14.06,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/4991a15380a3b618d09f3e24a3d5669cbce2f10e1a584b1fcdc20d88a1e6fa41.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "predict",
-        "key": "21868df6dfcd961f715ef0cc8263e6ff0c541adcf04f3c473b35eabfddf45304",
+        "key": "3676cb40dc546e62adfcbd64e4433e1496f02f91fcccf045ca80b8cb22caf921",
         "chars": 102,
-        "seconds_est": 6.7,
-        "audio": null,
+        "seconds": 6.62,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/3676cb40dc546e62adfcbd64e4433e1496f02f91fcccf045ca80b8cb22caf921.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "impact",
-        "key": "48c1da1a9ae4d64a6dd728396f644b4834ff7b0a36249e3b407759bc7a3e8fa2",
+        "key": "2fd68bb48b72290ac4d56887615d8583cda50215603e311955fc3576d582cf8f",
         "chars": 191,
-        "seconds_est": 10.4,
-        "audio": null,
+        "seconds": 13.9,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/2fd68bb48b72290ac4d56887615d8583cda50215603e311955fc3576d582cf8f.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "second-order",
-        "key": "717e8b742775d10edcae706d024716062b24217564953b5b40e4032b3e1778a1",
+        "key": "e93c7d5b5d321f5ed8414a8e4c246e66845551ee4a45d4de37939a66a730f6b8",
         "chars": 169,
-        "seconds_est": 10.7,
-        "audio": null,
+        "seconds": 13.25,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/e93c7d5b5d321f5ed8414a8e4c246e66845551ee4a45d4de37939a66a730f6b8.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "fix",
-        "key": "79cd5c5cd3f06f69101d1e5c86c9c6866198d9ced85e0bf9bedbf7fc22ca1c52",
+        "key": "c220666d1567df1fa44b759f3ac367c5ac4ce591a363020bdccfff52ebc84a79",
         "chars": 194,
-        "seconds_est": 11.5,
-        "audio": null,
+        "seconds": 12.94,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/c220666d1567df1fa44b759f3ac367c5ac4ce591a363020bdccfff52ebc84a79.mp3",
+        "ext": "mp3",
         "cached": false
       },
       {
         "beat": "recap",
-        "key": "00436cfc8808d0c582afc57df8ec238d5c32f3c725956384d271b4946f672895",
+        "key": "e34527835b4776ed452cb034406a3021bb644905e1f8f020c2a3e651dc74a530",
         "chars": 149,
-        "seconds_est": 9.3,
-        "audio": null,
+        "seconds": 11.57,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/e34527835b4776ed452cb034406a3021bb644905e1f8f020c2a3e651dc74a530.mp3",
+        "ext": "mp3",
         "cached": false
       }
-    ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    ]
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/sql-injection.mp4",
-    "video_seconds": 103.4,
-    "wall_seconds": 271.0,
-    "cpu_seconds": 128.8,
-    "cpu_per_video_minute": 74.8,
-    "bytes": 3268842
+    "video_seconds": 113.7834,
+    "wall_seconds": 266.8,
+    "cpu_seconds": 138.6,
+    "has_audio": true,
+    "cpu_per_video_minute": 73.1,
+    "bytes": 7890704
   },
   "status": "ready",
   "status_reasons": []

@@ -1,6 +1,6 @@
 {
   "concept": "deadlocks",
-  "title": "Deadlocks",
+  "title": "",
   "spec": "examples/generated/deadlocks/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -504,83 +504,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 6617,
-        "tokens_out": 804,
-        "cost_usd": 0.0
-      },
-      "sources-sufficiency (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 1642,
-        "tokens_out": 84,
-        "cost_usd": 0.0
-      },
-      "plan (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 2654,
-        "tokens_out": 325,
-        "cost_usd": 0.0
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 12218,
-        "tokens_out": 3298,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 2,
-        "tokens_in": 31572,
-        "tokens_out": 6698,
-        "cost_usd": 0.0
-      },
-      "factcheck (decisions on azure)": {
-        "calls": 4,
-        "tokens_in": 15673,
-        "tokens_out": 1556,
-        "cost_usd": 0.0
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 15810,
-        "tokens_out": 3412,
-        "cost_usd": 0.0
-      },
-      "review (decisions on azure)": {
-        "calls": 6,
-        "tokens_in": 46177,
-        "tokens_out": 6975,
-        "cost_usd": 0.0
-      },
-      "repair-rights": {
-        "calls": 2,
-        "tokens_in": 31554,
-        "tokens_out": 6791,
-        "cost_usd": 0.0
-      },
-      "repair-diagram": {
-        "calls": 1,
-        "tokens_in": 16009,
-        "tokens_out": 3576,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 4893,
-        "tokens_out": 590,
-        "cost_usd": 0.0
-      },
-      "quiz-judge (decisions on azure)": {
-        "calls": 2,
-        "tokens_in": 1416,
-        "tokens_out": 308,
-        "cost_usd": 0.0
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.049311,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0
+    "total": 0.049311
   },
   "repair_rounds": 2,
   "validation": {
@@ -609,22 +536,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1401,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 101.59,
+    "total_seconds": 107.5914,
+    "tts_cost_usd": 0.04203,
+    "stt_seconds": 101.59,
+    "stt_cost_usd": 0.007281,
+    "cost_usd": 0.049311,
+    "spent_now_usd": 0.049311,
+    "timing": "deepgram-stt",
+    "text_hash": "c9eb84057364ad122d44d5c38f4d45194e19adbd4116b389e85b3c8c2eb7bebc",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/deadlocks/deadlocks.mp4",
-    "video_seconds": 99,
-    "wall_seconds": 216.8,
-    "cpu_seconds": 123.1,
-    "cpu_per_video_minute": 74.6,
-    "bytes": 3170675
+    "video_seconds": 107.5914,
+    "wall_seconds": 123.7,
+    "cpu_seconds": 123.0,
+    "has_audio": true,
+    "cpu_per_video_minute": 68.6,
+    "bytes": 7602338
   },
   "critic": null,
   "checks": {
@@ -632,14 +568,17 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 15,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": [
     "consistent-order",
     "retry"
   ],
-  "video_seconds": 99
+  "video_seconds": 107.5914,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/deadlocks/ad80b608a7e0",
+    "version": "ad80b608a7e0",
+    "at": "2026-12-01T19:25:00.516315+00:00",
+    "public_path": "/media/videos/deadlocks/ad80b608a7e0"
+  }
 }

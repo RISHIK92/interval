@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/distributed-tracing.timing.json",
+  "audio": {
+    "hook": "specs/generated/distributed-tracing.hook.mp3",
+    "spans": "specs/generated/distributed-tracing.spans.mp3",
+    "the-math": "specs/generated/distributed-tracing.the-math.mp3",
+    "propagation": "specs/generated/distributed-tracing.propagation.mp3",
+    "predict-overhead": "specs/generated/distributed-tracing.predict-overhead.mp3",
+    "overhead": "specs/generated/distributed-tracing.overhead.mp3",
+    "sampling": "specs/generated/distributed-tracing.sampling.mp3",
+    "recap": "specs/generated/distributed-tracing.recap.mp3"
+  }
 }

@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/isolation-levels.timing.json",
+  "audio": {
+    "hook": "specs/generated/isolation-levels.hook.mp3",
+    "acid": "specs/generated/isolation-levels.acid.mp3",
+    "phenomena": "specs/generated/isolation-levels.phenomena.mp3",
+    "read-committed": "specs/generated/isolation-levels.read-committed.mp3",
+    "predict-repeat": "specs/generated/isolation-levels.predict-repeat.mp3",
+    "repeat-serial": "specs/generated/isolation-levels.repeat-serial.mp3",
+    "postgres-note": "specs/generated/isolation-levels.postgres-note.mp3",
+    "recap": "specs/generated/isolation-levels.recap.mp3"
+  }
 }

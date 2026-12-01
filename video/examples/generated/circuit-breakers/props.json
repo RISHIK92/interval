@@ -6,5 +6,16 @@
   "clipPaths": {
     "BackoffJitter": "specs/generated/circuit-breakers.backoff.clip.json",
     "backoff": "specs/generated/circuit-breakers.backoff.clip.json"
+  },
+  "timingPath": "specs/generated/circuit-breakers.timing.json",
+  "audio": {
+    "hook": "specs/generated/circuit-breakers.hook.mp3",
+    "spread": "specs/generated/circuit-breakers.spread.mp3",
+    "the-math": "specs/generated/circuit-breakers.the-math.mp3",
+    "states": "specs/generated/circuit-breakers.states.mp3",
+    "predict": "specs/generated/circuit-breakers.predict.mp3",
+    "backoff": "specs/generated/circuit-breakers.backoff.mp3",
+    "monitor": "specs/generated/circuit-breakers.monitor.mp3",
+    "recap": "specs/generated/circuit-breakers.recap.mp3"
   }
 }

@@ -1,6 +1,6 @@
 {
   "concept": "websockets",
-  "title": "WebSockets",
+  "title": "",
   "spec": "examples/generated/websockets/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -560,87 +560,20 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 8017,
-        "tokens_out": 804,
-        "cost_usd": 0.0
-      },
-      "sources-sufficiency (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 1690,
-        "tokens_out": 84,
-        "cost_usd": 0.0
-      },
-      "plan (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 4758,
-        "tokens_out": 562,
-        "cost_usd": 0.0
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 13178,
-        "tokens_out": 3115,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 1,
-        "tokens_in": 16473,
-        "tokens_out": 3270,
-        "cost_usd": 0.0
-      },
-      "factcheck (decisions on azure)": {
-        "calls": 3,
-        "tokens_in": 9848,
-        "tokens_out": 482,
-        "cost_usd": 0.0
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 16598,
-        "tokens_out": 3318,
-        "cost_usd": 0.0
-      },
-      "review (decisions on azure)": {
-        "calls": 4,
-        "tokens_in": 37122,
-        "tokens_out": 5524,
-        "cost_usd": 0.0
-      },
-      "repair-diagram": {
-        "calls": 2,
-        "tokens_in": 33612,
-        "tokens_out": 7056,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 6716,
-        "tokens_out": 715,
-        "cost_usd": 0.0
-      },
-      "quiz-judge (decisions on azure)": {
-        "calls": 2,
-        "tokens_in": 1404,
-        "tokens_out": 308,
-        "cost_usd": 0.0
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.045953,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0
+    "total": 0.045953
   },
   "repair_rounds": 1,
   "validation": {
@@ -669,22 +602,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1271,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 109.15,
+    "total_seconds": 115.6015,
+    "tts_cost_usd": 0.03813,
+    "stt_seconds": 109.15,
+    "stt_cost_usd": 0.007823,
+    "cost_usd": 0.045953,
+    "spent_now_usd": 0.045953,
+    "timing": "deepgram-stt",
+    "text_hash": "72ea643a1dd068f9ceecf354fb08adb54c652b758cab6de846ff1a599eb8ee9a",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/websockets/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/websockets/websockets.mp4",
-    "video_seconds": 88.1,
-    "wall_seconds": 190.4,
-    "cpu_seconds": 111.5,
-    "cpu_per_video_minute": 76.0,
-    "bytes": 3055602
+    "video_seconds": 115.6015,
+    "wall_seconds": 289.0,
+    "cpu_seconds": 151.5,
+    "has_audio": true,
+    "cpu_per_video_minute": 78.6,
+    "bytes": 8001947
   },
   "critic": null,
   "checks": {
@@ -692,11 +634,14 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 12,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 88.1
+  "video_seconds": 115.6015,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/websockets/5470feafc74d",
+    "version": "5470feafc74d",
+    "at": "2026-12-01T19:25:05.593809+00:00",
+    "public_path": "/media/videos/websockets/5470feafc74d"
+  }
 }

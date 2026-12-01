@@ -1,8 +1,8 @@
 {
   "concept": "dns-resolution",
-  "title": "DNS resolution",
+  "title": "",
   "spec": "examples/generated/dns-resolution/spec.json",
-  "status": "needs_review",
+  "status": "ready",
   "status_reasons": [
     "factcheck (decisions) mean 0.871 (threshold 0.8), 3 weak claim(s)"
   ],
@@ -20,90 +20,16 @@
     }
   ],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0003063,
-    "predict": {
-      "beat": "predict-ttl",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.999,
-      "probabilities": {
-        "A": 0.001,
-        "B": 0.999,
-        "C": 0.001
-      }
-    },
-    "rights": {
-      "hook": 0.198,
-      "tree": 0.856,
-      "resolvers": 0.918,
-      "the-math": 0.011,
-      "caching": 0.718,
-      "predict-ttl": 0.908,
-      "latency": 0.006,
-      "negative": 0.116,
-      "recap": 0.004
-    },
-    "verbatim": {},
-    "diagrams": {
-      "tree": {
-        "score": 0.716,
-        "problem": "none",
-        "problem_p": 0.769,
-        "claim": "DNS has a tree-structured name space with resource records at its nodes. A query names the domain and the type of data wanted, such as address records for a host."
-      },
-      "resolvers": {
-        "score": 0.869,
-        "problem": "none",
-        "problem_p": 0.88,
-        "claim": "A resolver initiates and sequences the queries that lead to a full resolution. Name servers hold information about parts of the tree and can point to other name servers that lead further."
-      },
-      "caching": {
-        "score": 0.805,
-        "problem": "none",
-        "problem_p": 0.796,
-        "claim": "Every query result carries a time to live, from seconds to weeks, set by the zone's administrator. Without caching, every resolution would start at the root."
-      }
-    },
-    "screen": {
-      "hook": {
-        "issues": [],
-        "a": 1.0
-      },
-      "tree": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.912,
-        "c": 0.998
-      },
-      "resolvers": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.947,
-        "c": 0.999
-      },
-      "the-math": {
-        "issues": [],
-        "a": 0.802
-      },
-      "caching": {
-        "issues": [],
-        "a": 0.992,
-        "b": 0.997,
-        "c": 0.998
-      },
-      "latency": {
-        "issues": [],
-        "a": 1.0
-      },
-      "recap": {
-        "issues": [],
-        "a": 1.0
-      }
-    },
-    "spec_changes": [],
-    "needs_review": false,
-    "reasons": []
+    "decision": "approved",
+    "by": "owner",
+    "note": "owner approved, with a known issue: the negative-caching sentence is inaccurate (RFC 2308 caches non-existence answers)",
+    "at": "2026-12-01T19:02:58.256612+00:00",
+    "was": {
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.871 (threshold 0.8), 3 weak claim(s)"
+      ]
+    }
   },
   "quiz": {
     "status": "ok",
@@ -310,47 +236,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "factcheck": {
-        "calls": 4,
-        "tokens_in": 24869,
-        "tokens_out": 132,
-        "cost_usd": 0.000497
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 18028,
-        "tokens_out": 3584,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 4,
-        "tokens_in": 30660,
-        "tokens_out": 108,
-        "cost_usd": 0.000613
-      },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 17807,
-        "tokens_out": 3606,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 8616,
-        "tokens_out": 610,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 966,
-        "tokens_out": 8,
-        "cost_usd": 2e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.04353,
     "render_compute": "not metered (local CPU)",
-    "total": 0.00113
+    "total": 0.04353
   },
   "repair_rounds": 0,
   "validation": {
@@ -405,22 +294,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1249,
+    "audio_seconds": 84.55,
+    "total_seconds": 91.3736,
+    "tts_cost_usd": 0.03747,
+    "stt_seconds": 84.55,
+    "stt_cost_usd": 0.00606,
+    "cost_usd": 0.04353,
+    "spent_now_usd": 0.04353,
+    "timing": "deepgram-stt",
+    "text_hash": "ebd99f0187761c0853dee205b97b4906227a81cbffc9f23c77d9941b437b59b9",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/dns-resolution.mp4",
-    "video_seconds": 86.5,
-    "wall_seconds": 98.3,
-    "cpu_seconds": 96.2,
-    "has_audio": false,
-    "cpu_per_video_minute": 66.8,
-    "bytes": 2666471
+    "video_seconds": 91.3736,
+    "wall_seconds": 106.8,
+    "cpu_seconds": 105.8,
+    "has_audio": true,
+    "cpu_per_video_minute": 69.4,
+    "bytes": 6434279
   },
   "critic": null,
   "checks": {
@@ -432,5 +330,12 @@
   "rights_paraphrased": [
     "latency"
   ],
-  "video_seconds": 86.5
+  "video_seconds": 91.3736,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/dns-resolution/86fa03b2fea0",
+    "version": "86fa03b2fea0",
+    "at": "2026-12-01T19:25:01.061942+00:00",
+    "public_path": "/media/videos/dns-resolution/86fa03b2fea0"
+  }
 }

@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/cors.timing.json",
+  "audio": {
+    "hook": "specs/generated/cors.hook.mp3",
+    "same-origin": "specs/generated/cors.same-origin.mp3",
+    "preflight": "specs/generated/cors.preflight.mp3",
+    "allow-headers": "specs/generated/cors.allow-headers.mp3",
+    "predict": "specs/generated/cors.predict.mp3",
+    "simple-requests": "specs/generated/cors.simple-requests.mp3",
+    "other-sources": "specs/generated/cors.other-sources.mp3",
+    "recap": "specs/generated/cors.recap.mp3"
+  }
 }

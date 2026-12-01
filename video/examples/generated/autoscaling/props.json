@@ -3,5 +3,17 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/autoscaling.timing.json",
+  "audio": {
+    "hook": "specs/generated/autoscaling.hook.mp3",
+    "problem": "specs/generated/autoscaling.problem.mp3",
+    "the-math": "specs/generated/autoscaling.the-math.mp3",
+    "scaling": "specs/generated/autoscaling.scaling.mp3",
+    "predict-idle": "specs/generated/autoscaling.predict-idle.mp3",
+    "limits": "specs/generated/autoscaling.limits.mp3",
+    "consequence": "specs/generated/autoscaling.consequence.mp3",
+    "recap": "specs/generated/autoscaling.recap.mp3",
+    "fixed-schedule": "specs/generated/autoscaling.fixed-schedule.mp3"
+  }
 }

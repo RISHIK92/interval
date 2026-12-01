@@ -1,6 +1,6 @@
 {
   "concept": "cors",
-  "title": "CORS",
+  "title": "",
   "spec": "examples/generated/cors/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -553,75 +553,20 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 5835,
-        "tokens_out": 804,
-        "cost_usd": 0.0
-      },
-      "sources-sufficiency (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 1786,
-        "tokens_out": 84,
-        "cost_usd": 0.0
-      },
-      "plan (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 2713,
-        "tokens_out": 299,
-        "cost_usd": 0.0
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 12374,
-        "tokens_out": 2868,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 1,
-        "tokens_in": 15336,
-        "tokens_out": 2847,
-        "cost_usd": 0.0
-      },
-      "factcheck (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 3981,
-        "tokens_out": 357,
-        "cost_usd": 0.0
-      },
-      "review (decisions on azure)": {
-        "calls": 2,
-        "tokens_in": 11633,
-        "tokens_out": 2070,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 5106,
-        "tokens_out": 692,
-        "cost_usd": 0.0
-      },
-      "quiz-judge (decisions on azure)": {
-        "calls": 2,
-        "tokens_in": 1397,
-        "tokens_out": 308,
-        "cost_usd": 0.0
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.052177,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0
+    "total": 0.052177
   },
   "repair_rounds": 1,
   "validation": {
@@ -650,22 +595,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1490,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 104.33,
+    "total_seconds": 110.0775,
+    "tts_cost_usd": 0.0447,
+    "stt_seconds": 104.33,
+    "stt_cost_usd": 0.007477,
+    "cost_usd": 0.052177,
+    "spent_now_usd": 0.052177,
+    "timing": "deepgram-stt",
+    "text_hash": "cf96f545142583d345fa52710e05d91aa1208b1e683439db67f58caeb7bd349b",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/cors/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/cors/cors.mp4",
-    "video_seconds": 90.9,
-    "wall_seconds": 451.8,
-    "cpu_seconds": 118.4,
-    "cpu_per_video_minute": 78.2,
-    "bytes": 2596440
+    "video_seconds": 110.0775,
+    "wall_seconds": 131.1,
+    "cpu_seconds": 124.7,
+    "has_audio": true,
+    "cpu_per_video_minute": 68.0,
+    "bytes": 7125399
   },
   "critic": null,
   "checks": {
@@ -673,11 +627,14 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 8,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 99.7
+  "video_seconds": 110.0775,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/cors/fd43615784aa",
+    "version": "fd43615784aa",
+    "at": "2026-12-01T19:24:59.892026+00:00",
+    "public_path": "/media/videos/cors/fd43615784aa"
+  }
 }

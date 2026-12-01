@@ -1,8 +1,8 @@
 {
   "concept": "idempotency-keys",
-  "title": "Idempotency keys",
+  "title": "",
   "spec": "examples/generated/idempotency-keys/spec.json",
-  "status": "needs_review",
+  "status": "ready",
   "status_reasons": [
     "factcheck (decisions) mean 0.935 (threshold 0.8), 1 weak claim(s)"
   ],
@@ -177,98 +177,16 @@
   },
   "further_reading": [],
   "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0001845,
-    "predict": {
-      "beat": "predict-retry",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.989,
-      "probabilities": {
-        "A": 0.005,
-        "B": 0.989,
-        "C": 0.006
-      }
-    },
-    "rights": {
-      "hook": 0.122,
-      "what-idempotent": 0.279,
-      "the-key": 0.307,
-      "the-math": 0.03,
-      "predict-retry": 0.029,
-      "fingerprint-expiry": 0.471,
-      "documented": 0.607,
-      "recap": 0.024
-    },
-    "verbatim": {},
-    "diagrams": {
-      "the-key": {
-        "score": 0.872,
-        "problem": "none",
-        "problem_p": 0.981,
-        "claim": "The fix is a header: the client gives each POST or PATCH a unique Idempotency-Key, and resends carry the same key. The server sees the key twice and performs the action once."
-      },
-      "fingerprint-expiry": {
-        "score": 0.933,
-        "problem": "none",
-        "problem_p": 0.993,
-        "claim": "The server may store an idempotency fingerprint, a hash of the request, beside the key, to catch a key reused for a new request. It may also expire keys after 24 hours, and documents that."
-      }
-    },
-    "screen": {
-      "hook": {
-        "issues": [],
-        "a": 0.999
-      },
-      "what-idempotent": {
-        "issues": [],
-        "a": 0.979
-      },
-      "the-key": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.998,
-        "c": 0.999
-      },
-      "the-math": {
-        "issues": [],
-        "a": 0.787
-      },
-      "fingerprint-expiry": {
-        "issues": [],
-        "a": 0.999,
-        "b": 0.999,
-        "c": 0.998
-      },
-      "documented": {
-        "issues": [],
-        "a": 1.0
-      },
-      "recap": {
-        "issues": [],
-        "a": 1.0
-      }
-    },
-    "spec_changes": [
-      {
-        "beat": "fingerprint-expiry",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.889
-      },
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.755
-      }
-    ],
-    "needs_review": false,
-    "reasons": []
+    "decision": "approved",
+    "by": "owner",
+    "note": "owner approved: the flagged claim is true in context (no key, no way to tell a retry from a new request)",
+    "at": "2026-12-01T19:02:58.066685+00:00",
+    "was": {
+      "status": "needs_review",
+      "reasons": [
+        "factcheck (decisions) mean 0.935 (threshold 0.8), 1 weak claim(s)"
+      ]
+    }
   },
   "quiz": {
     "status": "ok",
@@ -509,65 +427,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 3970,
-        "tokens_out": 34,
-        "cost_usd": 7.9e-05
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 493,
-        "tokens_out": 2,
-        "cost_usd": 1e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 1576,
-        "tokens_out": 13,
-        "cost_usd": 3.2e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 11185,
-        "tokens_out": 2270,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 2,
-        "tokens_in": 6377,
-        "tokens_out": 50,
-        "cost_usd": 0.000128
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 13592,
-        "tokens_out": 2265,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 2,
-        "tokens_in": 9225,
-        "tokens_out": 47,
-        "cost_usd": 0.000185
-      },
-      "quiz": {
-        "calls": 3,
-        "tokens_in": 4195,
-        "tokens_out": 942,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 1297,
-        "tokens_out": 10,
-        "cost_usd": 2.6e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.043074,
     "render_compute": "not metered (local CPU)",
-    "total": 0.00046
+    "total": 0.043074
   },
   "repair_rounds": 0,
   "validation": {
@@ -606,22 +469,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1218,
+    "audio_seconds": 91.18,
+    "total_seconds": 98.8376,
+    "tts_cost_usd": 0.03654,
+    "stt_seconds": 91.18,
+    "stt_cost_usd": 0.006534,
+    "cost_usd": 0.043074,
+    "spent_now_usd": 0.043074,
+    "timing": "deepgram-stt",
+    "text_hash": "053c6146dfeba7b33929d2d968da2e69dac2008dfb2c9e162d5bbc0826f9a3e6",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/idempotency-keys.mp4",
-    "video_seconds": 85.4,
-    "wall_seconds": 96.1,
-    "cpu_seconds": 94.7,
-    "has_audio": false,
-    "cpu_per_video_minute": 66.5,
-    "bytes": 2480615
+    "video_seconds": 98.8376,
+    "wall_seconds": 134.3,
+    "cpu_seconds": 118.5,
+    "has_audio": true,
+    "cpu_per_video_minute": 71.9,
+    "bytes": 6686057
   },
   "critic": null,
   "checks": {
@@ -631,5 +503,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 85.4
+  "video_seconds": 98.8376,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/idempotency-keys/dd4ad277f11f",
+    "version": "dd4ad277f11f",
+    "at": "2026-12-01T19:25:02.101371+00:00",
+    "public_path": "/media/videos/idempotency-keys/dd4ad277f11f"
+  }
 }

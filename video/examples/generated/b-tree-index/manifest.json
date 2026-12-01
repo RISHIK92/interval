@@ -1,6 +1,6 @@
 {
   "concept": "b-tree-index",
-  "title": "B-tree indexes",
+  "title": "",
   "spec": "examples/generated/b-tree-index/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -267,35 +267,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "factcheck": {
-        "calls": 1,
-        "tokens_in": 4798,
-        "tokens_out": 23,
-        "cost_usd": 9.6e-05
-      },
-      "review": {
-        "calls": 2,
-        "tokens_in": 11594,
-        "tokens_out": 46,
-        "cost_usd": 0.000231
-      },
-      "quiz": {
-        "calls": 1,
-        "tokens_in": 3150,
-        "tokens_out": 618,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 1,
-        "tokens_in": 1022,
-        "tokens_out": 8,
-        "cost_usd": 2e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.039161,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000347
+    "total": 0.039161
   },
   "repair_rounds": 0,
   "validation": {
@@ -325,22 +300,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1104,
+    "audio_seconds": 84.29,
+    "total_seconds": 90.2874,
+    "tts_cost_usd": 0.03312,
+    "stt_seconds": 84.29,
+    "stt_cost_usd": 0.006041,
+    "cost_usd": 0.039161,
+    "spent_now_usd": 0.039161,
+    "timing": "deepgram-stt",
+    "text_hash": "7e260927b7a357970505e3fe56bf6c300a5c81a276d671f9944cdd7baa1742f7",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
-    "video_seconds": 83.4,
-    "wall_seconds": 95.7,
-    "cpu_seconds": 95.4,
-    "has_audio": false,
-    "cpu_per_video_minute": 68.6,
-    "bytes": 2954409
+    "video_seconds": 90.2874,
+    "wall_seconds": 104.7,
+    "cpu_seconds": 104.7,
+    "has_audio": true,
+    "cpu_per_video_minute": 69.6,
+    "bytes": 6659639
   },
   "critic": null,
   "checks": {
@@ -350,5 +334,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 83.4
+  "video_seconds": 90.2874,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/b-tree-index/25cf9aae8220",
+    "version": "25cf9aae8220",
+    "at": "2026-12-01T19:24:58.782026+00:00",
+    "public_path": "/media/videos/b-tree-index/25cf9aae8220"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "concept": "circuit-breakers",
-  "title": "Circuit breakers",
+  "title": "",
   "spec": "examples/generated/circuit-breakers/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -386,47 +386,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "factcheck": {
-        "calls": 3,
-        "tokens_in": 13839,
-        "tokens_out": 81,
-        "cost_usd": 0.000276
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 16514,
-        "tokens_out": 3699,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 4,
-        "tokens_in": 27008,
-        "tokens_out": 96,
-        "cost_usd": 0.00054
-      },
-      "repair-diagram": {
-        "calls": 1,
-        "tokens_in": 16855,
-        "tokens_out": 3695,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 4,
-        "tokens_in": 11208,
-        "tokens_out": 1262,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 3,
-        "tokens_in": 1064,
-        "tokens_out": 8,
-        "cost_usd": 2.1e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.042296,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000837
+    "total": 0.042296
   },
   "repair_rounds": 0,
   "validation": {
@@ -456,22 +419,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1208,
+    "audio_seconds": 84.5,
+    "total_seconds": 90.6456,
+    "tts_cost_usd": 0.03624,
+    "stt_seconds": 84.5,
+    "stt_cost_usd": 0.006056,
+    "cost_usd": 0.042296,
+    "spent_now_usd": 0.042296,
+    "timing": "deepgram-stt",
+    "text_hash": "57402560e9d89b1c2701c42159a7557f6b176179bc1350350d7117824cba9791",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/circuit-breakers/circuit-breakers.mp4",
-    "video_seconds": 86.1,
-    "wall_seconds": 98.8,
-    "cpu_seconds": 96.4,
-    "has_audio": false,
-    "cpu_per_video_minute": 67.1,
-    "bytes": 2844926
+    "video_seconds": 90.6456,
+    "wall_seconds": 106.2,
+    "cpu_seconds": 104.9,
+    "has_audio": true,
+    "cpu_per_video_minute": 69.4,
+    "bytes": 6611316
   },
   "critic": null,
   "checks": {
@@ -481,5 +453,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 86.1
+  "video_seconds": 90.6456,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/circuit-breakers/8509dd53da33",
+    "version": "8509dd53da33",
+    "at": "2026-12-01T19:24:59.247613+00:00",
+    "public_path": "/media/videos/circuit-breakers/8509dd53da33"
+  }
 }

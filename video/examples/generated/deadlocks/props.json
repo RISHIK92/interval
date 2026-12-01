@@ -3,5 +3,17 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/deadlocks.timing.json",
+  "audio": {
+    "hook": "specs/generated/deadlocks.hook.mp3",
+    "definition": "specs/generated/deadlocks.definition.mp3",
+    "opposite-order": "specs/generated/deadlocks.opposite-order.mp3",
+    "diagram": "specs/generated/deadlocks.diagram.mp3",
+    "predict": "specs/generated/deadlocks.predict.mp3",
+    "resolved": "specs/generated/deadlocks.resolved.mp3",
+    "consistent-order": "specs/generated/deadlocks.consistent-order.mp3",
+    "retry": "specs/generated/deadlocks.retry.mp3",
+    "recap": "specs/generated/deadlocks.recap.mp3"
+  }
 }

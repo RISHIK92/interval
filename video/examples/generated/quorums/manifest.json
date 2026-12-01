@@ -1,6 +1,6 @@
 {
   "concept": "quorums",
-  "title": "Quorums",
+  "title": "",
   "spec": "examples/generated/quorums/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -464,65 +464,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 5583,
-        "tokens_out": 40,
-        "cost_usd": 0.000112
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 1307,
-        "tokens_out": 2,
-        "cost_usd": 2.6e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 2155,
-        "tokens_out": 11,
-        "cost_usd": 4.3e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 12114,
-        "tokens_out": 2399,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 1,
-        "tokens_in": 14682,
-        "tokens_out": 2407,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 1,
-        "tokens_in": 2258,
-        "tokens_out": 9,
-        "cost_usd": 4.5e-05
-      },
-      "review": {
-        "calls": 2,
-        "tokens_in": 6564,
-        "tokens_out": 37,
-        "cost_usd": 0.000132
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 4265,
-        "tokens_out": 672,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 1045,
-        "tokens_out": 8,
-        "cost_usd": 2.1e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.036615,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000379
+    "total": 0.036615
   },
   "repair_rounds": 1,
   "validation": {
@@ -551,22 +496,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1039,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 75.98,
+    "total_seconds": 81.4836,
+    "tts_cost_usd": 0.03117,
+    "stt_seconds": 75.98,
+    "stt_cost_usd": 0.005445,
+    "cost_usd": 0.036615,
+    "spent_now_usd": 0.036615,
+    "timing": "deepgram-stt",
+    "text_hash": "3b6d8d8975e08992ff055ff70dca06d0814fbd221876fb6e2131855874e65772",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
-    "video_seconds": 80.7,
-    "wall_seconds": 137.7,
-    "cpu_seconds": 101.4,
-    "cpu_per_video_minute": 75.4,
-    "bytes": 2244961
+    "video_seconds": 81.4836,
+    "wall_seconds": 278.5,
+    "cpu_seconds": 107.4,
+    "has_audio": true,
+    "cpu_per_video_minute": 79.1,
+    "bytes": 5588677
   },
   "critic": null,
   "checks": {
@@ -576,5 +530,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 90.9
+  "video_seconds": 81.4836,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/quorums/d1adc6b5b819",
+    "version": "d1adc6b5b819",
+    "at": "2026-12-01T19:25:03.065353+00:00",
+    "public_path": "/media/videos/quorums/d1adc6b5b819"
+  }
 }

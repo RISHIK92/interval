@@ -6,5 +6,15 @@
   "clipPaths": {
     "QueueingCurve": "specs/generated/horizontal-scaling.queueing.clip.json",
     "queueing": "specs/generated/horizontal-scaling.queueing.clip.json"
+  },
+  "timingPath": "specs/generated/horizontal-scaling.timing.json",
+  "audio": {
+    "hook": "specs/generated/horizontal-scaling.hook.mp3",
+    "the-math": "specs/generated/horizontal-scaling.the-math.mp3",
+    "scaling-out": "specs/generated/horizontal-scaling.scaling-out.mp3",
+    "predict": "specs/generated/horizontal-scaling.predict.mp3",
+    "stateless": "specs/generated/horizontal-scaling.stateless.mp3",
+    "queueing": "specs/generated/horizontal-scaling.queueing.mp3",
+    "recap": "specs/generated/horizontal-scaling.recap.mp3"
   }
 }

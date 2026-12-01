@@ -6,5 +6,15 @@
   "clipPaths": {
     "QuorumOverlap": "specs/generated/quorums.overlap.clip.json",
     "overlap": "specs/generated/quorums.overlap.clip.json"
+  },
+  "timingPath": "specs/generated/quorums.timing.json",
+  "audio": {
+    "hook": "specs/generated/quorums.hook.mp3",
+    "without-quorum": "specs/generated/quorums.without-quorum.mp3",
+    "the-math": "specs/generated/quorums.the-math.mp3",
+    "overlap": "specs/generated/quorums.overlap.mp3",
+    "predict-shared": "specs/generated/quorums.predict-shared.mp3",
+    "cap": "specs/generated/quorums.cap.mp3",
+    "recap": "specs/generated/quorums.recap.mp3"
   }
 }

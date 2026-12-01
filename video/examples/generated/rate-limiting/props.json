@@ -6,5 +6,17 @@
   "clipPaths": {
     "BackoffJitter": "specs/generated/rate-limiting.backoff.clip.json",
     "backoff": "specs/generated/rate-limiting.backoff.clip.json"
+  },
+  "timingPath": "specs/generated/rate-limiting.timing.json",
+  "audio": {
+    "hook": "specs/generated/rate-limiting.hook.mp3",
+    "why": "specs/generated/rate-limiting.why.mp3",
+    "over-limit": "specs/generated/rate-limiting.over-limit.mp3",
+    "counter": "specs/generated/rate-limiting.counter.mp3",
+    "predict": "specs/generated/rate-limiting.predict.mp3",
+    "backoff": "specs/generated/rate-limiting.backoff.mp3",
+    "tradeoffs": "specs/generated/rate-limiting.tradeoffs.mp3",
+    "tenants": "specs/generated/rate-limiting.tenants.mp3",
+    "recap": "specs/generated/rate-limiting.recap.mp3"
   }
 }

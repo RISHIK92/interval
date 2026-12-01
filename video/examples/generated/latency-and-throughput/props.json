@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/latency-and-throughput.timing.json",
+  "audio": {
+    "hook": "specs/generated/latency-and-throughput.hook.mp3",
+    "two-questions": "specs/generated/latency-and-throughput.two-questions.mp3",
+    "worked-math": "specs/generated/latency-and-throughput.worked-math.mp3",
+    "different-sides": "specs/generated/latency-and-throughput.different-sides.mp3",
+    "predict-batch": "specs/generated/latency-and-throughput.predict-batch.mp3",
+    "consequence": "specs/generated/latency-and-throughput.consequence.mp3",
+    "magnitudes": "specs/generated/latency-and-throughput.magnitudes.mp3",
+    "recap": "specs/generated/latency-and-throughput.recap.mp3"
+  }
 }

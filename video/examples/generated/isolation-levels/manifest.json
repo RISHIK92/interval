@@ -1,6 +1,6 @@
 {
   "concept": "isolation-levels",
-  "title": "Isolation levels",
+  "title": "",
   "spec": "examples/generated/isolation-levels/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -484,71 +484,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 5713,
-        "tokens_out": 40,
-        "cost_usd": 0.000114
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 1587,
-        "tokens_out": 2,
-        "cost_usd": 3.2e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 3372,
-        "tokens_out": 14,
-        "cost_usd": 6.7e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 12996,
-        "tokens_out": 2744,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 3,
-        "tokens_in": 13196,
-        "tokens_out": 58,
-        "cost_usd": 0.000263
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 16048,
-        "tokens_out": 2821,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 4,
-        "tokens_in": 26478,
-        "tokens_out": 94,
-        "cost_usd": 0.000529
-      },
-      "repair-diagram": {
-        "calls": 1,
-        "tokens_in": 16746,
-        "tokens_out": 3055,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 6336,
-        "tokens_out": 661,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 979,
-        "tokens_out": 8,
-        "cost_usd": 1.9e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.047183,
     "render_compute": "not metered (local CPU)",
-    "total": 0.001024
+    "total": 0.047183
   },
   "repair_rounds": 0,
   "validation": {
@@ -577,22 +516,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1351,
+    "audio_seconds": 92.83,
+    "total_seconds": 98.5815,
+    "tts_cost_usd": 0.04053,
+    "stt_seconds": 92.83,
+    "stt_cost_usd": 0.006653,
+    "cost_usd": 0.047183,
+    "spent_now_usd": 0.047183,
+    "timing": "deepgram-stt",
+    "text_hash": "c94ab4a61642da7a260a304633cecbae278ffb255c3f5b58f4447df3db23f8cc",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/isolation-levels/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/isolation-levels/isolation-levels.mp4",
-    "video_seconds": 89.5,
-    "wall_seconds": 268.5,
-    "cpu_seconds": 118.3,
-    "has_audio": false,
-    "cpu_per_video_minute": 79.3,
-    "bytes": 2909201
+    "video_seconds": 98.5815,
+    "wall_seconds": 116.2,
+    "cpu_seconds": 113.2,
+    "has_audio": true,
+    "cpu_per_video_minute": 68.9,
+    "bytes": 6989239
   },
   "critic": null,
   "checks": {
@@ -602,5 +550,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 89.5
+  "video_seconds": 98.5815,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/isolation-levels/5e9d9d12201b",
+    "version": "5e9d9d12201b",
+    "at": "2026-12-01T19:25:02.339989+00:00",
+    "public_path": "/media/videos/isolation-levels/5e9d9d12201b"
+  }
 }

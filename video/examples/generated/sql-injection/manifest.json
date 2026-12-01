@@ -1,6 +1,6 @@
 {
   "concept": "sql-injection",
-  "title": "SQL injection",
+  "title": "",
   "spec": "examples/generated/sql-injection/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -567,71 +567,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 5568,
-        "tokens_out": 804,
-        "cost_usd": 0.0
-      },
-      "sources-sufficiency (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 1620,
-        "tokens_out": 85,
-        "cost_usd": 0.0
-      },
-      "plan (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 2602,
-        "tokens_out": 298,
-        "cost_usd": 0.0
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 12274,
-        "tokens_out": 3267,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 2,
-        "tokens_in": 31441,
-        "tokens_out": 6530,
-        "cost_usd": 0.0
-      },
-      "factcheck (decisions on azure)": {
-        "calls": 2,
-        "tokens_in": 7434,
-        "tokens_out": 691,
-        "cost_usd": 0.0
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 15787,
-        "tokens_out": 3305,
-        "cost_usd": 0.0
-      },
-      "review (decisions on azure)": {
-        "calls": 2,
-        "tokens_in": 12719,
-        "tokens_out": 2091,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 5092,
-        "tokens_out": 1133,
-        "cost_usd": 0.0
-      },
-      "quiz-judge (decisions on azure)": {
-        "calls": 1,
-        "tokens_in": 1139,
-        "tokens_out": 304,
-        "cost_usd": 0.0
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.053264,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0
+    "total": 0.053264
   },
   "repair_rounds": 2,
   "validation": {
@@ -660,22 +599,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1518,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 107.78,
+    "total_seconds": 113.7834,
+    "tts_cost_usd": 0.04554,
+    "stt_seconds": 107.78,
+    "stt_cost_usd": 0.007724,
+    "cost_usd": 0.053264,
+    "spent_now_usd": 0.053264,
+    "timing": "deepgram-stt",
+    "text_hash": "976e15ca8b221b05c4a2f4f8c170db0ef1cc1518dc2f836c502c012a4c4bf300",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/sql-injection.mp4",
-    "video_seconds": 103.4,
-    "wall_seconds": 271.0,
-    "cpu_seconds": 128.8,
-    "cpu_per_video_minute": 74.8,
-    "bytes": 3268842
+    "video_seconds": 113.7834,
+    "wall_seconds": 266.8,
+    "cpu_seconds": 138.6,
+    "has_audio": true,
+    "cpu_per_video_minute": 73.1,
+    "bytes": 7890704
   },
   "critic": null,
   "checks": {
@@ -683,11 +631,14 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 8,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 103.4
+  "video_seconds": 113.7834,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/sql-injection/652079c1165c",
+    "version": "652079c1165c",
+    "at": "2026-12-01T19:25:04.794364+00:00",
+    "public_path": "/media/videos/sql-injection/652079c1165c"
+  }
 }

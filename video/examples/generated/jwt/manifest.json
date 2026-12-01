@@ -1,6 +1,6 @@
 {
   "concept": "jwt",
-  "title": "JSON Web Tokens",
+  "title": "",
   "spec": "examples/generated/jwt/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -254,45 +254,20 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "factcheck": {
-        "calls": 1,
-        "tokens_in": 6663,
-        "tokens_out": 33,
-        "cost_usd": 0.000133
-      },
-      "review": {
-        "calls": 2,
-        "tokens_in": 14933,
-        "tokens_out": 50,
-        "cost_usd": 0.000299
-      },
-      "quiz": {
-        "calls": 1,
-        "tokens_in": 5014,
-        "tokens_out": 505,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 1,
-        "tokens_in": 942,
-        "tokens_out": 8,
-        "cost_usd": 1.9e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.046038,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000451
+    "total": 0.046038
   },
   "repair_rounds": 0,
   "validation": {
@@ -322,22 +297,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1289,
+    "audio_seconds": 102.82,
+    "total_seconds": 104.3156,
+    "tts_cost_usd": 0.03867,
+    "stt_seconds": 102.82,
+    "stt_cost_usd": 0.007368,
+    "cost_usd": 0.046038,
+    "spent_now_usd": 0.046038,
+    "timing": "deepgram-stt",
+    "text_hash": "47f052816a388353a8d19cfacc4f723ab599cb36ebc8aa686e3a3448e7fa1808",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/jwt.mp4",
-    "video_seconds": 81.9,
-    "wall_seconds": 280.9,
-    "cpu_seconds": 107.4,
-    "has_audio": false,
-    "cpu_per_video_minute": 78.7,
-    "bytes": 2712061
+    "video_seconds": 104.3156,
+    "wall_seconds": 122.2,
+    "cpu_seconds": 116.9,
+    "has_audio": true,
+    "cpu_per_video_minute": 67.2,
+    "bytes": 7377808
   },
   "critic": null,
   "checks": {
@@ -347,5 +331,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 81.9
+  "video_seconds": 104.3156,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/jwt/796307257826",
+    "version": "796307257826",
+    "at": "2026-12-01T19:25:02.586346+00:00",
+    "public_path": "/media/videos/jwt/796307257826"
+  }
 }

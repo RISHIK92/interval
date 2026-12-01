@@ -1,6 +1,6 @@
 {
   "concept": "race-conditions",
-  "title": "Race conditions",
+  "title": "",
   "spec": "examples/generated/race-conditions/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -329,45 +329,20 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/pplx-decider-v1.2": {
-      "usd_per_mtok_in": 0.0,
-      "usd_per_mtok_out": 0.0
-    },
     "perplexity/sonar": {
       "usd_per_mtok_in": 1.0,
       "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "factcheck": {
-        "calls": 1,
-        "tokens_in": 5105,
-        "tokens_out": 35,
-        "cost_usd": 0.000102
-      },
-      "review": {
-        "calls": 2,
-        "tokens_in": 11808,
-        "tokens_out": 52,
-        "cost_usd": 0.000236
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 4930,
-        "tokens_out": 1051,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 980,
-        "tokens_out": 8,
-        "cost_usd": 1.9e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.051236,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000357
+    "total": 0.051236
   },
   "repair_rounds": 0,
   "validation": {
@@ -397,22 +372,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1452,
+    "audio_seconds": 107.11,
+    "total_seconds": 113.1114,
+    "tts_cost_usd": 0.04356,
+    "stt_seconds": 107.11,
+    "stt_cost_usd": 0.007676,
+    "cost_usd": 0.051236,
+    "spent_now_usd": 0.051236,
+    "timing": "deepgram-stt",
+    "text_hash": "10eaec2e4429d672b85cfa46ed21dfbe994e8469ee0b31c2a770dd1554091536",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
-    "video_seconds": 101.6,
-    "wall_seconds": 116.8,
-    "cpu_seconds": 111.9,
-    "has_audio": false,
-    "cpu_per_video_minute": 66.1,
-    "bytes": 2781486
+    "video_seconds": 113.1114,
+    "wall_seconds": 177.7,
+    "cpu_seconds": 133.2,
+    "has_audio": true,
+    "cpu_per_video_minute": 70.7,
+    "bytes": 7462977
   },
   "critic": null,
   "checks": {
@@ -422,5 +406,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 101.6
+  "video_seconds": 113.1114,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/race-conditions/4547254453ba",
+    "version": "4547254453ba",
+    "at": "2026-12-01T19:25:03.333252+00:00",
+    "public_path": "/media/videos/race-conditions/4547254453ba"
+  }
 }

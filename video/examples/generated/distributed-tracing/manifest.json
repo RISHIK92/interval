@@ -1,6 +1,6 @@
 {
   "concept": "distributed-tracing",
-  "title": "Distributed tracing",
+  "title": "",
   "spec": "examples/generated/distributed-tracing/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -584,89 +584,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 5767,
-        "tokens_out": 40,
-        "cost_usd": 0.000115
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 564,
-        "tokens_out": 2,
-        "cost_usd": 1.1e-05
-      },
-      "sources-search": {
-        "calls": 1,
-        "tokens_in": 103,
-        "tokens_out": 343,
-        "cost_usd": 0.00545
-      },
-      "sources-gate-search": {
-        "calls": 1,
-        "tokens_in": 499,
-        "tokens_out": 4,
-        "cost_usd": 1e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 1501,
-        "tokens_out": 10,
-        "cost_usd": 3e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 11482,
-        "tokens_out": 3129,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 2,
-        "tokens_in": 29444,
-        "tokens_out": 6455,
-        "cost_usd": 0.0
-      },
-      "factcheck (decisions on azure)": {
-        "calls": 3,
-        "tokens_in": 8355,
-        "tokens_out": 990,
-        "cost_usd": 0.0
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 14921,
-        "tokens_out": 3296,
-        "cost_usd": 0.0
-      },
-      "review (decisions on azure)": {
-        "calls": 4,
-        "tokens_in": 25201,
-        "tokens_out": 4226,
-        "cost_usd": 0.0
-      },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 14947,
-        "tokens_out": 3323,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 3,
-        "tokens_in": 4976,
-        "tokens_out": 1000,
-        "cost_usd": 0.0
-      },
-      "quiz-judge (decisions on azure)": {
-        "calls": 3,
-        "tokens_in": 1565,
-        "tokens_out": 312,
-        "cost_usd": 0.0
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.042979,
     "render_compute": "not metered (local CPU)",
-    "total": 0.005616
+    "total": 0.042979
   },
   "repair_rounds": 2,
   "validation": {
@@ -695,22 +616,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1201,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 96.96,
+    "total_seconds": 102.7095,
+    "tts_cost_usd": 0.03603,
+    "stt_seconds": 96.96,
+    "stt_cost_usd": 0.006949,
+    "cost_usd": 0.042979,
+    "spent_now_usd": 0.042979,
+    "timing": "deepgram-stt",
+    "text_hash": "f550a368d032725149475218dc4cdd2ca695cdb138b2421248e1fa95eb54401d",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/distributed-tracing/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/distributed-tracing/distributed-tracing.mp4",
-    "video_seconds": 81.3,
-    "wall_seconds": 157.5,
-    "cpu_seconds": 102.2,
-    "cpu_per_video_minute": 75.4,
-    "bytes": 2799647
+    "video_seconds": 102.7095,
+    "wall_seconds": 119.7,
+    "cpu_seconds": 117.3,
+    "has_audio": true,
+    "cpu_per_video_minute": 68.5,
+    "bytes": 7238184
   },
   "critic": null,
   "checks": {
@@ -718,13 +648,16 @@
     "qa_ran": true,
     "screen_ran": true
   },
-  "provisional": {
-    "why": "openrouter quota",
-    "decisions_on_azure": 10,
-    "search_and_critic": "skipped"
-  },
+  "provisional": null,
   "rights_paraphrased": [
     "span-kinds"
   ],
-  "video_seconds": 81.3
+  "video_seconds": 102.7095,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/distributed-tracing/c1c646764235",
+    "version": "c1c646764235",
+    "at": "2026-12-01T19:25:00.825858+00:00",
+    "public_path": "/media/videos/distributed-tracing/c1c646764235"
+  }
 }

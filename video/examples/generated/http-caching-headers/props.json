@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/http-caching-headers.timing.json",
+  "audio": {
+    "hook": "specs/generated/http-caching-headers.hook.mp3",
+    "freshness": "specs/generated/http-caching-headers.freshness.mp3",
+    "the-math": "specs/generated/http-caching-headers.the-math.mp3",
+    "conditional": "specs/generated/http-caching-headers.conditional.mp3",
+    "predict-stale": "specs/generated/http-caching-headers.predict-stale.mp3",
+    "no-cache": "specs/generated/http-caching-headers.no-cache.mp3",
+    "heuristic": "specs/generated/http-caching-headers.heuristic.mp3",
+    "recap": "specs/generated/http-caching-headers.recap.mp3"
+  }
 }

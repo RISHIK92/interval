@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/dns-resolution.timing.json",
+  "audio": {
+    "hook": "specs/generated/dns-resolution.hook.mp3",
+    "tree": "specs/generated/dns-resolution.tree.mp3",
+    "resolvers": "specs/generated/dns-resolution.resolvers.mp3",
+    "the-math": "specs/generated/dns-resolution.the-math.mp3",
+    "caching": "specs/generated/dns-resolution.caching.mp3",
+    "predict-ttl": "specs/generated/dns-resolution.predict-ttl.mp3",
+    "latency": "specs/generated/dns-resolution.latency.mp3",
+    "recap": "specs/generated/dns-resolution.recap.mp3"
+  }
 }

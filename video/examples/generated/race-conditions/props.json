@@ -3,5 +3,17 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/race-conditions.timing.json",
+  "audio": {
+    "hook": "specs/generated/race-conditions.hook.mp3",
+    "problem": "specs/generated/race-conditions.problem.mp3",
+    "math": "specs/generated/race-conditions.math.mp3",
+    "mechanism": "specs/generated/race-conditions.mechanism.mp3",
+    "predict": "specs/generated/race-conditions.predict.mp3",
+    "toctou": "specs/generated/race-conditions.toctou.mp3",
+    "fix": "specs/generated/race-conditions.fix.mp3",
+    "debug": "specs/generated/race-conditions.debug.mp3",
+    "recap": "specs/generated/race-conditions.recap.mp3"
+  }
 }

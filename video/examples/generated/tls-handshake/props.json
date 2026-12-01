@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/tls-handshake.timing.json",
+  "audio": {
+    "hook": "specs/generated/tls-handshake.hook.mp3",
+    "problem": "specs/generated/tls-handshake.problem.mp3",
+    "the-math": "specs/generated/tls-handshake.the-math.mp3",
+    "mechanism": "specs/generated/tls-handshake.mechanism.mp3",
+    "predict": "specs/generated/tls-handshake.predict.mp3",
+    "resumption": "specs/generated/tls-handshake.resumption.mp3",
+    "cost": "specs/generated/tls-handshake.cost.mp3",
+    "recap": "specs/generated/tls-handshake.recap.mp3"
+  }
 }

@@ -6,5 +6,16 @@
   "clipPaths": {
     "HashRing": "specs/generated/consistent-hashing.the-ring.clip.json",
     "the-ring": "specs/generated/consistent-hashing.the-ring.clip.json"
+  },
+  "timingPath": "specs/generated/consistent-hashing.timing.json",
+  "audio": {
+    "hook": "specs/generated/consistent-hashing.hook.mp3",
+    "modulo-problem": "specs/generated/consistent-hashing.modulo-problem.mp3",
+    "the-math": "specs/generated/consistent-hashing.the-math.mp3",
+    "the-ring": "specs/generated/consistent-hashing.the-ring.mp3",
+    "predict-failover": "specs/generated/consistent-hashing.predict-failover.mp3",
+    "server-leaves": "specs/generated/consistent-hashing.server-leaves.mp3",
+    "virtual-nodes": "specs/generated/consistent-hashing.virtual-nodes.mp3",
+    "recap": "specs/generated/consistent-hashing.recap.mp3"
   }
 }

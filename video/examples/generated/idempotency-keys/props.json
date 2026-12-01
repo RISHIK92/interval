@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/idempotency-keys.timing.json",
+  "audio": {
+    "hook": "specs/generated/idempotency-keys.hook.mp3",
+    "what-idempotent": "specs/generated/idempotency-keys.what-idempotent.mp3",
+    "the-key": "specs/generated/idempotency-keys.the-key.mp3",
+    "the-math": "specs/generated/idempotency-keys.the-math.mp3",
+    "predict-retry": "specs/generated/idempotency-keys.predict-retry.mp3",
+    "fingerprint-expiry": "specs/generated/idempotency-keys.fingerprint-expiry.mp3",
+    "documented": "specs/generated/idempotency-keys.documented.mp3",
+    "recap": "specs/generated/idempotency-keys.recap.mp3"
+  }
 }

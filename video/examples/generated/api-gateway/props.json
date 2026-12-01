@@ -3,5 +3,17 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/api-gateway.timing.json",
+  "audio": {
+    "hook": "specs/generated/api-gateway.hook.mp3",
+    "one-by-one": "specs/generated/api-gateway.one-by-one.mp3",
+    "the-math": "specs/generated/api-gateway.the-math.mp3",
+    "gateway": "specs/generated/api-gateway.gateway.mp3",
+    "reject-limit": "specs/generated/api-gateway.reject-limit.mp3",
+    "predict-spike": "specs/generated/api-gateway.predict-spike.mp3",
+    "spike": "specs/generated/api-gateway.spike.mp3",
+    "observability": "specs/generated/api-gateway.observability.mp3",
+    "recap": "specs/generated/api-gateway.recap.mp3"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "concept": "tail-latency",
-  "title": "Tail latency",
+  "title": "",
   "spec": "examples/generated/tail-latency/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -453,83 +453,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 5741,
-        "tokens_out": 39,
-        "cost_usd": 0.000115
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 424,
-        "tokens_out": 2,
-        "cost_usd": 8e-06
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 938,
-        "tokens_out": 8,
-        "cost_usd": 1.9e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 11229,
-        "tokens_out": 2642,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 2,
-        "tokens_in": 28435,
-        "tokens_out": 5482,
-        "cost_usd": 0.0
-      },
-      "repair-qa": {
-        "calls": 1,
-        "tokens_in": 14231,
-        "tokens_out": 2820,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 3,
-        "tokens_in": 11260,
-        "tokens_out": 93,
-        "cost_usd": 0.000225
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 14499,
-        "tokens_out": 2874,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 4,
-        "tokens_in": 19028,
-        "tokens_out": 92,
-        "cost_usd": 0.000379
-      },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 14305,
-        "tokens_out": 2909,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 2,
-        "tokens_in": 2729,
-        "tokens_out": 630,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 935,
-        "tokens_out": 8,
-        "cost_usd": 1.9e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.0582,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000765
+    "total": 0.0582
   },
   "repair_rounds": 3,
   "validation": {
@@ -559,22 +486,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1660,
+    "audio_seconds": 117.22,
+    "total_seconds": 123.2154,
+    "tts_cost_usd": 0.0498,
+    "stt_seconds": 117.22,
+    "stt_cost_usd": 0.0084,
+    "cost_usd": 0.0582,
+    "spent_now_usd": 0.0582,
+    "timing": "deepgram-stt",
+    "text_hash": "9a35e823834164f541e101ab787a4c1e94ca857fcdf8db51ea6693bd7b50c617",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tail-latency/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tail-latency/tail-latency.mp4",
-    "video_seconds": 108.6,
-    "wall_seconds": 122.3,
-    "cpu_seconds": 119.3,
-    "has_audio": false,
-    "cpu_per_video_minute": 65.9,
-    "bytes": 3408152
+    "video_seconds": 123.2154,
+    "wall_seconds": 234.1,
+    "cpu_seconds": 147.9,
+    "has_audio": true,
+    "cpu_per_video_minute": 72.0,
+    "bytes": 8497631
   },
   "critic": null,
   "checks": {
@@ -587,5 +523,12 @@
     "distribution",
     "why"
   ],
-  "video_seconds": 108.6
+  "video_seconds": 123.2154,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/tail-latency/abd5f0d04f23",
+    "version": "abd5f0d04f23",
+    "at": "2026-12-01T19:25:05.130225+00:00",
+    "public_path": "/media/videos/tail-latency/abd5f0d04f23"
+  }
 }

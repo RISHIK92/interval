@@ -25,7 +25,7 @@
     "frames": 170,
     "issues": []
   },
-  "video_seconds": 86.5,
+  "video_seconds": 91.3736,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
@@ -488,22 +488,105 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1249,
+    "audio_seconds": 84.55,
+    "total_seconds": 91.3736,
+    "tts_cost_usd": 0.03747,
+    "stt_seconds": 84.55,
+    "stt_cost_usd": 0.00606,
+    "cost_usd": 0.04353,
+    "spent_now_usd": 0.04353,
+    "timing": "deepgram-stt",
+    "text_hash": "ebd99f0187761c0853dee205b97b4906227a81cbffc9f23c77d9941b437b59b9",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/timing.json",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "55772d872eaecb5d717d2159310aaa655c9fa1578bae9518c60c4fa2eeee67cd",
+        "chars": 137,
+        "seconds": 9.1,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/55772d872eaecb5d717d2159310aaa655c9fa1578bae9518c60c4fa2eeee67cd.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "tree",
+        "key": "64005e28b1ba58dcd11cf6ff15ac3d3a513188ddb97a098cd36ce1da578d1265",
+        "chars": 162,
+        "seconds": 11.81,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/64005e28b1ba58dcd11cf6ff15ac3d3a513188ddb97a098cd36ce1da578d1265.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "resolvers",
+        "key": "fdbe759f733a5c253b5fe9b0461d96a976ba20eb1903f17cef0d96e0c50b235b",
+        "chars": 187,
+        "seconds": 12.29,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/fdbe759f733a5c253b5fe9b0461d96a976ba20eb1903f17cef0d96e0c50b235b.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "6a693f1078379a38aafa0fcf06575699bede6b7d88da2e4c87e7754af0b50b09",
+        "chars": 144,
+        "seconds": 13.1,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/6a693f1078379a38aafa0fcf06575699bede6b7d88da2e4c87e7754af0b50b09.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "caching",
+        "key": "8658eda2b842d06b55d63394fb780c3eca9437a12e74932947518948d4b2c2e8",
+        "chars": 157,
+        "seconds": 9.7,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/8658eda2b842d06b55d63394fb780c3eca9437a12e74932947518948d4b2c2e8.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "predict-ttl",
+        "key": "6e32e5f4ff6d3ef7e78874bcf832b2c5448bfbc8ee7c63da7edfa3dc4cb56e4f",
+        "chars": 149,
+        "seconds": 8.78,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/6e32e5f4ff6d3ef7e78874bcf832b2c5448bfbc8ee7c63da7edfa3dc4cb56e4f.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "latency",
+        "key": "a19ed8a89b16ae6119b42b18bdb4feb4b8ad2665b000bfd86e32425505f54476",
+        "chars": 173,
+        "seconds": 10.37,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/a19ed8a89b16ae6119b42b18bdb4feb4b8ad2665b000bfd86e32425505f54476.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "b962dab4c8ab8738822a4493b80181853b6193357e91329c5fef131395bb3b30",
+        "chars": 140,
+        "seconds": 9.41,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/b962dab4c8ab8738822a4493b80181853b6193357e91329c5fef131395bb3b30.mp3",
+        "ext": "mp3",
+        "cached": false
+      }
+    ]
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dns-resolution/dns-resolution.mp4",
-    "video_seconds": 86.5,
-    "wall_seconds": 98.3,
-    "cpu_seconds": 96.2,
-    "has_audio": false,
-    "cpu_per_video_minute": 66.8,
-    "bytes": 2666471
+    "video_seconds": 91.3736,
+    "wall_seconds": 106.8,
+    "cpu_seconds": 105.8,
+    "has_audio": true,
+    "cpu_per_video_minute": 69.4,
+    "bytes": 6434279
   },
   "status": "ready",
   "status_reasons": []

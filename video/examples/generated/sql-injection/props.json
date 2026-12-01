@@ -3,5 +3,17 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/sql-injection.timing.json",
+  "audio": {
+    "hook": "specs/generated/sql-injection.hook.mp3",
+    "data-vs-command": "specs/generated/sql-injection.data-vs-command.mp3",
+    "concat-math": "specs/generated/sql-injection.concat-math.mp3",
+    "the-attack": "specs/generated/sql-injection.the-attack.mp3",
+    "predict": "specs/generated/sql-injection.predict.mp3",
+    "impact": "specs/generated/sql-injection.impact.mp3",
+    "second-order": "specs/generated/sql-injection.second-order.mp3",
+    "fix": "specs/generated/sql-injection.fix.mp3",
+    "recap": "specs/generated/sql-injection.recap.mp3"
+  }
 }

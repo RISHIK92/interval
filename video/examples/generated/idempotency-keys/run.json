@@ -194,7 +194,7 @@
     "frames": 348,
     "issues": []
   },
-  "video_seconds": 85.4,
+  "video_seconds": 98.8376,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
@@ -631,22 +631,105 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "none",
-    "voice": null,
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
-    "characters": 0,
-    "cost_usd": 0.0,
-    "timing": "estimated"
+    "variant": "general/core",
+    "characters": 1218,
+    "audio_seconds": 91.18,
+    "total_seconds": 98.8376,
+    "tts_cost_usd": 0.03654,
+    "stt_seconds": 91.18,
+    "stt_cost_usd": 0.006534,
+    "cost_usd": 0.043074,
+    "spent_now_usd": 0.043074,
+    "timing": "deepgram-stt",
+    "text_hash": "053c6146dfeba7b33929d2d968da2e69dac2008dfb2c9e162d5bbc0826f9a3e6",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/timing.json",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "3168ea46cd6965d62ccd77f4d6cf14a0ac0968be42ad2e6224ff239bf37eee91",
+        "chars": 120,
+        "seconds": 7.34,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/3168ea46cd6965d62ccd77f4d6cf14a0ac0968be42ad2e6224ff239bf37eee91.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "what-idempotent",
+        "key": "e79f583c660e6bc34bb5c779b36a495e152dee3cd13a2c2d20a9dc909cad26f2",
+        "chars": 162,
+        "seconds": 11.09,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/e79f583c660e6bc34bb5c779b36a495e152dee3cd13a2c2d20a9dc909cad26f2.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "the-key",
+        "key": "701dd9c84fee40273140394c57f3b77c1a8b347970a7ec349f7ff2716d955c1c",
+        "chars": 174,
+        "seconds": 12.86,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/701dd9c84fee40273140394c57f3b77c1a8b347970a7ec349f7ff2716d955c1c.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "23451e7355ca0bd65e653ae78566990f610fa00738d2fd9825cfbe598172a829",
+        "chars": 133,
+        "seconds": 14.3,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/23451e7355ca0bd65e653ae78566990f610fa00738d2fd9825cfbe598172a829.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "predict-retry",
+        "key": "ad658eb82af425c5afa1f14ec67e0a2e33aa13fa577749d2fe3a70c6f111dc55",
+        "chars": 120,
+        "seconds": 7.94,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/ad658eb82af425c5afa1f14ec67e0a2e33aa13fa577749d2fe3a70c6f111dc55.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "fingerprint-expiry",
+        "key": "e173623647417f5248774f1de8d425596f7de6f8e92d36fafd188809edd380c1",
+        "chars": 188,
+        "seconds": 14.81,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/e173623647417f5248774f1de8d425596f7de6f8e92d36fafd188809edd380c1.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "documented",
+        "key": "d8b1b7d1cc1ef81e6c02edcc57f8417b75b4e2dd6d56225a5866a3f6cd3e654f",
+        "chars": 174,
+        "seconds": 10.49,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/d8b1b7d1cc1ef81e6c02edcc57f8417b75b4e2dd6d56225a5866a3f6cd3e654f.mp3",
+        "ext": "mp3",
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "f62bed4ba26ff1b0552be028856b5fe5846d40a0a9e44ecd9f6fa93d67e50c2f",
+        "chars": 147,
+        "seconds": 12.34,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/f62bed4ba26ff1b0552be028856b5fe5846d40a0a9e44ecd9f6fa93d67e50c2f.mp3",
+        "ext": "mp3",
+        "cached": false
+      }
+    ]
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/idempotency-keys.mp4",
-    "video_seconds": 85.4,
-    "wall_seconds": 96.1,
-    "cpu_seconds": 94.7,
-    "has_audio": false,
-    "cpu_per_video_minute": 66.5,
-    "bytes": 2480615
+    "video_seconds": 98.8376,
+    "wall_seconds": 134.3,
+    "cpu_seconds": 118.5,
+    "has_audio": true,
+    "cpu_per_video_minute": 71.9,
+    "bytes": 6686057
   },
   "status": "ready",
   "status_reasons": []

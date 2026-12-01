@@ -3,5 +3,15 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/dead-letter-queues.timing.json",
+  "audio": {
+    "hook": "specs/generated/dead-letter-queues.hook.mp3",
+    "problem": "specs/generated/dead-letter-queues.problem.mp3",
+    "dlq": "specs/generated/dead-letter-queues.dlq.mp3",
+    "predict": "specs/generated/dead-letter-queues.predict.mp3",
+    "analyse": "specs/generated/dead-letter-queues.analyse.mp3",
+    "handler": "specs/generated/dead-letter-queues.handler.mp3",
+    "recap": "specs/generated/dead-letter-queues.recap.mp3"
+  }
 }

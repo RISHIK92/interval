@@ -554,7 +554,14 @@
     "repair-rights": "DeepSeek-V4.1-Flash-1017",
     "repair-diagram": "DeepSeek-V4.1-Flash-1017",
     "quiz": "DeepSeek-V4.1-Flash-1017",
-    "quiz-judge": "perplexity/pplx-decider-v1.2"
+    "quiz-judge": "perplexity/pplx-decider-v1.2",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "quiz-judge (decisions on azure)": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
     "DeepSeek-V4.1-Flash-1017": {
@@ -572,9 +579,9 @@
   },
   "cost_usd": {
     "by_stage": {},
-    "voice": 0.041519,
+    "voice": 0.043272,
     "render_compute": "not metered (local CPU)",
-    "total": 0.041519
+    "total": 0.043272
   },
   "repair_rounds": 2,
   "validation": {
@@ -607,27 +614,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1168,
-    "audio_seconds": 90.41,
-    "total_seconds": 96.2136,
-    "tts_cost_usd": 0.03504,
-    "stt_seconds": 90.41,
-    "stt_cost_usd": 0.006479,
-    "cost_usd": 0.041519,
-    "spent_now_usd": 0.041519,
+    "characters": 1222,
+    "audio_seconds": 92.26,
+    "total_seconds": 98.0055,
+    "tts_cost_usd": 0.03666,
+    "stt_seconds": 92.26,
+    "stt_cost_usd": 0.006612,
+    "cost_usd": 0.043272,
+    "spent_now_usd": 0.043272,
     "timing": "deepgram-stt",
-    "text_hash": "61f4d2b08a3de4acf06ebd2e5ddd8c5582fc9ca6eb6cdbcff78a104be19a363d",
-    "timing_path": "/Users/rishikchowdarykaruturi/interval/.claude/worktrees/agent-a0d800d547a63f1fc/video/examples/generated/slos-and-error-budgets/timing.json"
+    "text_hash": "6af975fdfbdf54f1919057b2ea2fcf5372caaea71ea625a78e7048e91fec92a8",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/timing.json"
   },
   "render": {
     "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval/.claude/worktrees/agent-a0d800d547a63f1fc/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
-    "video_seconds": 96.2136,
-    "wall_seconds": 714.7,
-    "cpu_seconds": 161.7,
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
+    "video_seconds": 98.0055,
+    "wall_seconds": 436.4,
+    "cpu_seconds": 131.6,
     "has_audio": true,
-    "cpu_per_video_minute": 100.9,
-    "bytes": 6459972
+    "cpu_per_video_minute": 80.6,
+    "bytes": 6832675
   },
   "critic": null,
   "checks": {
@@ -637,5 +644,12 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 96.2136
+  "video_seconds": 98.0055,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/slos-and-error-budgets/7b222543cde1",
+    "version": "7b222543cde1",
+    "at": "2026-12-01T19:25:04.447482+00:00",
+    "public_path": "/media/videos/slos-and-error-budgets/7b222543cde1"
+  }
 }

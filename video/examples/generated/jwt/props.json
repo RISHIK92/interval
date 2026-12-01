@@ -3,5 +3,15 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/jwt.timing.json",
+  "audio": {
+    "hook": "specs/generated/jwt.hook.mp3",
+    "what-is-jwt": "specs/generated/jwt.what-is-jwt.mp3",
+    "the-math": "specs/generated/jwt.the-math.mp3",
+    "verify-flow": "specs/generated/jwt.verify-flow.mp3",
+    "claims": "specs/generated/jwt.claims.mp3",
+    "stateful-cost": "specs/generated/jwt.stateful-cost.mp3",
+    "recap": "specs/generated/jwt.recap.mp3"
+  }
 }

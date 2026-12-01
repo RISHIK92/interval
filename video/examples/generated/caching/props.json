@@ -3,5 +3,16 @@
   "learner": {
     "level": "core"
   },
-  "clipPaths": {}
+  "clipPaths": {},
+  "timingPath": "specs/generated/caching.timing.json",
+  "audio": {
+    "hook": "specs/generated/caching.hook.mp3",
+    "hit-or-miss": "specs/generated/caching.hit-or-miss.mp3",
+    "the-math": "specs/generated/caching.the-math.mp3",
+    "diagram": "specs/generated/caching.diagram.mp3",
+    "predict": "specs/generated/caching.predict.mp3",
+    "latency": "specs/generated/caching.latency.mp3",
+    "fresh": "specs/generated/caching.fresh.mp3",
+    "recap": "specs/generated/caching.recap.mp3"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "concept": "horizontal-scaling",
-  "title": "Horizontal scaling",
+  "title": "",
   "spec": "examples/generated/horizontal-scaling/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -240,6 +240,7 @@
     "needs_review": false,
     "reasons": []
   },
+  "quiz": null,
   "models": {
     "sources-gate": "perplexity/pplx-decider-v1.2",
     "sources-sufficiency": "perplexity/pplx-decider-v1.2",
@@ -267,71 +268,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 1,
-        "tokens_in": 1515,
-        "tokens_out": 12,
-        "cost_usd": 3e-05
-      },
-      "sources-sufficiency": {
-        "calls": 1,
-        "tokens_in": 711,
-        "tokens_out": 2,
-        "cost_usd": 1.4e-05
-      },
-      "plan": {
-        "calls": 1,
-        "tokens_in": 2045,
-        "tokens_out": 23,
-        "cost_usd": 4.1e-05
-      },
-      "draft": {
-        "calls": 1,
-        "tokens_in": 10245,
-        "tokens_out": 2010,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 1,
-        "tokens_in": 12350,
-        "tokens_out": 2041,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 4,
-        "tokens_in": 6773,
-        "tokens_out": 38,
-        "cost_usd": 0.000135
-      },
-      "claims-search": {
-        "calls": 5,
-        "tokens_in": 554,
-        "tokens_out": 594,
-        "cost_usd": 0.02615
-      },
-      "repair-claims": {
-        "calls": 1,
-        "tokens_in": 12519,
-        "tokens_out": 2037,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 4,
-        "tokens_in": 6111,
-        "tokens_out": 44,
-        "cost_usd": 0.000122
-      },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 12397,
-        "tokens_out": 2023,
-        "cost_usd": 0.0
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.03115,
     "render_compute": "not metered (local CPU)",
-    "total": 0.026492
+    "total": 0.03115
   },
   "repair_rounds": 1,
   "validation": {
@@ -360,22 +300,48 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 877,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 67.54,
+    "total_seconds": 73.0356,
+    "tts_cost_usd": 0.02631,
+    "stt_seconds": 67.54,
+    "stt_cost_usd": 0.00484,
+    "cost_usd": 0.03115,
+    "spent_now_usd": 0,
+    "timing": "deepgram-stt",
+    "text_hash": "ccc7a2d77bd42aa4e755850aed755a80829b02cb404e09470597f7b04c4fa0a2",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/horizontal-scaling/timing.json"
   },
   "render": {
     "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/horizontal-scaling/horizontal-scaling.mp4",
-    "video_seconds": 62.5,
-    "wall_seconds": 77.0,
-    "cpu_seconds": 75.8,
-    "cpu_per_video_minute": 72.8,
-    "bytes": 2190701
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/horizontal-scaling/horizontal-scaling.mp4",
+    "video_seconds": 73.0356,
+    "wall_seconds": 144.7,
+    "cpu_seconds": 90.9,
+    "has_audio": true,
+    "cpu_per_video_minute": 74.7,
+    "bytes": 5602417
   },
-  "video_seconds": 62.5
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": false
+  },
+  "provisional": null,
+  "rights_paraphrased": [
+    "stateless"
+  ],
+  "video_seconds": 73.0356,
+  "published": {
+    "bucket": "interval-media",
+    "prefix": "media/videos/horizontal-scaling/eb5dd4425d95",
+    "version": "eb5dd4425d95",
+    "at": "2026-12-01T19:25:01.313925+00:00",
+    "public_path": "/media/videos/horizontal-scaling/eb5dd4425d95"
+  }
 }
