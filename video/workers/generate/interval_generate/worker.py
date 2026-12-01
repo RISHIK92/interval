@@ -2,7 +2,7 @@
 (reference docs, web search only when a decision model says they are not enough); tagged Interval articles are only "go deeper" links (further_reading).
 
 Reads Interval's Postgres in a READ ONLY transaction and never writes to it. INTERVAL_DATABASE_URL (env or
-./.env) or else DATABASE_URL from ../interval/.env (only that variable) and is never printed or logged.
+the monorepo .env) or else its DATABASE_URL (only that variable) and is never printed or logged.
 Local state lives in state/explainers.db (SQLite).
 
 Rights: further_reading carries title + url only (no passage text) and only for known rights profiles.
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .gateway import REPO
 
-ENV_FILE = REPO.parent / "interval" / ".env"
+ENV_FILE = REPO.parent / ".env"  # the monorepo .env
 STATE_DIR = Path(__file__).resolve().parents[1] / "state"
 DB_PATH = STATE_DIR / "explainers.db"
 LOCK_PATH = STATE_DIR / "daily.lock"
@@ -35,7 +35,7 @@ RETRY_HOURS = 6
 
 def _db_url() -> str:
     # INTERVAL_DATABASE_URL (environment or this repo's .env) points the worker at a
-    # specific Interval database; otherwise ../interval/.env's DATABASE_URL.
+    # specific Interval database; otherwise the monorepo .env's DATABASE_URL.
     from .gateway import load_env_var
     url = load_env_var("INTERVAL_DATABASE_URL")
     if url:
@@ -62,7 +62,7 @@ def pg_read(sql: str, params: tuple = ()) -> list[dict]:
         u = urlsplit(_db_url())
         where = f"{u.hostname}:{u.port or 5432}/{u.path.lstrip('/')}"
         auth = "password authentication failed" in str(e)
-        hint = " (wrong credentials for this database: set INTERVAL_DATABASE_URL in interval-video/.env)" if auth else ""
+        hint = " (wrong credentials for this database: set INTERVAL_DATABASE_URL in the monorepo .env)" if auth else ""
         raise SystemExit(f"postgres read failed at {where}: {type(e).__name__}{hint}")
 
 

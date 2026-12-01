@@ -1,6 +1,6 @@
 """The one way to a model: every LLM call in this pipeline goes through `complete()`.
 
-Mirrors ../interval workers/jobs ai/gateway.py (not imported): OpenRouter chat completions
+Mirrors workers/jobs ai/gateway.py (not imported): OpenRouter chat completions
 with `usage: {include: true}` so the response carries the real cost, one call site, model ids
 from env (EXPLAINER_MODEL, FACTCHECK_MODEL), and a "call" record of model, tokens in/out and
 cost_usd per call, here appended to a JSONL ledger instead of the jobs DB.
@@ -10,7 +10,7 @@ is the Azure AI Foundry OpenAI-compatible endpoint (AZURE_AI_BASE_URL); anything
 OpenRouter. Decision models stay on OpenRouter: Azure has no Decisions API.
 
 API keys: only OPENROUTER_API_KEY and AZURE_AI_API_KEY are read, from the environment, this
-repo's .env, or ../interval/.env. Each is used in one request header and is never printed,
+monorepo's .env. Each is used in one request header and is never printed,
 logged or written anywhere.
 """
 from __future__ import annotations
@@ -28,9 +28,10 @@ import httpx
 URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELS_URL = "https://openrouter.ai/api/v1/models"
 REPO = Path(__file__).resolve().parents[3]
-DEFAULT_ENV_FILE = REPO.parent / "interval" / ".env"
+# video/ lives in the Interval monorepo (owner, 2026-12-01): one .env, the monorepo's.
+MONOREPO = REPO.parent
+DEFAULT_ENV_FILE = MONOREPO / ".env"
 AZURE_BASE_URL = "https://veddeepseek-resource.services.ai.azure.com/openai/v1"
-LOCAL_ENV_FILE = REPO / ".env"
 DEFAULTS = {
     # Owner, 2026-11-30: generation runs on the Azure deployment, not OpenRouter.
     # AZURE_AI_DEPLOYMENT names the deployment; "azure:" alone means "use that".
@@ -39,7 +40,7 @@ DEFAULTS = {
     # When Azure fails, the same request goes to OpenRouter (owner, 2026-11-30: DeepSeek
     # v4.1 flash there too, not Sonnet). "" turns the fallback off.
     "FALLBACK_MODEL": "deepseek/deepseek-v4.1-flash",
-    # Decision model (OpenRouter Decisions API), "decisions:<id>" as in ../interval/.env.example.
+    # Decision model (OpenRouter Decisions API), "decisions:<id>" as in .env.example.
     "DECISION_MODEL": "decisions:perplexity/pplx-decider-v1.2",
     # Sufficiency decision (is the reference material enough, or is web search needed?).
     # Owner, 2026-11-30: pplx-decider everywhere, not Jev.
@@ -87,7 +88,7 @@ def _quota(status: int, body: str) -> bool:
     return status in (402, 403) and any(k in b for k in ("limit exceeded", "insufficient credits", "key limit", "credit"))
 
 
-# Owner, 2026-11-30: use the models already configured in ../interval/.env, don't add new
+# Owner, 2026-11-30: use the models already configured in the monorepo .env, don't add new
 # settings. Each role reads Interval's variable; the DEFAULTS above apply only when it is
 # unset. Decisions = TAGGING_MODEL (pplx-decider); the OpenRouter LLM = PATHS_MODEL
 # (synchronous; QUESTIONS/NOTES_MODEL are batch tiers, results hours later).
@@ -107,10 +108,10 @@ def model_for(role: str) -> str:
 
 def load_env_var(name: str) -> str | None:
     """Put one named variable into this process's environment from the environment, this
-    repo's .env or ../interval/.env (first found); return it or None. Nothing else is read."""
+    monorepo's .env; return it or None. Nothing else is read."""
     if os.environ.get(name):
         return os.environ[name]
-    for path in (LOCAL_ENV_FILE, Path(os.environ.get("INTERVAL_ENV_FILE", DEFAULT_ENV_FILE))):
+    for path in (Path(os.environ.get("INTERVAL_ENV_FILE", DEFAULT_ENV_FILE)),):
         try:
             text = path.read_text(encoding="utf-8")
         except OSError:
@@ -141,7 +142,7 @@ def route(model: str) -> Route:
     if sep and prefix == "azure":
         key = load_env_var("AZURE_AI_API_KEY")
         if not key:
-            raise ModelError("AZURE_AI_API_KEY is not set (environment, ./.env or ../interval/.env)")
+            raise ModelError("AZURE_AI_API_KEY is not set (environment or the monorepo .env)")
         deployment = bare or load_env_var("AZURE_AI_DEPLOYMENT") or ""
         if not deployment:
             raise ModelError("no Azure deployment: use azure:<deployment> or set AZURE_AI_DEPLOYMENT")
@@ -149,7 +150,7 @@ def route(model: str) -> Route:
         return Route("azure", f"{base}/chat/completions", {"api-key": key}, deployment)
     key = load_api_key()
     if not key:
-        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
+        raise ModelError("OPENROUTER_API_KEY is not set (environment or the monorepo .env)")
     return Route("openrouter", URL, {"authorization": f"Bearer {key}"}, bare if sep and prefix == "openrouter" else model)
 
 
@@ -433,7 +434,7 @@ def _decide_openrouter(
     {model, state, questions}; typed answers by question name and usage.cost. Logged to the ledger."""
     key = load_api_key()
     if not key:
-        raise ModelError("OPENROUTER_API_KEY is not set (looked in the environment and ../interval/.env)")
+        raise ModelError("OPENROUTER_API_KEY is not set (environment or the monorepo .env)")
     full = model or model_for("DECISION_MODEL")
     api_model = full.removeprefix("decisions:")
     body = {"model": api_model, "state": state, "questions": questions}

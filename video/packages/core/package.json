@@ -11,8 +11,8 @@
     "schema": "tsx scripts/schema.ts"
   },
   "dependencies": {
-    "@interval/diagrams": "file:../../../interval/packages/diagrams",
-    "@interval/tokens": "file:../../../interval/packages/tokens",
+    "@interval/diagrams": "file:../../../packages/diagrams",
+    "@interval/tokens": "file:../../../packages/tokens",
     "roughjs": "4.6.6",
     "zod": "4.6.7"
   },

@@ -34,7 +34,7 @@ DIAGRAM_PROBLEMS = {
 TECH_MIN = 0.8  # a tech slot option must BE the thing (api-gateway got 'OpenAPI and Swagger')
 MAX_SECONDS = 120  # longer videos go to human review
 APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
-INTERVAL_SEEDS = REPO.parent / "interval/workers/jobs/seeds"
+INTERVAL_SEEDS = REPO.parent / "workers/jobs/seeds"
 SCENARIO_DOMAINS = {
     "ecommerce": "an online shop: carts, checkout, catalogue, orders",
     "gaming": "online games: players, matches, leaderboards, game servers",
