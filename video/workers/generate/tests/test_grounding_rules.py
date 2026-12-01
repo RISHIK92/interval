@@ -28,3 +28,11 @@ def test_too_few_sources_triggers_search_even_when_judged_enough() -> None:
     assert needs_search(enough=0.9, kept_sources=1)
     assert needs_search(enough=0.4, kept_sources=3)
     assert not needs_search(enough=0.9, kept_sources=2)
+
+
+def test_citations_never_exceed_the_schema_limit() -> None:
+    # golden-1: claim searches pushed http-caching-headers past 8 sources and resolve.ts crashed.
+    many = [{"title": f"s{i}", "url": f"https://example.org/{i}", "passages": ["p"]} for i in range(11)]
+    out, _ = set_citations({"sources": []}, many)
+    assert len(out["sources"]) == 8
+    assert out["sources"][0]["url"] == "https://example.org/0"  # reference layers come first

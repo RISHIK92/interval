@@ -72,3 +72,15 @@ describe("fill", () => {
     expect(fill("no placeholders", {})).toBe("no placeholders");
   });
 });
+
+// golden-1 (2026-12-01): an SLO's 0.1% error budget rendered as "0%", and the on-screen
+// consistency check rightly failed it.
+describe("pct below 10%", () => {
+  it("keeps one decimal so small shares never round to 0%", () => {
+    expect(format(0.001, "pct")).toBe("0.1%");
+    expect(format(0.025, "pct")).toBe("2.5%");
+    expect(format(0.05, "pct")).toBe("5%");
+    expect(format(0.999, "pct")).toBe("99.9%");
+    expect(format(0.74, "pct")).toBe("74%");
+  });
+});

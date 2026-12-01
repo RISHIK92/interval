@@ -145,7 +145,8 @@ export function format(n: number, fmt: Fmt | string = "raw"): string {
       return `${trim1(n / 1_000_000)}M`;
     }
     case "1dp": return n.toFixed(1);
-    case "pct": return `${Math.round(n * 100)}%`;
+    // One decimal, trimmed: a 0.1% error budget must not read "0%" (golden-1, slos-and-error-budgets).
+    case "pct": return `${trim1(n * 100)}%`;
     case "raw": return String(Number(n.toFixed(6)));
     default: throw new Error(`Expr: unknown format '${fmt}'`);
   }

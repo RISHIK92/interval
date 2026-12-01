@@ -32,6 +32,7 @@ DIAGRAM_PROBLEMS = {
     "missing": "Something the narration relies on is missing from the diagram",
 }
 TECH_MIN = 0.8  # a tech slot option must BE the thing (api-gateway got 'OpenAPI and Swagger')
+MAX_CITATIONS = 8  # the spec's sources limit (spec.ts, AI-3); reference layers come first
 MAX_SECONDS = 120  # longer videos go to human review
 APPLY_MIN = 0.7  # a level/priority decision is written back only when the model is this sure
 INTERVAL_SEEDS = REPO.parent / "workers/jobs/seeds"
@@ -118,7 +119,7 @@ def set_citations(spec: dict, sources: list[dict]) -> tuple[dict, list[str]]:
     given = {s["url"] for s in sources}
     cited = spec.get("sources") if isinstance(spec.get("sources"), list) else []
     dropped = [c.get("url") if isinstance(c, dict) else str(c) for c in cited if not (isinstance(c, dict) and c.get("url") in given)]
-    spec["sources"] = [{"title": s["title"], "url": s["url"]} for s in sources]
+    spec["sources"] = [{"title": s["title"], "url": s["url"]} for s in sources[:MAX_CITATIONS]]
     return spec, dropped
 
 
@@ -221,7 +222,7 @@ def _fmt(v: float, fmt: str) -> str:
     if fmt == "int": return f"{round(v):,}"
     if fmt == "k": return f"{v / 1000:g}k" if v >= 1000 else f"{v:g}"
     if fmt == "1dp": return f"{v:.1f}"
-    if fmt == "pct": return f"{v * 100:.0f}%"
+    if fmt == "pct": return f"{v * 100:.1f}".rstrip("0").rstrip(".") + "%"  # as core format(): 0.1% not 0%
     return f"{v:g}"
 
 
