@@ -6,5 +6,16 @@
   "clipPaths": {
     "LatencyDistribution": "specs/generated/slos-and-error-budgets.tail.clip.json",
     "tail": "specs/generated/slos-and-error-budgets.tail.clip.json"
+  },
+  "timingPath": "specs/generated/slos-and-error-budgets.timing.json",
+  "audio": {
+    "hook": "specs/generated/slos-and-error-budgets.hook.mp3",
+    "sli": "specs/generated/slos-and-error-budgets.sli.mp3",
+    "slo-target": "specs/generated/slos-and-error-budgets.slo-target.mp3",
+    "budget": "specs/generated/slos-and-error-budgets.budget.mp3",
+    "predict-burn": "specs/generated/slos-and-error-budgets.predict-burn.mp3",
+    "tail": "specs/generated/slos-and-error-budgets.tail.mp3",
+    "policy": "specs/generated/slos-and-error-budgets.policy.mp3",
+    "recap": "specs/generated/slos-and-error-budgets.recap.mp3"
   }
 }

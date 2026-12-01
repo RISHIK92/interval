@@ -1,6 +1,6 @@
 import { Composition, staticFile } from "remotion";
 import type { CalculateMetadataFunction } from "remotion";
-import type { GeometryClip, Learner } from "@interval/video-core";
+import type { GeometryClip, Learner, Timing } from "@interval/video-core";
 import { Explainer } from "./Explainer";
 import { buildEngine } from "./engine";
 
@@ -12,6 +12,10 @@ export type ExplainerProps = {
   // Manim clips under public/, keyed by beat id or scene name; loaded into `clips`.
   clipPaths?: Record<string, string>;
   clips?: Record<string, GeometryClip>;
+  // Voiced timing (inline, or a path under public/) replaces estimateTiming; audio is one file per beat id under public/.
+  timing?: Timing;
+  timingPath?: string;
+  audio?: Record<string, string>;
 };
 
 const FPS = 30;
@@ -29,10 +33,16 @@ const calculateMetadata: CalculateMetadataFunction<ExplainerProps> = async ({ pr
     if (!res.ok) throw new Error(`cannot load clip ${path}: ${res.status}`);
     clips[key] = (await res.json()) as GeometryClip;
   }
-  const engine = buildEngine(spec, props.learner, clips);
+  let timing = props.timing;
+  if (timing === undefined && props.timingPath) {
+    const res = await fetch(staticFile(props.timingPath));
+    if (!res.ok) throw new Error(`cannot load timing ${props.timingPath}: ${res.status}`);
+    timing = (await res.json()) as Timing;
+  }
+  const engine = buildEngine(spec, props.learner, clips, timing);
   const first = engine.frameAt(0);
   return {
-    props: { ...props, spec, specPath: undefined, clips, clipPaths: undefined },
+    props: { ...props, spec, specPath: undefined, clips, timing, timingPath: undefined, clipPaths: undefined },
     durationInFrames: Math.max(1, Math.ceil(engine.total * FPS)),
     fps: FPS,
     width: first.width,

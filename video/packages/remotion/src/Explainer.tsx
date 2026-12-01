@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AbsoluteFill, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { DisplayListSvg, fontFaceCss } from "@interval/video-render-web";
 import { buildEngine } from "./engine";
 import type { ExplainerProps } from "./Root";
@@ -25,16 +25,25 @@ function useFonts() {
   }, [handle]);
 }
 
-export const Explainer: React.FC<ExplainerProps> = ({ spec, learner, clips }) => {
+export const Explainer: React.FC<ExplainerProps> = ({ spec, learner, clips, timing, audio }) => {
   useFonts();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   // personalize -> estimateTiming are per-video; memoised so frames only pay for frame().
-  const engine = useMemo(() => buildEngine(spec, learner, clips), [spec, learner, clips]);
+  const engine = useMemo(() => buildEngine(spec, learner, clips, timing), [spec, learner, clips, timing]);
   const list = engine.frameAt(frame / fps);
   return (
     <AbsoluteFill style={{ background: list.background }}>
       <DisplayListSvg list={list} />
+      {audio
+        ? engine.timing.beats.map((b) =>
+            audio[b.id] ? (
+              <Sequence key={b.id} from={Math.round(b.start * fps)} layout="none">
+                <Audio src={staticFile(audio[b.id]!)} />
+              </Sequence>
+            ) : null,
+          )
+        : null}
     </AbsoluteFill>
   );
 };

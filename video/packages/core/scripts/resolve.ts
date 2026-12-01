@@ -127,7 +127,7 @@ const numbers = sc ? computeVars(spec, sc.vars) : {};
 console.log(
   JSON.stringify({
     seconds: Math.round(t.total * 10) / 10,
-    beats: res.beats.map((b) => ({ id: b.id, kind: b.visual.kind, narration: b.narration, words: b.words.length })),
+    beats: res.beats.map((b) => ({ id: b.id, kind: b.visual.kind, narration: b.narration, words: b.words.length, wordList: b.words, slow: b.slow })),
     geometry: res.beats.flatMap((b) => (b.visual.kind === "geometry" ? [{ beat: b.id, scene: b.visual.scene, params: b.visual.params }] : [])),
     ...(process.argv.includes("--screen-facts") ? { numbers, facts: res.beats.map(screenFacts) } : {}),
     ...(process.argv.includes("--diagram-steps") ? { diagrams: res.beats.flatMap((b) => (b.visual.kind === "diagram" ? [{ beat: b.id, narration: b.narration, steps: diagramSteps(b) }] : [])) } : {}),

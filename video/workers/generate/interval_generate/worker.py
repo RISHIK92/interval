@@ -229,6 +229,52 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
     return 0
 
 
+def ready_concepts() -> list[str]:
+    """Concepts whose generated manifest says ready (committed under examples/generated), by slug."""
+    out = []
+    for m in sorted((REPO / "examples/generated").glob("*/manifest.json")):
+        if json.loads(m.read_text()).get("status") == "ready" and (m.parent / "spec.json").exists():
+            out.append(m.parent.name)
+    return out
+
+
+def voice_existing(concepts: list[str], max_n: int | None, language: str = "en", skip_render: bool = False) -> int:
+    """Voice already-generated specs without redrafting: the canonical variant, per beat, then re-render the
+    MP4 with audio and update manifest.json, run.json and the state db. Stops at the first tts_quota_reached."""
+    from . import stages, voice
+    if voice.provider_name() == "none":
+        log(event="tts_off", detail="VIDEO_TTS_PROVIDER is none: nothing to voice")
+        return 0
+    from . import voicing
+    st, done = state(), 0
+    for slug in concepts:
+        if max_n is not None and done >= max_n:
+            break
+        w = stages.Work(slug)
+        if not w.spec_path.exists():
+            log(event="no_spec", concept=slug)
+            continue
+        t0 = time.time()
+        gateway.new_run()
+        out = stages.voice_stage(w, language=language)
+        if out.get("skipped"):
+            return 0  # tts_quota_reached was logged by the stage; the rest would be refused too
+        if out["spent_now_usd"] == 0 and w.results.get("render", {}).get("has_audio") and voicing.voiced_hash(slug) == out["text_hash"]:
+            log(concept=slug, status="unchanged", voice="already voiced", cost_usd=0)
+            continue
+        if not skip_render:
+            stages.render(w)
+        m = stages.manifest(w)
+        secs = round(time.time() - t0, 1)
+        ts = now().isoformat()
+        st.execute("update explainer set cost_usd = coalesce(cost_usd,0) + ?, manifest = coalesce(manifest, ?) where concept=?", (out["spent_now_usd"], f"examples/generated/{slug}/manifest.json", slug))
+        st.execute("insert into run_log(concept,day,ts,status,cost_usd,seconds) values(?,?,?,?,?,?)", (slug, ts[:10], ts, "voiced", out["spent_now_usd"], secs))
+        st.commit()
+        log(concept=slug, status="voiced", provider=out["provider"], voice=out["voice"], characters=out["characters"], audio_seconds=out["audio_seconds"], stt_seconds=out["stt_seconds"], cost_usd=out["cost_usd"], spent_now_usd=out["spent_now_usd"], video_seconds=m.get("video_seconds"), mp4=(m.get("render") or {}).get("mp4"))
+        done += 1
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="interval_generate.worker")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -241,12 +287,19 @@ def main(argv=None) -> int:
     r.add_argument("--no-search", action="store_true", help="free layers + gate + sufficiency only; never call the paid web search")
     r.add_argument("--layers", default=None, help="comma list/order of free layers (default all; old behaviour: wikipedia-top1,allowlist)")
     r.add_argument("--passages", action="store_true", help="also print the kept passages")
+    v = sub.add_parser("voice", help="voice already-generated videos (no redraft), re-render with audio")
+    v.add_argument("--concept", default=None); v.add_argument("--ready", action="store_true", help="every ready video")
+    v.add_argument("--max", type=int, default=None, help="at most N videos"); v.add_argument("--language", default="en"); v.add_argument("--skip-render", action="store_true")
     sub.add_parser("status")
     a = ap.parse_args(argv)
     if a.cmd == "due":
         for c in due(a.limit):
             print(f"{c['slug']:32} tagged={c['n_items']:<4} {c['reason']:17} newest={c['newest']}")
         return 0
+    if a.cmd == "voice":
+        if bool(a.concept) == a.ready:
+            raise SystemExit("give exactly one of --concept X or --ready")
+        return voice_existing([a.concept] if a.concept else ready_concepts(), a.max, a.language, a.skip_render)
     if a.cmd == "status":
         st = state()
         print(f"{'concept':30} {'v':>2} {'status':12} {'last_run':26} {'cost':>8}  items  manifest/error")

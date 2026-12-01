@@ -1,6 +1,6 @@
 {
   "concept": "slos-and-error-budgets",
-  "title": "slos-and-error-budgets",
+  "title": "",
   "spec": "examples/generated/slos-and-error-budgets/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -571,101 +571,10 @@
     }
   },
   "cost_usd": {
-    "by_stage": {
-      "sources-gate": {
-        "calls": 2,
-        "tokens_in": 10478,
-        "tokens_out": 60,
-        "cost_usd": 0.00021
-      },
-      "sources-sufficiency": {
-        "calls": 2,
-        "tokens_in": 2336,
-        "tokens_out": 4,
-        "cost_usd": 4.6e-05
-      },
-      "sources-search": {
-        "calls": 2,
-        "tokens_in": 230,
-        "tokens_out": 911,
-        "cost_usd": 0.01115
-      },
-      "sources-gate-search": {
-        "calls": 2,
-        "tokens_in": 1284,
-        "tokens_out": 8,
-        "cost_usd": 2.5e-05
-      },
-      "plan": {
-        "calls": 2,
-        "tokens_in": 5516,
-        "tokens_out": 24,
-        "cost_usd": 0.00011
-      },
-      "draft": {
-        "calls": 2,
-        "tokens_in": 24127,
-        "tokens_out": 5156,
-        "cost_usd": 0.0
-      },
-      "repair": {
-        "calls": 3,
-        "tokens_in": 45197,
-        "tokens_out": 7565,
-        "cost_usd": 0.0
-      },
-      "factcheck": {
-        "calls": 8,
-        "tokens_in": 21611,
-        "tokens_out": 87,
-        "cost_usd": 0.000431
-      },
-      "claims-search": {
-        "calls": 6,
-        "tokens_in": 707,
-        "tokens_out": 770,
-        "cost_usd": 0.03149
-      },
-      "repair-claims": {
-        "calls": 2,
-        "tokens_in": 29726,
-        "tokens_out": 5264,
-        "cost_usd": 0.0
-      },
-      "review": {
-        "calls": 8,
-        "tokens_in": 38165,
-        "tokens_out": 173,
-        "cost_usd": 0.000766
-      },
-      "repair-rights": {
-        "calls": 1,
-        "tokens_in": 15146,
-        "tokens_out": 2924,
-        "cost_usd": 0.0
-      },
-      "repair-diagram": {
-        "calls": 1,
-        "tokens_in": 15320,
-        "tokens_out": 2996,
-        "cost_usd": 0.0
-      },
-      "quiz": {
-        "calls": 3,
-        "tokens_in": 7498,
-        "tokens_out": 771,
-        "cost_usd": 0.0
-      },
-      "quiz-judge": {
-        "calls": 2,
-        "tokens_in": 1239,
-        "tokens_out": 10,
-        "cost_usd": 2.5e-05
-      }
-    },
-    "voice": 0.0,
+    "by_stage": {},
+    "voice": 0.041519,
     "render_compute": "not metered (local CPU)",
-    "total": 0.044253
+    "total": 0.041519
   },
   "repair_rounds": 2,
   "validation": {
@@ -694,22 +603,31 @@
     "cost_usd": 0.0
   },
   "voice": {
-    "provider": "stub",
-    "voice": "none",
+    "provider": "deepgram",
+    "voice": "aura-2-orion-en",
     "language": "en",
+    "variant": "general/core",
     "characters": 1168,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "audio_seconds": 90.41,
+    "total_seconds": 96.2136,
+    "tts_cost_usd": 0.03504,
+    "stt_seconds": 90.41,
+    "stt_cost_usd": 0.006479,
+    "cost_usd": 0.041519,
+    "spent_now_usd": 0.041519,
+    "timing": "deepgram-stt",
+    "text_hash": "61f4d2b08a3de4acf06ebd2e5ddd8c5582fc9ca6eb6cdbcff78a104be19a363d",
+    "timing_path": "/Users/rishikchowdarykaruturi/interval/.claude/worktrees/agent-a0d800d547a63f1fc/video/examples/generated/slos-and-error-budgets/timing.json"
   },
   "render": {
     "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
-    "video_seconds": 83.9,
-    "wall_seconds": 506.9,
-    "cpu_seconds": 111.1,
-    "cpu_per_video_minute": 79.5,
-    "bytes": 2428919
+    "mp4": "/Users/rishikchowdarykaruturi/interval/.claude/worktrees/agent-a0d800d547a63f1fc/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
+    "video_seconds": 96.2136,
+    "wall_seconds": 714.7,
+    "cpu_seconds": 161.7,
+    "has_audio": true,
+    "cpu_per_video_minute": 100.9,
+    "bytes": 6459972
   },
   "critic": null,
   "checks": {
@@ -719,5 +637,5 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 83.9
+  "video_seconds": 96.2136
 }
