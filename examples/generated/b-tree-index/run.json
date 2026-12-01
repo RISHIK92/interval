@@ -1,0 +1,199 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 11,
+        "candidates": 10,
+        "kept": 4,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 27,
+        "candidates": 27,
+        "kept": 12,
+        "dropped": 15
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 1,
+        "raw_passages": 8,
+        "candidates": 3,
+        "kept": 0,
+        "dropped": 3
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 14,
+        "dropped": 26,
+        "cost_usd": 0.0
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "B-tree",
+      "B-trees",
+      "B+ tree",
+      "B+tree",
+      "btree",
+      "B tree"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "passages": 11
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7306456",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
+      "fallback": null,
+      "enough": 0.85,
+      "missing": "none",
+      "cost_usd": 0.0
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 4
+      }
+    ],
+    "kept_passages": 14,
+    "dropped_passages": 26,
+    "cost_usd": 0,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "azure-emulated:azure:",
+    "tech_slots": [
+      {
+        "options": [
+          "PostgreSQL",
+          "MySQL",
+          "SQLite"
+        ],
+        "probabilities": {
+          "PostgreSQL": 0.95,
+          "MySQL": 0.9,
+          "SQLite": 0.9
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.9,
+      "gaming": 0.75,
+      "fintech": 0.9,
+      "social": 0.8,
+      "media": 0.7
+    },
+    "prerequisites": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.75
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.75
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.35
+      }
+    ],
+    "manim_scene": "BTreeSplit",
+    "manim_probabilities": {
+      "BTreeSplit": 0.9,
+      "BackoffJitter": 0.01,
+      "HashRing": 0.02,
+      "LatencyDistribution": 0.01,
+      "QueueingCurve": 0.01,
+      "QuorumOverlap": 0.01,
+      "none": 0.04
+    },
+    "questions": 12,
+    "cost_usd": 0.0
+  }
+}

@@ -1,0 +1,613 @@
+{
+  "version": 2,
+  "concept": "jwt",
+  "title": "JSON Web Tokens",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "tech",
+      "kind": "tech",
+      "default": "JWT libraries",
+      "options": [
+        "JWT libraries"
+      ]
+    }
+  ],
+  "vars": {
+    "claims": 7,
+    "custom": 3,
+    "claimsTotal": 10,
+    "headerBytes": 36,
+    "payloadBytes": 180,
+    "sigBytes": 43,
+    "parts": 3,
+    "ttl": 3600
+  },
+  "derived": {
+    "totalClaims": "claims+custom",
+    "tokenBytes": "headerBytes+payloadBytes+sigBytes",
+    "dots": "parts-1",
+    "perMinute": "60/ttl"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "SSO login",
+      "vars": {},
+      "words": {
+        "thing": "login",
+        "store": "session store"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout sign-in",
+      "vars": {
+        "claims": 8,
+        "custom": 4,
+        "ttl": 1800
+      },
+      "words": {
+        "thing": "checkout",
+        "store": "session store"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Game login",
+      "vars": {
+        "claims": 9,
+        "custom": 2,
+        "ttl": 7200
+      },
+      "words": {
+        "thing": "game login",
+        "store": "player session store"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Bank sign-in",
+      "vars": {
+        "claims": 6,
+        "custom": 5,
+        "ttl": 600
+      },
+      "words": {
+        "thing": "bank sign-in",
+        "store": "session store"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed sign-in",
+      "vars": {
+        "claims": 7,
+        "custom": 6,
+        "ttl": 86400
+      },
+      "words": {
+        "thing": "feed login",
+        "store": "session store"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Player sign-in",
+      "vars": {
+        "claims": 8,
+        "custom": 1,
+        "ttl": 3600
+      },
+      "words": {
+        "thing": "player login",
+        "store": "session store"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One signed string"
+      },
+      "narration": "After the {thing} on {project}, the server hands back a JSON Web Token. It is a compact string of {=parts|int} parts, joined by periods, meant for HTTP authorization headers.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "{project} {thing}",
+            "at": 0,
+            "size": "l"
+          },
+          {
+            "text": "token = a.b.c",
+            "at": 5,
+            "size": "xl",
+            "font": "mono",
+            "color": "data"
+          },
+          {
+            "text": "{=parts|int} parts, periods between",
+            "at": 10,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 5
+      },
+      "describe": "Hook: a login returns a compact token made of three period-joined parts."
+    },
+    {
+      "id": "parts",
+      "priority": 1,
+      "teaches": "authentication-vs-authorization",
+      "recap": "Authentication proves who you are; authorization decides what you are allowed to do.",
+      "header": {
+        "tag": "02 \u00b7 anatomy",
+        "title": "Header, claims, signature"
+      },
+      "narration": "The RFC joins {=parts|int} base64url parts with periods: a JOSE header naming the algorithm, the claims set as JSON, and a signature. The claims here hold {=totalClaims|int} name and value pairs, about {=tokenBytes|int} bytes in all.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "header . payload . signature",
+            "at": 10,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "claims: {=totalClaims|int} pairs, {=claims|int} registered + {=custom|int} custom",
+            "at": 18,
+            "size": "m"
+          },
+          {
+            "text": "\u2248 {=tokenBytes|int} bytes",
+            "at": 26,
+            "size": "m",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "periods between the {=parts|int} parts",
+          "at": 30,
+          "color": "family"
+        }
+      },
+      "describe": "The token is header, payload and signature joined by periods; the payload holds the claims."
+    },
+    {
+      "id": "flow",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 issuance",
+        "title": "Sign once, check everywhere"
+      },
+      "narration": "The server signs the token with its private key, so any party with the matching public key can verify it. In decentralized session management the client holds this signed object, and each service checks the Authorization header itself.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Sign once, verify at every service",
+          "shapes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 2,
+                "row": 2
+              }
+            },
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "auth svc",
+              "at": {
+                "col": 10,
+                "row": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "service {i}",
+              "at": {
+                "col": 0,
+                "row": 12
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "dots",
+                "max": 3,
+                "dir": "row",
+                "pool": "services \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "u",
+              "to": "a"
+            },
+            {
+              "from": "u",
+              "to": "s-pool"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "u",
+              "a",
+              "u->a"
+            ],
+            "describe": "The client sends credentials to the auth service."
+          },
+          {
+            "at": 8,
+            "flows": [
+              {
+                "id": "tok",
+                "path": [
+                  "a",
+                  "u"
+                ],
+                "rate": "1"
+              }
+            ],
+            "highlight": [
+              "a"
+            ],
+            "describe": "The auth service signs a token and returns it."
+          },
+          {
+            "at": 16,
+            "show": [
+              "s",
+              "u->s-pool"
+            ],
+            "describe": "Other services appear behind the token."
+          },
+          {
+            "at": 24,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "u",
+                  "s1"
+                ],
+                "pick": "round-robin",
+                "targets": [
+                  "s"
+                ],
+                "rate": "4"
+              }
+            ],
+            "describe": "The client sends the token to each service in turn."
+          },
+          {
+            "at": 30,
+            "label": [
+              {
+                "id": "s",
+                "text": "checks header",
+                "color": "go"
+              }
+            ],
+            "describe": "Each service verifies the token itself, with no lookup."
+          }
+        ]
+      },
+      "describe": "The server signs the token; clients present it and each service verifies it independently."
+    },
+    {
+      "id": "stateless",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 why",
+        "title": "No session store"
+      },
+      "narration": "This is stateless authentication: user state is never saved in server memory, and self-contained tokens cut database queries. A {=ttl|int} second lifetime means at most {=perMinute|1dp} refreshes a minute.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "State in the token",
+            "body": "The client holds the signed claims.",
+            "color": "data",
+            "at": 8
+          },
+          {
+            "title": "No memory",
+            "body": "User state is never kept in server memory.",
+            "color": "go",
+            "at": 16
+          },
+          {
+            "title": "Fewer queries",
+            "body": "Self-contained tokens cut database lookups.",
+            "color": "control",
+            "at": 28
+          }
+        ]
+      },
+      "describe": "Stateless authentication keeps state in the signed token, not in server memory."
+    },
+    {
+      "id": "predict-none",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now a trap. A token arrives whose header says the algorithm is none. Should the service accept it?",
+      "visual": {
+        "kind": "predict",
+        "question": "A token arrives with alg set to none. Accept it?",
+        "options": [
+          "Yes, the claims are readable JSON",
+          "No. Treat it as unsigned and reject it",
+          "Only if the user is an admin"
+        ],
+        "answer": 1,
+        "explain": "Some libraries wrongly accepted alg=none tokens. Verification must reject unsigned tokens.",
+        "concept": "jwt-signature-verification"
+      },
+      "describe": "Predict whether an unsigned token should be accepted."
+    },
+    {
+      "id": "failure",
+      "priority": 1,
+      "emphasisFor": [
+        "jwt-signature-verification"
+      ],
+      "extra": "New alg=none flaws are still found in the wild, with four CVEs filed between 2018 and 2021 having this cause.",
+      "header": {
+        "tag": "06 \u00b7 the trap",
+        "title": "Unsigned tokens"
+      },
+      "narration": "Signing stops an attacker changing a token or forging one with another user's privileges. But the JWT format allows tokens without a signature, and some libraries wrongly accepted them, most often at alg none.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A forged token is rejected",
+          "shapes": [
+            {
+              "id": "att",
+              "kind": "client",
+              "label": "attacker",
+              "at": {
+                "col": 2,
+                "row": 2
+              }
+            },
+            {
+              "id": "gw",
+              "kind": "service",
+              "label": "verify",
+              "at": {
+                "col": 10,
+                "row": 2
+              }
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "protected",
+              "at": {
+                "col": 10,
+                "row": 12
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "att",
+              "to": "gw"
+            },
+            {
+              "from": "gw",
+              "to": "db"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "att",
+              "gw",
+              "att->gw"
+            ],
+            "describe": "An attacker sends a token with no signature."
+          },
+          {
+            "at": 6,
+            "state": [
+              {
+                "id": "gw",
+                "state": "hot"
+              }
+            ],
+            "label": [
+              {
+                "id": "gw",
+                "text": "alg = none",
+                "color": "data"
+              }
+            ],
+            "describe": "Its header claims the algorithm is none."
+          },
+          {
+            "at": 16,
+            "cross": [
+              "gw"
+            ],
+            "describe": "The verifier rejects the unsigned token."
+          },
+          {
+            "at": 22,
+            "show": [
+              "db",
+              "gw->db"
+            ],
+            "state": [
+              {
+                "id": "gw",
+                "state": "ok"
+              }
+            ],
+            "flows": [
+              {
+                "id": "ok",
+                "path": [
+                  "gw",
+                  "db"
+                ],
+                "rate": "1"
+              }
+            ],
+            "label": [
+              {
+                "id": "db",
+                "text": "signed only",
+                "color": "go"
+              }
+            ],
+            "describe": "Only properly signed tokens reach protected data."
+          }
+        ]
+      },
+      "describe": "An unsigned token is rejected before it reaches protected data."
+    },
+    {
+      "id": "revocation",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 the cost",
+        "title": "Revoking early"
+      },
+      "narration": "One catch: if you must revoke a session before the token expires, services can no longer trust the token alone. Claims must be checked against a data store, and the tokens are no longer stateless.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Token alone",
+            "body": "Self-contained claims, no lookup.",
+            "color": "go",
+            "at": 4
+          },
+          {
+            "title": "Need revocation",
+            "body": "Check claims against a data store.",
+            "color": "data",
+            "at": 16
+          },
+          {
+            "title": "Trade-off",
+            "body": "The stateless advantage is undermined.",
+            "color": "muted",
+            "at": 28
+          }
+        ]
+      },
+      "describe": "Early revocation forces a data-store check and loses statelessness."
+    },
+    {
+      "id": "storage",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "08 \u00b7 storage",
+        "title": "Where the client keeps it"
+      },
+      "narration": "Send the token back in a secure mechanism such as an HTTP-only cookie. Storing it in local or session storage is discouraged, because client-side scripts and browser extensions can read it there.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "HTTP-only cookie",
+            "body": "Scripts cannot read the cookie.",
+            "color": "go",
+            "at": 6
+          },
+          {
+            "title": "Local storage",
+            "body": "Discouraged: scripts can read it.",
+            "color": "data",
+            "at": 20
+          }
+        ]
+      },
+      "describe": "Prefer an HTTP-only cookie over browser storage."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "JSON Web Tokens"
+      },
+      "narration": "Recap: {=parts|int} period-joined parts, a signed claims set. Verify the signature, reject alg none, and remember revocation costs statelessness.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "{=parts|int} parts: header, claims, signature",
+            "at": 1
+          },
+          {
+            "text": "Verify the signature; reject alg none",
+            "at": 8
+          },
+          {
+            "text": "Revocation needs a data store",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways about JWTs."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 7519: JSON Web Token",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.html"
+    },
+    {
+      "title": "Wikipedia: JSON Web Token",
+      "url": "https://en.wikipedia.org/wiki/JSON_Web_Token"
+    },
+    {
+      "title": "MDN: Session management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management"
+    }
+  ]
+}

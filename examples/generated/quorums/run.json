@@ -1,0 +1,391 @@
+{
+  "further_reading": [
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 34,
+        "kept": 10,
+        "dropped": 24
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 6,
+        "kept": 3,
+        "dropped": 3
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 12,
+        "dropped": 28,
+        "cost_usd": 0.0
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "quorum",
+      "quorum read",
+      "quorum write",
+      "majority quorum",
+      "R + W > N"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Seventy_%28LDS_Church%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "passages": 10
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "azure-emulated:azure:",
+      "fallback": null,
+      "enough": 0.85,
+      "missing": "none",
+      "cost_usd": 0.0
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "license": "CC BY-SA 3.0",
+        "passages": 2
+      }
+    ],
+    "kept_passages": 12,
+    "dropped_passages": 28,
+    "cost_usd": 0,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "azure-emulated:azure:",
+    "tech_slots": [
+      {
+        "options": [
+          "Cassandra"
+        ],
+        "probabilities": {
+          "Cassandra": 0.85
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "fintech"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.55,
+      "gaming": 0.4,
+      "fintech": 0.75,
+      "social": 0.45,
+      "media": 0.35
+    },
+    "prerequisites": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.8
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.8
+      }
+    ],
+    "manim_scene": "QuorumOverlap",
+    "manim_probabilities": {
+      "BTreeSplit": 0.02,
+      "BackoffJitter": 0.02,
+      "HashRing": 0.03,
+      "LatencyDistribution": 0.02,
+      "QueueingCurve": 0.02,
+      "QuorumOverlap": 0.87,
+      "none": 0.02
+    },
+    "questions": 11,
+    "cost_usd": 0.0
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 144,
+    "issues": []
+  },
+  "video_seconds": 90.9,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "azure-emulated:azure:",
+    "claims": 9,
+    "mean_score": 0.856,
+    "min_score": 0.55,
+    "overall_accuracy": 0.75,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": false,
+    "weak_claims": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "A quorum is the minimum number of votes an operation needs in your app.",
+        "worked_example": false,
+        "score": 0.55
+      }
+    ],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "A quorum is the minimum number of votes an operation needs in your app.",
+        "worked_example": false,
+        "score": 0.55
+      },
+      {
+        "id": "replication-recap#1",
+        "beat": "replication-recap",
+        "claim": "If a partition splits the nodes, they cannot all talk.",
+        "worked_example": false,
+        "score": 0.8
+      },
+      {
+        "id": "the-math#0",
+        "beat": "the-math",
+        "claim": "Give each operation a quorum: a write needs W votes, a read needs R.",
+        "worked_example": false,
+        "score": 0.9
+      },
+      {
+        "id": "no-progress#0",
+        "beat": "no-progress",
+        "claim": "A quorum protocol cannot guarantee progress.",
+        "worked_example": false,
+        "score": 0.95
+      },
+      {
+        "id": "no-progress#1",
+        "beat": "no-progress",
+        "claim": "During a partition it can loop without deciding, so the system sacrifices consistency or availability, or exits early.",
+        "worked_example": false,
+        "score": 0.9
+      },
+      {
+        "id": "cassandra#0",
+        "beat": "cassandra",
+        "claim": "Cassandra stores N copies of a record, so a write contacts at least W nodes and a later read at least R.",
+        "worked_example": false,
+        "score": 0.9
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: a write needs W votes and a read needs R.",
+        "worked_example": false,
+        "score": 0.9
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "When R plus W exceeds N, at least one node answers both.",
+        "worked_example": false,
+        "score": 0.9
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "A partition can still stall progress.",
+        "worked_example": false,
+        "score": 0.9
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 1,
+    "sources_added": [],
+    "log": [
+      {
+        "claim": "A your app write is not one machine's decision.",
+        "cost_usd": 0.0,
+        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
+        "beat": "hook"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "azure-emulated:azure:",
+    "cost_usd": 0.0,
+    "predict": {
+      "beat": "predict-partition",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.98,
+      "probabilities": {
+        "A": 0.01,
+        "B": 0.98,
+        "C": 0.01
+      }
+    },
+    "rights": {
+      "hook": 0.2,
+      "replication-recap": 0.15,
+      "the-math": 0.2,
+      "overlap": 0.35,
+      "predict-partition": 0.1,
+      "no-progress": 0.55,
+      "cassandra": 0.4,
+      "recap": 0.15
+    },
+    "diagrams": {
+      "replication-recap": {
+        "score": 0.55,
+        "problem": "missing",
+        "problem_p": 0.35,
+        "claim": "Replication puts 5 copies of a record on separate nodes. If a partition splits the nodes, they cannot all talk. Which copies are allowed to decide?"
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "the-math",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.75
+      },
+      {
+        "beat": "overlap",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.75
+      },
+      {
+        "beat": "predict-partition",
+        "levels": [
+          [
+            "intro",
+            "core",
+            "deep"
+          ],
+          [
+            "core",
+            "deep"
+          ]
+        ],
+        "p": 0.7
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat no-progress reproduces source wording closely (p=0.55)",
+      "diagram meaning: beat replication-recap scored 0.55 (missing)"
+    ]
+  }
+}

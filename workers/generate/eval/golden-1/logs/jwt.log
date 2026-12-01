@@ -1,0 +1,9 @@
+ai: call stage=sources-gate (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=9209 out=804 cost_usd=0.0
+ai: call stage=sources-sufficiency (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=2144 out=84 cost_usd=0.0
+[plan] decisions:perplexity/pplx-decider-v1.2
+ai: call stage=plan (decisions on azure) model=DeepSeek-V4.1-Flash-1017 in=4767 out=418 cost_usd=0.0
+[draft] azure:
+ai: call stage=draft model=DeepSeek-V4.1-Flash-1017 in=13499 out=2598 cost_usd=0.0
+[validate/qa] round 0: 3 issues
+ai: call stage=repair model=DeepSeek-V4.1-Flash-1017 in=16276 out=2617 cost_usd=0.0
+[validate/qa] round 1: 19 issues
