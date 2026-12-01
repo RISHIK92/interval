@@ -1,6 +1,6 @@
 {
   "concept": "jwt",
-  "title": "",
+  "title": "JSON Web Tokens",
   "spec": "examples/generated/jwt/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -94,43 +94,12 @@
     "status": "ok",
     "reasons": [],
     "valid": 4,
-    "rounds": 1,
-    "cost_usd": 1.9e-05,
+    "rounds": 2,
+    "cost_usd": 2e-05,
     "questions": [
       {
-        "stem": "A JWT is primarily designed to be:",
+        "stem": "A JWT travels as how many base64url parts separated by dots?",
         "beat": "what-is-jwt",
-        "correct": 3,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.988,
-          "picked": "D",
-          "probabilities": {
-            "A": 0.001,
-            "B": 0.01,
-            "C": 0.001,
-            "D": 0.988
-          }
-        },
-        "concept_p": 0.999,
-        "problems": [],
-        "citation": "A JWT is a compact claims representation format for space constrained places like HTTP Authorization headers."
-      },
-      {
-        "stem": "With 50k users, why does verifying a JWT signature beat a database lookup?",
-        "beat": "the-math",
         "correct": 1,
         "checks": {
           "shape": true,
@@ -146,23 +115,23 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.995,
+          "p_key": 0.994,
           "picked": "B",
           "probabilities": {
-            "A": 0.001,
-            "B": 0.995,
-            "C": 0.001,
+            "A": 0.002,
+            "B": 0.994,
+            "C": 0.002,
             "D": 0.003
           }
         },
-        "concept_p": 0.991,
+        "concept_p": 0.977,
         "problems": [],
-        "citation": "As JWTs are self-contained, the server verifies the signature instead of querying the database each time."
+        "citation": "It travels as 3 base64url parts separated by dots: header, payload, signature."
       },
       {
-        "stem": "On login, the server signs a JWT with its private key. Who can verify later requests?",
-        "beat": "verify-flow",
-        "correct": 0,
+        "stem": "Why can a JWT be verified without querying the database each request?",
+        "beat": "the-math",
+        "correct": 3,
         "checks": {
           "shape": true,
           "size": true,
@@ -177,21 +146,52 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.997,
-          "picked": "A",
+          "p_key": 0.989,
+          "picked": "D",
           "probabilities": {
-            "A": 0.997,
-            "B": 0.002,
-            "C": 0.001,
-            "D": 0.001
+            "A": 0.001,
+            "B": 0.008,
+            "C": 0.002,
+            "D": 0.989
           }
         },
-        "concept_p": 0.992,
+        "concept_p": 0.997,
         "problems": [],
-        "citation": "any party holding the public key can verify whether it is legitimate, without asking the server."
+        "citation": "As JWTs are self-contained, the server verifies the signature instead of querying the database each time."
       },
       {
-        "stem": "A service must invalidate sessions before JWT expiry. What is the consequence?",
+        "stem": "When a user logs in and receives a JWT in a browser app, where should it be stored?",
+        "beat": "recap",
+        "correct": 2,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.976,
+          "picked": "C",
+          "probabilities": {
+            "A": 0.017,
+            "B": 0.004,
+            "C": 0.976,
+            "D": 0.003
+          }
+        },
+        "concept_p": 0.993,
+        "problems": [],
+        "citation": "This token should be sent to the client using a secure mechanism like an HTTP-only cookie. Storing the JWT locally in browser storage mechanisms like local or session storage is discouraged."
+      },
+      {
+        "stem": "A service must invalidate a user's JWT session before the token expires. What is the cost?",
         "beat": "stateful-cost",
         "correct": 3,
         "checks": {
@@ -208,25 +208,52 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.998,
+          "p_key": 0.994,
           "picked": "D",
           "probabilities": {
             "A": 0.0,
-            "B": 0.001,
-            "C": 0.0,
-            "D": 0.998
+            "B": 0.005,
+            "C": 0.001,
+            "D": 0.994
           }
         },
-        "concept_p": 0.999,
+        "concept_p": 0.998,
         "problems": [],
-        "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store."
+        "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store. This renders the tokens no longer stateless, undermining the primary advantage of JWTs."
       }
     ],
     "rounds_log": [
       {
         "round": 0,
         "written": 4,
-        "passed": 4,
+        "passed": 3,
+        "failed": [
+          {
+            "stem": "A service must invalidate a user's JWT session before it expires. What does it need?",
+            "beat": "stateful-cost",
+            "correct": 0,
+            "checks": {
+              "shape": true,
+              "size": true,
+              "stand_alone": true,
+              "citation": true,
+              "banned_options": true,
+              "length_giveaway": false,
+              "beat": true,
+              "stem_unique": true
+            },
+            "blind": null,
+            "concept_p": null,
+            "problems": [
+              "the correct option is 32 chars and the longest other is 21: it gives itself away; make the wrong options as long and as detailed as the right one"
+            ]
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "written": 1,
+        "passed": 1,
         "failed": []
       }
     ]
@@ -254,20 +281,45 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
-    "by_stage": {},
+    "by_stage": {
+      "factcheck": {
+        "calls": 1,
+        "tokens_in": 6663,
+        "tokens_out": 33,
+        "cost_usd": 0.000133
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 14933,
+        "tokens_out": 50,
+        "cost_usd": 0.000299
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 10175,
+        "tokens_out": 773,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 979,
+        "tokens_out": 8,
+        "cost_usd": 2e-05
+      }
+    },
     "voice": 0.046038,
     "render_compute": "not metered (local CPU)",
-    "total": 0.046038
+    "total": 0.04649
   },
   "repair_rounds": 0,
   "validation": {
@@ -284,9 +336,9 @@
     "model": "perplexity/pplx-decider-v1.2",
     "claims": 15,
     "not_claims": 1,
-    "mean_score": 0.978,
-    "min_score": 0.848,
-    "overall_accuracy": 0.803,
+    "mean_score": 0.977,
+    "min_score": 0.843,
+    "overall_accuracy": 0.811,
     "threshold": 0.8,
     "claim_min": 0.7,
     "passed": true,
@@ -308,7 +360,7 @@
     "stt_seconds": 102.82,
     "stt_cost_usd": 0.007368,
     "cost_usd": 0.046038,
-    "spent_now_usd": 0.046038,
+    "spent_now_usd": 0,
     "timing": "deepgram-stt",
     "text_hash": "47f052816a388353a8d19cfacc4f723ab599cb36ebc8aa686e3a3448e7fa1808",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/timing.json"
@@ -317,10 +369,10 @@
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/jwt.mp4",
     "video_seconds": 104.3156,
-    "wall_seconds": 122.2,
-    "cpu_seconds": 116.9,
+    "wall_seconds": 154.0,
+    "cpu_seconds": 128.4,
     "has_audio": true,
-    "cpu_per_video_minute": 67.2,
+    "cpu_per_video_minute": 73.8,
     "bytes": 7377808
   },
   "critic": null,

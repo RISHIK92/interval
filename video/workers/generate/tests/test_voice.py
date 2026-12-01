@@ -163,7 +163,8 @@ def test_quota_counts_videos_is_idempotent_and_refuses_beyond_the_cap(env: Path,
     assert first["provider"] == "fake" and (env / "c1" / "timing.json").exists() and first["spent_now_usd"] > 0
     again = stages.voice_stage(work(env, "c1"))  # unchanged text: free, not counted twice
     assert again["provider"] == "fake" and again["spent_now_usd"] == 0
-    assert voicing.quota_state("c2") == {"voiced": 1, "max": 1, "counted": False, "allowed": False}
+    q = voicing.quota_state("c2")
+    assert (q["voiced"], q["max"], q["counted"], q["allowed"]) == (1, 1, False, False)
     refused = stages.voice_stage(work(env, "c2"))
     assert refused["provider"] == "none" and refused["skipped"] == "tts_quota_reached"
     assert '"tts_quota_reached"' in capsys.readouterr().out

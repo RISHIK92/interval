@@ -703,56 +703,56 @@
   ],
   "quiz": [
     {
-      "stem": "A JWT is primarily designed to be:",
+      "stem": "A JWT travels as how many base64url parts separated by dots?",
       "options": [
-        "Stateful and server-stored",
-        "Encrypted and human-readable",
-        "Verbose and XML-based",
-        "Compact and URL-safe"
-      ],
-      "correct": 3,
-      "explain": "JWTs are compact claims representations for space-constrained places like HTTP headers.",
-      "beat": "what-is-jwt",
-      "citation": "A JWT is a compact claims representation format for space constrained places like HTTP Authorization headers."
-    },
-    {
-      "stem": "With 50k users, why does verifying a JWT signature beat a database lookup?",
-      "options": [
-        "It encrypts the user's session data",
-        "It avoids a per-request database query",
-        "It requires a shared secret key",
-        "It stores the session on the client"
+        "Four parts",
+        "Three parts",
+        "One part",
+        "Two parts"
       ],
       "correct": 1,
-      "explain": "The server checks the signature instead of querying the database, so it scales better.",
+      "explain": "A JWT is header, payload and signature joined by dots \u2014 three base64url parts.",
+      "beat": "what-is-jwt",
+      "citation": "It travels as 3 base64url parts separated by dots: header, payload, signature."
+    },
+    {
+      "stem": "Why can a JWT be verified without querying the database each request?",
+      "options": [
+        "The claims are encrypted server-side",
+        "The token is cached in memory",
+        "The database is replicated",
+        "The signature proves the claims"
+      ],
+      "correct": 3,
+      "explain": "Because JWTs are self-contained, the server just checks the signature instead of looking up session state.",
       "beat": "the-math",
       "citation": "As JWTs are self-contained, the server verifies the signature instead of querying the database each time."
     },
     {
-      "stem": "On login, the server signs a JWT with its private key. Who can verify later requests?",
+      "stem": "When a user logs in and receives a JWT in a browser app, where should it be stored?",
       "options": [
-        "Any party with the public key",
-        "Any party with the private key",
-        "Only the issuing server",
-        "Only the user's browser"
+        "In browser local storage",
+        "In the URL query",
+        "In an HTTP-only cookie",
+        "In the signature field"
       ],
-      "correct": 0,
-      "explain": "The public key lets any holder verify the token without asking the server.",
-      "beat": "verify-flow",
-      "citation": "any party holding the public key can verify whether it is legitimate, without asking the server."
+      "correct": 2,
+      "explain": "An HTTP-only cookie keeps the token away from client-side JavaScript, unlike browser storage.",
+      "beat": "recap",
+      "citation": "This token should be sent to the client using a secure mechanism like an HTTP-only cookie. Storing the JWT locally in browser storage mechanisms like local or session storage is discouraged."
     },
     {
-      "stem": "A service must invalidate sessions before JWT expiry. What is the consequence?",
+      "stem": "A service must invalidate a user's JWT session before the token expires. What is the cost?",
       "options": [
-        "Tokens become automatically encrypted",
-        "The tokens remain fully stateless",
-        "The signature verification is skipped",
-        "Tokens must be checked against a data store"
+        "It can shorten claim names to compensate",
+        "Its signature alone still proves validity",
+        "It keeps expiry checks fully offline",
+        "It must check the token against a data store"
       ],
       "correct": 3,
-      "explain": "Revocation requires a data store lookup, which makes the tokens stateful again.",
+      "explain": "Checking revocation requires a data store lookup, so the token is no longer stateless and loses its main advantage.",
       "beat": "stateful-cost",
-      "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store."
+      "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store. This renders the tokens no longer stateless, undermining the primary advantage of JWTs."
     }
   ]
 }
