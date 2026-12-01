@@ -19,6 +19,16 @@ vi.mock("../../../../env", () => ({
   windowTimeZone: () => "UTC",
 }));
 
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../../../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 const ada: Actor = { userId: "u1", isGuest: false, betaGroup: "student" };
 
 beforeEach(() => {
@@ -29,7 +39,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function send(method: "POST" | "DELETE"): Promise<number> {
+async function send(method: "POST" | "DELETE" | "PUT"): Promise<number> {
   const route = await import("./route");
   const res = await route[method](
     new Request("http://localhost:3100/api/battle/window", {
@@ -69,5 +79,17 @@ test("signed out, or a plan without battles, is refused", async () => {
   current.mockResolvedValue(ada);
   can.mockResolvedValueOnce(false);
   expect(await send("POST")).toBe(403);
+  expect(register).not.toHaveBeenCalled();
+});
+
+// Owner (2026-12-01, ADR-0063): while ranked play is hidden, no window takes a
+// registration or opens a room; a registration can still be taken back.
+test("with ranked hidden, registering and grouping are refused; leaving isn't", async () => {
+  competitive.shown = false;
+  vi.setSystemTime(new Date("2026-11-13T18:00:00Z"));
+  current.mockResolvedValue(ada);
+  expect(await send("POST")).toBe(404);
+  expect(await send("PUT")).toBe(404);
+  expect(await send("DELETE")).toBe(204);
   expect(register).not.toHaveBeenCalled();
 });

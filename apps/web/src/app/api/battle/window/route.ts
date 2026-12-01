@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { windowTimeZone } from "../../../../env";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../../competitive";
 import {
   battleDeps,
   battleWindows,
@@ -63,6 +64,8 @@ export async function GET(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   const actor = await player(request);
   if (actor instanceof Response) return actor;
+  // ADR-0063 (PROPOSED): no ranked windows while ranked play is hidden.
+  if (!LEAGUES_AND_RANKED_SHOWN) return new Response(null, { status: 404 });
   const at = current(new Date());
   if (windowStatus(at, new Date()) !== "open")
     return new Response(null, { status: 409 });
@@ -87,6 +90,8 @@ export async function DELETE(request: Request): Promise<Response> {
 export async function PUT(request: Request): Promise<Response> {
   const actor = await player(request);
   if (actor instanceof Response) return actor;
+  // ADR-0063 (PROPOSED): no ranked windows while ranked play is hidden.
+  if (!LEAGUES_AND_RANKED_SHOWN) return new Response(null, { status: 404 });
   const now = new Date();
   const at = current(now);
   const windows = battleWindows();

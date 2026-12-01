@@ -48,17 +48,13 @@ A, as the owner chose. The docs don't settle hiding a feature that has been buil
 ## Consequences
 
 - League points are still queued from quizzes, matches and battles (`queueLeaguePoints`), and weekly cohorts are still formed. Turning the switch back on shows this week's standings as if leagues had never been hidden.
-- The ranked windows still open nightly, and their API routes (`/api/battle/window`, `/api/hld/window`) still accept registrations. Only the web's ways in are hidden. A registration made before the hide, or by a direct API call, is grouped at the window's start, but the lobby no longer opens that room.
-- The worker still sends the "Battle windows" push (`reminders.py`) for a window someone registered for. Profile no longer shows its toggle, so a player who had it on can't turn it off there; any other change to their push settings keeps it as it was. A push links to a lobby that no longer opens the room.
-- Battle ratings, their rail cards and the battle boards still show. Casual battles are unrated, so while ranked play is hidden those ratings stop moving.
-- The public landing page (`/landing`) still describes leagues.
+- Owner (2026-12-01): stop windows and pushes. The window API (`/api/battle/window`, `/api/hld/window`) refuses registering and grouping (404) while hidden; taking a registration back still works. A registration covers one night's window, so with none taken the worker's "Battle windows" push (`reminders.py`) has nothing to send after the night of the hide; the worker itself is unchanged.
+- Profile no longer shows the "Battle windows" toggle; any other change to the push settings keeps its saved choice.
+- Battle ratings, their rail cards and the battle boards still show. Owner (2026-12-01): casual battles and every game become rated by accuracy, in a separate ADR.
+- Owner (2026-12-01): the landing page names the season board where it named leagues (owner-approved copy): "Rated 1v1s any time, and a season board that shows you climbing.", "Your season board this week", "Season board · 8th → 5th", "Climb the season board".
 - The lobby pages and Play no longer read a player's window registration; the HLD lobby's casual card takes the first row alone.
 - The phone app is unchanged; it shows no leagues or ranked windows today.
 
 ## Open questions
 
-- Should the ranked windows stop opening and the window API refuse registrations while hidden, or is hiding the web's ways in enough?
-- Should league points stop accruing while leagues are hidden?
-- Should the "Battle windows" push stop while ranked play is hidden?
-- Should the battle ratings and battle boards be hidden too, now that they can't move?
-- Should the landing page stop describing leagues?
+- League points keep accruing while hidden (owner, 2026-12-01: stop windows and pushes only).

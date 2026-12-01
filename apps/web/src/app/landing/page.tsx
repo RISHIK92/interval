@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import "./landing.css";
 import { ListenPlayer } from "./ListenPlayer";
 import { PickDemo } from "./PickDemo";
+import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
 
 // The public landing page (owner's design, "Landing"). No session, no data: a visitor
 // signs up through /join like anywhere else.
@@ -265,6 +266,9 @@ const minds = [
   {
     t: "Wants the rematch.",
     d: "Leagues of 30 at your pace, promotion you can see coming.",
+    // ADR-0063 (PROPOSED): while leagues are hidden (owner-approved copy).
+    unleagued:
+      "Rated 1v1s any time, and a season board that shows you climbing.",
     T: "var(--chT)",
     anim: "sway",
     rv: "rv",
@@ -559,7 +563,11 @@ export default function LandingPage() {
           <div className="absolute inset-0 flex items-center justify-center [animation:lp-showLast_0.4s_cubic-bezier(.2,.8,.2,1)_4.15s_both]">
             <div className="w-[420px] rounded-[28px] bg-(--card) [border:1px_solid_var(--ln)] [box-shadow:var(--shadow)] p-[16px] box-border flex flex-col gap-[10px]">
               <span className="flex items-center justify-between text-[17px] font-bold p-[0_6px]">
-                <span>Your league this week</span>
+                <span>
+                  {LEAGUES_AND_RANKED_SHOWN
+                    ? "Your league this week"
+                    : "Your season board this week"}
+                </span>
                 <span className="n h-[26px] p-[0_10px] rounded-[99px] bg-[#35D07F] text-[#101217] flex items-center text-[13px] font-bold [animation:lp-popIn_0.4s_cubic-bezier(.2,.8,.2,1)_4.95s_both]">
                   up 3
                 </span>
@@ -757,7 +765,10 @@ export default function LandingPage() {
                 <path className="[fill:var(--dsL)]" d="M7 4h14l5 7H2z" />
                 <path className="[fill:var(--dsM)]" d="M2 11h24L14 25z" />
               </svg>
-              <span className="n">League · 8th → 5th</span>
+              <span className="n">
+                {LEAGUES_AND_RANKED_SHOWN ? "League" : "Season board"} · 8th →
+                5th
+              </span>
             </div>
             <div className="flt absolute right-[20px] bottom-[6px] z-[2] [animation-delay:-4s] p-[12px_14px] rounded-[18px] bg-(--card) [box-shadow:var(--shadow)] [border:1px_solid_var(--ln)] flex flex-col gap-[8px] w-[220px]">
               <span className="text-[12px] font-medium text-(--ink3)">
@@ -1273,7 +1284,9 @@ export default function LandingPage() {
                     3
                   </span>
                   <span className="text-[20px] font-bold tracking-[-0.02em]">
-                    Climb your league
+                    {LEAGUES_AND_RANKED_SHOWN
+                      ? "Climb your league"
+                      : "Climb the season board"}
                   </span>
                 </span>
                 <div className="rounded-[20px] bg-[#F3F4F6] overflow-hidden flex flex-col">
@@ -1633,7 +1646,7 @@ export default function LandingPage() {
                 {k.t}
               </span>
               <span className="p-[0_14px] text-[16px] leading-[1.45] text-(--ink2)">
-                {k.d}
+                {LEAGUES_AND_RANKED_SHOWN ? k.d : (k.unleagued ?? k.d)}
               </span>
             </div>
           ))}
