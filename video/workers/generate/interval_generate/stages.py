@@ -22,7 +22,7 @@ REMOTION = REPO / "packages/remotion"
 MANIM_PY = REPO / "workers/manim/.venv/bin/python"
 FACTCHECK_THRESHOLD = float(os.environ.get("FACTCHECK_THRESHOLD", "0.8"))
 CLAIM_MIN = 0.7  # a narration claim below this needs review
-SLOT_MIN, PREREQ_MIN, RIGHTS_MAX, PREDICT_MIN = 0.6, 0.5, 0.5, 0.6
+SLOT_MIN, PREREQ_MIN, PREDICT_MIN = 0.6, 0.5, 0.6
 DIAGRAM_MIN = 0.6  # a diagram beat that depicts its narration less than this is repaired (api-gateway: partitioning drawn as redundancy)
 DIAGRAM_PROBLEMS = {
     "none": "The diagram depicts the narration faithfully",
@@ -350,6 +350,36 @@ def factcheck(w: Work, sources: list[dict], mode: str = "decisions") -> dict:
 LEVELS = {"intro": ["intro", "core", "deep"], "core": ["core", "deep"], "deep": ["deep"]}
 
 
+VERBATIM_WORDS = 12  # ING-2: an exact run this long from a source is copying, not shared terminology
+
+
+def _words(t: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", t.lower())
+
+
+def verbatim_runs(narration: str, sources: list[dict], n: int = VERBATIM_WORDS) -> list[str]:
+    """Exact word runs of at least n words shared with a source passage (case and punctuation
+    ignored), longest match per start, non-overlapping. The model's opinion of "close wording"
+    flagged shared terms; this only finds copying (owner, 2026-12-01: closeness is fine)."""
+    nw = _words(narration)
+    grams = set()
+    for s in sources:
+        for p in s.get("passages") or []:
+            pw = _words(p)
+            grams.update(tuple(pw[i : i + n]) for i in range(len(pw) - n + 1))
+    out, i = [], 0
+    while i + n <= len(nw):
+        if tuple(nw[i : i + n]) in grams:
+            j = i + n
+            while j < len(nw) and tuple(nw[j - n + 1 : j + 1]) in grams:
+                j += 1
+            out.append(" ".join(nw[i:j]))
+            i = j
+        else:
+            i += 1
+    return out
+
+
 def review(w: Work, sources: list[dict]) -> dict:
     spec = w.spec()
     res = _node("resolve.ts", str(w.spec_path))
@@ -393,7 +423,7 @@ def review(w: Work, sources: list[dict]) -> dict:
     d = decide(ledger=w.ledger, stage="review", state={**_state(w, sources), **screen.screen_state(rj)}, questions=q)
     out["cost_usd"] = round(out["cost_usd"] + d.cost_usd, 8); out["model"] = d.model
     backup = json.loads(json.dumps(spec))
-    changes, rights = [], {}
+    changes, rights, verbatim = [], {}, {}
     for b in spec["beats"]:
         if b["visual"].get("kind") == "predict" and False: continue
         lv, lp = d.choice(f"level:{b['id']}"); pr, pp = d.choice(f"priority:{b['id']}")
@@ -405,9 +435,13 @@ def review(w: Work, sources: list[dict]) -> dict:
         if pp.get(pr, 0) >= APPLY_MIN and b['visual'].get('kind') != 'predict' and int(pr) != old_p:
             changes.append({"beat": b["id"], "priority": [old_p, int(pr)], "p": round(pp[pr], 3)})
             b["priority"] = int(pr)
-        r = round(d.noul(f"rights:{b['id']}"), 3); rights[b["id"]] = r
-        if r > RIGHTS_MAX: reasons.append(f"ING-2 rights: beat {b['id']} reproduces source wording closely (p={r})")
+        rights[b["id"]] = round(d.noul(f"rights:{b['id']}"), 3)  # informational (owner, 2026-12-01)
+        runs = verbatim_runs(narr.get(b["id"], ""), sources)
+        if runs:
+            verbatim[b["id"]] = runs
+            reasons.append(f"ING-2 rights: beat {b['id']} copies a source verbatim: \"{runs[0]}\"")
     out["rights"] = rights
+    out["verbatim"] = verbatim
     diagrams = {}
     for bid, x in dsteps.items():
         sc = round(d.noul(f"diagram:{bid}"), 3)
@@ -714,11 +748,11 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         # ING-2: a beat too close to the source wording is rewritten, not just flagged
         # (owner, 2026-11-30). One paraphrase round (its own call, outside the draft
         # budget), re-validated, then factcheck and review run again on the new text.
-        flagged = [b for b, p in (rv.get("rights") or {}).items() if p > RIGHTS_MAX]
+        flagged = sorted(rv.get("verbatim") or {})  # only real copying is rewritten (owner, 2026-12-01)
         if flagged:
             print(f"[rights] paraphrasing {', '.join(flagged)}", flush=True)
             backup = w.spec_path.read_text()
-            para = [{"path": f"beats/{b}/narration", "message": "too close to the source passages' wording (ING-2). Rewrite this beat's narration in your own words: new sentence structure and phrasing, same meaning, same {=expr}/{slot} placeholders, about the same word count. Keep every `at` anchor in its visual inside the new narration's word count."} for b in flagged]
+            para = [{"path": f"beats/{b}/narration", "message": "copies a source passage word for word (ING-2). Rewrite this beat's narration in your own words: new sentence structure and phrasing, same meaning, same {=expr}/{slot} placeholders, about the same word count. Keep every `at` anchor in its visual inside the new narration's word count."} for b in flagged]
             plft = [2]
             try:
                 repair(w, base, para, "repair-rights", plft)
