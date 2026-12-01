@@ -40,3 +40,15 @@ def test_a_scenario_word_written_as_a_slot_becomes_a_word_placeholder() -> None:
     assert out["beats"][0]["narration"] == "{project} needs a {w:thing} that talks first."
     assert out["beats"][0]["visual"]["lines"][0]["text"] == "a {w:thing}"
     assert changes
+
+
+def test_a_variable_written_as_a_slot_becomes_a_formula() -> None:
+    # golden-3: quizzes wrote {keys}, {balance}, {allowed} for vars; validation rejected them.
+    spec = {"vars": {"keys": 12, "rate": 2.5}, "derived": {"allowed": "keys*2"}, "slots": [], "scenarios": [],
+            "beats": [{"id": "b", "narration": "A ring holds {keys} keys at {rate} per second."}],
+            "quiz": [{"stem": "A limiter allows {allowed}. How many keys?", "options": ["{keys}", "1", "2", "3"]}]}
+    out, changes = normalize_spec(spec)
+    assert out["beats"][0]["narration"] == "A ring holds {=keys|int} keys at {=rate|1dp} per second."
+    assert out["quiz"][0]["stem"] == "A limiter allows {=allowed|int}. How many keys?"
+    assert out["quiz"][0]["options"][0] == "{=keys|int}"
+    assert changes

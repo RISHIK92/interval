@@ -131,6 +131,29 @@ def normalize_spec(spec: dict) -> tuple[dict, list[str]]:
     second arrow joining the same pair of shapes is merged into the first (a response rides
     its request's arrow back), its label kept and steps pointed at the survivor."""
     changes: list[str] = []
+    # A variable written as a slot ({keys} for {=keys|int}) becomes a formula: int when every
+    # scenario's value is whole, else 1dp (golden-3: three quizzes were rejected for this).
+    names = set(spec.get("vars") or {}) | set(spec.get("derived") or {})
+    names -= {sl.get("id") for sl in spec.get("slots") or [] if isinstance(sl, dict)}
+    if names:
+        values = [spec.get("vars") or {}] + [sc.get("vars") or {} for sc in spec.get("scenarios") or [] if isinstance(sc, dict)]
+        whole = {n: all(float(v.get(n, 0)).is_integer() for v in values if isinstance(v.get(n, 0), (int, float))) for n in names}
+        vpat = re.compile(r"\{(" + "|".join(map(re.escape, sorted(names))) + r")\}")
+
+        def vfix(x: object) -> object:
+            if isinstance(x, str):
+                for m in vpat.finditer(x):
+                    changes.append(f"{{{m.group(1)}}} -> formula")
+                return vpat.sub(lambda m: f"{{={m.group(1)}|{'int' if whole[m.group(1)] else '1dp'}}}", x)
+            if isinstance(x, list):
+                return [vfix(i) for i in x]
+            if isinstance(x, dict):
+                return {k: vfix(v) for k, v in x.items()}
+            return x
+
+        spec["beats"] = vfix(spec.get("beats") or [])
+        if isinstance(spec.get("quiz"), list):
+            spec["quiz"] = vfix(spec["quiz"])
     # A scenario word written as a slot ({thing} for {w:thing}) is rewritten everywhere.
     words = {k for sc in spec.get("scenarios") or [] if isinstance(sc, dict) for k in (sc.get("words") or {})}
     slots = {sl.get("id") for sl in spec.get("slots") or [] if isinstance(sl, dict)}
@@ -867,6 +890,9 @@ def quiz(w: Work, sources: list[dict] | None = None, rounds: int = QUIZ_ROUNDS) 
     spec.pop("quiz", None)
     if status == "ok":
         spec["quiz"] = [q.spec_item() for q in kept]
+        spec, normalized = normalize_spec(spec)
+        if normalized:
+            w.results.setdefault("normalized", []).extend(normalized)
     w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
     if status == "ok":
         issues = _node("validate.ts", str(w.spec_path))["issues"]
