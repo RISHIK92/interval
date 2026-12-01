@@ -12,3 +12,5 @@ export * from "./layout";
 export * from "./repeat";
 export * from "./pool";
 export * from "./checks";
+export * from "./qa";
+export * from "./solve";

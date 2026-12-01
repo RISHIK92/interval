@@ -53,6 +53,7 @@ class Work:
     family: str = "system-design"
     root: Path = field(default=None)  # type: ignore[assignment]
     results: dict = field(default_factory=dict)
+    layout_unsolved: list = field(default_factory=list)  # what the layout solver could not fix in the latest spec
 
     def __post_init__(self) -> None:
         self.root = self.root or REPO / "examples/generated" / self.concept
@@ -82,6 +83,34 @@ def _node(script: str, *args: str, timeout: int = 240) -> dict:
     return json.loads(line)
 
 
+# Frame-QA kinds that are geometry: the solver (solve.ts) owns them, so the model only hears about what it could not fix.
+LAYOUT_KINDS = {"overlap", "offcanvas", "line-through-text", "arrow-clutter", "clutter", "crowded", "cut-off", "density", "unreadable"}
+
+
+def solve_layout(w: Work, stage: str) -> dict:
+    """Deterministic layout solver over spec.json, before validate/QA (it rewrites at/size/labels/repeat in place).
+    Its `unsolved` are the only layout problems the model is told about; changes and unsolved are logged in run.json."""
+    try:
+        res = _node("solve.ts", str(w.spec_path), timeout=900)
+    except (RuntimeError, subprocess.TimeoutExpired) as e:  # an unparsable spec is the validator's to report
+        res = {"changes": [], "unsolved": [], "error": str(e)[:300]}
+    w.layout_unsolved = res["unsolved"]
+    w.results.setdefault("layout_solver", []).append({"round": len(w.results.get("layout_solver", [])), "stage": stage, "changes": res["changes"], "unsolved": res["unsolved"], **({"error": res["error"]} if "error" in res else {})})
+    w.save()
+    return res
+
+
+def qa_issues(w: Work, qa_res: dict) -> list[dict]:
+    """QA findings as repair issues: non-layout ones (blank visual, dead invariant, contrast) as they are, layout ones only as
+    the solver's prescriptive unsolved messages. If QA still reports layout problems the solver did not list, those are kept."""
+    keep = [i for i in qa_res["issues"] if i["kind"] not in LAYOUT_KINDS or "contrast" in i["message"]]
+    out = [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in keep]
+    out += [{"path": f"qa/{u['beat']}@layout", "message": u["message"]} for u in w.layout_unsolved]
+    if not out:
+        out = [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in qa_res["issues"]]
+    return out
+
+
 # ---- a. draft -------------------------------------------------------------------------
 def draft(w: Work, sources: list[dict], max_calls_left: list[int]) -> dict:
     msgs = prompts.draft_messages(w.concept, w.title, w.family, sources, w.results.get("plan"), w.results.get("further_reading"))
@@ -108,7 +137,8 @@ def _spec_call(w: Work, msgs: list[dict], stage: str, left: list[int], schema: d
             stage = "repair-json"
             continue
         w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
-        return spec
+        solve_layout(w, stage)
+        return w.spec()
 
 
 # ---- b. validate (+ c. qa) and repair ----------------------------------------------------
@@ -713,7 +743,7 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         if not issues:
             qa_res = qa(w)
             if not qa_res["ok"]:
-                issues, stage = [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in qa_res["issues"]], "repair-qa"
+                issues, stage = qa_issues(w, qa_res), "repair-qa"
         print(f"[validate/qa] round {rounds}: {len(issues)} issues", flush=True)
         if not issues or left[0] <= 0:
             break
@@ -790,7 +820,7 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
                 if not iss:
                     qr = qa(w)
                     if not qr["ok"] and dlft[0] > 0:
-                        repair(w, base, [{"path": f"qa/{i['beat']}@{i['t']}s", "message": i["message"]} for i in qr["issues"]], "repair-diagram", dlft)
+                        repair(w, base, qa_issues(w, qr), "repair-diagram", dlft)
                         iss = validate(w, sources)
                         qr = qa(w) if not iss else qr
                     if not iss and not qr["ok"]:
