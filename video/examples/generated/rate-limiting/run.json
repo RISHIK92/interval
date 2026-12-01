@@ -1,322 +1,188 @@
 {
-  "repair_rounds": 0,
-  "validation": {
-    "ok": true,
-    "issues": []
-  },
-  "qa": {
-    "ok": true,
-    "frames": 212,
-    "issues": []
-  },
-  "video_seconds": 88.7,
-  "factcheck": {
-    "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 20,
-    "mean_score": 0.675,
-    "min_score": 0.055,
-    "overall_accuracy": 0.599,
-    "threshold": 0.8,
-    "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "your app has a login endpoint.",
-        "score": 0.516
+  "further_reading": [
+    {
+      "title": "Worker Backpressure (Part 1)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+      "id": 31655
+    }
+  ],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6
       },
-      {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "A bot hammers it with 5k attempts in 60 seconds.",
-        "score": 0.313
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 14,
+        "candidates": 14,
+        "kept": 5,
+        "dropped": 9
       },
-      {
-        "id": "hook#2",
-        "beat": "hook",
-        "claim": "Without a cap, one source can use up everything.",
-        "score": 0.604
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
       },
-      {
-        "id": "the-problem#0",
-        "beat": "the-problem",
-        "claim": "A bot and a real user share one server.",
-        "score": 0.302
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 5,
+        "kept": 1,
+        "dropped": 4
       },
-      {
-        "id": "the-math#1",
-        "beat": "the-math",
-        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
-        "score": 0.055
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
       },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 1,
+        "dropped": 6
+      }
+    },
+    "gate": [
       {
-        "id": "the-math#2",
-        "beat": "the-math",
-        "claim": "Of 5k sent, 4,990 are refused.",
-        "score": 0.069
-      },
-      {
-        "id": "the-limiter#0",
-        "beat": "the-limiter",
-        "claim": "Put a check in front of the server.",
-        "score": 0.454
-      },
-      {
-        "id": "the-limiter#2",
-        "beat": "the-limiter",
-        "claim": "Enforce it at the edge, for example with a rate limiter.",
-        "score": 0.136
-      },
-      {
-        "id": "predict-over-limit#0",
-        "beat": "predict-over-limit",
-        "claim": "The window is still open and one client has used all 10 of its requests.",
-        "score": 0.187
+        "layer": "free layers",
+        "candidates": 38,
+        "kept": 13,
+        "dropped": 25,
+        "cost_usd": 0.00011536
       }
     ],
-    "detail": [
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "rate limiter",
+      "rate limit",
+      "rate limits",
+      "rate-limiting",
+      "throttling"
+    ],
+    "candidates": [
       {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "your app has a login endpoint.",
-        "score": 0.516
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "passages": 12
       },
       {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "A bot hammers it with 5k attempts in 60 seconds.",
-        "score": 0.313
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "passages": 6
       },
       {
-        "id": "hook#2",
-        "beat": "hook",
-        "claim": "Without a cap, one source can use up everything.",
-        "score": 0.604
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate-limiting_step_%28biochemistry%29",
+        "passages": 4
       },
       {
-        "id": "the-problem#0",
-        "beat": "the-problem",
-        "claim": "A bot and a real user share one server.",
-        "score": 0.302
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "passages": 3
       },
       {
-        "id": "the-problem#1",
-        "beat": "the-problem",
-        "claim": "The bot repeats an action over and over, so the flood strains the server and slows everyone else down.",
-        "score": 0.874
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Throttle",
+        "passages": 1
       },
       {
-        "id": "the-math#0",
-        "beat": "the-math",
-        "claim": "A rate limit is a number per time window.",
-        "score": 0.999
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "passages": 2
       },
       {
-        "id": "the-math#1",
-        "beat": "the-math",
-        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
-        "score": 0.055
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/limitingConeAngle",
+        "passages": 3
       },
       {
-        "id": "the-math#2",
-        "beat": "the-math",
-        "claim": "Of 5k sent, 4,990 are refused.",
-        "score": 0.069
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/25991510",
+        "passages": 4
       },
       {
-        "id": "the-limiter#0",
-        "beat": "the-limiter",
-        "claim": "Put a check in front of the server.",
-        "score": 0.454
-      },
-      {
-        "id": "the-limiter#1",
-        "beat": "the-limiter",
-        "claim": "It counts requests per client, by IP address or API key, inside the window.",
-        "score": 1.0
-      },
-      {
-        "id": "the-limiter#2",
-        "beat": "the-limiter",
-        "claim": "Enforce it at the edge, for example with a rate limiter.",
-        "score": 0.136
-      },
-      {
-        "id": "predict-over-limit#0",
-        "beat": "predict-over-limit",
-        "claim": "The window is still open and one client has used all 10 of its requests.",
-        "score": 0.187
-      },
-      {
-        "id": "the-response#0",
-        "beat": "the-response",
-        "claim": "The refusal is HTTP status 429, Too Many Requests.",
-        "score": 1.0
-      },
-      {
-        "id": "the-response#1",
-        "beat": "the-response",
-        "claim": "A Retry-After header says how long to wait, and RateLimit fields report the limit, what remains, and when the window resets.",
-        "score": 0.999
-      },
-      {
-        "id": "retry-spread#0",
-        "beat": "retry-spread",
-        "claim": "A told client should not retry at once.",
-        "score": 1.0
-      },
-      {
-        "id": "retry-spread#1",
-        "beat": "retry-spread",
-        "claim": "If every blocked client retries at the same moment, a burst arrives together.",
-        "score": 0.998
-      },
-      {
-        "id": "retry-spread#2",
-        "beat": "retry-spread",
-        "claim": "Spreading retries out over time avoids another burst.",
-        "score": 0.999
-      },
-      {
-        "id": "recap#0",
-        "beat": "recap",
-        "claim": "Recap: count requests per client in a time window.",
-        "score": 0.999
-      },
-      {
-        "id": "recap#1",
-        "beat": "recap",
-        "claim": "Over the limit means refused with a clear status.",
-        "score": 0.999
-      },
-      {
-        "id": "recap#2",
-        "beat": "recap",
-        "claim": "Tell clients when to retry, and spread retries out.",
-        "score": 0.999
-      }
-    ]
-  },
-  "geometry": {
-    "beats": 0,
-    "clips": {},
-    "cost_usd": 0.0
-  },
-  "voice": {
-    "provider": "stub",
-    "voice": "none",
-    "language": "en",
-    "characters": 1207,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "beats": [
-      {
-        "beat": "hook",
-        "key": "e34cdd82ffcd5fd3c74745f458797940ef63b5099ae7c9f6c86e62271480eed5",
-        "chars": 128,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-problem",
-        "key": "1e8dcc81f00c3184acc6328fa431bd9298cacff98d914589a6f4cc39fb83b54b",
-        "chars": 142,
-        "seconds_est": 10.4,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-math",
-        "key": "4d96e850afa63c8e1424b4673b851b72670492375a4e2446321963a8fbef78a4",
-        "chars": 128,
-        "seconds_est": 9.3,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-limiter",
-        "key": "6eae24a734d7d0e41f757364de75f023997da1b958dd33b1338e62bf747260a3",
-        "chars": 168,
-        "seconds_est": 12.2,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "predict-over-limit",
-        "key": "067ff6d8cf0fc58a1f41389efdba70dc5896c5bb3edf6146f57406053fe513fc",
-        "chars": 143,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "the-response",
-        "key": "1627d43b80097242f3a8910b6b984585c9746e96753b495749996f0bc8411d9f",
-        "chars": 175,
-        "seconds_est": 11.1,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "retry-spread",
-        "key": "a6eb27bd46fa8a31afdc12d25a2cee2802c3b1d0758ff99e02506719d117adaa",
-        "chars": 171,
-        "seconds_est": 10.7,
-        "audio": null,
-        "cached": false
-      },
-      {
-        "beat": "recap",
-        "key": "ce23c34a5ee07ed9e0029f8e2917b4df5a6088948c570537cb8ece2986f7e4ad",
-        "chars": 152,
-        "seconds_est": 10.0,
-        "audio": null,
-        "cached": false
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "passages": 3
       }
     ],
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.984,
+      "missing": "none",
+      "cost_usd": 2.46e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "license": "Redis docs: CC BY-SA 4.0 (see redis.io/docs)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 13,
+    "dropped_passages": 25,
+    "cost_usd": 0.00014,
+    "skip_reason": null
   },
-  "render": {
-    "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/rate-limiting/rate-limiting.mp4",
-    "video_seconds": 88.7,
-    "wall_seconds": 99.7,
-    "cpu_seconds": 97.9,
-    "cpu_per_video_minute": 66.2,
-    "bytes": 2742946
-  },
-  "status": "ready",
-  "status_reasons": [],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
       {
         "options": [
-          "Redis",
-          "Rate-limiting libraries",
-          "Fastify",
-          "Express",
-          "Flask",
-          "Hono and Koa",
-          "Gin",
-          "Echo"
+          "Rate-limiting libraries"
         ],
         "probabilities": {
-          "Redis": 0.999,
-          "Rate-limiting libraries": 0.998,
-          "Fastify": 0.973,
-          "Express": 0.956,
-          "Flask": 0.94,
-          "Hono and Koa": 0.895,
-          "Gin": 0.893,
-          "Echo": 0.857
+          "Rate-limiting libraries": 0.967
         }
       }
     ],
-    "tech_candidates": 15,
+    "tech_candidates": 9,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -325,83 +191,56 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.994,
-      "gaming": 0.995,
+      "ecommerce": 0.991,
+      "gaming": 0.992,
       "fintech": 0.999,
       "social": 1.0,
-      "media": 0.993
+      "media": 0.998
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
-    "manim_scene": "none",
+    "manim_scene": "BackoffJitter",
     "manim_probabilities": {
-      "HashRing": 0.01,
-      "none": 0.99
+      "BTreeSplit": 0.01,
+      "BackoffJitter": 0.52,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.285,
+      "QuorumOverlap": 0.003,
+      "none": 0.17
     },
-    "questions": 21,
-    "cost_usd": 3.348e-05
+    "questions": 15,
+    "cost_usd": 4.926e-05
   },
-  "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 6.35e-05,
-    "predict": {
-      "beat": "predict-over-limit",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.996,
-      "probabilities": {
-        "A": 0.002,
-        "B": 0.996,
-        "C": 0.002
-      }
-    },
-    "rights": {
-      "hook": 0.069,
-      "the-problem": 0.066,
-      "the-math": 0.073,
-      "the-limiter": 0.199,
-      "predict-over-limit": 0.011,
-      "the-response": 0.616,
-      "retry-spread": 0.685,
-      "recap": 0.193
-    },
-    "spec_changes": [
+  "repair_rounds": 3,
+  "validation": {
+    "ok": false,
+    "issues": [
       {
-        "beat": "the-response",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.8
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c1 has no arrow gw->c1; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       },
       {
-        "beat": "retry-spread",
-        "priority": [
-          3,
-          2
-        ],
-        "p": 0.801
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c2 has no arrow gw->c2; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       },
       {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.704
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c3 has no arrow gw->c3; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c4 has no arrow gw->c4; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
+      },
+      {
+        "path": "beats/counter-diagram/visual/steps/2/flows/ok",
+        "message": "flow ok: hop gw -> gw has no arrow gw->gw; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       }
-    ],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat the-response reproduces source wording closely (p=0.616)",
-      "ING-2 rights: beat retry-spread reproduces source wording closely (p=0.685)"
     ]
-  }
+  },
+  "status": "failed",
+  "status_reasons": [
+    "spec still invalid after repair budget"
+  ],
+  "qa": null
 }

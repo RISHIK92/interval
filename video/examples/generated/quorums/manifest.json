@@ -1,0 +1,474 @@
+{
+  "concept": "quorums",
+  "title": "Quorums",
+  "spec": "examples/generated/quorums/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat partition still scored 0.003 (failure) after repair: Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap ",
+    "on-screen consistency: beat partition a still scored 0.005 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+    "on-screen consistency: beat partition c still scored 0.034 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+    "ING-2 rights: beat hook reproduces source wording closely (p=0.503)",
+    "diagram meaning: beat partition scored 0.003 (failure)",
+    "on-screen consistency: beat partition a scored 0.005 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)); beat partition c scored 0.034 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot))"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 4,
+    "scenarios": [],
+    "scenario_probabilities": {
+      "ecommerce": 0.172,
+      "gaming": 0.189,
+      "fintech": 0.498,
+      "social": 0.24,
+      "media": 0.165
+    },
+    "prerequisites": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "replication",
+        "name": "Replication",
+        "p": 0.792
+      }
+    ],
+    "manim_scene": "QuorumOverlap",
+    "manim_probabilities": {
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.996,
+      "none": 0.001
+    },
+    "questions": 11,
+    "cost_usd": 4.31e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 34,
+        "candidates": 34,
+        "kept": 14,
+        "dropped": 20
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 6,
+        "candidates": 6,
+        "kept": 4,
+        "dropped": 2
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011166
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "quorum",
+      "quorum read",
+      "quorum write",
+      "majority quorum",
+      "R + W > N"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Seventy_%28LDS_Church%29",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "passages": 10
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.983,
+      "missing": "none",
+      "cost_usd": 2.614e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum",
+        "license": "CC BY-SA 4.0",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7823201",
+        "license": "CC BY-SA 3.0",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000138,
+    "skip_reason": null
+  },
+  "further_reading": [
+    {
+      "title": "The bridge to agent-scale Git infrastructure",
+      "url": "https://github.blog/engineering/architecture-optimization/the-bridge-to-agent-scale-git-infrastructure/",
+      "id": 31581
+    }
+  ],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00022208,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.971,
+      "probabilities": {
+        "A": 0.028,
+        "B": 0.971,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.503,
+      "problem": 0.158,
+      "the-math": 0.286,
+      "ring": 0.094,
+      "predict": 0.039,
+      "partition": 0.017,
+      "all-level": 0.123,
+      "recap": 0.026
+    },
+    "diagrams": {
+      "problem": {
+        "score": 0.669,
+        "problem": "none",
+        "problem_p": 0.807,
+        "claim": "Copies of the record are spread over many machines. Nothing stops an update from landing on some of them while a later lookup asks a different handful entirely, so that lookup never sees the new version."
+      },
+      "partition": {
+        "score": 0.003,
+        "problem": "failure",
+        "problem_p": 0.405,
+        "claim": "Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.997
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.949,
+        "b": 0.992,
+        "c": 0.928
+      },
+      "the-math": {
+        "issues": [],
+        "a": 0.999
+      },
+      "partition": {
+        "issues": [
+          {
+            "path": "beats/partition/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.005,
+            "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+            "message": "on-screen consistency (score 0.005): a number on screen contradicts the narration or another number. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/partition/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.034,
+            "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+            "message": "on-screen consistency (score 0.034): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.005,
+        "b": 0.825,
+        "c": 0.034,
+        "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)"
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.974
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat hook reproduces source wording closely (p=0.503)",
+      "diagram meaning: beat partition scored 0.003 (failure)",
+      "on-screen consistency: beat partition a scored 0.005 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)); beat partition c scored 0.034 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot))"
+    ]
+  },
+  "models": {
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "factcheck (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017",
+    "repair-json": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 5583,
+        "tokens_out": 40,
+        "cost_usd": 0.000112
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1307,
+        "tokens_out": 2,
+        "cost_usd": 2.6e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2155,
+        "tokens_out": 11,
+        "cost_usd": 4.3e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 11780,
+        "tokens_out": 2370,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 28794,
+        "tokens_out": 4650,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 4,
+        "tokens_in": 8343,
+        "tokens_out": 33,
+        "cost_usd": 0.000168
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 108,
+        "tokens_out": 128,
+        "cost_usd": 0.00524
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 14212,
+        "tokens_out": 2297,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 6,
+        "tokens_in": 33470,
+        "tokens_out": 131,
+        "cost_usd": 0.000669
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 14374,
+        "tokens_out": 2323,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 1,
+        "tokens_in": 14590,
+        "tokens_out": 20000,
+        "cost_usd": 0.0
+      },
+      "repair-json": {
+        "calls": 1,
+        "tokens_in": 34658,
+        "tokens_out": 2397,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.006258
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 372,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 7,
+    "mean_score": 0.984,
+    "min_score": 0.925,
+    "overall_accuracy": 0.896,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1032,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
+    "video_seconds": 78.5,
+    "wall_seconds": 135.1,
+    "cpu_seconds": 96.6,
+    "cpu_per_video_minute": 73.9,
+    "bytes": 2268714
+  },
+  "critic": null,
+  "checks": {
+    "findings": [
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "partition",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.005): a number on screen contradicts the narration or another number. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write",
+        "source": "screen"
+      },
+      {
+        "severity": "blocker",
+        "kind": "contradiction",
+        "beat": "partition",
+        "t": 0.0,
+        "explanation": "on-screen consistency (score 0.034): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but bel",
+        "source": "screen"
+      }
+    ],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": [
+    "problem",
+    "the-math",
+    "ring"
+  ],
+  "video_seconds": 78.5
+}

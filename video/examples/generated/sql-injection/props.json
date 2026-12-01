@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/sql-injection.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}

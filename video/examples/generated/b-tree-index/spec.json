@@ -9,9 +9,7 @@
       "kind": "tech",
       "default": "PostgreSQL",
       "options": [
-        "PostgreSQL",
-        "MySQL",
-        "SQLite"
+        "PostgreSQL"
       ]
     },
     {
@@ -21,91 +19,49 @@
     }
   ],
   "vars": {
-    "keys": 1000000,
+    "rows": 1000000,
     "fanout": 100,
-    "rowsPerPage": 300,
-    "pageReads": 3
+    "perPage": 100
   },
   "derived": {
-    "height": "ceil(keys/(fanout*fanout))",
-    "scanPages": "keys/rowsPerPage",
-    "speedup": "scanPages/height",
-    "leafLevel": "height-1"
+    "leafPages": "ceil(rows/perPage)",
+    "internalPages": "ceil(leafPages/fanout)",
+    "height": "ceil(leafPages/fanout/fanout)",
+    "io": "height+2",
+    "scanPages": "leafPages"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "A million rows",
+      "label": "Orders table",
       "vars": {},
       "words": {
-        "table": "orders",
-        "query": "lookup"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Product catalog",
-      "vars": {
-        "keys": 4000000,
-        "fanout": 120
-      },
-      "words": {
-        "table": "products",
-        "query": "price range"
-      }
-    },
-    {
-      "id": "gaming",
-      "domain": "gaming",
-      "label": "Player leaderboard",
-      "vars": {
-        "keys": 2000000,
-        "fanout": 80
-      },
-      "words": {
-        "table": "players",
-        "query": "score range"
+        "table": "orders"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Ledger entries",
+      "label": "Payments ledger",
       "vars": {
-        "keys": 8000000,
-        "fanout": 150
+        "rows": 5000000,
+        "fanout": 200
       },
       "words": {
-        "table": "ledger",
-        "query": "date range"
+        "table": "payments"
       }
     },
     {
       "id": "social",
       "domain": "social",
-      "label": "Post feed",
+      "label": "Posts feed",
       "vars": {
-        "keys": 5000000,
-        "fanout": 100
+        "rows": 20000000,
+        "fanout": 250
       },
       "words": {
-        "table": "posts",
-        "query": "recent posts"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Watch history",
-      "vars": {
-        "keys": 3000000,
-        "fanout": 90
-      },
-      "words": {
-        "table": "views",
-        "query": "time range"
+        "table": "posts"
       }
     }
   ],
@@ -117,130 +73,130 @@
         "tag": "01 \u00b7 hook",
         "title": "Finding one row"
       },
-      "narration": "{project} stores {=keys|k} rows in {w:table}. One {w:query} has to find a handful of them. Reading every page would take {=scanPages|k} page reads.",
+      "narration": "{project} has {=rows|int} rows in its {w:table} table. A lookup by one value should not mean reading all of them.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{=keys|k} rows",
-            "at": 1,
+            "text": "{=rows|k} rows",
+            "at": 0,
             "size": "xl",
             "color": "data"
           },
           {
-            "text": "one {w:query}",
-            "at": 6,
-            "size": "l"
+            "text": "Find one.",
+            "at": 3,
+            "size": "xl"
           },
           {
-            "text": "{=scanPages|k} pages to scan",
-            "at": 10,
+            "text": "Read them all?",
+            "at": 7,
             "size": "l",
             "color": "muted"
           }
         ],
-        "circle": 1
+        "circle": 3
       },
-      "describe": "Hook: a huge table and one query that must not scan it all."
+      "describe": "Hook: a huge table and a single-row lookup."
     },
     {
-      "id": "what-index",
+      "id": "problem",
       "priority": 1,
       "teaches": "indexes",
-      "recap": "An index is a separate structure that keeps a sorted handle on your rows so the database can jump to them instead of scanning the table.",
+      "recap": "An index is a separate sorted structure that points to table rows, so a lookup reads a few pages instead of the whole table.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "Why a scan hurts"
+        "title": "Disk is slow"
       },
-      "narration": "Disk reads are slow and come in large blocks. {db} builds a B-tree index to cut the number of those block reads. Each node is one page.",
+      "narration": "On disk, each page read is expensive, so a good structure puts many keys per page. A B-tree keeps values in every node and stays shallow.",
       "visual": {
-        "kind": "cards",
-        "cards": [
+        "kind": "math",
+        "lines": [
           {
-            "title": "No index",
-            "body": "Read every page of {w:table}.",
-            "color": "data",
-            "at": 3
+            "text": "{=rows|k} rows",
+            "at": 0,
+            "size": "l"
           },
           {
-            "title": "B-tree index",
-            "body": "Walk from a root page down to a leaf.",
-            "color": "go",
-            "at": 8
-          }
-        ],
-        "footer": [
-          {
-            "text": "{=scanPages|k} pages vs {=height|int} pages",
-            "at": 13,
+            "text": "no index: read the table",
+            "at": 3,
             "size": "m",
             "color": "muted"
+          },
+          {
+            "text": "index: read a few pages",
+            "at": 7,
+            "size": "l",
+            "color": "go"
           }
-        ]
+        ],
+        "callout": {
+          "text": "fewer page reads",
+          "at": 9,
+          "color": "data"
+        }
       },
-      "describe": "Card comparison of a full scan against a B-tree index walk."
+      "describe": "Disk reads are costly; an index cuts the number of pages read."
     },
     {
       "id": "math",
       "priority": 1,
       "header": {
         "tag": "03 \u00b7 the math",
-        "title": "Height, not rows"
+        "title": "How tall is the tree?"
       },
-      "narration": "With fanout {=fanout|int}, each page points to that many children. {=keys|k} keys fit under a root in about {=height|int} pages. That is about {=speedup|int} times fewer page reads than a scan.",
+      "narration": "With fanout {=fanout|int}, about {=leafPages|k} leaf pages need only {=internalPages|int} pages above them. The tree is {=height|int} levels tall, so a lookup touches roughly {=io|int} pages.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "height \u2248 ceil({=keys|k} / {=fanout|int}\u00b2)",
-            "at": 5,
-            "size": "m",
-            "font": "mono"
+            "text": "{=leafPages|k} leaf pages",
+            "at": 3,
+            "size": "l"
           },
           {
-            "text": "= {=height|int} pages",
-            "at": 10,
+            "text": "fanout {=fanout|int}",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "{=internalPages|int} pages above",
+            "at": 8,
             "size": "l",
             "color": "data"
           },
           {
-            "text": "scan = {=keys|k} / {=rowsPerPage|int} = {=scanPages|k} pages",
-            "at": 13,
-            "size": "m",
-            "color": "muted"
-          },
-          {
-            "text": "{=speedup|int}\u00d7 fewer reads",
-            "at": 20,
+            "text": "{=io|int} page reads per lookup",
+            "at": 11,
             "size": "l",
             "color": "go"
           }
         ],
         "callout": {
-          "text": "high fanout keeps the tree short",
-          "at": 17,
+          "text": "log over fanout",
+          "at": 14,
           "color": "family"
         }
       },
-      "describe": "Worked math: height of a high-fanout tree versus a full scan."
+      "describe": "Worked math: high fanout makes the tree short, so lookups read few pages."
     },
     {
-      "id": "structure",
+      "id": "walk",
       "priority": 1,
       "header": {
-        "tag": "04 \u00b7 the mechanism",
-        "title": "One path down"
+        "tag": "04 \u00b7 the walk",
+        "title": "Root to leaf"
       },
-      "narration": "Start at the root, which covers the whole range. At each node pick the child whose interval holds your key, and repeat until a leaf holds the row.",
+      "narration": "A search starts at the root and follows one child per level, down to a leaf. Internal nodes hold only intervals; every value sits in exactly one leaf.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "A B-tree index: root, internal pages, leaves",
+          "title": "A lookup walks root to leaf",
           "shapes": [
             {
               "id": "root",
-              "kind": "service",
-              "label": "root page",
+              "kind": "note",
+              "label": "root",
               "at": {
                 "col": 9,
                 "row": 0
@@ -251,50 +207,37 @@
               }
             },
             {
-              "id": "in",
-              "kind": "service",
-              "label": "internal {i}",
-              "at": {
-                "col": 2,
-                "row": 6
-              },
-              "size": {
-                "cols": 20,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "3",
-                "max": 3,
-                "dir": "row"
-              }
-            },
-            {
-              "id": "lf",
-              "kind": "database",
-              "label": "leaf {i}",
+              "id": "q",
+              "kind": "client",
+              "label": "query",
               "at": {
                 "col": 1,
                 "row": 12
-              },
-              "size": {
-                "cols": 22,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "4",
-                "max": 4,
-                "dir": "row"
+              }
+            },
+            {
+              "id": "leaf",
+              "kind": "database",
+              "label": "leaf",
+              "at": {
+                "col": 19,
+                "row": 12
               }
             }
           ],
           "arrows": [
             {
               "from": "root",
-              "to": "in"
+              "to": "leaf",
+              "label": "one branch"
             },
             {
-              "from": "in",
-              "to": "lf"
+              "from": "q",
+              "to": "root"
+            },
+            {
+              "from": "q",
+              "to": "leaf"
             }
           ]
         },
@@ -302,216 +245,131 @@
           {
             "at": 0,
             "show": [
+              "q",
               "root",
-              "in",
-              "lf",
-              "root->in",
-              "in->lf"
+              "leaf",
+              "root->leaf",
+              "q->root",
+              "q->leaf"
             ],
-            "describe": "Root page at the top, internal pages in the middle, leaf pages at the bottom."
+            "describe": "The root points down through one branch to a leaf."
           },
           {
             "at": 6,
-            "highlight": [
-              "root"
-            ],
-            "describe": "The root covers the whole key range."
-          },
-          {
-            "at": 18,
             "flows": [
               {
-                "id": "seek",
+                "id": "lookup",
                 "path": [
+                  "q",
                   "root",
-                  "in2",
-                  "lf3"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "lf"
+                  "leaf"
                 ],
                 "rate": "2"
               }
             ],
             "highlight": [
-              "in2",
-              "lf3"
+              "root"
             ],
-            "describe": "A lookup follows one child per level down to a single leaf."
+            "describe": "A dot falls through one path per level to reach a leaf."
+          },
+          {
+            "at": 13,
+            "label": [
+              {
+                "id": "leaf",
+                "text": "value k",
+                "color": "go"
+              }
+            ],
+            "highlight": [
+              "leaf"
+            ],
+            "describe": "The matching key is found inside exactly one leaf page."
           }
         ]
       },
-      "describe": "A B-tree index drawn as pages: one root, internal pages, leaf pages, and one search path."
+      "describe": "A search follows one child per level from root to leaf."
     },
     {
-      "id": "splits",
-      "priority": 1,
+      "id": "predict",
+      "priority": 2,
       "header": {
-        "tag": "05 \u00b7 inserts",
-        "title": "When a page fills"
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
       },
-      "narration": "Rows keep arriving, and a full page has to split. Watch keys go in until a node overflows and pushes a key up to its parent.",
+      "narration": "One leaf fills up and must split. The page it splits into has room. What happens next?",
+      "visual": {
+        "kind": "predict",
+        "question": "A full leaf splits during an insert. What happens to the tree?",
+        "options": [
+          "The whole index is rebuilt",
+          "A key moves up to the parent; the tree may grow one level",
+          "The table is rescanned for every query"
+        ],
+        "answer": 1,
+        "explain": "A split pushes a key up to the parent; if the root splits, the tree gets one level taller.",
+        "concept": "b-tree-split"
+      },
+      "describe": "Predict the effect of a split when a leaf overflows."
+    },
+    {
+      "id": "split",
+      "priority": 2,
+      "emphasisFor": [
+        "b-tree-split"
+      ],
+      "extra": "The sibling keeps its keys sorted, so range scans still read the leaves in order.",
+      "header": {
+        "tag": "06 \u00b7 the split",
+        "title": "Insert and split"
+      },
+      "narration": "Watch {=perPage|int} keys fill the pages. When a node has too many, it splits and shares keys with a neighbour, keeping the tree balanced.",
       "visual": {
         "kind": "geometry",
         "scene": "BTreeSplit",
         "params": {
           "max_keys": 3,
-          "inserts": 10
+          "inserts": 12
         }
       },
-      "describe": "Animated insertion into a B-tree node; a full node splits and sends a key upward."
+      "describe": "Keys are inserted until a node overflows, then it splits upward."
     },
     {
-      "id": "predict-split",
+      "id": "kinds",
       "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step, think. When a leaf page splits, does the whole tree have to be rebuilt?",
-      "visual": {
-        "kind": "predict",
-        "question": "A leaf page fills up and splits. What happens to the tree?",
-        "options": [
-          "The whole index is rewritten from scratch",
-          "Only that page splits and one key moves to the parent, maybe up to a new root",
-          "Every leaf page splits at once"
-        ],
-        "answer": 1,
-        "explain": "A split touches one page and its parent; a root split just adds one level of height.",
-        "concept": "b-tree-split"
-      },
-      "describe": "Predict what a page split costs the rest of the tree."
-    },
-    {
-      "id": "range",
-      "priority": 1,
       "levels": [
         "core",
         "deep"
       ],
-      "emphasisFor": [
-        "range-queries"
-      ],
-      "extra": "Because leaves are linked in order, a range query walks sideways from the first hit instead of going back to the root.",
       "header": {
-        "tag": "07 \u00b7 ranges",
-        "title": "Sorted leaves"
+        "tag": "07 \u00b7 queries",
+        "title": "What it can serve"
       },
-      "narration": "Leaves keep keys sorted and linked in a list, so a range query finds its start once and then walks sideways. A tree of height {=height|int} also returns data already sorted.",
+      "narration": "{db} makes a B-tree index by default. It handles equality and range comparisons, BETWEEN and IN, IS NULL, and sorted output without an extra sort.",
       "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Range scan walks the linked leaves",
-          "shapes": [
-            {
-              "id": "root",
-              "kind": "service",
-              "label": "root page",
-              "at": {
-                "col": 9,
-                "row": 0
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            },
-            {
-              "id": "lf",
-              "kind": "database",
-              "label": "leaf {i}",
-              "at": {
-                "col": 1,
-                "row": 12
-              },
-              "size": {
-                "cols": 22,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "4",
-                "max": 4,
-                "dir": "row"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "root",
-              "to": "lf",
-              "label": "start"
-            },
-            {
-              "from": "lf1",
-              "to": "lf2",
-              "style": "dashed"
-            },
-            {
-              "from": "lf2",
-              "to": "lf3",
-              "style": "dashed"
-            },
-            {
-              "from": "lf3",
-              "to": "lf4",
-              "style": "dashed"
-            }
-          ]
-        },
-        "steps": [
+        "kind": "cards",
+        "cards": [
           {
-            "at": 0,
-            "show": [
-              "root",
-              "lf",
-              "root->lf",
-              "lf1->lf2",
-              "lf2->lf3",
-              "lf3->lf4"
-            ],
-            "describe": "Leaf pages sit side by side, linked left to right."
+            "title": "Equality and range",
+            "body": "=, <, <=, >=, > on a sortable column.",
+            "color": "data",
+            "at": 4
           },
           {
-            "at": 16,
-            "flows": [
-              {
-                "id": "range",
-                "path": [
-                  "root",
-                  "lf2"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "lf"
-                ],
-                "rate": "1"
-              }
-            ],
-            "highlight": [
-              "lf2"
-            ],
-            "describe": "The index finds the first leaf of the range."
+            "title": "BETWEEN, IN, IS NULL",
+            "body": "Built from the same comparisons.",
+            "color": "go",
+            "at": 14
           },
           {
-            "at": 28,
-            "pulse": [
-              {
-                "from": "lf2",
-                "to": [
-                  "lf3",
-                  "lf4"
-                ],
-                "color": "control",
-                "every": 1
-              }
-            ],
-            "describe": "The walk continues sideways along the linked leaves."
+            "title": "Sorted order",
+            "body": "Retrieve rows already in sorted order.",
+            "color": "control",
+            "at": 24
           }
         ]
       },
-      "describe": "A range query enters one leaf and walks the leaf links."
+      "describe": "What a B-tree index can serve: comparisons, combinations of them, and sorted retrieval."
     },
     {
       "id": "recap",
@@ -520,21 +378,21 @@
         "tag": "recap",
         "title": "B-tree indexes"
       },
-      "narration": "Recap: a B-tree index is pages with high fanout, so height {=height|int} finds a row in {=height|int} page reads. Leaves stay sorted for ranges and splits stay local.",
+      "narration": "Recap: many keys per page keeps the tree shallow. Each level reads one page. Inserts split nodes, and {db} builds B-trees by default.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "High fanout keeps the tree short",
+            "text": "High fanout, short tree",
+            "at": 2
+          },
+          {
+            "text": "One page read per level",
             "at": 6
           },
           {
-            "text": "One path from root to leaf",
-            "at": 14
-          },
-          {
-            "text": "Sorted, linked leaves serve ranges",
-            "at": 21
+            "text": "Splits keep it balanced",
+            "at": 10
           }
         ]
       },
@@ -553,6 +411,18 @@
     {
       "title": "Wikipedia: B+ tree",
       "url": "https://en.wikipedia.org/wiki/B%2B_tree"
+    },
+    {
+      "title": "Wikipedia: Bitmap index",
+      "url": "https://en.wikipedia.org/wiki/Bitmap_index"
+    },
+    {
+      "title": "Indexes and Index-Organized Tables",
+      "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/indexes-and-index-organized-tables.html"
+    },
+    {
+      "title": "Documentation: 19: 65.1. B-Tree Indexes",
+      "url": "https://www.postgresql.org/docs/current/btree.html"
     }
   ]
 }

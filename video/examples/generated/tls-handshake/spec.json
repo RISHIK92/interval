@@ -1,0 +1,696 @@
+{
+  "version": 2,
+  "concept": "tls-handshake",
+  "title": "TLS handshake",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    },
+    {
+      "id": "server",
+      "kind": "tech",
+      "default": "web server",
+      "options": [
+        "nginx",
+        "envoy",
+        "haproxy",
+        "apache-httpd",
+        "caddy"
+      ]
+    },
+    {
+      "id": "client",
+      "kind": "tech",
+      "default": "web browser",
+      "options": [
+        "chrome",
+        "firefox",
+        "safari",
+        "curl"
+      ]
+    }
+  ],
+  "vars": {
+    "rtt_ms": 50,
+    "messages": 4,
+    "full_ms": 100,
+    "resumed_ms": 50,
+    "cpu_full": 100,
+    "cpu_resumed": 25,
+    "ct_handshake": 22,
+    "ver_major": 1,
+    "ver_dot": 3,
+    "ver_prev_dot": 2,
+    "ver_old_dot": 0
+  },
+  "derived": {
+    "msgs_before_finished": "messages-1",
+    "full_total": "full_ms*2",
+    "resumed_total": "resumed_ms*2",
+    "saving": "full_total-resumed_total",
+    "cpu_cut": "cpu_full-cpu_resumed",
+    "share_cut": "cpu_resumed/cpu_full",
+    "tls_current": "ver_major+ver_dot/10",
+    "tls_prev": "ver_major+ver_prev_dot/10",
+    "tls_old": "ver_major+ver_old_dot/10"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Everyday web session",
+      "vars": {},
+      "words": {
+        "thing": "web session"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout page load",
+      "vars": {
+        "rtt_ms": 60,
+        "full_ms": 120,
+        "resumed_ms": 60
+      },
+      "words": {
+        "thing": "checkout"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Banking app login",
+      "vars": {
+        "rtt_ms": 80,
+        "full_ms": 160,
+        "resumed_ms": 80,
+        "cpu_full": 140,
+        "cpu_resumed": 35
+      },
+      "words": {
+        "thing": "banking session"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed refresh",
+      "vars": {
+        "rtt_ms": 40,
+        "full_ms": 80,
+        "resumed_ms": 40
+      },
+      "words": {
+        "thing": "feed"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video start-up",
+      "vars": {
+        "rtt_ms": 30,
+        "full_ms": 60,
+        "resumed_ms": 30,
+        "cpu_full": 80,
+        "cpu_resumed": 20
+      },
+      "words": {
+        "thing": "video start"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "Before the data"
+      },
+      "narration": "Before {project} serves one byte of {w:thing}, the {client} and the {server} must agree on a shared key. That agreement is the TLS handshake, and it is the most expensive part of a TLS session.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "First: agree on a key.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "Then: send data.",
+            "at": 7,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "The costliest part",
+            "at": 11,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: the handshake must settle the keys before any data flows."
+    },
+    {
+      "id": "tcp",
+      "priority": 1,
+      "teaches": "tcp-connection",
+      "recap": "A TCP connection is opened first, with a three-way handshake, and carries bytes in order between two hosts.",
+      "header": {
+        "tag": "02 \u00b7 the floor",
+        "title": "Runs over TCP"
+      },
+      "narration": "The handshake rides inside a record layer, a control protocol carried as content type {=ct_handshake|int}. Its messages are exchanged in a defined order, and an unexpected order aborts the handshake with an alert.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "messages: client hello \u2192 server hello",
+            "at": 0,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "\u2192 certificate \u2192 finished",
+            "at": 8,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "record content type {=ct_handshake|int}",
+            "at": 14,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "wrong order = alert",
+          "at": 12,
+          "color": "data"
+        }
+      },
+      "describe": "Handshake messages travel in a record layer and must arrive in order."
+    },
+    {
+      "id": "hellos",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the exchange",
+        "title": "Hello, then hello"
+      },
+      "narration": "The client connects and presents the cipher suites and key shares it supports. The server answers with its own hello: the chosen cipher and exactly one key share, in a group the client offered.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "ClientHello then ServerHello",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "{client}",
+              "at": {
+                "col": 2,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "{server}",
+              "at": {
+                "col": 16,
+                "row": 2
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "s",
+              "label": "ClientHello"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "s"
+            ],
+            "describe": "Client and server face each other."
+          },
+          {
+            "at": 2,
+            "show": [
+              "c->s"
+            ],
+            "highlight": [
+              "c"
+            ],
+            "describe": "The client offers cipher suites and key shares."
+          },
+          {
+            "at": 10,
+            "label": [
+              {
+                "id": "s",
+                "text": "picks one share",
+                "color": "go"
+              }
+            ],
+            "describe": "The server picks the cipher and one key share in a group the client offered."
+          }
+        ]
+      },
+      "describe": "ClientHello offers options; the server selects the cipher and one key share."
+    },
+    {
+      "id": "auth",
+      "priority": 1,
+      "emphasisFor": [
+        "certificates"
+      ],
+      "extra": "CertificateVerify signs the whole handshake with the private key, so both sides confirm they hold the key they claim.",
+      "header": {
+        "tag": "04 \u00b7 identity",
+        "title": "Certificates prove who"
+      },
+      "narration": "Identity is checked with Authentication messages. The server sends its Certificate, the client verifies it, and CertificateVerify signs the entire handshake with the matching private key.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Authentication messages",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "{client}",
+              "at": {
+                "col": 2,
+                "row": 2
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "{server}",
+              "at": {
+                "col": 16,
+                "row": 2
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "cert",
+              "kind": "note",
+              "label": "Certificate",
+              "at": {
+                "col": 3,
+                "row": 9
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "cv",
+              "kind": "note",
+              "label": "CertVerify",
+              "at": {
+                "col": 15,
+                "row": 9
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "s",
+              "to": "cert"
+            },
+            {
+              "from": "c",
+              "to": "cv"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "s",
+              "s->cert"
+            ],
+            "describe": "The server sends its certificate."
+          },
+          {
+            "at": 8,
+            "show": [
+              "c->cv"
+            ],
+            "highlight": [
+              "c"
+            ],
+            "describe": "The client signs the whole handshake with its key, if asked."
+          },
+          {
+            "at": 13,
+            "show": [
+              "cert",
+              "cv"
+            ],
+            "describe": "Both signatures cover the entire handshake."
+          }
+        ]
+      },
+      "describe": "Certificate and CertificateVerify bind each endpoint to the handshake."
+    },
+    {
+      "id": "finished",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 the math",
+        "title": "Cost of a full handshake"
+      },
+      "narration": "Finished is a MAC over the entire handshake, and the handshake completes after both sides exchange it. That is two round trips, about {=full_total|ms|1dp} ms at {=rtt_ms|int} ms each, plus {=cpu_full|int} units of signing work.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "4 messages, 2 round trips",
+            "at": 6,
+            "size": "l",
+            "font": "mono"
+          },
+          {
+            "text": "{=rtt_ms|int} ms \u00d7 2 = {=full_total|ms|1dp} ms",
+            "at": 16,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "asymmetric signing: {=cpu_full|int}",
+            "at": 28,
+            "size": "l",
+            "color": "muted"
+          }
+        ],
+        "callout": {
+          "text": "Finished = MAC over all of it",
+          "at": 34,
+          "color": "go"
+        }
+      },
+      "describe": "A full handshake takes two round trips and costly signing."
+    },
+    {
+      "id": "predict-resume",
+      "priority": 2,
+      "header": {
+        "tag": "06 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Before the next step, predict: the {client} reconnects to the same {server} a minute later. Does it pay the whole handshake again?",
+      "visual": {
+        "kind": "predict",
+        "question": "A minute later the same client reconnects. What happens?",
+        "options": [
+          "The full handshake repeats, cost and all",
+          "The server accepts a pre-shared key from the earlier session",
+          "The client skips the handshake and sends plaintext"
+        ],
+        "answer": 1,
+        "explain": "After a completed handshake the server can send a PSK identity, and the client can offer it to resume with far less work.",
+        "concept": "session-resumption"
+      },
+      "describe": "Predict whether a repeat connection resumes or does a full handshake."
+    },
+    {
+      "id": "resume",
+      "priority": 1,
+      "header": {
+        "tag": "07 \u00b7 the fix",
+        "title": "Resume with a PSK"
+      },
+      "narration": "After the handshake the server can send a PSK identity derived from it. On reconnect the client offers it, paying {=resumed_total|ms|1dp} ms instead of {=full_total|ms|1dp}.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Resumption versus a full handshake",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "{client}",
+              "at": {
+                "col": 2,
+                "row": 1
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
+              }
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "{server}",
+              "at": {
+                "col": 16,
+                "row": 1
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            },
+            {
+              "id": "full",
+              "kind": "note",
+              "label": "full {=full_total|ms|1dp}",
+              "at": {
+                "col": 3,
+                "row": 7
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "res",
+              "kind": "note",
+              "label": "resume {=resumed_total|ms|1dp}",
+              "at": {
+                "col": 14,
+                "row": 7
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
+              }
+            },
+            {
+              "id": "psk",
+              "kind": "queue",
+              "label": "PSK identity",
+              "at": {
+                "col": 8,
+                "row": 12
+              },
+              "size": {
+                "cols": 5,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "s",
+              "to": "psk"
+            },
+            {
+              "from": "psk",
+              "to": "c"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "s",
+              "full"
+            ],
+            "describe": "The first connection pays the full handshake."
+          },
+          {
+            "at": 8,
+            "show": [
+              "s->psk",
+              "psk"
+            ],
+            "describe": "The server issues a PSK identity for later use."
+          },
+          {
+            "at": 20,
+            "show": [
+              "psk->c",
+              "res"
+            ],
+            "state": [
+              {
+                "id": "res",
+                "state": "ok"
+              }
+            ],
+            "describe": "The reconnect resumes from the PSK at lower cost."
+          },
+          {
+            "at": 23,
+            "label": [
+              {
+                "id": "res",
+                "text": "saves {=saving|ms|1dp} ms",
+                "color": "go"
+              }
+            ],
+            "describe": "The resumed path saves round trips and signing work."
+          }
+        ]
+      },
+      "describe": "Session resumption reuses a pre-shared key instead of a full handshake."
+    },
+    {
+      "id": "versions",
+      "priority": 2,
+      "levels": [
+        "intro",
+        "core"
+      ],
+      "header": {
+        "tag": "08 \u00b7 versions",
+        "title": "What's current"
+      },
+      "narration": "The current version is TLS {=tls_current|1dp}, and it is the most widely used. TLS {=tls_prev|1dp} is still seen on some sites, while TLS {=tls_old+0.1|1dp} and TLS {=tls_old|1dp} should no longer be used.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "TLS {=tls_current|1dp}",
+            "body": "Current and most widely used.",
+            "color": "go",
+            "at": 2
+          },
+          {
+            "title": "TLS {=tls_prev|1dp}",
+            "body": "Still used by some websites.",
+            "color": "data",
+            "at": 9
+          },
+          {
+            "title": "TLS {=tls_old+0.1|1dp} and {=tls_old|1dp}",
+            "body": "Should no longer be used.",
+            "color": "muted",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Which TLS versions are current, legacy and retired."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "TLS handshake"
+      },
+      "narration": "Recap: the hello messages agree the cipher and key shares. Certificates prove identity. Finished confirms the keys on both sides, and a PSK lets a reconnect skip most of the cost.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Hellos agree cipher and key shares",
+            "at": 2
+          },
+          {
+            "text": "Certificates prove identity",
+            "at": 6
+          },
+          {
+            "text": "Finished confirms the keys",
+            "at": 10
+          },
+          {
+            "text": "PSK resumes cheaply",
+            "at": 15
+          }
+        ]
+      },
+      "describe": "Four takeaways on the TLS handshake."
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 8446: TLS 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+    },
+    {
+      "title": "Wikipedia: Transport Layer Security",
+      "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security"
+    },
+    {
+      "title": "Wikipedia: Handshake (computing)",
+      "url": "https://en.wikipedia.org/wiki/Handshake_%28computing%29"
+    },
+    {
+      "title": "Wikipedia: TLS acceleration",
+      "url": "https://en.wikipedia.org/wiki/TLS_acceleration"
+    },
+    {
+      "title": "MDN: Transport Layer Security (TLS)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security"
+    },
+    {
+      "title": "RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/info/rfc9846/"
+    },
+    {
+      "title": "OpenSSL: ossl-guide-tls-introduction",
+      "url": "https://docs.openssl.org/3.5/man7/ossl-guide-tls-introduction/"
+    },
+    {
+      "title": "Microsoft Learn: TLS Handshake Protocol",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-handshake-protocol"
+    }
+  ]
+}

@@ -27,8 +27,8 @@
         "sources": 3,
         "raw_passages": 34,
         "candidates": 34,
-        "kept": 10,
-        "dropped": 24
+        "kept": 14,
+        "dropped": 20
       },
       "system-design-primer": {
         "sources": 0,
@@ -55,17 +55,17 @@
         "sources": 2,
         "raw_passages": 6,
         "candidates": 6,
-        "kept": 3,
-        "dropped": 3
+        "kept": 4,
+        "dropped": 2
       }
     },
     "gate": [
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 12,
-        "dropped": 28,
-        "cost_usd": 0.0
+        "kept": 15,
+        "dropped": 25,
+        "cost_usd": 0.00011166
       }
     ],
     "search_ran": false,
@@ -95,22 +95,22 @@
       },
       {
         "layer": "stackexchange",
-        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "url": "https://stackoverflow.com/a/7823201",
         "passages": 3
       },
       {
         "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/7823201",
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
         "passages": 3
       }
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "azure-emulated:azure:",
+      "model": "perplexity/pplx-decider-v1.2",
       "fallback": null,
-      "enough": 0.85,
+      "enough": 0.983,
       "missing": "none",
-      "cost_usd": 0.0
+      "cost_usd": 2.614e-05
     },
     "search_would_run": false,
     "kept_sources": [
@@ -118,7 +118,7 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/Quorum",
         "license": "CC BY-SA 4.0",
-        "passages": 3
+        "passages": 5
       },
       {
         "layer": "wikipedia",
@@ -128,165 +128,132 @@
       },
       {
         "layer": "stackexchange",
-        "url": "https://softwareengineering.stackexchange.com/a/455824",
-        "license": "CC BY-SA 4.0",
-        "passages": 1
+        "url": "https://stackoverflow.com/a/7823201",
+        "license": "CC BY-SA 3.0",
+        "passages": 3
       },
       {
         "layer": "stackexchange",
-        "url": "https://stackoverflow.com/a/7823201",
-        "license": "CC BY-SA 3.0",
-        "passages": 2
+        "url": "https://softwareengineering.stackexchange.com/a/455824",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
       }
     ],
-    "kept_passages": 12,
-    "dropped_passages": 28,
-    "cost_usd": 0,
+    "kept_passages": 15,
+    "dropped_passages": 25,
+    "cost_usd": 0.000138,
     "skip_reason": null
   },
   "plan": {
-    "model": "azure-emulated:azure:",
-    "tech_slots": [
-      {
-        "options": [
-          "Cassandra"
-        ],
-        "probabilities": {
-          "Cassandra": 0.85
-        }
-      }
-    ],
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
     "tech_candidates": 4,
-    "scenarios": [
-      "fintech"
-    ],
+    "scenarios": [],
     "scenario_probabilities": {
-      "ecommerce": 0.55,
-      "gaming": 0.4,
-      "fintech": 0.75,
-      "social": 0.45,
-      "media": 0.35
+      "ecommerce": 0.172,
+      "gaming": 0.189,
+      "fintech": 0.498,
+      "social": 0.24,
+      "media": 0.165
     },
     "prerequisites": [
       {
         "slug": "replication",
         "name": "Replication",
-        "p": 0.8
+        "p": 0.792
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "replication",
         "name": "Replication",
-        "p": 0.8
+        "p": 0.792
       }
     ],
     "manim_scene": "QuorumOverlap",
     "manim_probabilities": {
-      "BTreeSplit": 0.02,
-      "BackoffJitter": 0.02,
-      "HashRing": 0.03,
-      "LatencyDistribution": 0.02,
-      "QueueingCurve": 0.02,
-      "QuorumOverlap": 0.87,
-      "none": 0.02
+      "BTreeSplit": 0.001,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.996,
+      "none": 0.001
     },
     "questions": 11,
-    "cost_usd": 0.0
+    "cost_usd": 4.31e-05
   },
-  "repair_rounds": 1,
+  "repair_rounds": 2,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
     "ok": true,
-    "frames": 144,
+    "frames": 372,
     "issues": []
   },
-  "video_seconds": 90.9,
+  "video_seconds": 78.5,
   "factcheck": {
     "mode": "decisions",
-    "model": "azure-emulated:azure:",
-    "claims": 9,
-    "mean_score": 0.856,
-    "min_score": 0.55,
-    "overall_accuracy": 0.75,
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 7,
+    "mean_score": 0.984,
+    "min_score": 0.925,
+    "overall_accuracy": 0.896,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "A quorum is the minimum number of votes an operation needs in your app.",
-        "worked_example": false,
-        "score": 0.55
-      }
-    ],
+    "passed": true,
+    "weak_claims": [],
     "detail": [
       {
         "id": "hook#0",
         "beat": "hook",
-        "claim": "A quorum is the minimum number of votes an operation needs in your app.",
+        "claim": "A quorum is the minimum number of votes a distributed transaction needs before it may proceed.",
         "worked_example": false,
-        "score": 0.55
+        "score": 0.997
       },
       {
-        "id": "replication-recap#1",
-        "beat": "replication-recap",
-        "claim": "If a partition splits the nodes, they cannot all talk.",
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "Copies of the record are spread over many machines.",
         "worked_example": false,
-        "score": 0.8
+        "score": 0.925
       },
       {
-        "id": "the-math#0",
-        "beat": "the-math",
-        "claim": "Give each operation a quorum: a write needs W votes, a read needs R.",
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "Nothing stops an update from landing on some of them while a later lookup asks a different handful entirely, so that lookup never sees the new version.",
         "worked_example": false,
-        "score": 0.9
+        "score": 0.993
       },
       {
-        "id": "no-progress#0",
-        "beat": "no-progress",
-        "claim": "A quorum protocol cannot guarantee progress.",
+        "id": "ring#0",
+        "beat": "ring",
+        "claim": "Once the two sets are forced to share a member, that machine has seen the update itself, so the lookup can hand back the freshest version.",
         "worked_example": false,
-        "score": 0.95
+        "score": 0.997
       },
       {
-        "id": "no-progress#1",
-        "beat": "no-progress",
-        "claim": "During a partition it can loop without deciding, so the system sacrifices consistency or availability, or exits early.",
+        "id": "all-level#0",
+        "beat": "all-level",
+        "claim": "The widest setting is R equal to N and W equal to N.",
         "worked_example": false,
-        "score": 0.9
+        "score": 0.991
       },
       {
-        "id": "cassandra#0",
-        "beat": "cassandra",
-        "claim": "Cassandra stores N copies of a record, so a write contacts at least W nodes and a later read at least R.",
+        "id": "all-level#1",
+        "beat": "all-level",
+        "claim": "Every node takes both stickers, and nothing clever is needed.",
         "worked_example": false,
-        "score": 0.9
+        "score": 0.985
       },
       {
         "id": "recap#0",
         "beat": "recap",
-        "claim": "Recap: a write needs W votes and a read needs R.",
+        "claim": "Recap: a quorum is the minimum votes to act.",
         "worked_example": false,
-        "score": 0.9
-      },
-      {
-        "id": "recap#1",
-        "beat": "recap",
-        "claim": "When R plus W exceeds N, at least one node answers both.",
-        "worked_example": false,
-        "score": 0.9
-      },
-      {
-        "id": "recap#2",
-        "beat": "recap",
-        "claim": "A partition can still stall progress.",
-        "worked_example": false,
-        "score": 0.9
+        "score": 0.997
       }
     ]
   },
@@ -295,97 +262,200 @@
     "sources_added": [],
     "log": [
       {
-        "claim": "A your app write is not one machine's decision.",
-        "cost_usd": 0.0,
-        "error": "QuotaExhausted: openrouter key spent earlier in this run: openrouter refused for quota: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/c405ad3bce2",
-        "beat": "hook"
+        "claim": "Before the next step, think.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "predict"
       }
     ],
     "rewrite": "1 claim(s) rewritten or cut"
   },
   "review": {
-    "model": "azure-emulated:azure:",
-    "cost_usd": 0.0,
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00022208,
     "predict": {
-      "beat": "predict-partition",
+      "beat": "predict",
       "picked": "B",
       "expected": "B",
-      "top_probability": 0.98,
+      "top_probability": 0.971,
       "probabilities": {
-        "A": 0.01,
-        "B": 0.98,
-        "C": 0.01
+        "A": 0.028,
+        "B": 0.971,
+        "C": 0.001
       }
     },
     "rights": {
-      "hook": 0.2,
-      "replication-recap": 0.15,
-      "the-math": 0.2,
-      "overlap": 0.35,
-      "predict-partition": 0.1,
-      "no-progress": 0.55,
-      "cassandra": 0.4,
-      "recap": 0.15
+      "hook": 0.503,
+      "problem": 0.158,
+      "the-math": 0.286,
+      "ring": 0.094,
+      "predict": 0.039,
+      "partition": 0.017,
+      "all-level": 0.123,
+      "recap": 0.026
     },
     "diagrams": {
-      "replication-recap": {
-        "score": 0.55,
-        "problem": "missing",
-        "problem_p": 0.35,
-        "claim": "Replication puts 5 copies of a record on separate nodes. If a partition splits the nodes, they cannot all talk. Which copies are allowed to decide?"
+      "problem": {
+        "score": 0.669,
+        "problem": "none",
+        "problem_p": 0.807,
+        "claim": "Copies of the record are spread over many machines. Nothing stops an update from landing on some of them while a later lookup asks a different handful entirely, so that lookup never sees the new version."
+      },
+      "partition": {
+        "score": 0.003,
+        "problem": "failure",
+        "problem_p": 0.405,
+        "claim": "Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form."
       }
     },
-    "spec_changes": [
-      {
-        "beat": "the-math",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.75
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.997
       },
-      {
-        "beat": "overlap",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.75
+      "problem": {
+        "issues": [],
+        "a": 0.949,
+        "b": 0.992,
+        "c": 0.928
       },
-      {
-        "beat": "predict-partition",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
+      "the-math": {
+        "issues": [],
+        "a": 0.999
+      },
+      "partition": {
+        "issues": [
+          {
+            "path": "beats/partition/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.005,
+            "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+            "message": "on-screen consistency (score 0.005): a number on screen contradicts the narration or another number. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          },
+          {
+            "path": "beats/partition/visual",
+            "check": "c",
+            "kind": "contradiction",
+            "score": 0.034,
+            "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+            "message": "on-screen consistency (score 0.034): a count drawn does not match the count stated in a label or in the narration. The fact most in conflict: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot). Narration: \"Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap it, but below 3 the write quorum cannot form.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
         ],
-        "p": 0.7
+        "a": 0.005,
+        "b": 0.825,
+        "c": 0.034,
+        "fact": "count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)"
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.974
       }
-    ],
+    },
+    "spec_changes": [],
     "needs_review": true,
     "reasons": [
-      "ING-2 rights: beat no-progress reproduces source wording closely (p=0.55)",
-      "diagram meaning: beat replication-recap scored 0.55 (missing)"
+      "ING-2 rights: beat hook reproduces source wording closely (p=0.503)",
+      "diagram meaning: beat partition scored 0.003 (failure)",
+      "on-screen consistency: beat partition a scored 0.005 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)); beat partition c scored 0.034 (count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot))"
     ]
-  }
+  },
+  "rights_paraphrased": [
+    "problem",
+    "the-math",
+    "ring"
+  ],
+  "diagram_repaired": [
+    "partition"
+  ],
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "QuorumOverlap": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/assets/ring.clip.json",
+      "ring": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/assets/ring.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1032,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "52a3ba1dcfb6071da3c4390e8752cdaef36965813a7cfb11b783f3e8cb374e78",
+        "chars": 157,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "problem",
+        "key": "e0b3912233ef5c670517f6b479a7dd150e31b9a713d92f126be46fe6539ddb58",
+        "chars": 203,
+        "seconds_est": 13.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "the-math",
+        "key": "152740715cc7a03abbe506aca70cbe3e26f26a2660cb0e0d9d8363b631736859",
+        "chars": 163,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "ring",
+        "key": "7b819d59c51db499fe7b4d964cd6487cd5ff87b07ad08bffbed74d72322ae522",
+        "chars": 138,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "a1174b18df5cf3b0dd3256af1436f66426df5af211e6a1cd6e93dfebd90d277f",
+        "chars": 107,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "partition",
+        "key": "df1ad888b29e890d6c731b176cecdbe11fd10a112c03237903c6444abc8d9579",
+        "chars": 125,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "be946b4832ec14c4206a29e3794a3ea5efad0cd7cf6a74bd495bff6a23019b3c",
+        "chars": 139,
+        "seconds_est": 10.0,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/quorums/quorums.mp4",
+    "video_seconds": 78.5,
+    "wall_seconds": 135.1,
+    "cpu_seconds": 96.6,
+    "cpu_per_video_minute": 73.9,
+    "bytes": 2268714
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram meaning: beat partition still scored 0.003 (failure) after repair: Only 3 of 5 nodes still answer. A write needs 3 votes and 3 reads still overlap ",
+    "on-screen consistency: beat partition a still scored 0.005 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)",
+    "on-screen consistency: beat partition c still scored 0.034 after repair: count: 5 \"node\" shapes drawn (2 alive, 3 dead, 0 hot)"
+  ]
 }

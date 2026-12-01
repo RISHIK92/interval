@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/deadlocks.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}

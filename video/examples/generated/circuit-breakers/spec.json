@@ -1,0 +1,523 @@
+{
+  "version": 2,
+  "concept": "circuit-breakers",
+  "title": "Circuit breakers",
+  "family": "system-design",
+  "slots": [
+    {
+      "id": "breaker",
+      "kind": "tech",
+      "default": "circuit breaker",
+      "options": [
+        "hystrix",
+        "resilience4j",
+        "polly",
+        "envoy",
+        "istio"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "callers": 3,
+    "failures": 5,
+    "threshold": 5,
+    "timeout_s": 30,
+    "healthy_ms": 120,
+    "relay_ms": 5,
+    "arc_plates": 9,
+    "rcd_ms": 25,
+    "rcd_ma": 30,
+    "base_ms": 100,
+    "retries": 5,
+    "jitter": 0.5
+  },
+  "derived": {
+    "opens": "failures",
+    "waits": "round(timeout_s)",
+    "probe": "floor(timeout_s/2)",
+    "campaign": "ceil(callers*failures)",
+    "wasted": "campaign*waits",
+    "relayPd": "round(healthy_ms*0.4)",
+    "relayP": "round(healthy_ms*0.9)",
+    "rcd_s": "rcd_ms/1000",
+    "rcd_a": "rcd_ma/1000",
+    "arc_v": "arc_plates*2"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "Calls to a slow dependency",
+      "vars": {},
+      "words": {
+        "thing": "service",
+        "bad": "failing"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout calling payments",
+      "vars": {
+        "callers": 4,
+        "failures": 8,
+        "threshold": 6,
+        "timeout_s": 20
+      },
+      "words": {
+        "thing": "payments",
+        "bad": "timing out"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Matchmaking to session servers",
+      "vars": {
+        "callers": 6,
+        "failures": 2,
+        "threshold": 4,
+        "timeout_s": 45
+      },
+      "words": {
+        "thing": "session service",
+        "bad": "overloaded"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Ledger calling a slow ledger API",
+      "vars": {
+        "callers": 2,
+        "failures": 6,
+        "threshold": 6,
+        "timeout_s": 60
+      },
+      "words": {
+        "thing": "ledger API",
+        "bad": "down"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed calling a ranking API",
+      "vars": {
+        "callers": 5,
+        "failures": 4,
+        "threshold": 5,
+        "timeout_s": 30
+      },
+      "words": {
+        "thing": "ranking API",
+        "bad": "timing out"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Playback calling the CDN",
+      "vars": {
+        "callers": 3,
+        "failures": 7,
+        "threshold": 5,
+        "timeout_s": 15
+      },
+      "words": {
+        "thing": "CDN",
+        "bad": "failing"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One slow dependency"
+      },
+      "narration": "{project} calls a {w:thing}, and it is {w:bad}. Every caller keeps asking, and each ask waits out the full timeout of {=waits|int} seconds.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "A {w:bad} {w:thing}.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=waits|int} s per wait",
+            "at": 6,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "callers pile up",
+            "at": 10,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 1
+      },
+      "describe": "Hook: a failing dependency and the long timeout each caller waits."
+    },
+    {
+      "id": "timeout-recap",
+      "priority": 1,
+      "teaches": "timeouts",
+      "recap": "A timeout stops a caller waiting forever on a slow call and gives up after a fixed time.",
+      "header": {
+        "tag": "02 \u00b7 the problem",
+        "title": "Retries still pile up"
+      },
+      "narration": "A timeout alone still lets each caller retry. {=callers|int} callers times {=failures|int} failed tries is {=campaign|int} calls, and each failed try sits there for {=waits|int} seconds.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=callers|int} callers \u00d7 {=failures|int} tries",
+            "at": 6,
+            "size": "l"
+          },
+          {
+            "text": "= {=campaign|int} calls",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          },
+          {
+            "text": "\u00d7 {=waits|int} s each",
+            "at": 12,
+            "size": "l"
+          }
+        ],
+        "callout": {
+          "text": "{=wasted|int} s waited in total",
+          "at": 17,
+          "color": "data"
+        }
+      },
+      "describe": "Worked math: callers times retries, each waited out fully."
+    },
+    {
+      "id": "mechanism",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the fix",
+        "title": "Trip the breaker"
+      },
+      "narration": "Put a {breaker} around the call. It counts failures. After {=threshold|int} in a row it trips, and later calls fail at once instead of calling the {w:thing}.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A breaker between callers and a failing service",
+          "shapes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "caller {i}",
+              "at": {
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 24,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "callers",
+                "max": 8,
+                "dir": "row"
+              }
+            },
+            {
+              "id": "br",
+              "kind": "service",
+              "label": "{breaker}",
+              "at": {
+                "col": 9,
+                "row": 6
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "dep",
+              "kind": "service",
+              "label": "{w:thing}",
+              "at": {
+                "col": 9,
+                "row": 11
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "c",
+              "to": "br"
+            },
+            {
+              "from": "br",
+              "to": "dep"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "c",
+              "br",
+              "dep",
+              "c->br",
+              "br->dep"
+            ],
+            "describe": "Callers reach the dependency only through the breaker."
+          },
+          {
+            "at": 8,
+            "label": [
+              {
+                "id": "br",
+                "text": "{=threshold|int} fails \u2192 trip",
+                "color": "muted"
+              }
+            ],
+            "describe": "The breaker watches the failure count."
+          },
+          {
+            "at": 16,
+            "state": [
+              {
+                "id": "dep",
+                "state": "dead"
+              }
+            ],
+            "cross": [
+              "dep"
+            ],
+            "stop": [
+              "req"
+            ],
+            "label": [
+              {
+                "id": "br",
+                "text": "open: fail fast",
+                "color": "data"
+              }
+            ],
+            "describe": "The dependency is dead and the breaker opens."
+          },
+          {
+            "at": 23,
+            "flows": [
+              {
+                "id": "fast",
+                "path": [
+                  "c1",
+                  "br"
+                ],
+                "from": [
+                  "c"
+                ],
+                "rate": "8",
+                "color": "go"
+              }
+            ],
+            "describe": "Calls now stop at the open breaker and fail fast."
+          }
+        ]
+      },
+      "describe": "A breaker sits between callers and the failing dependency and opens after the threshold."
+    },
+    {
+      "id": "predict-open",
+      "priority": 2,
+      "header": {
+        "tag": "04 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "The breaker is open and the timeout period has not passed. A new request arrives. What does the breaker do?",
+      "visual": {
+        "kind": "predict",
+        "question": "The breaker is open. What happens to a new call?",
+        "options": [
+          "It waits the full timeout",
+          "It fails immediately without calling the dependency",
+          "It always reaches the dependency"
+        ],
+        "answer": 1,
+        "explain": "An open breaker fails fast: the protected call is not even attempted, avoiding repeated retries of a failing operation.",
+        "concept": "fail-fast"
+      },
+      "describe": "Predict how an open breaker treats new calls."
+    },
+    {
+      "id": "consequence",
+      "priority": 1,
+      "header": {
+        "tag": "05 \u00b7 after the wait",
+        "title": "Half-open probe"
+      },
+      "narration": "After the timeout of {=waits|int} seconds the breaker half-opens. It lets limited test requests through, near {=probe|int} seconds in; if they succeed, normal operation resumes.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Open",
+            "body": "Every call fails fast for {=waits|int} s.",
+            "color": "data",
+            "at": 4
+          },
+          {
+            "title": "Half-open",
+            "body": "Limited test requests, around {=probe|int} s in.",
+            "color": "control",
+            "at": 14
+          },
+          {
+            "title": "Closed",
+            "body": "Tests succeed, normal calls resume.",
+            "color": "go",
+            "at": 22
+          }
+        ]
+      },
+      "describe": "The open, half-open and closed states after the timeout."
+    },
+    {
+      "id": "backoff",
+      "priority": 1,
+      "emphasisFor": [
+        "retries"
+      ],
+      "extra": "Jitter spreads retries out so they do not all arrive together.",
+      "header": {
+        "tag": "06 \u00b7 retries",
+        "title": "Backoff and jitter"
+      },
+      "narration": "Retries need spreading. Each of {=callers|int} clients retries up to {=retries|int} times, starting at {=base_ms|int} ms of backoff with {=jitter|1dp} jitter so the retries do not march in lockstep.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BackoffJitter",
+        "params": {
+          "clients": "{=callers}",
+          "base_ms": "{=base_ms}",
+          "retries": "{=retries}",
+          "jitter": "{=jitter}"
+        }
+      },
+      "describe": "Clients retry with exponential backoff and jitter."
+    },
+    {
+      "id": "reliability",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 reliability",
+        "title": "Just the function"
+      },
+      "narration": "The breaker is a wrapper around a protected call. Its goal is to avoid repeatedly retrying an operation likely to fail, a resilience pattern protecting {project}.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Wrapper",
+            "body": "Around a protected function call.",
+            "color": "ink",
+            "at": 9
+          },
+          {
+            "title": "Watch",
+            "body": "Monitors failures.",
+            "color": "data",
+            "at": 13
+          }
+        ]
+      },
+      "describe": "The breaker wraps a call and watches its failures."
+    },
+    {
+      "id": "recap",
+      "priority": 2,
+      "header": {
+        "tag": "recap",
+        "title": "Circuit breakers"
+      },
+      "narration": "Recap: count failures, trip after {=threshold|int}, fail fast, then probe and resume. The goal is to stop retrying a dependency that is likely failing.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "Count consecutive failures",
+            "at": 2
+          },
+          {
+            "text": "Trip after {=threshold|int}",
+            "at": 5
+          },
+          {
+            "text": "Fail fast, then half-open",
+            "at": 9
+          },
+          {
+            "text": "Stop retrying a likely-failing call",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Four takeaways on circuit breakers."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Circuit breaker",
+      "url": "https://en.wikipedia.org/wiki/Circuit_breaker"
+    },
+    {
+      "title": "RFC 8084: Network Transport Circuit Breakers",
+      "url": "https://www.rfc-editor.org/rfc/rfc8084.html"
+    },
+    {
+      "title": "RFC 8083: Multimedia Congestion Control: Circuit Breakers for Unicast RTP Sessions",
+      "url": "https://www.rfc-editor.org/rfc/rfc8083.html"
+    },
+    {
+      "title": "Martin Fowler: CircuitBreaker",
+      "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
+    },
+    {
+      "title": "AWS: Circuit breaker pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.md"
+    },
+    {
+      "title": "Microservices.io: Pattern: Circuit Breaker",
+      "url": "https://microservices.io/patterns/reliability/circuit-breaker.html"
+    },
+    {
+      "title": "Azure Architecture Center: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+    },
+    {
+      "title": "Wikipedia: Residual-current device",
+      "url": "https://en.wikipedia.org/wiki/Residual-current_device"
+    }
+  ]
+}

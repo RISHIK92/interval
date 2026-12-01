@@ -2,7 +2,7 @@
   "version": 2,
   "concept": "rate-limiting",
   "title": "Rate limiting",
-  "family": "system-design",
+  "family": "backend",
   "slots": [
     {
       "id": "project",
@@ -10,75 +10,113 @@
       "default": "your app"
     },
     {
-      "id": "limiter",
+      "id": "lib",
       "kind": "tech",
-      "default": "a rate limiter",
+      "default": "Rate-limiting libraries",
       "options": [
-        "nginx",
-        "envoy",
-        "kong",
-        "haproxy",
-        "redis"
+        "Rate-limiting libraries"
       ]
     }
   ],
   "vars": {
     "limit": 10,
-    "window": 60,
-    "sent": 5000,
-    "status": 429
+    "window": 1,
+    "clients": 4,
+    "peak": 120,
+    "perClient": 40,
+    "base_ms": 100,
+    "retries": 5,
+    "jitter": 0.5
   },
   "derived": {
-    "perSec": "limit/window",
-    "rejected": "sent-limit"
+    "allowed": "limit*clients",
+    "over": "peak-allowed",
+    "allowedShare": "allowed/peak",
+    "extra": "peak-allowed",
+    "retryWait": "base_ms*retries",
+    "agentClients": "clients+2",
+    "healthyClients": "clients+1",
+    "okRate": "perClient/limit",
+    "peakRate": "peak/allowed"
   },
   "scenarios": [
     {
       "id": "general",
       "domain": "general",
-      "label": "Login brute force (illustrative numbers)",
+      "label": "Public API under load",
       "vars": {},
       "words": {
-        "action": "login"
+        "call": "request",
+        "thing": "public API"
       }
     },
     {
       "id": "ecommerce",
       "domain": "ecommerce",
-      "label": "Checkout scraping (illustrative numbers)",
+      "label": "Checkout API spike",
       "vars": {
-        "limit": 30,
-        "window": 60,
-        "sent": 20000
+        "peak": 200,
+        "perClient": 40
       },
       "words": {
-        "action": "checkout"
+        "call": "checkout",
+        "thing": "checkout API"
       }
     },
     {
       "id": "gaming",
       "domain": "gaming",
-      "label": "Matchmaking spam (illustrative numbers)",
+      "label": "Matchmaking service",
       "vars": {
-        "limit": 20,
-        "window": 10,
-        "sent": 8000
+        "peak": 160,
+        "limit": 12,
+        "perClient": 30
       },
       "words": {
-        "action": "matchmaking"
+        "call": "match request",
+        "thing": "matchmaking service"
       }
     },
     {
       "id": "fintech",
       "domain": "fintech",
-      "label": "Payment probing (illustrative numbers)",
+      "label": "Payments endpoint",
       "vars": {
-        "limit": 5,
-        "window": 60,
-        "sent": 3000
+        "peak": 90,
+        "limit": 8,
+        "perClient": 20
       },
       "words": {
-        "action": "payment"
+        "call": "payment",
+        "thing": "payments endpoint"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed API",
+      "vars": {
+        "peak": 180,
+        "limit": 15,
+        "perClient": 30
+      },
+      "words": {
+        "call": "feed fetch",
+        "thing": "feed API"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video upload API",
+      "vars": {
+        "peak": 140,
+        "limit": 10,
+        "perClient": 25
+      },
+      "words": {
+        "call": "upload",
+        "thing": "upload API"
       }
     }
   ],
@@ -88,96 +126,109 @@
       "priority": 1,
       "header": {
         "tag": "01 \u00b7 hook",
-        "title": "A bot at the door"
+        "title": "One client floods"
       },
-      "narration": "{project} has a {w:action} endpoint. A bot hammers it with {=sent|k} attempts in {=window|int} seconds. Without a cap, one source can use up everything.",
+      "narration": "One client hammers your {w:thing} with {=peak|int} {w:call}s per second. The counter allows only {=allowed|int}. Everything else is refused.",
       "visual": {
         "kind": "hook",
         "lines": [
           {
-            "text": "{=sent|k} attempts",
-            "at": 10,
-            "size": "xl",
+            "text": "One client.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=peak|int} {w:call}s per second",
+            "at": 4,
+            "size": "l",
             "color": "data"
           },
           {
-            "text": "in {=window|int} seconds",
-            "at": 12,
-            "size": "m",
-            "color": "muted"
+            "text": "allowed: {=allowed|int}",
+            "at": 9,
+            "size": "l",
+            "color": "go"
           },
           {
-            "text": "No cap.",
-            "at": 15,
-            "size": "l"
+            "text": "refused: {=over|int}",
+            "at": 12,
+            "size": "l",
+            "color": "muted"
           }
         ],
-        "circle": 0
+        "circle": 4
       },
-      "describe": "Hook: a bot sends a huge number of attempts in a short time and nothing stops it."
+      "describe": "Hook: a single client sends far more requests than the limit allows."
     },
     {
       "id": "the-problem",
       "priority": 1,
+      "teaches": "overload",
+      "recap": "Without a limit, every arriving request is served, so a flood crowds out everyone else.",
       "header": {
         "tag": "02 \u00b7 the problem",
-        "title": "One flood, one server"
+        "title": "Overload and abuse"
       },
-      "narration": "A bot and a real user share one server. The bot repeats an action over and over, so the flood strains the server and slows everyone else down.",
+      "narration": "Rate limiting controls how many operations one client may perform in a given time. Without it a flood can overload the system, cause performance degradation, and looks like a DoS attack.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "A bot floods a shared server",
+          "title": "No limit: one client floods the server",
           "shapes": [
             {
-              "id": "bot",
+              "id": "good",
               "kind": "client",
-              "label": "bot",
+              "label": "client {i}",
               "at": {
-                "col": 1,
-                "row": 2
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 18,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 6,
+                "dir": "row",
+                "pool": "clients x{n}"
               }
             },
             {
-              "id": "user",
+              "id": "bad",
               "kind": "client",
-              "label": "user",
+              "label": "flooder",
               "at": {
-                "col": 1,
-                "row": 9
+                "col": 19,
+                "row": 0
+              },
+              "size": {
+                "cols": 4,
+                "rows": 2
               }
             },
             {
               "id": "api",
               "kind": "service",
-              "label": "server",
+              "label": "{w:thing}",
               "at": {
-                "col": 10,
-                "row": 5
-              }
-            },
-            {
-              "id": "db",
-              "kind": "database",
-              "label": "data",
-              "at": {
-                "col": 18,
-                "row": 5
+                "col": 8,
+                "row": 8
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "bot",
+              "from": "bad",
               "to": "api"
             },
             {
-              "from": "user",
+              "from": "good-pool",
               "to": "api"
-            },
-            {
-              "from": "api",
-              "to": "db"
             }
           ]
         },
@@ -185,184 +236,181 @@
           {
             "at": 0,
             "show": [
-              "bot",
-              "user",
+              "good",
+              "bad",
               "api",
-              "db",
-              "bot->api",
-              "user->api",
-              "api->db"
+              "good-pool->api",
+              "bad->api"
             ],
-            "describe": "A bot and a real user both send requests to one server."
+            "describe": "Several clients and one flooding client send requests to the API."
           },
           {
-            "at": 11,
+            "at": 9,
             "flows": [
               {
-                "id": "bot-req",
+                "id": "flood",
                 "path": [
-                  "bot",
+                  "bad",
                   "api"
                 ],
-                "rate": "14",
+                "from": [
+                  "bad"
+                ],
+                "rate": "8",
                 "color": "data"
-              },
-              {
-                "id": "user-req",
-                "path": [
-                  "user",
-                  "api"
-                ],
-                "rate": "2",
-                "color": "go"
               }
             ],
-            "describe": "The bot sends far more requests than the user."
+            "describe": "The flooder sends as fast as it likes."
           },
           {
-            "at": 19,
-            "meter": [
-              {
-                "id": "api",
-                "value": "1"
-              }
-            ],
+            "at": 17,
             "state": [
               {
                 "id": "api",
                 "state": "hot"
               }
             ],
-            "highlight": [
-              "api"
-            ],
-            "describe": "The server fills up and runs hot."
-          },
-          {
-            "at": 24,
-            "label": [
-              {
-                "id": "user",
-                "text": "slow",
-                "color": "data"
-              },
+            "meter": [
               {
                 "id": "api",
-                "text": "strained",
+                "value": "1"
+              }
+            ],
+            "label": [
+              {
+                "id": "api",
+                "text": "overloaded",
                 "color": "data"
               }
             ],
-            "describe": "The real user is slowed down by the flood."
+            "describe": "The server saturates and every client suffers."
           }
         ]
       },
-      "describe": "A single noisy client strains a shared server and slows everyone else."
+      "describe": "Without a limit the flooder overloads the server."
     },
     {
       "id": "the-math",
       "priority": 1,
       "header": {
         "tag": "03 \u00b7 the math",
-        "title": "A cap per window"
+        "title": "Counter per window"
       },
-      "narration": "A rate limit is a number per time window. Allow {=limit|int} requests every {=window|int} seconds, about {=perSec|1dp} a second. Of {=sent|k} sent, {=rejected|int} are refused.",
+      "narration": "The classic pattern is a counter per client per time window. Allow {=limit|int} {w:call}s per {=window|int} second. Four clients get {=allowed|int}; the peak of {=peak|int} leaves {=over|int} refused.",
       "visual": {
         "kind": "math",
         "lines": [
           {
-            "text": "limit = {=limit|int} per {=window|int} s",
-            "at": 10,
+            "text": "limit {=limit|int} per {=window|int} s",
+            "at": 3,
             "size": "l",
             "font": "mono"
           },
           {
-            "text": "{=limit|int} \u00f7 {=window|int} s = {=perSec|1dp} per second",
-            "at": 15,
-            "size": "m"
+            "text": "{=limit|int} \u00d7 {=clients|int} clients = {=allowed|int}",
+            "at": 9,
+            "size": "l",
+            "font": "mono"
           },
           {
-            "text": "{=sent|k} sent - {=limit|int} allowed",
-            "at": 20,
-            "size": "m",
-            "color": "muted"
-          },
-          {
-            "text": "= {=rejected|int} refused",
-            "at": 22,
+            "text": "{=peak|int} \u2212 {=allowed|int} = {=over|int} refused",
+            "at": 17,
             "size": "l",
             "color": "data"
           }
         ],
         "callout": {
-          "text": "a cap within a time window",
-          "at": 5,
+          "text": "counter per client per window",
+          "at": 20,
           "color": "family"
         }
       },
-      "describe": "Worked example: allow a fixed number of requests per window and refuse the rest. All numbers are illustrative."
+      "describe": "Worked math: limit times clients, and how many requests are refused at peak."
     },
     {
-      "id": "the-limiter",
+      "id": "counter-diagram",
       "priority": 1,
       "header": {
-        "tag": "04 \u00b7 the limiter",
-        "title": "Count per client"
+        "tag": "04 \u00b7 the fix",
+        "title": "Counter in a shared store"
       },
-      "narration": "Put a check in front of the server. It counts requests per client, by IP address or API key, inside the window. Enforce it at the edge, for example with {limiter}.",
+      "narration": "A shared in-memory store holds each client's session counter. INCR bumps it atomically and returns the new value. While it is at or under {=limit|int}, serve the {w:call}. Above it, refuse.",
       "visual": {
         "kind": "diagram",
         "diagram": {
-          "title": "A limiter counts requests per client",
+          "title": "A counter in a shared store gates each call",
           "shapes": [
             {
-              "id": "client",
+              "id": "c",
               "kind": "client",
-              "label": "client",
+              "label": "client {i}",
               "at": {
-                "col": 1,
-                "row": 6
+                "col": 0,
+                "row": 0
+              },
+              "size": {
+                "cols": 18,
+                "rows": 2
+              },
+              "repeat": {
+                "count": "clients",
+                "max": 6,
+                "dir": "row",
+                "pool": "clients x{n}"
               }
             },
             {
-              "id": "lim",
+              "id": "gw",
               "kind": "service",
-              "label": "limiter",
+              "label": "gateway",
               "at": {
-                "col": 7,
-                "row": 6
+                "col": 8,
+                "row": 7
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
+              }
+            },
+            {
+              "id": "store",
+              "kind": "database",
+              "label": "counter",
+              "at": {
+                "col": 4,
+                "row": 12
+              },
+              "size": {
+                "cols": 6,
+                "rows": 2
               }
             },
             {
               "id": "api",
               "kind": "service",
-              "label": "server",
+              "label": "{w:thing}",
               "at": {
                 "col": 14,
-                "row": 6
-              }
-            },
-            {
-              "id": "counter",
-              "kind": "cache",
-              "label": "counter",
-              "at": {
-                "col": 7,
-                "row": 11
+                "row": 12
+              },
+              "size": {
+                "cols": 8,
+                "rows": 2
               }
             }
           ],
           "arrows": [
             {
-              "from": "client",
-              "to": "lim"
+              "from": "c-pool",
+              "to": "gw"
             },
             {
-              "from": "lim",
+              "from": "gw",
+              "to": "store"
+            },
+            {
+              "from": "gw",
               "to": "api"
-            },
-            {
-              "from": "lim",
-              "to": "counter"
             }
           ]
         },
@@ -370,234 +418,213 @@
           {
             "at": 0,
             "show": [
-              "client",
-              "lim",
+              "c",
+              "gw",
+              "store",
               "api",
-              "client->lim",
-              "lim->api"
+              "c-pool->gw",
+              "gw->store",
+              "gw->api"
             ],
-            "describe": "A limiter sits between the client and the server."
+            "describe": "Clients go through a gateway that consults a shared counter store."
           },
           {
-            "at": 2,
-            "highlight": [
-              "lim"
-            ],
-            "describe": "The check sits in front of the server."
-          },
-          {
-            "at": 9,
-            "show": [
-              "counter",
-              "lim->counter"
-            ],
-            "meter": [
-              {
-                "id": "counter",
-                "value": "0.3"
-              }
-            ],
-            "label": [
-              {
-                "id": "counter",
-                "text": "per IP or key",
-                "color": "muted"
-              }
-            ],
-            "describe": "The limiter keeps a counter for each client."
-          },
-          {
-            "at": 10,
+            "at": 14,
             "flows": [
               {
-                "id": "req",
+                "id": "calls",
                 "path": [
-                  "client",
-                  "lim",
-                  "api"
+                  "c-pool",
+                  "gw",
+                  "store"
                 ],
-                "rate": "4"
+                "pick": "round-robin",
+                "targets": [
+                  "c"
+                ],
+                "rate": "8"
               }
             ],
-            "describe": "Requests flow through while the counter is below the limit."
+            "describe": "Each call bumps that client's counter."
           },
           {
-            "at": 21,
-            "stop": [
-              "req"
-            ],
-            "meter": [
+            "at": 29,
+            "flows": [
               {
-                "id": "counter",
-                "value": "1"
-              }
-            ],
-            "state": [
-              {
-                "id": "counter",
-                "state": "hot"
+                "id": "ok",
+                "path": [
+                  "c-pool",
+                  "gw",
+                  "api"
+                ],
+                "from": [
+                  "gw"
+                ],
+                "rate": "6",
+                "color": "go"
               }
             ],
             "label": [
               {
-                "id": "counter",
-                "text": "full: {=limit|int}",
-                "color": "data"
+                "id": "store",
+                "text": "\u2264 {=limit|int}",
+                "color": "go"
               }
             ],
-            "describe": "The window's counter reaches the limit and requests stop flowing."
+            "describe": "Calls under the limit are served."
           },
           {
             "at": 30,
-            "highlight": [
-              "lim"
+            "label": [
+              {
+                "id": "store",
+                "text": "> {=limit|int}",
+                "color": "data"
+              }
             ],
-            "describe": "Any tool at the edge can play this role."
+            "highlight": [
+              "gw"
+            ],
+            "describe": "Calls over the limit are refused before reaching the API."
           }
         ]
       },
-      "describe": "A limiter counts requests per client within a window and stops traffic once the limit is reached."
+      "describe": "A gateway checks a shared counter before serving the call."
     },
     {
-      "id": "predict-over-limit",
+      "id": "predict-deadlock",
       "priority": 2,
       "header": {
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "Pause and predict. The window is still open and one client has used all {=limit|int} of its requests. Request number {=limit+1|int} arrives. What does the server do?",
+      "narration": "A client sends {=perClient|int} {w:call}s every second while the limit is {=limit|int} per second. What happens next?",
       "visual": {
         "kind": "predict",
-        "question": "Request number {=limit+1|int} arrives in the same window. What happens?",
+        "question": "The client sends {=perClient|int} per second; the limit is {=limit|int}. What happens?",
         "options": [
-          "It is served normally",
-          "It is refused with status {=status|raw}",
-          "It is held until the server is idle"
+          "All of them are served",
+          "The excess is refused, and the client should slow down",
+          "The server ignores the limit"
         ],
         "answer": 1,
-        "explain": "Once the count passes the limit, the server stops serving that source until the window resets, and typically replies with {=status|raw} Too Many Requests.",
-        "concept": "rate-limit-response"
+        "explain": "The counter only allows {=limit|int}; the rest get a too-many-requests error, and a well-behaved client backs off.",
+        "concept": "rate limiting"
       },
-      "describe": "Predict what the server does with a request over the limit."
+      "describe": "Predict what happens when a client exceeds the limit."
     },
     {
-      "id": "the-response",
+      "id": "backoff",
       "priority": 1,
-      "teaches": "http-status-codes",
-      "recap": "HTTP status codes are short numbers a server returns to tell the client how a request went.",
       "emphasisFor": [
-        "rate-limit-response"
+        "backoff",
+        "fairness"
       ],
-      "extra": "A client that reads the remaining count can slow down before it ever hits the limit.",
+      "extra": "The service may simply refuse too-frequent requests so a misbehaving client cannot exceed its allotted resources.",
       "header": {
-        "tag": "06 \u00b7 the response",
-        "title": "Refuse, and say why"
+        "tag": "06 \u00b7 the client",
+        "title": "Back off"
       },
-      "narration": "The refusal is HTTP status {=status|raw}, Too Many Requests. A Retry-After header says how long to wait, and RateLimit fields report the limit, what remains, and when the window resets.",
+      "narration": "When the service refuses, the client should reduce its rate by a fixed factor until it reaches equilibrium. That enforces fair access and keeps the service alive under unexpected load.",
+      "visual": {
+        "kind": "geometry",
+        "scene": "BackoffJitter",
+        "params": {
+          "clients": "{=agentClients}",
+          "base_ms": "{=base_ms}",
+          "retries": "{=retries}",
+          "jitter": "{=jitter}"
+        }
+      },
+      "describe": "Clients retrying with exponential backoff step their rate down."
+    },
+    {
+      "id": "tradeoff",
+      "priority": 3,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "Precision costs resources"
+      },
+      "narration": "In data centers rate limiters have two key metrics: resource footprint, meaning memory and CPU, and precision. Higher precision usually costs more resources.",
       "visual": {
         "kind": "cards",
         "cards": [
           {
-            "title": "{=status|raw} Too Many Requests",
-            "body": "The request is refused, not served.",
+            "title": "Resource footprint",
+            "body": "Memory and CPU. It decides scalability.",
             "color": "data",
-            "at": 5
+            "at": 3
           },
           {
-            "title": "Retry-After",
-            "body": "How long to wait before trying again.",
-            "color": "control",
-            "at": 10
-          },
-          {
-            "title": "RateLimit fields",
-            "body": "Limit, remaining, and time to reset.",
+            "title": "Precision",
+            "body": "How exactly the limit is enforced.",
             "color": "go",
-            "at": 18
+            "at": 12
           }
         ],
         "footer": [
           {
-            "text": "Slow down before you are rejected.",
-            "at": 21,
-            "size": "s",
+            "text": "higher precision \u2192 more resources",
+            "at": 20,
+            "size": "m",
             "color": "muted"
           }
         ]
       },
-      "describe": "The refusal status, the Retry-After header and the RateLimit fields.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "retry-spread",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
-      ],
-      "header": {
-        "tag": "07 \u00b7 retries",
-        "title": "Do not retry at once"
-      },
-      "narration": "A told client should not retry at once. If every blocked client retries at the same moment, a burst arrives together. Spreading retries out over time avoids another burst.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Retry now",
-            "body": "All blocked clients return together: a new burst.",
-            "color": "data",
-            "at": 8
-          },
-          {
-            "title": "Spread out",
-            "body": "Wait, then retry at different times.",
-            "color": "go",
-            "at": 21
-          }
-        ]
-      },
-      "describe": "Immediate retries cause a new burst, while spread-out retries do not."
+      "describe": "Two metrics of data-center rate limiters and their trade-off."
     },
     {
       "id": "recap",
-      "priority": 2,
+      "priority": 1,
       "header": {
         "tag": "recap",
         "title": "Rate limiting"
       },
-      "narration": "Recap: count requests per client in a time window. Over the limit means refused with a clear status. Tell clients when to retry, and spread retries out.",
+      "narration": "Recap: a counter per client per window, checked in a shared store, refuses the excess. Clients back off, and precision costs resources.",
       "visual": {
         "kind": "checklist",
         "items": [
           {
-            "text": "Count requests per client per window",
-            "at": 1
+            "text": "Counter per client per window",
+            "at": 2
           },
           {
-            "text": "Over the limit: refuse with a clear status",
-            "at": 9
+            "text": "Shared store, INCR, then check {=limit|int}",
+            "at": 8
           },
           {
-            "text": "Tell clients when to retry, spread retries",
-            "at": 18
+            "text": "Refused clients back off",
+            "at": 17
           }
         ]
       },
-      "describe": "Three takeaways."
+      "describe": "Three takeaways about rate limiting."
     }
   ],
   "sources": [
     {
-      "title": "Cloudflare Learning Center: What is rate limiting?",
-      "url": "https://www.cloudflare.com/learning/bots/what-is-rate-limiting/"
+      "title": "Redis: INCR (rate limiter pattern)",
+      "url": "https://redis.io/docs/latest/commands/incr/"
     },
     {
-      "title": "IETF draft: RateLimit header fields for HTTP",
-      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/"
+      "title": "Wikipedia: Rate limiting",
+      "url": "https://en.wikipedia.org/wiki/Rate_limiting"
+    },
+    {
+      "title": "Wikipedia: Exponential backoff",
+      "url": "https://en.wikipedia.org/wiki/Exponential_backoff"
+    },
+    {
+      "title": "MDN: Rate limit",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit"
+    },
+    {
+      "title": "Stack Exchange: What's a good rate limiting algorithm?",
+      "url": "https://stackoverflow.com/a/668327"
     }
   ]
 }

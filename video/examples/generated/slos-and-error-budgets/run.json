@@ -1,0 +1,568 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange",
+      "search"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 21,
+        "candidates": 21,
+        "kept": 6,
+        "dropped": 15
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 3,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 0,
+        "dropped": 7
+      },
+      "stackexchange": {
+        "sources": 1,
+        "raw_passages": 2,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "search": {
+        "sources": 4,
+        "raw_passages": 4,
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 30,
+        "kept": 8,
+        "dropped": 22,
+        "cost_usd": 0.00010478
+      },
+      {
+        "layer": "search",
+        "candidates": 4,
+        "kept": 4,
+        "dropped": 0,
+        "cost_usd": 1.322e-05
+      }
+    ],
+    "search_ran": true,
+    "search_enabled": true,
+    "aliases": [
+      "SLO",
+      "SLOs",
+      "SLI",
+      "SLIs",
+      "error budget",
+      "service level objective"
+    ],
+    "candidates": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Site_reliability_engineering",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Smith%E2%80%93Lemli%E2%80%93Opitz_syndrome",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Service-level_objective",
+        "passages": 8
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc9742.html",
+        "passages": 5
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5426.html",
+        "passages": 1
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc3195.html",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/76356762",
+        "passages": 2
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.598,
+      "missing": "tradeoff",
+      "cost_usd": 2.336e-05
+    },
+    "search_would_run": true,
+    "search": {
+      "model": "perplexity/sonar",
+      "missing": "tradeoff",
+      "cost_usd": 0.0056,
+      "citations": [
+        "https://sre.google/sre-book/service-level-objectives/",
+        "https://sre.google/resources/practices-and-processes/measuring-reliability/",
+        "https://sre.google/workbook/implementing-slos/",
+        "https://docs.aws.amazon.com/solutions/latest/performance-testing/defining-success.md",
+        "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring",
+        "https://www.servicenow.com/docs/r/it-operations-management/sr-create-slo-sli.html?contentId=WGFaJY1~hGRU2kNbspdZpQ",
+        "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf",
+        "https://docs.datadoghq.com/service_level_objectives/",
+        "https://docs.cloud.google.com/service-mesh/v1.30/docs/observability/design-slo",
+        "https://cloud.google.com/blog/products/management-tools/sre-error-budgets-and-maintenance-windows",
+        "https://nalar.dev/using-error-budgets-to-balance-reliability-and-change/",
+        "https://sre.google/workbook/slo-document/",
+        "https://www.usenix.org/conference/srecon15/program/presentation/alvidrez",
+        "https://coralogix.com/guides/service-level-indicators/",
+        "https://astrogeology.usgs.gov/pygeoapi/handbook.gitlab.com/handbook/engineering/error-budgets/"
+      ],
+      "urls_cited_not_returned": [
+        "https://sre.google/resources/practices-and-processes/measuring-reliability/",
+        "https://docs.aws.amazon.com/solutions/latest/performance-testing/defining-success.md",
+        "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring",
+        "https://www.servicenow.com/docs/r/it-operations-management/sr-create-slo-sli.html?contentId=WGFaJY1~hGRU2kNbspdZpQ",
+        "https://services.google.com/fh/files/misc/sre-it-operations-whitepaper.pdf",
+        "https://docs.datadoghq.com/service_level_objectives/",
+        "https://cloud.google.com/blog/products/management-tools/sre-error-budgets-and-maintenance-windows",
+        "https://nalar.dev/using-error-budgets-to-balance-reliability-and-change/"
+      ]
+    },
+    "kept_sources": [
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Service-level_objective",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/76356762",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "search",
+        "url": "https://sre.google/sre-book/service-level-objectives/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://sre.google/workbook/implementing-slos/",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://docs.cloud.google.com/service-mesh/v1.30/docs/observability/design-slo",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      },
+      {
+        "layer": "search",
+        "url": "https://www.usenix.org/conference/srecon15/program/presentation/alvidrez",
+        "license": "unknown (web page found by search; grounding only, narration is our own words)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 12,
+    "dropped_passages": 22,
+    "cost_usd": 0.005741,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.97,
+      "gaming": 0.939,
+      "fintech": 0.987,
+      "social": 0.996,
+      "media": 0.994
+    },
+    "prerequisites": [
+      {
+        "slug": "availability-and-nines",
+        "name": "Availability and the nines",
+        "p": 0.583
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "availability-and-nines",
+        "name": "Availability and the nines",
+        "p": 0.583
+      }
+    ],
+    "manim_scene": "LatencyDistribution",
+    "manim_probabilities": {
+      "BTreeSplit": 0.005,
+      "BackoffJitter": 0.018,
+      "HashRing": 0.002,
+      "LatencyDistribution": 0.861,
+      "QueueingCurve": 0.015,
+      "QuorumOverlap": 0.002,
+      "none": 0.098
+    },
+    "questions": 10,
+    "cost_usd": 5.098e-05
+  },
+  "repair_rounds": 1,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 504,
+    "issues": []
+  },
+  "video_seconds": 84.6,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 10,
+    "mean_score": 0.965,
+    "min_score": 0.831,
+    "overall_accuracy": 0.86,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#0",
+        "beat": "hook",
+        "claim": "your app promises to be up.",
+        "worked_example": false,
+        "score": 0.831
+      },
+      {
+        "id": "hook#2",
+        "beat": "hook",
+        "claim": "An SLI is the measurement, an SLO is the target, and the gap is your error budget.",
+        "worked_example": false,
+        "score": 0.996
+      },
+      {
+        "id": "definitions#0",
+        "beat": "definitions",
+        "claim": "Picture a meter for one behaviour, such as good calls out of every valid call.",
+        "worked_example": false,
+        "score": 0.908
+      },
+      {
+        "id": "definitions#1",
+        "beat": "definitions",
+        "claim": "That meter is your SLI.",
+        "worked_example": false,
+        "score": 0.991
+      },
+      {
+        "id": "definitions#2",
+        "beat": "definitions",
+        "claim": "Name the number you want from it and you have an SLO.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "measure#0",
+        "beat": "measure",
+        "claim": "your app looks fine in the median but slow requests hurt users.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "measure#1",
+        "beat": "measure",
+        "claim": "Look at the whole latency distribution: the tail holds the slow requests, and they count against the SLO.",
+        "worked_example": false,
+        "score": 0.931
+      },
+      {
+        "id": "policy#0",
+        "beat": "policy",
+        "claim": "The stricter the target, the smaller the slack for experimentation and releases.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "policy#1",
+        "beat": "policy",
+        "claim": "Too small a budget makes teams conservative; too large allows too much user-visible unreliability.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "When it is spent, constrain change.",
+        "worked_example": false,
+        "score": 0.999
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 3,
+    "sources_added": [
+      "https://redis.io/blog/p95-latency/"
+    ],
+    "log": [
+      {
+        "claim": "your app promises to be up.",
+        "cost_usd": 0.00524,
+        "supported": false,
+        "beat": "hook"
+      },
+      {
+        "claim": "your app looks fine in the median but slow requests hurt users.",
+        "cost_usd": 0.00525,
+        "supported": true,
+        "url": "https://redis.io/blog/p95-latency/",
+        "beat": "measure"
+      },
+      {
+        "claim": "Watch the latency distribution: the tail is where the budget goes.",
+        "cost_usd": 0.00527,
+        "supported": true,
+        "url": "https://sre.google/workbook/implementing-slos/",
+        "beat": "measure"
+      }
+    ],
+    "rewrite": "1 claim(s) rewritten or cut"
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.00019728,
+    "predict": {
+      "beat": "predict-burn",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.117,
+      "definitions": 0.092,
+      "budget-math": 0.022,
+      "budget-in-time": 0.067,
+      "measure": 0.148,
+      "predict-burn": 0.012,
+      "consequence": 0.007,
+      "policy": 0.079,
+      "recap": 0.108
+    },
+    "diagrams": {
+      "consequence": {
+        "score": 0.842,
+        "problem": "none",
+        "problem_p": 0.922,
+        "claim": "The monitoring stack shows 78% of this period's budget used. The SLI now sits at 99.9%, and 0.0 minutes remain."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "definitions": {
+        "issues": [],
+        "a": 0.999
+      },
+      "budget-math": {
+        "issues": [
+          {
+            "path": "beats/budget-math/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.025,
+            "fact": "math line: \"= 0% of requests allowed to fail\"",
+            "message": "on-screen consistency (score 0.025): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"= 0% of requests allowed to fail\". Narration: \"Take 20M requests over 28 days at an SLO of 99.9%. The allowed bad share is 0%, so 20k requests may fail, and 20M must succeed.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.025,
+        "fact": "math line: \"= 0% of requests allowed to fail\""
+      },
+      "budget-in-time": {
+        "issues": [
+          {
+            "path": "beats/budget-in-time/visual",
+            "check": "a",
+            "kind": "contradiction",
+            "score": 0.139,
+            "fact": "math line: \"\u00d7 0% bad share\"",
+            "message": "on-screen consistency (score 0.139): a number on screen contradicts the narration or another number. The fact most in conflict: math line: \"\u00d7 0% bad share\". Narration: \"In time, 28 days is 40.3k minutes. Multiply by the bad share and the budget is 40.3 minutes of allowed noncompliance.\". Change the drawn labels, values or shape counts (use {=expr} from the vars so numbers agree) until the picture states what the narration says."
+          }
+        ],
+        "a": 0.139,
+        "fact": "math line: \"\u00d7 0% bad share\""
+      },
+      "consequence": {
+        "issues": [],
+        "a": 0.856,
+        "b": 0.996,
+        "c": 0.996
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "on-screen consistency: beat budget-math a scored 0.025 (math line: \"= 0% of requests allowed to fail\"); beat budget-in-time a scored 0.139 (math line: \"\u00d7 0% bad share\")"
+    ]
+  },
+  "rights_paraphrased": [
+    "definitions"
+  ],
+  "diagram_repaired": [],
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "LatencyDistribution": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/assets/measure.clip.json",
+      "measure": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/assets/measure.clip.json"
+    },
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1124,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "706a106bec48fc04b69690af490ab7ee817da34d387d1270087c938f3b132d6e",
+        "chars": 154,
+        "seconds_est": 11.5,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "definitions",
+        "key": "87f6c11b343fb8cea78307f9ba37e93fb225399a5bf749174b2a8a286bc6a809",
+        "chars": 222,
+        "seconds_est": 15.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "budget-math",
+        "key": "90171b8e2ca6c19fde7d49e3d241b339ae17990766275dd9a2fb7cba2e58b941",
+        "chars": 127,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "budget-in-time",
+        "key": "dc55abff44710c95467ff480ec21071923601905ba0579707cd1446fb57ab70b",
+        "chars": 117,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "measure",
+        "key": "0339a693959ee9ee9d5435e9983d0e1ade87b7dcbf77d720c20d661238ff26e1",
+        "chars": 169,
+        "seconds_est": 11.1,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict-burn",
+        "key": "131f8de26648244c0241c7a543e9e762fba5afc0f278d9ceaf36013db5d6aea0",
+        "chars": 87,
+        "seconds_est": 5.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "consequence",
+        "key": "ae5851ce4dea35064b527defdf9c7daf7b6102640ac21f0a3ee9e67f915fe1d5",
+        "chars": 111,
+        "seconds_est": 7.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "288687f2852c47de4ee00344903d877e492d7a06e671b6a3a016e1ae0c71da09",
+        "chars": 137,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
+    "video_seconds": 84.6,
+    "wall_seconds": 149.5,
+    "cpu_seconds": 103.8,
+    "cpu_per_video_minute": 73.6,
+    "bytes": 2535414
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "on-screen consistency: beat budget-math a still scored 0.025 after repair: math line: \"= 0% of requests allowed to fail\"",
+    "on-screen consistency: beat budget-in-time a still scored 0.139 after repair: math line: \"\u00d7 0% bad share\""
+  ]
+}

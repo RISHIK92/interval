@@ -1,0 +1,388 @@
+{
+  "further_reading": [],
+  "sources_report": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 3,
+        "raw_passages": 36,
+        "candidates": 22,
+        "kept": 16,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 25,
+        "candidates": 15,
+        "kept": 13,
+        "dropped": 2
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 1,
+        "raw_passages": 1,
+        "candidates": 1,
+        "kept": 1,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 26,
+        "dropped": 14,
+        "cost_usd": 0.00010686
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "Cache-Control",
+      "ETag",
+      "ETags",
+      "If-None-Match",
+      "Last-Modified",
+      "stale-while-revalidate"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "passages": 12
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Web_cache",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "passages": 9
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
+        "passages": 12
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "passages": 12
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "passages": 1
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.95,
+      "missing": "tradeoff",
+      "cost_usd": 3.426e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 6
+      },
+      {
+        "layer": "allowlist",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Web_cache",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_header_fields",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HTTP_ETag",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "rfc",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "license": "IETF Trust Legal Provisions (RFC text; quoted for grounding only)",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 26,
+    "dropped_passages": 14,
+    "cost_usd": 0.000141,
+    "skip_reason": null
+  },
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 15,
+    "scenarios": [
+      "ecommerce",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.893,
+      "gaming": 0.194,
+      "fintech": 0.06,
+      "social": 0.857,
+      "media": 0.999
+    },
+    "prerequisites": [
+      {
+        "slug": "caching",
+        "name": "Caching",
+        "p": 0.816
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.944
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "caching",
+        "name": "Caching",
+        "p": 0.816
+      },
+      {
+        "slug": "http-request-lifecycle",
+        "name": "HTTP request lifecycle",
+        "p": 0.944
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.006,
+      "BackoffJitter": 0.029,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.005,
+      "QueueingCurve": 0.002,
+      "QuorumOverlap": 0.002,
+      "none": 0.952
+    },
+    "questions": 23,
+    "cost_usd": 8.882e-05
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": false,
+    "frames": 420,
+    "issues": [
+      {
+        "beat": "violations",
+        "t": 21.43,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"proxy cache\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "violations",
+        "t": 23.62,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"reuses old copy\" is drawn at 17px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      },
+      {
+        "beat": "validation",
+        "t": 61.24,
+        "scenario": "general",
+        "level": "intro",
+        "kind": "unreadable",
+        "message": "text \"If-None-Match\" is drawn at 19px, under the 20px minimum for a phone; shorten it, split the idea in two, or give its shape more room so it is not shrunk to fit"
+      }
+    ]
+  },
+  "video_seconds": 83.8,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 11,
+    "mean_score": 0.982,
+    "min_score": 0.843,
+    "overall_accuracy": 0.909,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "Without caching headers, the server sends that same file again and again.",
+        "worked_example": false,
+        "score": 0.982
+      },
+      {
+        "id": "default-caches#0",
+        "beat": "default-caches",
+        "claim": "Caching is optional in HTTP, but the standard assumes reuse is desirable.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "default-caches#1",
+        "beat": "default-caches",
+        "claim": "Even with no Cache-Control, responses get stored and reused under heuristic caching.",
+        "worked_example": false,
+        "score": 0.994
+      },
+      {
+        "id": "violations#0",
+        "beat": "violations",
+        "claim": "The standard therefore focuses on preventing caches from reusing a stored response inappropriately.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "violations#1",
+        "beat": "violations",
+        "claim": "Old proxy caches that miss directives have caused real problems.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "freshness#0",
+        "beat": "freshness",
+        "claim": "Freshness lets a response be used without asking the origin: Cache-Control max-age gives seconds, Expires gives a date, and a response past that age is stale.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "predict-stale#1",
+        "beat": "predict-stale",
+        "claim": "The cached response is now stale.",
+        "worked_example": false,
+        "score": 0.843
+      },
+      {
+        "id": "validation#0",
+        "beat": "validation",
+        "claim": "The client sends If-None-Match with its ETag.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "directives#0",
+        "beat": "directives",
+        "claim": "no-cache means validate with the server before using the copy; it does not stop storing.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "directives#2",
+        "beat": "directives",
+        "claim": "max-age is measured in seconds of freshness.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Fresh responses skip the origin.",
+        "worked_example": false,
+        "score": 0.998
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 2,
+    "sources_added": [
+      "https://devcenter2.assets.heroku.com/articles/increasing-application-performance-with-http-cache-headers"
+    ],
+    "log": [
+      {
+        "claim": "Without caching headers, the server sends that same file again and again.",
+        "cost_usd": 0.00522,
+        "supported": true,
+        "url": "https://devcenter2.assets.heroku.com/articles/increasing-application-performance-with-http-cache-headers",
+        "beat": "hook"
+      },
+      {
+        "claim": "The cached response is now stale.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "beat": "predict-stale"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/idempotency-keys.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}

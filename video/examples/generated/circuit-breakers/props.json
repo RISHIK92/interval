@@ -1,0 +1,10 @@
+{
+  "specPath": "specs/generated/circuit-breakers.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {
+    "BackoffJitter": "specs/generated/circuit-breakers.backoff.clip.json",
+    "backoff": "specs/generated/circuit-breakers.backoff.clip.json"
+  }
+}

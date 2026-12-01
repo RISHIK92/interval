@@ -1,40 +1,24 @@
 {
   "concept": "rate-limiting",
-  "title": "Rate-limiting",
+  "title": "Rate limiting",
   "spec": "examples/generated/rate-limiting/spec.json",
-  "status": "needs_review",
+  "status": "failed",
   "status_reasons": [
-    "factcheck (decisions) mean 0.675 (threshold 0.8), 9 weak claim(s)",
-    "ING-2 rights: beat the-response reproduces source wording closely (p=0.616)",
-    "ING-2 rights: beat retry-spread reproduces source wording closely (p=0.685)"
+    "spec still invalid after repair budget"
   ],
   "plan": {
     "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
       {
         "options": [
-          "Redis",
-          "Rate-limiting libraries",
-          "Fastify",
-          "Express",
-          "Flask",
-          "Hono and Koa",
-          "Gin",
-          "Echo"
+          "Rate-limiting libraries"
         ],
         "probabilities": {
-          "Redis": 0.999,
-          "Rate-limiting libraries": 0.998,
-          "Fastify": 0.973,
-          "Express": 0.956,
-          "Flask": 0.94,
-          "Hono and Koa": 0.895,
-          "Gin": 0.893,
-          "Echo": 0.857
+          "Rate-limiting libraries": 0.967
         }
       }
     ],
-    "tech_candidates": 15,
+    "tech_candidates": 9,
     "scenarios": [
       "ecommerce",
       "gaming",
@@ -43,95 +27,212 @@
       "media"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.994,
-      "gaming": 0.995,
+      "ecommerce": 0.991,
+      "gaming": 0.992,
       "fintech": 0.999,
       "social": 1.0,
-      "media": 0.993
+      "media": 0.998
     },
     "prerequisites": [],
     "prerequisite_candidates": [],
-    "manim_scene": "none",
+    "manim_scene": "BackoffJitter",
     "manim_probabilities": {
-      "HashRing": 0.01,
-      "none": 0.99
+      "BTreeSplit": 0.01,
+      "BackoffJitter": 0.52,
+      "HashRing": 0.004,
+      "LatencyDistribution": 0.008,
+      "QueueingCurve": 0.285,
+      "QuorumOverlap": 0.003,
+      "none": 0.17
     },
-    "questions": 21,
-    "cost_usd": 3.348e-05
+    "questions": 15,
+    "cost_usd": 4.926e-05
   },
-  "review": {
-    "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 6.35e-05,
-    "predict": {
-      "beat": "predict-over-limit",
-      "picked": "B",
-      "expected": "B",
-      "top_probability": 0.996,
-      "probabilities": {
-        "A": 0.002,
-        "B": 0.996,
-        "C": 0.002
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 12,
+        "kept": 6,
+        "dropped": 6
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 14,
+        "candidates": 14,
+        "kept": 5,
+        "dropped": 9
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 5,
+        "candidates": 5,
+        "kept": 1,
+        "dropped": 4
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 7,
+        "candidates": 7,
+        "kept": 1,
+        "dropped": 6
       }
     },
-    "rights": {
-      "hook": 0.069,
-      "the-problem": 0.066,
-      "the-math": 0.073,
-      "the-limiter": 0.199,
-      "predict-over-limit": 0.011,
-      "the-response": 0.616,
-      "retry-spread": 0.685,
-      "recap": 0.193
-    },
-    "spec_changes": [
+    "gate": [
       {
-        "beat": "the-response",
-        "levels": [
-          [
-            "intro",
-            "core",
-            "deep"
-          ],
-          [
-            "core",
-            "deep"
-          ]
-        ],
-        "p": 0.8
-      },
-      {
-        "beat": "retry-spread",
-        "priority": [
-          3,
-          2
-        ],
-        "p": 0.801
-      },
-      {
-        "beat": "recap",
-        "priority": [
-          1,
-          2
-        ],
-        "p": 0.704
+        "layer": "free layers",
+        "candidates": 38,
+        "kept": 13,
+        "dropped": 25,
+        "cost_usd": 0.00011536
       }
     ],
-    "needs_review": true,
-    "reasons": [
-      "ING-2 rights: beat the-response reproduces source wording closely (p=0.616)",
-      "ING-2 rights: beat retry-spread reproduces source wording closely (p=0.685)"
-    ]
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "rate limiter",
+      "rate limit",
+      "rate limits",
+      "rate-limiting",
+      "throttling"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate-limiting_step_%28biochemistry%29",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Throttle",
+        "passages": 1
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/limitingConeAngle",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/25991510",
+        "passages": 4
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "passages": 3
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.984,
+      "missing": "none",
+      "cost_usd": 2.46e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://redis.io/docs/latest/commands/incr/",
+        "license": "Redis docs: CC BY-SA 4.0 (see redis.io/docs)",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Rate_limiting",
+        "license": "CC BY-SA 4.0",
+        "passages": 3
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Exponential_backoff",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 1
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/668327",
+        "license": "CC BY-SA 3.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 13,
+    "dropped_passages": 25,
+    "cost_usd": 0.00014,
+    "skip_reason": null
   },
+  "further_reading": [
+    {
+      "title": "Worker Backpressure (Part 1)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+      "id": 31655
+    }
+  ],
+  "review": null,
   "models": {
-    "draft": "anthropic/claude-sonnet-5.5",
+    "draft": "DeepSeek-V4.1-Flash-1017",
     "factcheck": "perplexity/pplx-decider-v1.2",
     "plan": "perplexity/pplx-decider-v1.2",
-    "review": "perplexity/pplx-decider-v1.2"
+    "review": "perplexity/pplx-decider-v1.2",
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "repair": "DeepSeek-V4.1-Flash-1017"
   },
   "model_prices": {
-    "anthropic/claude-sonnet-5.5": {
-      "usd_per_mtok_in": 2.0,
-      "usd_per_mtok_out": 10.0
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
     },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
@@ -140,133 +241,79 @@
   },
   "cost_usd": {
     "by_stage": {
-      "draft": {
+      "sources-gate": {
         "calls": 1,
-        "tokens_in": 12220,
-        "tokens_out": 10779,
-        "cost_usd": 0.13223
+        "tokens_in": 5768,
+        "tokens_out": 38,
+        "cost_usd": 0.000115
       },
-      "factcheck": {
-        "calls": 3,
-        "tokens_in": 6415,
-        "tokens_out": 2773,
-        "cost_usd": 0.001619
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1230,
+        "tokens_out": 2,
+        "cost_usd": 2.5e-05
       },
       "plan": {
         "calls": 1,
-        "tokens_in": 1674,
-        "tokens_out": 21,
-        "cost_usd": 3.3e-05
+        "tokens_in": 2463,
+        "tokens_out": 15,
+        "cost_usd": 4.9e-05
       },
-      "review": {
-        "calls": 4,
-        "tokens_in": 6350,
-        "tokens_out": 50,
-        "cost_usd": 0.000126
+      "draft": {
+        "calls": 1,
+        "tokens_in": 11824,
+        "tokens_out": 2453,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 44267,
+        "tokens_out": 7766,
+        "cost_usd": 0.0
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.134008
+    "total": 0.000189
   },
-  "repair_rounds": 0,
+  "repair_rounds": 3,
   "validation": {
-    "ok": true,
-    "issues": []
-  },
-  "qa": {
-    "ok": true,
-    "frames": 212,
-    "issues": []
-  },
-  "factcheck": {
-    "mode": "decisions",
-    "model": "perplexity/pplx-decider-v1.2",
-    "claims": 20,
-    "mean_score": 0.675,
-    "min_score": 0.055,
-    "overall_accuracy": 0.599,
-    "threshold": 0.8,
-    "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
+    "ok": false,
+    "issues": [
       {
-        "id": "hook#0",
-        "beat": "hook",
-        "claim": "your app has a login endpoint.",
-        "score": 0.516
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c1 has no arrow gw->c1; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       },
       {
-        "id": "hook#1",
-        "beat": "hook",
-        "claim": "A bot hammers it with 5k attempts in 60 seconds.",
-        "score": 0.313
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c2 has no arrow gw->c2; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       },
       {
-        "id": "hook#2",
-        "beat": "hook",
-        "claim": "Without a cap, one source can use up everything.",
-        "score": 0.604
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c3 has no arrow gw->c3; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       },
       {
-        "id": "the-problem#0",
-        "beat": "the-problem",
-        "claim": "A bot and a real user share one server.",
-        "score": 0.302
+        "path": "beats/counter-diagram/visual/steps/1/flows/calls",
+        "message": "flow calls: hop gw -> c4 has no arrow gw->c4; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       },
       {
-        "id": "the-math#1",
-        "beat": "the-math",
-        "claim": "Allow 10 requests every 60 seconds, about 0.2 a second.",
-        "score": 0.055
-      },
-      {
-        "id": "the-math#2",
-        "beat": "the-math",
-        "claim": "Of 5k sent, 4,990 are refused.",
-        "score": 0.069
-      },
-      {
-        "id": "the-limiter#0",
-        "beat": "the-limiter",
-        "claim": "Put a check in front of the server.",
-        "score": 0.454
-      },
-      {
-        "id": "the-limiter#2",
-        "beat": "the-limiter",
-        "claim": "Enforce it at the edge, for example with a rate limiter.",
-        "score": 0.136
-      },
-      {
-        "id": "predict-over-limit#0",
-        "beat": "predict-over-limit",
-        "claim": "The window is still open and one client has used all 10 of its requests.",
-        "score": 0.187
+        "path": "beats/counter-diagram/visual/steps/2/flows/ok",
+        "message": "flow ok: hop gw -> gw has no arrow gw->gw; dots may only travel along arrows (add that arrow, or fix the flow's path/targets so every hop follows one; for a pool, connect the pool and name the pool id on the path)"
       }
     ]
   },
-  "geometry": {
-    "beats": 0,
-    "cost_usd": 0.0
+  "qa": null,
+  "factcheck": null,
+  "geometry": null,
+  "voice": null,
+  "render": null,
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": false,
+    "screen_ran": false
   },
-  "voice": {
-    "provider": "stub",
-    "voice": "none",
-    "language": "en",
-    "characters": 1207,
-    "cost_usd": 0.0,
-    "timing": "estimated",
-    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
-  },
-  "render": {
-    "status": "ok",
-    "mp4": "/Users/rishikchowdarykaruturi/interval-video/examples/generated/rate-limiting/rate-limiting.mp4",
-    "video_seconds": 88.7,
-    "wall_seconds": 99.7,
-    "cpu_seconds": 97.9,
-    "cpu_per_video_minute": 66.2,
-    "bytes": 2742946
-  },
-  "video_seconds": 88.7
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": null
 }

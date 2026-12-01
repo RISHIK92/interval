@@ -1,0 +1,461 @@
+{
+  "concept": "sql-injection",
+  "title": "SQL injection",
+  "spec": "examples/generated/sql-injection/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "ING-2 rights: beat scale reproduces source wording closely (p=0.697)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [],
+    "tech_candidates": 3,
+    "scenarios": [
+      "ecommerce",
+      "gaming",
+      "fintech",
+      "social",
+      "media"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.985,
+      "gaming": 0.898,
+      "fintech": 0.992,
+      "social": 0.995,
+      "media": 0.906
+    },
+    "prerequisites": [
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.544
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.544
+      }
+    ],
+    "manim_scene": "none",
+    "manim_probabilities": {
+      "BTreeSplit": 0.003,
+      "BackoffJitter": 0.002,
+      "HashRing": 0.001,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.993
+    },
+    "questions": 10,
+    "cost_usd": 4.936e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 12,
+        "candidates": 9,
+        "kept": 4,
+        "dropped": 5
+      },
+      "wikipedia": {
+        "sources": 4,
+        "raw_passages": 23,
+        "candidates": 23,
+        "kept": 13,
+        "dropped": 10
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 2,
+        "raw_passages": 23,
+        "candidates": 5,
+        "kept": 4,
+        "dropped": 1
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 2,
+        "raw_passages": 14,
+        "candidates": 3,
+        "kept": 2,
+        "dropped": 1
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 18,
+        "dropped": 22,
+        "cost_usd": 9.874e-05
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "SQLi",
+      "parameterized query",
+      "parameterized queries",
+      "prepared statements"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/SQL_injection",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Code_injection",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Black_October_%28information_security%29",
+        "passages": 1
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Prepared_statement",
+        "passages": 5
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection",
+        "passages": 11
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security",
+        "passages": 12
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/60496",
+        "passages": 8
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/130323",
+        "passages": 6
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.885,
+      "missing": "tradeoff",
+      "cost_usd": 3.204e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+        "license": "CC BY-SA 4.0 (OWASP Cheat Sheet Series)",
+        "passages": 4
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/SQL_injection",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Code_injection",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "mdn",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security",
+        "license": "CC BY-SA 2.5 (MDN Web Docs content)",
+        "passages": 2
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/60496",
+        "license": "CC BY-SA 4.0",
+        "passages": 2
+      }
+    ],
+    "kept_passages": 18,
+    "dropped_passages": 22,
+    "cost_usd": 0.000131,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0002218,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.0,
+        "B": 0.999,
+        "C": 0.0
+      }
+    },
+    "rights": {
+      "hook": 0.127,
+      "data-vs-code": 0.15,
+      "concat": 0.061,
+      "diagram": 0.1,
+      "predict": 0.034,
+      "impact": 0.145,
+      "scale": 0.697,
+      "recap": 0.399
+    },
+    "diagrams": {
+      "diagram": {
+        "score": 0.871,
+        "problem": "none",
+        "problem_p": 0.978,
+        "claim": "Here is the path. The browser sends the field, the app concatenates it into a query string, and the database parses the whole string as one statement. The parser cannot tell data from command."
+      },
+      "impact": {
+        "score": 0.823,
+        "problem": "none",
+        "problem_p": 0.841,
+        "claim": "The cure is to write the SQL skeleton once, then hand the values over through the database driver. The database receives and parses the statement on its own, before any parameter arrives, so input never lands in the syntax."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.999
+      },
+      "data-vs-code": {
+        "issues": [],
+        "a": 0.996
+      },
+      "concat": {
+        "issues": [],
+        "a": 0.999
+      },
+      "diagram": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "impact": {
+        "issues": [],
+        "a": 1.0,
+        "b": 0.999,
+        "c": 0.999
+      },
+      "scale": {
+        "issues": [],
+        "a": 0.989
+      },
+      "recap": {
+        "issues": [],
+        "a": 1.0
+      }
+    },
+    "spec_changes": [],
+    "needs_review": true,
+    "reasons": [
+      "ING-2 rights: beat scale reproduces source wording closely (p=0.697)"
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "repair-qa": "DeepSeek-V4.1-Flash-1017",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "repair-claims": "DeepSeek-V4.1-Flash-1017",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-rights": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 4937,
+        "tokens_out": 40,
+        "cost_usd": 9.9e-05
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1602,
+        "tokens_out": 2,
+        "cost_usd": 3.2e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 2468,
+        "tokens_out": 10,
+        "cost_usd": 4.9e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12109,
+        "tokens_out": 2717,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 30260,
+        "tokens_out": 5503,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 15130,
+        "tokens_out": 2773,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 3,
+        "tokens_in": 10094,
+        "tokens_out": 50,
+        "cost_usd": 0.000202
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 107,
+        "tokens_out": 119,
+        "cost_usd": 0.00523
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15011,
+        "tokens_out": 2798,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 4,
+        "tokens_in": 22114,
+        "tokens_out": 94,
+        "cost_usd": 0.000441
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 30361,
+        "tokens_out": 5596,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.006053
+  },
+  "repair_rounds": 3,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 522,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 16,
+    "mean_score": 0.962,
+    "min_score": 0.843,
+    "overall_accuracy": 0.835,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 0,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1373,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/sql-injection/sql-injection.mp4",
+    "video_seconds": 95.4,
+    "wall_seconds": 175.3,
+    "cpu_seconds": 116.6,
+    "cpu_per_video_minute": 73.3,
+    "bytes": 2858218
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": [
+    "data-vs-code",
+    "concat",
+    "impact",
+    "scale",
+    "recap"
+  ],
+  "video_seconds": 95.4
+}

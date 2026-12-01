@@ -1,0 +1,542 @@
+{
+  "version": 2,
+  "concept": "distributed-tracing",
+  "title": "Distributed tracing",
+  "family": "backend",
+  "slots": [
+    {
+      "id": "otel",
+      "kind": "tech",
+      "default": "OpenTelemetry",
+      "options": [
+        "OpenTelemetry"
+      ]
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "default": "your app"
+    }
+  ],
+  "vars": {
+    "services": 4,
+    "spansPerService": 3,
+    "hops": 3
+  },
+  "derived": {
+    "spans": "services*spansPerService",
+    "lostHops": "hops-1",
+    "keptSpans": "spansPerService*(services-lostHops)"
+  },
+  "scenarios": [
+    {
+      "id": "general",
+      "domain": "general",
+      "label": "A request through services",
+      "vars": {},
+      "words": {
+        "request": "checkout"
+      }
+    },
+    {
+      "id": "ecommerce",
+      "domain": "ecommerce",
+      "label": "Checkout across services",
+      "vars": {
+        "services": 5,
+        "spansPerService": 3,
+        "hops": 4
+      },
+      "words": {
+        "request": "checkout"
+      }
+    },
+    {
+      "id": "gaming",
+      "domain": "gaming",
+      "label": "Matchmaking call chain",
+      "vars": {
+        "services": 6,
+        "spansPerService": 4,
+        "hops": 5
+      },
+      "words": {
+        "request": "matchmaking"
+      }
+    },
+    {
+      "id": "fintech",
+      "domain": "fintech",
+      "label": "Payment authorization",
+      "vars": {
+        "services": 4,
+        "spansPerService": 4,
+        "hops": 3
+      },
+      "words": {
+        "request": "payment"
+      }
+    },
+    {
+      "id": "social",
+      "domain": "social",
+      "label": "Feed load across services",
+      "vars": {
+        "services": 5,
+        "spansPerService": 2,
+        "hops": 4
+      },
+      "words": {
+        "request": "feed load"
+      }
+    },
+    {
+      "id": "media",
+      "domain": "media",
+      "label": "Video playback path",
+      "vars": {
+        "services": 3,
+        "spansPerService": 4,
+        "hops": 2
+      },
+      "words": {
+        "request": "playback"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "priority": 1,
+      "header": {
+        "tag": "01 \u00b7 hook",
+        "title": "One request, many services"
+      },
+      "narration": "A {w:request} request in {project} touches {=services|int} services. Without traces you can only guess the full path it took.",
+      "visual": {
+        "kind": "hook",
+        "lines": [
+          {
+            "text": "One {w:request}.",
+            "at": 0,
+            "size": "xl"
+          },
+          {
+            "text": "{=services|int} services",
+            "at": 5,
+            "size": "xl",
+            "color": "data"
+          },
+          {
+            "text": "Which path did it take?",
+            "at": 9,
+            "size": "m",
+            "color": "muted"
+          }
+        ],
+        "circle": 5
+      },
+      "describe": "Hook: a single request fans out across several services and the path is unclear."
+    },
+    {
+      "id": "what-is-a-trace",
+      "priority": 1,
+      "teaches": "observability",
+      "recap": "Observability means being able to ask new questions of a running system without shipping new code.",
+      "header": {
+        "tag": "02 \u00b7 the idea",
+        "title": "What a trace is"
+      },
+      "narration": "A trace gives the big picture of what happens to a request. It is a collection of spans with context, correlation and hierarchy baked in, from many processes and services.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "Trace",
+            "body": "The big picture of one request's path.",
+            "color": "data",
+            "at": 2
+          },
+          {
+            "title": "Span",
+            "body": "One unit of work, like a structured log.",
+            "color": "go",
+            "at": 12
+          },
+          {
+            "title": "Hierarchy",
+            "body": "Spans nest and correlate into one trace.",
+            "color": "family",
+            "at": 23
+          }
+        ]
+      },
+      "describe": "A trace is assembled from structured spans that carry hierarchy and correlation."
+    },
+    {
+      "id": "span-math",
+      "priority": 1,
+      "header": {
+        "tag": "03 \u00b7 the math",
+        "title": "Spans per request"
+      },
+      "narration": "Say each service records {=spansPerService|int} spans. Multiply by {=services|int} services and one request is already {=spans|int} spans to stitch together.",
+      "visual": {
+        "kind": "math",
+        "lines": [
+          {
+            "text": "{=services|int} services",
+            "at": 2,
+            "size": "l"
+          },
+          {
+            "text": "\u00d7 {=spansPerService|int} spans each",
+            "at": 5,
+            "size": "l"
+          },
+          {
+            "text": "= {=spans|int} spans",
+            "at": 9,
+            "size": "l",
+            "color": "data"
+          }
+        ],
+        "callout": {
+          "text": "one trace, many spans",
+          "at": 13,
+          "color": "family"
+        }
+      },
+      "describe": "Worked math: services times spans per service gives the span count of one trace."
+    },
+    {
+      "id": "context-flow",
+      "priority": 1,
+      "header": {
+        "tag": "04 \u00b7 the mechanism",
+        "title": "Context propagation"
+      },
+      "narration": "{otel} calls context propagation the core concept. Span context is serialized and carried alongside the request, so spans from different services are assembled into one trace.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "Context travels with the request",
+          "shapes": [
+            {
+              "id": "cl",
+              "kind": "client",
+              "label": "client",
+              "at": {
+                "col": 1,
+                "row": 7
+              }
+            },
+            {
+              "id": "sv",
+              "kind": "service",
+              "label": "service {i}",
+              "at": {
+                "col": 5,
+                "row": 6
+              },
+              "size": {
+                "cols": 18,
+                "rows": 4
+              },
+              "repeat": {
+                "count": "services",
+                "max": 6,
+                "dir": "row",
+                "pool": "services \u00d7{n}"
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "cl",
+              "to": "sv-pool",
+              "label": "span context"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "cl",
+              "sv",
+              "cl->sv-pool"
+            ],
+            "describe": "A client sends a request into a pool of services."
+          },
+          {
+            "at": 9,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "cl",
+                  "sv-pool"
+                ],
+                "from": [
+                  "cl"
+                ],
+                "rate": "4"
+              }
+            ],
+            "highlight": [
+              "cl->sv-pool"
+            ],
+            "describe": "Span context is serialized and carried alongside the request into the pool of services."
+          },
+          {
+            "at": 24,
+            "state": [
+              {
+                "id": "sv",
+                "state": "ok"
+              }
+            ],
+            "label": [
+              {
+                "id": "cl",
+                "text": "trace id",
+                "color": "data"
+              },
+              {
+                "id": "sv1",
+                "text": "parent span",
+                "color": "go"
+              }
+            ],
+            "describe": "Every service links its span to the span that called it, so one trace is assembled."
+          }
+        ]
+      },
+      "describe": "Span context is propagated with the request so each service can attach its span to the same trace."
+    },
+    {
+      "id": "predict-lost-context",
+      "priority": 2,
+      "header": {
+        "tag": "05 \u00b7 predict",
+        "title": "Your turn"
+      },
+      "narration": "Now suppose one service forgets to forward the trace headers. Predict what the tracing backend will show.",
+      "visual": {
+        "kind": "predict",
+        "question": "One service drops the trace headers. What do you see?",
+        "options": [
+          "One clean end-to-end trace",
+          "A fragmented chain: later spans look like a new trace",
+          "Nothing changes, spans are matched by timestamp"
+        ],
+        "answer": 1,
+        "explain": "Context propagation is what correlates spans; lose it at one boundary and the request chain becomes fragmented.",
+        "concept": "context-propagation"
+      },
+      "describe": "Predict the effect of a service that fails to forward trace context."
+    },
+    {
+      "id": "losing-context",
+      "priority": 1,
+      "emphasisFor": [
+        "context-propagation"
+      ],
+      "extra": "Span context is the part of a span that is serialized and propagated, so a hop that does not forward it breaks the link.",
+      "header": {
+        "tag": "06 \u00b7 the failure",
+        "title": "Losing the thread"
+      },
+      "narration": "Losing context as requests cross process boundaries is the main failure mode. If {=lostHops|int} of {=hops|int} hops drop it, only {=keptSpans|int} of {=spans|int} spans stay linked.",
+      "visual": {
+        "kind": "diagram",
+        "diagram": {
+          "title": "A gap fragments the trace",
+          "shapes": [
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "svc a",
+              "at": {
+                "col": 1,
+                "row": 2
+              }
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "svc b",
+              "at": {
+                "col": 9,
+                "row": 2
+              }
+            },
+            {
+              "id": "c",
+              "kind": "service",
+              "label": "svc c",
+              "at": {
+                "col": 17,
+                "row": 2
+              }
+            }
+          ],
+          "arrows": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "headers"
+            },
+            {
+              "from": "b",
+              "to": "c",
+              "label": "no headers"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0,
+            "show": [
+              "a",
+              "b",
+              "c",
+              "a->b",
+              "b->c"
+            ],
+            "describe": "Three services in a request path, linked by propagated headers."
+          },
+          {
+            "at": 7,
+            "flows": [
+              {
+                "id": "req",
+                "path": [
+                  "a",
+                  "b"
+                ],
+                "from": [
+                  "a"
+                ],
+                "rate": "3"
+              }
+            ],
+            "describe": "The request carries its context from the first service to the second."
+          },
+          {
+            "at": 14,
+            "state": [
+              {
+                "id": "b",
+                "state": "hot"
+              }
+            ],
+            "describe": "The second service fails to forward the context."
+          },
+          {
+            "at": 20,
+            "cross": [
+              "b"
+            ],
+            "label": [
+              {
+                "id": "c",
+                "text": "new trace",
+                "color": "data"
+              }
+            ],
+            "meter": [
+              {
+                "id": "a",
+                "value": "keptSpans/spans"
+              }
+            ],
+            "describe": "The next hop starts a new trace, so the chain is fragmented."
+          }
+        ]
+      },
+      "describe": "A hop that does not forward trace context splits one trace into fragments."
+    },
+    {
+      "id": "boundaries",
+      "priority": 2,
+      "levels": [
+        "core",
+        "deep"
+      ],
+      "header": {
+        "tag": "07 \u00b7 depth",
+        "title": "Consistent across boundaries"
+      },
+      "narration": "The W3C trace context spec defines standard headers so context is carried consistently from one service to the next. Google notes every hop must preserve and forward it.",
+      "visual": {
+        "kind": "cards",
+        "cards": [
+          {
+            "title": "In headers",
+            "body": "Context travels in HTTP headers or metadata.",
+            "color": "data",
+            "at": 6
+          },
+          {
+            "title": "Every hop",
+            "body": "Each service must preserve and forward it.",
+            "color": "go",
+            "at": 16
+          }
+        ]
+      },
+      "describe": "Trace context rides in standard headers and must be forwarded at every hop."
+    },
+    {
+      "id": "recap",
+      "priority": 1,
+      "header": {
+        "tag": "recap",
+        "title": "Distributed tracing"
+      },
+      "narration": "Recap: a trace is the big picture of one request. Spans are structured and correlated. Context propagation across every hop is what holds it together.",
+      "visual": {
+        "kind": "checklist",
+        "items": [
+          {
+            "text": "A trace is the full path of one request",
+            "at": 2
+          },
+          {
+            "text": "Spans carry context and hierarchy",
+            "at": 8
+          },
+          {
+            "text": "Every hop must forward the context",
+            "at": 14
+          }
+        ]
+      },
+      "describe": "Three takeaways about distributed tracing."
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenTelemetry: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "title": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    },
+    {
+      "title": "W3C: Trace Context Level 2",
+      "url": "https://www.w3.org/TR/2023/CR-trace-context-2-20230418/"
+    },
+    {
+      "title": "OpenTelemetry: Context propagation",
+      "url": "https://opentelemetry.io/docs/concepts/context-propagation/"
+    },
+    {
+      "title": "Google Cloud: Trace context",
+      "url": "https://cloud.google.com/trace/docs/trace-context/"
+    }
+  ]
+}

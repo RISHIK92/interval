@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/race-conditions.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}

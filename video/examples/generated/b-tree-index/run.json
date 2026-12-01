@@ -14,15 +14,15 @@
         "sources": 1,
         "raw_passages": 11,
         "candidates": 10,
-        "kept": 4,
-        "dropped": 6
+        "kept": 5,
+        "dropped": 5
       },
       "wikipedia": {
         "sources": 3,
         "raw_passages": 27,
         "candidates": 27,
-        "kept": 12,
-        "dropped": 15
+        "kept": 19,
+        "dropped": 8
       },
       "system-design-primer": {
         "sources": 0,
@@ -57,9 +57,9 @@
       {
         "layer": "free layers",
         "candidates": 40,
-        "kept": 14,
-        "dropped": 26,
-        "cost_usd": 0.0
+        "kept": 18,
+        "dropped": 22,
+        "cost_usd": 0.00012868
       }
     ],
     "search_ran": false,
@@ -101,11 +101,11 @@
     ],
     "sufficiency": {
       "requested_model": "decisions:perplexity/pplx-decider-v1.2",
-      "model": "azure-emulated:azure:",
+      "model": "perplexity/pplx-decider-v1.2",
       "fallback": null,
-      "enough": 0.85,
-      "missing": "none",
-      "cost_usd": 0.0
+      "enough": 0.878,
+      "missing": "tradeoff",
+      "cost_usd": 3.362e-05
     },
     "search_would_run": false,
     "kept_sources": [
@@ -113,7 +113,7 @@
         "layer": "allowlist",
         "url": "https://www.postgresql.org/docs/current/indexes-types.html",
         "license": "PostgreSQL Licence (docs)",
-        "passages": 4
+        "passages": 5
       },
       {
         "layer": "wikipedia",
@@ -125,75 +125,392 @@
         "layer": "wikipedia",
         "url": "https://en.wikipedia.org/wiki/B%2B_tree",
         "license": "CC BY-SA 4.0",
-        "passages": 4
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
       }
     ],
-    "kept_passages": 14,
-    "dropped_passages": 26,
-    "cost_usd": 0,
+    "kept_passages": 18,
+    "dropped_passages": 22,
+    "cost_usd": 0.000162,
     "skip_reason": null
   },
   "plan": {
-    "model": "azure-emulated:azure:",
+    "model": "perplexity/pplx-decider-v1.2",
     "tech_slots": [
       {
         "options": [
-          "PostgreSQL",
-          "MySQL",
-          "SQLite"
+          "PostgreSQL"
         ],
         "probabilities": {
-          "PostgreSQL": 0.95,
-          "MySQL": 0.9,
-          "SQLite": 0.9
+          "PostgreSQL": 0.852
         }
       }
     ],
     "tech_candidates": 4,
     "scenarios": [
-      "ecommerce",
-      "gaming",
       "fintech",
-      "social",
-      "media"
+      "social"
     ],
     "scenario_probabilities": {
-      "ecommerce": 0.9,
-      "gaming": 0.75,
-      "fintech": 0.9,
-      "social": 0.8,
-      "media": 0.7
+      "ecommerce": 0.552,
+      "gaming": 0.309,
+      "fintech": 0.634,
+      "social": 0.629,
+      "media": 0.375
     },
     "prerequisites": [
       {
         "slug": "indexes",
         "name": "Indexes",
-        "p": 0.75
+        "p": 0.805
       }
     ],
     "prerequisite_candidates": [
       {
         "slug": "indexes",
         "name": "Indexes",
-        "p": 0.75
+        "p": 0.805
       },
       {
         "slug": "relational-model",
         "name": "Relational model",
-        "p": 0.35
+        "p": 0.377
       }
     ],
     "manim_scene": "BTreeSplit",
     "manim_probabilities": {
-      "BTreeSplit": 0.9,
-      "BackoffJitter": 0.01,
-      "HashRing": 0.02,
-      "LatencyDistribution": 0.01,
-      "QueueingCurve": 0.01,
-      "QuorumOverlap": 0.01,
-      "none": 0.04
+      "BTreeSplit": 0.998,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.0,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.001
     },
     "questions": 12,
+    "cost_usd": 6.528e-05
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 234,
+    "issues": []
+  },
+  "video_seconds": 76.1,
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.976,
+    "min_score": 0.872,
+    "overall_accuracy": 0.826,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": [],
+    "detail": [
+      {
+        "id": "hook#1",
+        "beat": "hook",
+        "claim": "A lookup by one value should not mean reading all of them.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "problem#0",
+        "beat": "problem",
+        "claim": "On disk, each page read is expensive, so a good structure puts many keys per page.",
+        "worked_example": false,
+        "score": 0.995
+      },
+      {
+        "id": "problem#1",
+        "beat": "problem",
+        "claim": "A B-tree keeps values in every node and stays shallow.",
+        "worked_example": false,
+        "score": 0.976
+      },
+      {
+        "id": "walk#0",
+        "beat": "walk",
+        "claim": "A search starts at the root and follows one child per level, down to a leaf.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "walk#1",
+        "beat": "walk",
+        "claim": "Internal nodes hold only intervals; every value sits in exactly one leaf.",
+        "worked_example": false,
+        "score": 0.978
+      },
+      {
+        "id": "predict#0",
+        "beat": "predict",
+        "claim": "One leaf fills up and must split.",
+        "worked_example": false,
+        "score": 0.998
+      },
+      {
+        "id": "predict#1",
+        "beat": "predict",
+        "claim": "The page it splits into has room.",
+        "worked_example": false,
+        "score": 0.872
+      },
+      {
+        "id": "split#1",
+        "beat": "split",
+        "claim": "When a node has too many, it splits and shares keys with a neighbour, keeping the tree balanced.",
+        "worked_example": false,
+        "score": 0.988
+      },
+      {
+        "id": "kinds#0",
+        "beat": "kinds",
+        "claim": "PostgreSQL makes a B-tree index by default.",
+        "worked_example": false,
+        "score": 0.999
+      },
+      {
+        "id": "kinds#1",
+        "beat": "kinds",
+        "claim": "It handles equality and range comparisons, BETWEEN and IN, IS NULL, and sorted output without an extra sort.",
+        "worked_example": false,
+        "score": 0.993
+      },
+      {
+        "id": "recap#0",
+        "beat": "recap",
+        "claim": "Recap: many keys per page keeps the tree shallow.",
+        "worked_example": false,
+        "score": 0.997
+      },
+      {
+        "id": "recap#1",
+        "beat": "recap",
+        "claim": "Each level reads one page.",
+        "worked_example": false,
+        "score": 0.909
+      },
+      {
+        "id": "recap#2",
+        "beat": "recap",
+        "claim": "Inserts split nodes, and PostgreSQL builds B-trees by default.",
+        "worked_example": false,
+        "score": 0.996
+      }
+    ]
+  },
+  "claim_grounding": {
+    "searched": 3,
+    "sources_added": [
+      "https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/indexes-and-index-organized-tables.html",
+      "https://www.postgresql.org/docs/current/btree.html"
+    ],
+    "log": [
+      {
+        "claim": "A lookup by one value should not mean reading all of them.",
+        "cost_usd": 0.00525,
+        "supported": true,
+        "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/indexes-and-index-organized-tables.html",
+        "beat": "hook"
+      },
+      {
+        "claim": "One leaf fills up and must split.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://www.postgresql.org/docs/current/btree.html",
+        "beat": "predict"
+      },
+      {
+        "claim": "The page it splits into has room.",
+        "cost_usd": 0.00521,
+        "supported": true,
+        "url": "https://www.postgresql.org/docs/current/btree.html",
+        "beat": "predict"
+      }
+    ]
+  },
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0001817,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.029,
+      "problem": 0.162,
+      "math": 0.027,
+      "walk": 0.179,
+      "predict": 0.069,
+      "split": 0.095,
+      "kinds": 0.34,
+      "recap": 0.021
+    },
+    "diagrams": {
+      "walk": {
+        "score": 0.542,
+        "problem": "none",
+        "problem_p": 0.49,
+        "claim": "A search starts at the root and follows one child per level, down to a leaf. Internal nodes hold only intervals; every value sits in exactly one leaf."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.997
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.996
+      },
+      "math": {
+        "issues": [],
+        "a": 0.963
+      },
+      "walk": {
+        "issues": [],
+        "a": 0.995,
+        "b": 0.957,
+        "c": 0.971
+      },
+      "kinds": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.998
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "split",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.764
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat walk scored 0.542 (none)"
+    ]
+  },
+  "geometry": {
+    "beats": 1,
+    "clips": {
+      "BTreeSplit": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/assets/split.clip.json",
+      "split": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/assets/split.clip.json"
+    },
     "cost_usd": 0.0
-  }
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1031,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "beats": [
+      {
+        "beat": "hook",
+        "key": "e7bf8a46dda99559682cc1d1986e29d36a9498e2f6f341ab73ce6e23cce3b9dc",
+        "chars": 107,
+        "seconds_est": 7.8,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "problem",
+        "key": "432d10317b83b5b9bec4ea0c97c371c47c292ca67ea4341bdca3f096ecddfb58",
+        "chars": 137,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "math",
+        "key": "3a24954c00ed708115c003fdd7220f4715f769f1846066cffb7a0d75fef51b17",
+        "chars": 133,
+        "seconds_est": 9.6,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "walk",
+        "key": "8ffd215ea0d566ef9441e1fcc802bec4a111267c85e0fc7d21b2042ed265bdcf",
+        "chars": 150,
+        "seconds_est": 10.4,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "predict",
+        "key": "4b4b4027a3c56c6b27f4d045fac1d341ec5ee471eaf3c2b2d408ef55fdb96908",
+        "chars": 86,
+        "seconds_est": 6.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "split",
+        "key": "bbd6bdb68cda7bb2cb7689241fc0b856aeb69eab474328f1e046540f31db6331",
+        "chars": 127,
+        "seconds_est": 8.9,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "kinds",
+        "key": "798e1b710598b42f9db0cffae026ec7da7e5485d92ca3d95a2072d021e4de8f8",
+        "chars": 152,
+        "seconds_est": 9.3,
+        "audio": null,
+        "cached": false
+      },
+      {
+        "beat": "recap",
+        "key": "4a8213e7c3656e2e91a89d66f0c90e8b591037cc4bafb034b39df5e5cea1eb1f",
+        "chars": 139,
+        "seconds_est": 8.5,
+        "audio": null,
+        "cached": false
+      }
+    ],
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
+    "video_seconds": 76.1,
+    "wall_seconds": 96.8,
+    "cpu_seconds": 89.6,
+    "cpu_per_video_minute": 70.6,
+    "bytes": 2670506
+  },
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat walk scored 0.542 (none): A search starts at the root and follows one child per level, down to a leaf. Int"
+  ]
 }

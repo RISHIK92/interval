@@ -1,0 +1,424 @@
+{
+  "concept": "b-tree-index",
+  "title": "B-tree indexes",
+  "spec": "examples/generated/b-tree-index/spec.json",
+  "status": "needs_review",
+  "status_reasons": [
+    "diagram repair reverted: the redrawn spec failed validation/QA",
+    "diagram meaning: beat walk scored 0.542 (none): A search starts at the root and follows one child per level, down to a leaf. Int",
+    "diagram meaning: beat walk scored 0.542 (none)"
+  ],
+  "plan": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "tech_slots": [
+      {
+        "options": [
+          "PostgreSQL"
+        ],
+        "probabilities": {
+          "PostgreSQL": 0.852
+        }
+      }
+    ],
+    "tech_candidates": 4,
+    "scenarios": [
+      "fintech",
+      "social"
+    ],
+    "scenario_probabilities": {
+      "ecommerce": 0.552,
+      "gaming": 0.309,
+      "fintech": 0.634,
+      "social": 0.629,
+      "media": 0.375
+    },
+    "prerequisites": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.805
+      }
+    ],
+    "prerequisite_candidates": [
+      {
+        "slug": "indexes",
+        "name": "Indexes",
+        "p": 0.805
+      },
+      {
+        "slug": "relational-model",
+        "name": "Relational model",
+        "p": 0.377
+      }
+    ],
+    "manim_scene": "BTreeSplit",
+    "manim_probabilities": {
+      "BTreeSplit": 0.998,
+      "BackoffJitter": 0.001,
+      "HashRing": 0.0,
+      "LatencyDistribution": 0.0,
+      "QueueingCurve": 0.0,
+      "QuorumOverlap": 0.0,
+      "none": 0.001
+    },
+    "questions": 12,
+    "cost_usd": 6.528e-05
+  },
+  "sources": {
+    "layers_tried": [
+      "allowlist",
+      "wikipedia",
+      "system-design-primer",
+      "mdn",
+      "rfc",
+      "stackexchange"
+    ],
+    "layers": {
+      "allowlist": {
+        "sources": 1,
+        "raw_passages": 11,
+        "candidates": 10,
+        "kept": 5,
+        "dropped": 5
+      },
+      "wikipedia": {
+        "sources": 3,
+        "raw_passages": 27,
+        "candidates": 27,
+        "kept": 19,
+        "dropped": 8
+      },
+      "system-design-primer": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "mdn": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "rfc": {
+        "sources": 0,
+        "raw_passages": 0,
+        "candidates": 0,
+        "kept": 0,
+        "dropped": 0
+      },
+      "stackexchange": {
+        "sources": 1,
+        "raw_passages": 8,
+        "candidates": 3,
+        "kept": 0,
+        "dropped": 3
+      }
+    },
+    "gate": [
+      {
+        "layer": "free layers",
+        "candidates": 40,
+        "kept": 18,
+        "dropped": 22,
+        "cost_usd": 0.00012868
+      }
+    ],
+    "search_ran": false,
+    "search_enabled": true,
+    "aliases": [
+      "B-tree",
+      "B-trees",
+      "B+ tree",
+      "B+tree",
+      "btree",
+      "B tree"
+    ],
+    "candidates": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "passages": 11
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "passages": 12
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
+        "passages": 3
+      },
+      {
+        "layer": "stackexchange",
+        "url": "https://stackoverflow.com/a/7306456",
+        "passages": 8
+      }
+    ],
+    "sufficiency": {
+      "requested_model": "decisions:perplexity/pplx-decider-v1.2",
+      "model": "perplexity/pplx-decider-v1.2",
+      "fallback": null,
+      "enough": 0.878,
+      "missing": "tradeoff",
+      "cost_usd": 3.362e-05
+    },
+    "search_would_run": false,
+    "kept_sources": [
+      {
+        "layer": "allowlist",
+        "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+        "license": "PostgreSQL Licence (docs)",
+        "passages": 5
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B-tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/B%2B_tree",
+        "license": "CC BY-SA 4.0",
+        "passages": 6
+      },
+      {
+        "layer": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bitmap_index",
+        "license": "CC BY-SA 4.0",
+        "passages": 1
+      }
+    ],
+    "kept_passages": 18,
+    "dropped_passages": 22,
+    "cost_usd": 0.000162,
+    "skip_reason": null
+  },
+  "further_reading": [],
+  "review": {
+    "model": "perplexity/pplx-decider-v1.2",
+    "cost_usd": 0.0001817,
+    "predict": {
+      "beat": "predict",
+      "picked": "B",
+      "expected": "B",
+      "top_probability": 0.999,
+      "probabilities": {
+        "A": 0.001,
+        "B": 0.999,
+        "C": 0.001
+      }
+    },
+    "rights": {
+      "hook": 0.029,
+      "problem": 0.162,
+      "math": 0.027,
+      "walk": 0.179,
+      "predict": 0.069,
+      "split": 0.095,
+      "kinds": 0.34,
+      "recap": 0.021
+    },
+    "diagrams": {
+      "walk": {
+        "score": 0.542,
+        "problem": "none",
+        "problem_p": 0.49,
+        "claim": "A search starts at the root and follows one child per level, down to a leaf. Internal nodes hold only intervals; every value sits in exactly one leaf."
+      }
+    },
+    "screen": {
+      "hook": {
+        "issues": [],
+        "a": 0.997
+      },
+      "problem": {
+        "issues": [],
+        "a": 0.996
+      },
+      "math": {
+        "issues": [],
+        "a": 0.963
+      },
+      "walk": {
+        "issues": [],
+        "a": 0.995,
+        "b": 0.957,
+        "c": 0.971
+      },
+      "kinds": {
+        "issues": [],
+        "a": 1.0
+      },
+      "recap": {
+        "issues": [],
+        "a": 0.998
+      }
+    },
+    "spec_changes": [
+      {
+        "beat": "split",
+        "priority": [
+          1,
+          2
+        ],
+        "p": 0.764
+      }
+    ],
+    "needs_review": true,
+    "reasons": [
+      "diagram meaning: beat walk scored 0.542 (none)"
+    ]
+  },
+  "models": {
+    "sources-gate": "perplexity/pplx-decider-v1.2",
+    "sources-sufficiency": "perplexity/pplx-decider-v1.2",
+    "sources-gate (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "sources-sufficiency (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "plan (decisions on azure)": "DeepSeek-V4.1-Flash-1017",
+    "draft": "DeepSeek-V4.1-Flash-1017",
+    "repair": "DeepSeek-V4.1-Flash-1017",
+    "plan": "perplexity/pplx-decider-v1.2",
+    "factcheck": "perplexity/pplx-decider-v1.2",
+    "claims-search": "perplexity/sonar",
+    "review": "perplexity/pplx-decider-v1.2",
+    "repair-diagram": "DeepSeek-V4.1-Flash-1017"
+  },
+  "model_prices": {
+    "DeepSeek-V4.1-Flash-1017": {
+      "usd_per_mtok_in": null,
+      "usd_per_mtok_out": null
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
+    },
+    "perplexity/pplx-decider-v1.2": {
+      "usd_per_mtok_in": 0.0,
+      "usd_per_mtok_out": 0.0
+    }
+  },
+  "cost_usd": {
+    "by_stage": {
+      "sources-gate": {
+        "calls": 1,
+        "tokens_in": 6434,
+        "tokens_out": 40,
+        "cost_usd": 0.000129
+      },
+      "sources-sufficiency": {
+        "calls": 1,
+        "tokens_in": 1681,
+        "tokens_out": 2,
+        "cost_usd": 3.4e-05
+      },
+      "plan": {
+        "calls": 1,
+        "tokens_in": 3264,
+        "tokens_out": 12,
+        "cost_usd": 6.5e-05
+      },
+      "draft": {
+        "calls": 1,
+        "tokens_in": 12803,
+        "tokens_out": 1849,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 2,
+        "tokens_in": 29784,
+        "tokens_out": 3727,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 2,
+        "tokens_in": 7607,
+        "tokens_out": 28,
+        "cost_usd": 0.000152
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 329,
+        "tokens_out": 347,
+        "cost_usd": 0.01567
+      },
+      "review": {
+        "calls": 2,
+        "tokens_in": 9085,
+        "tokens_out": 41,
+        "cost_usd": 0.000182
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29964,
+        "tokens_out": 4210,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.0,
+    "render_compute": "not metered (local CPU)",
+    "total": 0.016232
+  },
+  "repair_rounds": 2,
+  "validation": {
+    "ok": true,
+    "issues": []
+  },
+  "qa": {
+    "ok": true,
+    "frames": 234,
+    "issues": []
+  },
+  "factcheck": {
+    "mode": "decisions",
+    "model": "perplexity/pplx-decider-v1.2",
+    "claims": 13,
+    "mean_score": 0.976,
+    "min_score": 0.872,
+    "overall_accuracy": 0.826,
+    "threshold": 0.8,
+    "claim_min": 0.7,
+    "passed": true,
+    "weak_claims": []
+  },
+  "geometry": {
+    "beats": 1,
+    "cost_usd": 0.0
+  },
+  "voice": {
+    "provider": "stub",
+    "voice": "none",
+    "language": "en",
+    "characters": 1031,
+    "cost_usd": 0.0,
+    "timing": "estimated",
+    "note": "audio is not muxed into the MP4 yet: the Remotion composition has no audio track input"
+  },
+  "render": {
+    "status": "ok",
+    "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/b-tree-index/b-tree-index.mp4",
+    "video_seconds": 76.1,
+    "wall_seconds": 96.8,
+    "cpu_seconds": 89.6,
+    "cpu_per_video_minute": 70.6,
+    "bytes": 2670506
+  },
+  "critic": null,
+  "checks": {
+    "findings": [],
+    "qa_ran": true,
+    "screen_ran": true
+  },
+  "provisional": null,
+  "rights_paraphrased": null,
+  "video_seconds": 76.1
+}

@@ -1,0 +1,10 @@
+{
+  "specPath": "specs/generated/b-tree-index.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {
+    "BTreeSplit": "specs/generated/b-tree-index.split.clip.json",
+    "split": "specs/generated/b-tree-index.split.clip.json"
+  }
+}

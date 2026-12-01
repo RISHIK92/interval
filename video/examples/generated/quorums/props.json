@@ -1,0 +1,10 @@
+{
+  "specPath": "specs/generated/quorums.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {
+    "QuorumOverlap": "specs/generated/quorums.ring.clip.json",
+    "ring": "specs/generated/quorums.ring.clip.json"
+  }
+}

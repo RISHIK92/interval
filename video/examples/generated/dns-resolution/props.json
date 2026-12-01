@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/dns-resolution.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}

@@ -1,0 +1,7 @@
+{
+  "specPath": "specs/generated/isolation-levels.json",
+  "learner": {
+    "level": "core"
+  },
+  "clipPaths": {}
+}
