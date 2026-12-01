@@ -419,7 +419,7 @@ def review(w: Work, sources: list[dict]) -> dict:
 
 
 # ---- c3. weak claims: search, else rewrite or cut -----------------------------------------
-MAX_CLAIM_SEARCHES = 6
+MAX_CLAIM_SEARCHES = 3  # owner, 2026-12-01: the largest cost; the rest are rewritten or cut
 
 
 def ground_weak_claims(w: Work, base: list[dict], sources: list[dict], fc: dict, mode: str) -> tuple[list[dict], dict]:
@@ -609,6 +609,9 @@ def manifest(w: Work) -> dict:
         "voice": {k: v for k, v in w.results.get("voice", {}).items() if k != "beats"} or None,
         "render": w.results.get("render"),
         "critic": w.results.get("critic"),
+        # Provisional when OpenRouter was out of quota: decisions answered on Azure, web
+        # search and the vision critic skipped (owner, 2026-12-01).
+        "provisional": ({"why": "openrouter quota", "decisions_on_azure": gateway.EMULATED["decisions"], "search_and_critic": "skipped"} if gateway.OPENROUTER_SPENT["value"] else None),
         "rights_paraphrased": w.results.get("rights_paraphrased"),
         "video_seconds": w.results.get("video_seconds"),
     }

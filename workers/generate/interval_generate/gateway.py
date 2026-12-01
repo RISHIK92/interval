@@ -72,6 +72,16 @@ class QuotaExhausted(ModelError):
     credits). Nothing after it can succeed: callers stop the whole batch."""
 
 
+# Set once OpenRouter refuses for quota in this process: later calls don't retry it.
+# Decisions then run on Azure (decide_on_azure); searches and the critic are skipped.
+OPENROUTER_SPENT = {"value": False, "why": ""}
+
+
+def _spent(why: str) -> QuotaExhausted:
+    OPENROUTER_SPENT["value"], OPENROUTER_SPENT["why"] = True, why[:160]
+    return QuotaExhausted(why)
+
+
 def _quota(status: int, body: str) -> bool:
     b = body.lower()
     return status in (402, 403) and any(k in b for k in ("limit exceeded", "insufficient credits", "key limit", "credit"))
@@ -281,7 +291,7 @@ def _complete_once(
         elif r is not None:
             last = f"HTTP {r.status_code}: {r.text[:200]}"
             if _quota(r.status_code, r.text):
-                raise QuotaExhausted(f"{rt.provider} refused for quota: {r.text[:160]}")
+                raise _spent(f"{rt.provider} refused for quota: {r.text[:160]}")
             if r.status_code not in RETRY_STATUS:
                 break
         if attempt < retries:
@@ -292,10 +302,16 @@ def _complete_once(
 
 def complete(**kw: Any) -> Completion:
     """One model call; an Azure model that fails falls back to FALLBACK_MODEL on OpenRouter."""
+    if OPENROUTER_SPENT["value"] and not str(kw.get("model", "")).startswith("azure:"):
+        raise QuotaExhausted(f"openrouter key spent earlier in this run: {OPENROUTER_SPENT['why']}")
     try:
         return _complete_once(**kw)
+    except QuotaExhausted:
+        raise
     except ModelError:
         fallback = model_for("FALLBACK_MODEL")
+        if OPENROUTER_SPENT["value"]:
+            raise
         if not str(kw.get("model", "")).startswith("azure:") or not fallback:
             raise
         return _complete_once(**{**kw, "model": fallback, "stage": f"{kw['stage']} (fallback)"})
@@ -341,7 +357,69 @@ class Decision:
         return a
 
 
-def decide(
+def decide(**kw: Any) -> Decision:
+    """A decision; when OpenRouter refuses for quota, the same typed questions are answered
+    on Azure (owner, 2026-12-01: free fallback). The run records that it was emulated."""
+    if not OPENROUTER_SPENT["value"]:
+        try:
+            return _decide_openrouter(**kw)
+        except QuotaExhausted:
+            pass
+    return decide_on_azure(**kw)
+
+
+EMULATED = {"decisions": 0}
+
+_EMU_SYSTEM = """You answer typed questions about a STATE, like a calibrated decision model. Reply with JSON only:
+{"answers": {"<question name>": <answer>, ...}} with one answer per question, using its type:
+- noul: {"type":"noul","noul": <probability 0..1 that the "true" criterion holds>}
+- score: {"type":"score","score": <0-based index of the rubric entry that fits best (criteria is an ordered list)>}
+- choice: {"type":"choice","choice": "<one key of criteria>","probabilities": {"<key>": p, ...} summing to 1}
+Be calibrated: 0.5 means unsure. Judge only from the STATE."""
+
+
+def decide_on_azure(*, ledger: Ledger, stage: str, state: dict, questions: dict, model: str | None = None, **_: Any) -> Decision:
+    msgs = [{"role": "system", "content": _EMU_SYSTEM},
+            {"role": "user", "content": "STATE:\n" + json.dumps(state, ensure_ascii=False)[:24000] + "\n\nQUESTIONS:\n" + json.dumps(questions, ensure_ascii=False)}]
+    last = ""
+    for _attempt in range(2):
+        c = _complete_once(ledger=ledger, stage=f"{stage} (decisions on azure)", model="azure:", messages=msgs, max_tokens=6000, temperature=0.0, json_mode=True)
+        try:
+            raw = parse_json(c.text).get("answers") or {}
+        except ValueError as e:
+            last = str(e); continue
+        answers: dict[str, dict] = {}
+        for name, q in questions.items():
+            a = raw.get(name)
+            if not isinstance(a, dict):
+                continue
+            t = q.get("type")
+            try:
+                if t == "noul":
+                    answers[name] = {"type": "noul", "noul": min(1.0, max(0.0, float(a.get("noul", a.get("probability")))))}
+                elif t == "score":
+                    answers[name] = {"type": "score", "score": float(a.get("score"))}
+                elif t == "choice":
+                    keys = list((q.get("criteria") or {}).keys())
+                    probs = {k: float(v) for k, v in (a.get("probabilities") or {}).items() if k in keys}
+                    pick = a.get("choice") if a.get("choice") in keys else (max(probs, key=probs.get) if probs else None)
+                    if pick is None:
+                        continue
+                    if not probs:
+                        probs = {k: (1.0 if k == pick else 0.0) for k in keys}
+                    answers[name] = {"type": "choice", "choice": pick, "probabilities": probs}
+            except (TypeError, ValueError):
+                continue
+        missing = [q for q in questions if q not in answers]
+        if not missing:
+            EMULATED["decisions"] += 1
+            return Decision(answers, c.input_tokens, c.output_tokens, c.cost_usd, f"azure-emulated:{c.model}", c.seconds)
+        last = f"no usable answer for {missing[:3]}"
+        msgs = [*msgs, {"role": "assistant", "content": c.text}, {"role": "user", "content": f"Missing or malformed answers for {missing}. Return the complete JSON with every question answered."}]
+    raise ModelError(f"{stage} decisions on azure: {last}")
+
+
+def _decide_openrouter(
     *,
     ledger: Ledger,
     stage: str,
@@ -385,7 +463,7 @@ def decide(
         elif r is not None:
             last = f"HTTP {r.status_code}: {r.text[:300]}"
             if _quota(r.status_code, r.text):
-                raise QuotaExhausted(f"openrouter refused for quota: {r.text[:160]}")
+                raise _spent(f"openrouter refused for quota: {r.text[:160]}")
             if r.status_code not in RETRY_STATUS:
                 ledger.record(stage=stage, model=api_model, tokens_in=0, tokens_out=0, cost_usd=0.0, ok=False, error=last[:200])
                 hint = " (the endpoint rejected this model: is it a decision model? set DECISION_MODEL=decisions:<id>)" if r.status_code in (400, 404, 422) else ""

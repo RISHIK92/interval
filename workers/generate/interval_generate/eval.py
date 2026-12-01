@@ -231,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="interval_generate.eval")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
-    r.add_argument("--set", default="golden"); r.add_argument("--parallel", type=int, default=3)
+    r.add_argument("--set", default="golden"); r.add_argument("--parallel", type=int, default=3); r.add_argument("--max-usd", type=float, default=1.0, help="stop starting concepts once the run has spent this much (default $1)")
     r.add_argument("--label", default=None); r.add_argument("--limit", type=int, default=None)
     r.add_argument("--concept", action="append", help="only these slugs (repeatable)")
     r.add_argument("--timeout", type=int, default=1800, help="seconds per concept before it is killed")
@@ -257,18 +257,34 @@ def main(argv: list[str] | None = None) -> int:
     import threading
     quota = threading.Event()  # a worker exited 3: the provider key is spent
 
+    spent = {"usd": 0.0}
+    lock = threading.Lock()
+    over = threading.Event()  # --max-usd reached: no new concepts start (running ones finish)
+
     def one(c: dict) -> None:
-        if quota.is_set():
+        if quota.is_set() or over.is_set():
             return
-        if run_one(c["slug"], out, a.timeout).get("returncode") == 3:
+        r = run_one(c["slug"], out, a.timeout)
+        if r.get("returncode") == 3:
             quota.set()
+        try:
+            line = json.loads((out / "concepts" / c["slug"] / "worker.json").read_text()).get("log") or {}
+        except (OSError, ValueError):
+            line = {}
+        with lock:
+            spent["usd"] += float(line.get("cost_usd") or 0.0)
+            if spent["usd"] >= a.max_usd:
+                over.set()
 
     with ThreadPoolExecutor(max_workers=max(1, a.parallel)) as ex:
         list(ex.map(one, items))
+    if over.is_set():
+        print(f"[eval] {label}: stopped at the spend cap (${spent['usd']:.3f} >= ${a.max_usd}); scoring the concepts that ran.", flush=True)
     if quota.is_set():
         print(f"[eval] {label}: ABORTED, a model provider refused for quota (key spend limit). No scorecard: these would not be quality results. See {out}/logs.", flush=True)
         return 3
-    card = build(label, {c["slug"]: c["why"] for c in items}, round(time.time() - t0, 1))
+    ran = [c for c in items if (out / "concepts" / c["slug"]).exists()]  # a capped run scores what ran
+    card = build(label, {c["slug"]: c["why"] for c in ran}, round(time.time() - t0, 1))
     print((out / "scorecard.md").read_text())
     return 0
 
