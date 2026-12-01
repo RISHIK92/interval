@@ -47,7 +47,7 @@ DEFAULTS = {
     "SUFFICIENCY_MODEL": "decisions:perplexity/pplx-decider-v1.2",
     # Web-search fallback (OpenRouter chat, Perplexity Sonar; listed at openrouter.ai/api/v1/models).
     "SEARCH_MODEL": "perplexity/sonar",
-    "VISION_MODEL": "batch:deepseek/deepseek-v4.1-flash",
+    "VISION_MODEL": "azure:",  # owner 2026-12-01: the Foundry deployment reads images; free and immediate
 }
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
 TIMEOUT_S = 300.0
