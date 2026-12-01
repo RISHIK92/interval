@@ -78,6 +78,11 @@ describe("the event list (Q-P1-20)", () => {
         "lld_practice_submitted",
         // ADR-0045 (accepted by the owner, 2026-11-23): weekly leagues.
         "league_placed",
+        // ADR-0064 (owner, 2026-12-01): Reels, for tuning the feed's order.
+        "reel_started",
+        "reel_finished",
+        "reel_skipped",
+        "reel_quiz_answered",
         "league_week_closed",
         "league_viewed",
         // ADR-0046 (accepted by the owner, 2026-11-23): Explore and Ask, no query text.
