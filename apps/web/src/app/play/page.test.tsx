@@ -72,6 +72,16 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 const account: Actor = { userId: "u1", isGuest: false, betaGroup: "student" };
 const guest: Actor = { userId: "g1", isGuest: true, betaGroup: "student" };
 
@@ -430,4 +440,23 @@ test("an account sees its league card; a guest or a plan without leagues doesn't
   can.mockImplementation(() => Promise.resolve(true));
   current.mockResolvedValue({ userId: "g1", isGuest: true, betaGroup: null });
   expect(links(await page())).toBe(1);
+});
+
+// Owner (2026-12-01, ADR-0063): leagues and ranked play hidden. Nothing names them, and
+// what only they show isn't read.
+test("with leagues and ranked hidden, Play shows neither", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-26T12:00:00Z") });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  competitive.shown = false;
+  current.mockResolvedValue(account);
+  const html = await page();
+  expect(html).not.toContain('href="/leagues"');
+  expect(html).not.toMatch(/league/i);
+  expect(html).not.toMatch(/ranked/i);
+  expect(html).toContain("Casual 1v1");
+  expect(leagueStanding).not.toHaveBeenCalled();
+  expect(lldRegistration).not.toHaveBeenCalled();
+  expect(hldRegistration).not.toHaveBeenCalled();
 });

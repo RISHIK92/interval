@@ -11,6 +11,16 @@ import { BattleLobby, BattleLobbyView } from "./BattleLobby";
 const push = vi.fn<(url: string) => void>();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -188,4 +198,30 @@ test("the lobby links to practice, after the ranked window and the casual queue"
   const at = (text: string) => html.indexOf(text);
   expect(at("Ranked window")).toBeLessThan(at("Casual battle"));
   expect(at("Casual battle")).toBeLessThan(at('href="/play/battle/practice"'));
+});
+
+// Owner (2026-12-01, ADR-0063): ranked play hidden. The lobby offers no ranked window,
+// and a window registered before it was hidden doesn't pull the player into a room.
+test("with ranked hidden, the lobby has no ranked window and opens no room", () => {
+  competitive.shown = false;
+  const window = {
+    at: new Date(Date.now() - 60_000).toISOString(),
+    status: "live",
+    registered: true,
+    battleMode: "human",
+    matchId: "ROOM",
+  } as const;
+  expect(renderToString(<BattleLobby window={window} />)).not.toMatch(
+    /ranked/i,
+  );
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() => {
+    root.render(<BattleLobby window={window} />);
+  });
+  expect(push).not.toHaveBeenCalled();
+  act(() => {
+    root.unmount();
+  });
 });

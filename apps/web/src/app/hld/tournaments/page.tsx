@@ -12,6 +12,7 @@ import { TROPHY } from "../../LobbyCard";
 import { Card } from "../../ui/Card";
 import { PAGE_TITLE, Page, RailCard } from "../../ui/Page";
 import { startsAt } from "./startsAt";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,11 @@ export default async function TournamentsPage() {
             System design battles
           </span>
           <span className="text-[13px] text-ink-muted">
-            The lobby: ranked windows and casual 1v1s.
+            The lobby:{" "}
+            {LEAGUES_AND_RANKED_SHOWN
+              ? "ranked windows and casual 1v1s"
+              : "casual 1v1s"}
+            .
           </span>
         </RailCard>
       }

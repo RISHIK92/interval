@@ -10,6 +10,7 @@ import {
 } from "../../../../server/container";
 import { PAGE_TITLE, Page, RailCard } from "../../../ui/Page";
 import { PracticeTable, type PracticeRow } from "./PracticeTable";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../../competitive";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +56,11 @@ export default async function PracticeList() {
         <RailCard href="/play/battle" className="flex flex-col gap-1">
           <span className="text-[15px] font-semibold">Ready to battle?</span>
           <span className="text-[13px] text-ink-muted">
-            The LLD lobby: ranked windows and casual 1v1s.
+            The LLD lobby:{" "}
+            {LEAGUES_AND_RANKED_SHOWN
+              ? "ranked windows and casual 1v1s"
+              : "casual 1v1s"}
+            .
           </span>
         </RailCard>
       }

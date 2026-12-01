@@ -71,6 +71,16 @@ afterEach(() => {
   gameConfigured = true;
 });
 
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../../../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 async function page(): Promise<string> {
   const { default: PracticeList } = await import("./page");
   return renderToStaticMarkup(await PracticeList());
@@ -123,4 +133,14 @@ test("signed out, without battles, or unconfigured: back to Play", async () => {
   await expect(page()).rejects.toThrow("redirect:/play");
   gameConfigured = false;
   await expect(page()).rejects.toThrow("redirect:/play");
+});
+
+// Owner (2026-12-01, ADR-0063): ranked play hidden; the way back to the lobby says so.
+test("with ranked hidden, the lobby link offers only casual 1v1s", async () => {
+  competitive.shown = false;
+  current.mockResolvedValue(ada);
+  practice.mockResolvedValue(problems);
+  const html = await page();
+  expect(html).toContain("casual 1v1s");
+  expect(html).not.toMatch(/ranked/i);
 });

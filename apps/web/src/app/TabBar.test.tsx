@@ -1,6 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { TabBar } from "./TabBar";
+
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("./competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
 
 // The design's five tabs (owner, 2026-10-26): Home, Explore (ADR-0046), Paths, Play and
 // Library work; the rest come with their phases and show as disabled meanwhile
@@ -115,4 +125,12 @@ test("a page without the phone tab bar keeps the sidebar on wide screens only", 
   );
   expect(nav().split(" ")).toContain("flex");
   expect(nav().split(" ")).not.toContain("hidden");
+});
+
+// Owner (2026-12-01, ADR-0063): leagues hidden; the switch brings the tab back.
+test("with leagues hidden, there is no Leagues tab", () => {
+  competitive.shown = false;
+  const html = renderToStaticMarkup(<TabBar current="home" firstName={null} />);
+  expect(html).not.toContain('href="/leagues"');
+  expect(html).not.toContain("Leagues");
 });

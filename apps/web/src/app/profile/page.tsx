@@ -34,6 +34,7 @@ import { requireUsername } from "../username/gate";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { AgentHookCard } from "./AgentHookCard";
+import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
 import { NotificationsCard } from "./NotificationsCard";
 import { FIELD } from "../ui/field";
 import { STATE_WORDS } from "../learnerState";
@@ -161,10 +162,13 @@ export default async function ProfilePage(props: {
     pushSettings().get(actor.userId),
     offeredTopics(feedReader()),
   ]);
-  // ADR-0045 (Profile, web): the header's league, on a plan with leagues.
-  const league = (await entitlements().can(actor.userId, "play.league"))
-    ? await leagues().tier(actor.userId)
-    : null;
+  // ADR-0045 (Profile, web): the header's league, on a plan with leagues; none while
+  // leagues are hidden (ADR-0063, PROPOSED).
+  const league =
+    LEAGUES_AND_RANKED_SHOWN &&
+    (await entitlements().can(actor.userId, "play.league"))
+      ? await leagues().tier(actor.userId)
+      : null;
   // ADR-0036: the push settings only on a plan with push.notify.
   const pushSettingsNow = pushGranted ? savedPush : null;
   const query = (uq ?? "").trim();

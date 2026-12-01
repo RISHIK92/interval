@@ -1,8 +1,20 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { Actor } from "../../../server/ports";
 
 const ada: Actor = { userId: "u1", isGuest: false, betaGroup: "student" };
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+  registration.mockClear();
+});
+
+const registration = vi.fn(() => Promise.resolve(null));
 vi.mock("../../../server/container", () => ({
   sessionReader: () => ({ current: () => Promise.resolve(ada) }),
   entitlements: () => ({ can: () => Promise.resolve(true) }),
@@ -11,7 +23,7 @@ vi.mock("../../../server/container", () => ({
     unscoredFor: () => Promise.resolve([]),
     ratingOf: () => Promise.resolve(1500),
   }),
-  hldWindows: () => ({ registration: () => Promise.resolve(null) }),
+  hldWindows: () => ({ registration }),
   preferences: () => ({ get: () => Promise.resolve(null) }),
 }));
 vi.mock("next/headers", () => ({
@@ -54,4 +66,14 @@ test("on phones, the lobby reads title and links, mode, casual, then ranked", as
   expect(html).toMatch(
     /<li class="hidden lg:block"><section aria-label="Tournaments"/,
   );
+});
+
+// Owner (2026-12-01, ADR-0063): ranked hidden. No ranked window, none read, and casual
+// takes the first row alone.
+test("with ranked hidden, the lobby reads no registration and shows no ranked window", async () => {
+  competitive.shown = false;
+  const html = renderToStaticMarkup(await HldPlayPage());
+  expect(html).not.toMatch(/ranked/i);
+  expect(html).toMatch(/<li class="sm:col-span-2">/);
+  expect(registration).not.toHaveBeenCalled();
 });

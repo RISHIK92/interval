@@ -97,6 +97,16 @@ vi.mock("next/navigation", () => ({
 
 const guest: Actor = { userId: "g1", isGuest: true, betaGroup: "student" };
 const user: Actor = { ...guest, userId: "u1", isGuest: false };
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 const preferences = {
   goals: ["stay-sharp" as const],
   topics: ["databases" as const],
@@ -765,4 +775,18 @@ test("the header names the player's league, on a plan with leagues", async () =>
   can.mockImplementation(() => Promise.resolve(true));
   leagueTier.mockResolvedValue(null);
   expect(await page()).not.toContain(" league<");
+});
+
+// Owner (2026-12-01, ADR-0063): leagues and ranked hidden. No league in the header, no
+// push for a ranked window nobody can register for, and no league read.
+test("with leagues and ranked hidden, Profile names neither", async () => {
+  competitive.shown = false;
+  current.mockResolvedValue(user);
+  get.mockResolvedValue(preferences);
+  leagueTier.mockResolvedValue("sapphire");
+  const html = await page();
+  expect(html).toContain('aria-label="Notifications"');
+  expect(html).not.toMatch(/league/i);
+  expect(html).not.toContain("Battle windows");
+  expect(leagueTier).not.toHaveBeenCalled();
 });

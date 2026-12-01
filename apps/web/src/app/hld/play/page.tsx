@@ -17,6 +17,7 @@ import { LobbyCard, TROPHY } from "../../LobbyCard";
 import { PAGE_TITLE, Page, RailCard } from "../../ui/Page";
 import { advance } from "../../../server/hld-matches";
 import { HldLobby } from "./HldLobby";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,10 @@ export default async function HldPlayPage() {
   const [next] = windowsFrom(now, windowTimeZone());
   if (next === undefined) throw new Error("no window in the coming week");
   const [mine, chosen, human, ai] = await Promise.all([
-    hldWindows().registration(next, actor.userId),
+    // Nothing shows it while ranked play is hidden (ADR-0063, PROPOSED).
+    LEAGUES_AND_RANKED_SHOWN
+      ? hldWindows().registration(next, actor.userId)
+      : null,
     preferences().get(actor.userId),
     // The 1v1 HLD rating in each battle mode, as the casual queue bands by it.
     hldMatches().ratingOf(actor.userId, "human"),

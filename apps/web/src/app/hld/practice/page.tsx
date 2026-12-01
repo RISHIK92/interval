@@ -15,6 +15,7 @@ import {
 } from "../../../server/container";
 import { Card } from "../../ui/Card";
 import { PAGE_TITLE, Page, RailCard } from "../../ui/Page";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +77,11 @@ export default async function PracticePage() {
           <RailCard href="/hld/play" className="flex flex-col gap-1">
             <span className="text-[15px] font-semibold">Ready to battle?</span>
             <span className="text-[13px] text-ink-muted">
-              The system design lobby: ranked windows and casual 1v1s.
+              The system design lobby:{" "}
+              {LEAGUES_AND_RANKED_SHOWN
+                ? "ranked windows and casual 1v1s"
+                : "casual 1v1s"}
+              .
             </span>
           </RailCard>
         </>

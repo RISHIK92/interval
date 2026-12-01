@@ -7,6 +7,7 @@ import type { WindowStatus } from "../../../server/battle-windows";
 import type { BattleMode } from "../../../server/ports";
 import { BATTLE_MODE_NAMES } from "../../battle-mode";
 import { BattleModeSwitch } from "../../BattleModeSwitch";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 import { CUBE, LOBBY_BUTTON, LobbyCard, TROPHY } from "../../LobbyCard";
 import { useWindowTime } from "../../windowTime";
 import { Button } from "../../ui/Button";
@@ -159,9 +160,15 @@ export function HldLobby({
       ? 0
       : Math.max(0, Math.min(tick, joinedAt + CASUAL_WAIT_MS) - joinedAt);
 
-  // The ranked window, once live: poll for the match it grouped us into.
+  // The ranked window, once live: poll for the match it grouped us into. Not while
+  // ranked play is hidden (ADR-0063, PROPOSED).
   useEffect(() => {
-    if (!windowState.registered || windowState.status !== "live") return;
+    if (
+      !LEAGUES_AND_RANKED_SHOWN ||
+      !windowState.registered ||
+      windowState.status !== "live"
+    )
+      return;
     if (windowState.matchId !== null) {
       router.push(`/hld/match/${windowState.matchId}`);
       return;
@@ -213,9 +220,11 @@ export function HldLobby({
         />
       </div>
       {/* Phones keep the order from before the web design (casual, then ranked);
-          the wide grid leads with the ranked window, as the design does. */}
+          the wide grid leads with the ranked window, as the design does. While ranked
+          play is hidden (ADR-0063, PROPOSED), casual takes the first row alone, so
+          practice and tournaments pair below it. */}
       <ul className="grid gap-3 sm:grid-cols-2 lg:gap-3.5">
-        <li>
+        <li className={LEAGUES_AND_RANKED_SHOWN ? undefined : "sm:col-span-2"}>
           <LobbyCard
             title="Casual battle"
             meta="Unrated"
@@ -325,84 +334,87 @@ export function HldLobby({
             ) : null}
           </LobbyCard>
         </li>
-        <li className="lg:order-first">
-          <LobbyCard
-            title="Ranked window"
-            meta={windowState.status === "live" ? "Live" : "30 min"}
-            live={windowState.status === "live"}
-            art={TROPHY}
-            tint="bg-(--databases-tint) text-(--databases-right)"
-            body={
-              windowState.status === "live"
-                ? `Live now, since ${when}.`
-                : `Next: ${when}. Rooms of up to 4, matched by rating.`
-            }
-          >
-            {windowState.status === "open" ? (
-              windowState.registered &&
-              windowState.battleMode === battleMode ? (
-                <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-go-soft px-3 py-1.5 text-sm font-semibold text-go-text">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="size-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+        {/* ADR-0063 (PROPOSED): no ranked window while ranked play is hidden. */}
+        {LEAGUES_AND_RANKED_SHOWN ? (
+          <li className="lg:order-first">
+            <LobbyCard
+              title="Ranked window"
+              meta={windowState.status === "live" ? "Live" : "30 min"}
+              live={windowState.status === "live"}
+              art={TROPHY}
+              tint="bg-(--databases-tint) text-(--databases-right)"
+              body={
+                windowState.status === "live"
+                  ? `Live now, since ${when}.`
+                  : `Next: ${when}. Rooms of up to 4, matched by rating.`
+              }
+            >
+              {windowState.status === "open" ? (
+                windowState.registered &&
+                windowState.battleMode === battleMode ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-go-soft px-3 py-1.5 text-sm font-semibold text-go-text">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="size-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="m5 12 5 5 9-10" />
+                      </svg>
+                      Registered · {BATTLE_MODE_NAMES[battleMode]}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className={LOBBY_BUTTON}
+                      onClick={() => {
+                        void register(false);
+                      }}
                     >
-                      <path d="m5 12 5 5 9-10" />
-                    </svg>
-                    Registered · {BATTLE_MODE_NAMES[battleMode]}
+                      Cancel registration
+                    </Button>
+                  </>
+                ) : (
+                  <span className="flex flex-col items-start gap-1">
+                    <Button
+                      type="button"
+                      aria-describedby="hld-register-mode"
+                      className={LOBBY_BUTTON}
+                      onClick={() => {
+                        void register(true);
+                      }}
+                    >
+                      Register
+                    </Button>
+                    <span
+                      id="hld-register-mode"
+                      className="text-[13px] text-ink-muted"
+                    >
+                      {windowState.registered
+                        ? `Switches your registration to ${BATTLE_MODE_NAMES[battleMode]}`
+                        : `In ${BATTLE_MODE_NAMES[battleMode]}`}
+                    </span>
                   </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className={LOBBY_BUTTON}
-                    onClick={() => {
-                      void register(false);
-                    }}
-                  >
-                    Cancel registration
-                  </Button>
-                </>
+                )
+              ) : windowState.registered ? (
+                <p role="status" className="text-sm font-semibold">
+                  {windowState.status === "live"
+                    ? "You're registered: opening your room…"
+                    : "You're registered; your room opens at the start."}
+                </p>
               ) : (
-                <span className="flex flex-col items-start gap-1">
-                  <Button
-                    type="button"
-                    aria-describedby="hld-register-mode"
-                    className={LOBBY_BUTTON}
-                    onClick={() => {
-                      void register(true);
-                    }}
-                  >
-                    Register
-                  </Button>
-                  <span
-                    id="hld-register-mode"
-                    className="text-[13px] text-ink-muted"
-                  >
-                    {windowState.registered
-                      ? `Switches your registration to ${BATTLE_MODE_NAMES[battleMode]}`
-                      : `In ${BATTLE_MODE_NAMES[battleMode]}`}
-                  </span>
-                </span>
-              )
-            ) : windowState.registered ? (
-              <p role="status" className="text-sm font-semibold">
-                {windowState.status === "live"
-                  ? "You're registered: opening your room…"
-                  : "You're registered; your room opens at the start."}
-              </p>
-            ) : (
-              <p className="text-sm text-ink-muted">
-                Registration closed 5 minutes before the start.
-              </p>
-            )}
-          </LobbyCard>
-        </li>
+                <p className="text-sm text-ink-muted">
+                  Registration closed 5 minutes before the start.
+                </p>
+              )}
+            </LobbyCard>
+          </li>
+        ) : null}
         {children}
       </ul>
       {problem === null ? null : (

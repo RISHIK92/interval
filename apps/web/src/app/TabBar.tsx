@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LEAGUES_AND_RANKED_SHOWN } from "./competitive";
 
 // The design's five tabs (ADR-0017). Home, Explore (ADR-0046), Paths (P2-W10-S03), Play
 // (P3-W13-S01) and Library work. On wide screens the bar is
@@ -166,14 +167,17 @@ export function TabBar({
         current={current === "play"}
         icon={ICONS.play}
       />
-      {/* ADR-0045: web only; phones reach Leagues from Play's league card. */}
-      <Live
-        href="/leagues"
-        name="Leagues"
-        current={current === "leagues"}
-        icon={ICONS.leagues}
-        wideOnly
-      />
+      {/* ADR-0045: web only; phones reach Leagues from Play's league card. Hidden for
+        now (ADR-0063, PROPOSED). */}
+      {LEAGUES_AND_RANKED_SHOWN ? (
+        <Live
+          href="/leagues"
+          name="Leagues"
+          current={current === "leagues"}
+          icon={ICONS.leagues}
+          wideOnly
+        />
+      ) : null}
       <Live
         href="/library"
         name="Library"

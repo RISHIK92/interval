@@ -11,6 +11,16 @@ import { HldLobby } from "./HldLobby";
 const push = vi.fn<(url: string) => void>();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -247,6 +257,30 @@ test("a refused solo links to the open match", async () => {
   expect(host.querySelector('a[href="/hld/match/m-open"]')?.textContent).toBe(
     "Open your match",
   );
+  expect(push).not.toHaveBeenCalled();
+  act(() => {
+    root.unmount();
+  });
+});
+
+// Owner (2026-12-01, ADR-0063): ranked play hidden. The lobby offers no ranked window,
+// and a window registered before it was hidden doesn't pull the player into a room.
+test("with ranked hidden, the lobby has no ranked window and opens no room", () => {
+  competitive.shown = false;
+  const window = {
+    at: new Date(Date.now() - 60_000).toISOString(),
+    status: "live",
+    registered: true,
+    battleMode: "human",
+    matchId: "ROOM",
+  } as const;
+  expect(renderToString(<HldLobby window={window} />)).not.toMatch(/ranked/i);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() => {
+    root.render(<HldLobby window={window} />);
+  });
   expect(push).not.toHaveBeenCalled();
   act(() => {
     root.unmount();

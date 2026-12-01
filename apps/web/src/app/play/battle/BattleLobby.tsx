@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { BattleMode } from "../../../server/ports";
 import { BATTLE_MODE_NAMES } from "../../battle-mode";
 import { BattleModeSwitch } from "../../BattleModeSwitch";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 import { LOBBY_BUTTON, LobbyCard, TROPHY } from "../../LobbyCard";
 import { useWindowTime } from "../../windowTime";
 import { Button, buttonClass } from "../../ui/Button";
@@ -141,9 +142,15 @@ export function BattleLobby({
     };
   }, [casual, router, q]);
 
-  // The ranked window, once live: poll for the battle it grouped us into.
+  // The ranked window, once live: poll for the battle it grouped us into. Not while
+  // ranked play is hidden (ADR-0063, PROPOSED).
   useEffect(() => {
-    if (!windowState.registered || windowState.status !== "live") return;
+    if (
+      !LEAGUES_AND_RANKED_SHOWN ||
+      !windowState.registered ||
+      windowState.status !== "live"
+    )
+      return;
     if (windowState.matchId !== null) {
       router.push(`/play/battle/${windowState.matchId}`);
       return;
@@ -237,50 +244,55 @@ export function BattleLobbyView({
         />
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 lg:gap-3.5">
-        <li>
-          <LobbyCard
-            title="Ranked window"
-            meta={window.status === "live" ? "Live" : "45 min"}
-            art={TROPHY}
-            tint="bg-(--databases-tint) text-(--databases-right)"
-            body={
-              window.status === "live"
-                ? `Live now, since ${when}.`
-                : `Next: ${when}, 45 minutes. Rooms of up to 4, matched by rating.`
-            }
-          >
-            {window.status === "open" ? (
-              <Button
-                type="button"
-                onClick={() => {
-                  onRegister(
-                    !window.registered || window.battleMode !== battleMode,
-                  );
-                }}
-                variant={
-                  window.registered && window.battleMode === battleMode
-                    ? "secondary"
-                    : "act"
-                }
-                className={LOBBY_BUTTON}
-              >
-                {window.registered
-                  ? window.battleMode === battleMode
-                    ? "Registered: cancel"
-                    : `Switch to ${BATTLE_MODE_NAMES[battleMode]}`
-                  : "Register"}
-              </Button>
-            ) : window.registered ? (
-              <p className="text-sm font-semibold">
-                {window.status === "live"
-                  ? "Finding your room…"
-                  : "You're registered. It starts soon."}
-              </p>
-            ) : (
-              <p className="text-sm text-ink-muted">Registration has closed.</p>
-            )}
-          </LobbyCard>
-        </li>
+        {/* ADR-0063 (PROPOSED): no ranked window while ranked play is hidden. */}
+        {LEAGUES_AND_RANKED_SHOWN ? (
+          <li>
+            <LobbyCard
+              title="Ranked window"
+              meta={window.status === "live" ? "Live" : "45 min"}
+              art={TROPHY}
+              tint="bg-(--databases-tint) text-(--databases-right)"
+              body={
+                window.status === "live"
+                  ? `Live now, since ${when}.`
+                  : `Next: ${when}, 45 minutes. Rooms of up to 4, matched by rating.`
+              }
+            >
+              {window.status === "open" ? (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    onRegister(
+                      !window.registered || window.battleMode !== battleMode,
+                    );
+                  }}
+                  variant={
+                    window.registered && window.battleMode === battleMode
+                      ? "secondary"
+                      : "act"
+                  }
+                  className={LOBBY_BUTTON}
+                >
+                  {window.registered
+                    ? window.battleMode === battleMode
+                      ? "Registered: cancel"
+                      : `Switch to ${BATTLE_MODE_NAMES[battleMode]}`
+                    : "Register"}
+                </Button>
+              ) : window.registered ? (
+                <p className="text-sm font-semibold">
+                  {window.status === "live"
+                    ? "Finding your room…"
+                    : "You're registered. It starts soon."}
+                </p>
+              ) : (
+                <p className="text-sm text-ink-muted">
+                  Registration has closed.
+                </p>
+              )}
+            </LobbyCard>
+          </li>
+        ) : null}
         <li>
           <LobbyCard
             title="Casual battle"

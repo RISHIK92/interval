@@ -1,6 +1,6 @@
 import { FAMILIES, practiceProblems } from "@interval/hld";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { Actor, Entitlements } from "../../../server/ports";
 
 // The first practice problem (P6-W40: each family's practice seed).
@@ -28,6 +28,16 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${url}`);
   },
 }));
+
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
 
 const { default: PracticePage } = await import("./page");
 const ada: Actor = { userId: "u1", isGuest: true, betaGroup: "student" };
@@ -65,4 +75,13 @@ test("without a session or the capability, back to Play", async () => {
   current.mockResolvedValueOnce(ada);
   can.mockResolvedValueOnce(false);
   await expect(PracticePage()).rejects.toThrow("redirect:/play");
+});
+
+// Owner (2026-12-01, ADR-0063): ranked play hidden; the way back to the lobby says so.
+test("with ranked hidden, the lobby link offers only casual 1v1s", async () => {
+  competitive.shown = false;
+  current.mockResolvedValue(ada);
+  const html = renderToStaticMarkup(await PracticePage());
+  expect(html).toContain("casual 1v1s");
+  expect(html).not.toMatch(/ranked/i);
 });

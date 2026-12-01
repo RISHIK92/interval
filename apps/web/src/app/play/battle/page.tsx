@@ -13,6 +13,7 @@ import { BattleRatingCard } from "../../BattleRatingCard";
 import { PAGE_TITLE, Page } from "../../ui/Page";
 import { windowStatus, windowsFrom } from "../../../server/battle-windows";
 import { BattleLobby } from "./BattleLobby";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,10 @@ export default async function BattleLobbyPage() {
   if (next === undefined)
     throw new Error("no battle window in the coming week");
   const [mine, chosen, human, ai] = await Promise.all([
-    battleWindows().registration(next, actor.userId),
+    // Nothing shows it while ranked play is hidden (ADR-0063, PROPOSED).
+    LEAGUES_AND_RANKED_SHOWN
+      ? battleWindows().registration(next, actor.userId)
+      : null,
     preferences().get(actor.userId),
     // P5-W32 (Q-P5-18): the 1v1 battle rating in each battle mode.
     playerRatings().battleOf(actor.userId, "human"),

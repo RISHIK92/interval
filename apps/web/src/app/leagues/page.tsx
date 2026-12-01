@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { windowTimeZone } from "../../env";
+import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
 import { boardName } from "../../server/boards";
 import {
   entitlements,
@@ -49,6 +50,8 @@ export default async function LeaguesPage(props: {
   if (actor === null) redirect("/join");
   if (actor.isGuest) redirect("/sign-up");
   if (!(await entitlements().can(actor.userId, "play.league"))) notFound();
+  // ADR-0063 (PROPOSED): hidden for now.
+  if (!LEAGUES_AND_RANKED_SHOWN) notFound();
   await requireUsername(actor.userId, "/leagues");
   const tab: Tab =
     (await props.searchParams).tab === "friends" ? "friends" : "league";

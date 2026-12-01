@@ -30,6 +30,7 @@ import { Page } from "../ui/Page";
 import { LeagueCard } from "../leagues/LeagueCard";
 import { GuestForm } from "./GuestForm";
 import { type QuickGame, QuickGames } from "./QuickGames";
+import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
 import { RankedBattles } from "./RankedBattles";
 
 export const dynamic = "force-dynamic";
@@ -215,8 +216,14 @@ const QUICK: Game[] = [
   },
 ];
 
-const BATTLES: (Game & { minutes: string; blurb: string })[] = [
-  // P5-W32 (§6.5, §6.6): ranked windows and the casual queue start at /play/battle.
+const BATTLES: (Game & {
+  minutes: string;
+  blurb: string;
+  // How it reads while ranked play is hidden, if that differs.
+  unranked?: { format: string; blurb: string };
+})[] = [
+  // P5-W32 (§6.5, §6.6): ranked windows and the casual queue start at /play/battle;
+  // only the casual queue while ranked play is hidden (ADR-0063, PROPOSED).
   {
     name: "LLD battle",
     format:
@@ -225,6 +232,10 @@ const BATTLES: (Game & { minutes: string; blurb: string })[] = [
     capability: "play.battle",
     minutes: "45 min",
     blurb: "Casual 1v1 · ranked rooms of up to 4",
+    unranked: {
+      format: "A casual 1v1 or solo, about 45 minutes; practice any time",
+      blurb: "Casual 1v1 or solo · practice any time",
+    },
     icon: (
       <svg
         aria-hidden="true"
@@ -261,6 +272,12 @@ const BATTLES: (Game & { minutes: string; blurb: string })[] = [
 ];
 
 const GAMES = [...QUICK, ...BATTLES];
+
+// ADR-0063 (PROPOSED): while ranked play is hidden, a battle reads without it.
+const battleCopy = (game: (typeof BATTLES)[number]) =>
+  LEAGUES_AND_RANKED_SHOWN || game.unranked === undefined
+    ? game
+    : { ...game, ...game.unranked };
 const allowedFor = (allowed: boolean[] | null, capability: Capability) =>
   allowed === null
     ? null
@@ -382,7 +399,11 @@ export default async function PlayPage(props: {
   const lld = live && allowedFor(allowed, "play.battle") === true;
   const hld = signedIn && allowedFor(allowed, "play.hld") === true;
   const now = new Date();
-  const [next] = lld || hld ? windowsFrom(now, windowTimeZone()) : [];
+  // None while ranked play is hidden (ADR-0063, PROPOSED).
+  const [next] =
+    LEAGUES_AND_RANKED_SHOWN && (lld || hld)
+      ? windowsFrom(now, windowTimeZone())
+      : [];
   const [lldIn, hldIn] =
     actor === null || next === undefined
       ? [null, null]
@@ -391,8 +412,9 @@ export default async function PlayPage(props: {
           hld ? hldWindows().registration(next, actor.userId) : null,
         ]);
   // ADR-0045: the player's weekly league, for accounts on a plan with it (guests
-  // aren't in leagues, ADR-0029).
+  // aren't in leagues, ADR-0029); none while leagues are hidden (ADR-0063, PROPOSED).
   const league =
+    !LEAGUES_AND_RANKED_SHOWN ||
     actor === null ||
     actor.isGuest ||
     !(await entitlements().can(actor.userId, "play.league"))
@@ -547,7 +569,9 @@ export default async function PlayPage(props: {
               <li key={game.name}>
                 <Card className="flex h-full flex-col gap-2 p-5">
                   <h2 className="text-title">{game.name}</h2>
-                  <p className="text-sm font-semibold">{game.format}</p>
+                  <p className="text-sm font-semibold">
+                    {battleCopy(game).format}
+                  </p>
                   <p className="text-sm text-ink-muted">{game.win}</p>
                   <Action way={way(game)} />
                 </Card>
@@ -706,7 +730,7 @@ function BattleCard({
         <div className="min-w-0 flex-1">
           <h3 className="text-[17px] leading-snug font-bold">{game.name}</h3>
           <p className="mt-1 text-[13px] leading-snug text-ink-muted">
-            {game.blurb}
+            {battleCopy(game).blurb}
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-well px-2.5 py-1 text-xs font-semibold">

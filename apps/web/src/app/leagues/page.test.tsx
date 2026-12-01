@@ -56,6 +56,16 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+const competitive = vi.hoisted(() => ({ shown: true }));
+vi.mock("../competitive", () => ({
+  get LEAGUES_AND_RANKED_SHOWN() {
+    return competitive.shown;
+  },
+}));
+afterEach(() => {
+  competitive.shown = true;
+});
+
 const account: Actor = { userId: "u1", isGuest: false, betaGroup: "student" };
 
 beforeEach(() => {
@@ -234,4 +244,10 @@ test("the rail shows the player's university rank on the season board, unverifie
   expect(html).toContain("State Tech · #3 of 212");
   // ADR-0032: universities aren't verified.
   expect(html).not.toContain("Verified");
+});
+
+// Owner (2026-12-01, ADR-0063): leagues hidden; the page is gone until they come back.
+test("with leagues hidden, the page is not found", async () => {
+  competitive.shown = false;
+  await expect(page()).rejects.toThrow("not-found");
 });
