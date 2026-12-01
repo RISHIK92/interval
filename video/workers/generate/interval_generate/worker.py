@@ -285,6 +285,10 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
         st.execute("insert into run_log(concept,day,ts,status,cost_usd,seconds) values(?,?,?,?,?,?)", (slug, ts[:10], ts, status, cost, secs))
         st.commit()
         log(concept=slug, status=status, cost_usd=round(cost, 6), seconds=secs, manifest=manifest, error=err)
+        if status == "ready" and not skip_render:
+            from . import publish
+            if publish.enabled():  # VIDEO_PUBLISH=1, default off
+                publish_concepts([slug], False)
         done += 1
     return 0
 
@@ -296,6 +300,25 @@ def ready_concepts() -> list[str]:
         if json.loads(m.read_text()).get("status") == "ready" and (m.parent / "spec.json").exists():
             out.append(m.parent.name)
     return out
+
+
+def publish_concepts(concepts: list[str], dry: bool) -> int:
+    """Publish ready videos to the media bucket; one failing video does not stop the rest."""
+    from . import publish
+    failed = []
+    for slug in concepts:
+        try:
+            store: publish.Storage = publish.MemoryStorage() if dry else publish.media_storage()
+            r = publish.publish(slug, store, dry_run=dry)
+        except publish.PublishError as e:
+            failed.append(slug)
+            log(concept=slug, status="publish_refused", error=str(e)[:200])
+            continue
+        if dry:
+            log(concept=slug, status="dry-run", version=r["version"], files=r["files"])
+        else:
+            log(concept=slug, status=r["status"], version=r["version"], uploaded=r["uploaded"], prefix=r["prefix"])
+    return 1 if failed else 0
 
 
 def voice_existing(concepts: list[str], max_n: int | None, language: str = "en", skip_render: bool = False) -> int:
@@ -363,6 +386,9 @@ def main(argv=None) -> int:
     v = sub.add_parser("voice", help="voice already-generated videos (no redraft), re-render with audio")
     v.add_argument("--concept", default=None); v.add_argument("--ready", action="store_true", help="every ready video")
     v.add_argument("--max", type=int, default=None, help="at most N videos"); v.add_argument("--language", default="en"); v.add_argument("--skip-render", action="store_true")
+    pb = sub.add_parser("publish", help="upload ready videos to the public media bucket (docs/publishing.md)")
+    pb.add_argument("--concept", default=None); pb.add_argument("--ready", action="store_true", help="every ready video")
+    pb.add_argument("--dry-run", action="store_true", help="list the keys and sizes; upload nothing")
     sub.add_parser("status")
     rv = sub.add_parser("review", help="the owner's decisions on needs_review videos (Q-P4.5-03)")
     rv.add_argument("action", choices=["list", "approve", "reject"]); rv.add_argument("concept", nargs="?")
@@ -382,6 +408,10 @@ def main(argv=None) -> int:
         if bool(a.concept) == a.ready:
             raise SystemExit("give exactly one of --concept X or --ready")
         return voice_existing([a.concept] if a.concept else ready_concepts(), a.max, a.language, a.skip_render)
+    if a.cmd == "publish":
+        if bool(a.concept) == a.ready:
+            raise SystemExit("give exactly one of --concept X or --ready")
+        return publish_concepts([a.concept] if a.concept else ready_concepts(), a.dry_run)
     if a.cmd == "status":
         st = state()
         print(f"{'concept':30} {'v':>2} {'status':12} {'last_run':26} {'cost':>8}  items  manifest/error")

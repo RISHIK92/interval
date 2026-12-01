@@ -1031,7 +1031,15 @@ def manifest(w: Work) -> dict:
         "rights_paraphrased": w.results.get("rights_paraphrased"),
         "video_seconds": w.results.get("video_seconds"),
     }
-    (w.root / "manifest.json").write_text(json.dumps(m, indent=2) + "\n")
+    old = w.root / "manifest.json"
+    if old.exists():  # a re-render or re-voice keeps what publish recorded (docs/publishing.md)
+        try:
+            m["published"] = json.loads(old.read_text()).get("published") or None
+        except ValueError:
+            pass
+    if not m.get("published"):
+        m.pop("published", None)
+    old.write_text(json.dumps(m, indent=2) + "\n")
     return m
 
 
