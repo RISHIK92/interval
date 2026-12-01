@@ -1335,6 +1335,47 @@ class ReasonReport(TypedDict):
     reported_at: datetime
 
 
+class ReelAnswer(TypedDict):
+    id: int
+    user_id: str
+    session_id: UUID
+    slot: int | None
+    question_key: str
+    concept_id: int
+    chosen: int
+    correct: bool
+    answered_at: datetime
+
+
+class ReelQuizCard(TypedDict):
+    user_id: str
+    session_id: UUID
+    slot: int
+    question_key: str
+    served_at: datetime
+
+
+class ReelVideo(TypedDict):
+    concept_id: int
+    version: str
+    seconds: float
+    files: list[str]
+    questions: JsonValue
+    synced_at: datetime
+
+
+class ReelView(TypedDict):
+    user_id: str
+    session_id: UUID
+    concept_id: int
+    version: str
+    played_seconds: float
+    reached_seconds: float
+    qualified_at: datetime | None
+    started_at: datetime
+    updated_at: datetime
+
+
 class RoomRating(TypedDict):
     user_id: str
     battle_mode: str

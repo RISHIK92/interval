@@ -33,6 +33,7 @@ Answers to follow-up questions (owner, 2026-12-01):
 - **Which question.** One question, from the qualifying videos' quiz sets only. Never a question this user already answered correctly. Among the rest, the concept the learner is weakest on or due for review first.
 - **No quiz.** No qualifying video, or only already-correct questions left: no quiz card. The next window starts.
 - **Answers.** A quiz answer is practice for its concept (concept state and spaced review), like Quiz me. Pause-and-predict answers inside a video count the same (ADR-0062's open question).
+  - PROVISIONAL, lead's call while the owner was away (2026-12-01); owner to confirm: predict answers move mastery like quiz answers, and spaced review is rated once per concept per session (on the session's first answer for that concept).
 - **Order.** The feed uses the existing concept ranking (concept graph, learner state, interests). Mastered concepts come less often, and their prerequisites come first. Only `ready`, published videos are shown.
 - **Players.** The web plays `@interval/video-render-web` and the app plays `@interval/video-render-native`, both from spec and audio. The next 2 reels are preloaded (spec, audio, clips).
 - **Where.** On phones, a Reels tab replaces Library. Wide screens have both in the sidebar.
@@ -59,9 +60,10 @@ A. ADR-0062 already plans `packages/video-core` beside `packages/diagrams`. Appr
 ## Consequences
 
 - New tables (migrations, ADR-0002):
-  - a video catalogue: concept, version, seconds, published at, quiz questions (stem, options, correct, beat, citation, question id = concept + version + index);
+  - a video catalogue: concept, version, seconds, published at, quiz questions (stem, options, correct, beat, citation, question key `<slug>:q:<sha256(stem)[:12]>`, so it survives re-renders; a predict beat's is `<slug>:p:<beat id>`);
   - `reel_view`: user, concept, version, seconds played, max reached, qualified;
   - `reel_answer`: user, question id, correct, answered at.
+  - `reel_quiz_card`: the question each session's quiz card was served, so a reload asks the same and only that question is answered there.
 - The publish step writes the catalogue row, or a catalogue sync reads `latest.json` and `manifest.json` from the bucket.
 - The web gets a `/reels` page and the app a Reels tab. Library moves out of the phone tabs; where phones reach it from is an open question.
 - Concept state: reel answers write the same evidence that Quiz me's answers write.

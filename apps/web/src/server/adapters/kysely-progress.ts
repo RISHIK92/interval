@@ -10,8 +10,9 @@ const READING_CAP = 0.3;
 
 // Credits each concept `taught` selects (one `id` column). Part of the finish's own
 // statement, reading its `added` rows, so a repeat finish credits nothing and a finish
-// is never kept without its credit.
-function credit(
+// is never kept without its credit. ADR-0064: a first watch of a concept's reel is
+// credited the same (owner, 2026-12-01: explored), under the same cap.
+export function credit(
   userId: string,
   taught: RawBuilder<unknown>,
 ): RawBuilder<unknown> {

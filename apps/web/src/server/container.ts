@@ -88,6 +88,7 @@ import { kyselyLeagues } from "./adapters/kysely-leagues";
 import { kyselyFollows, kyselyUsernames } from "./adapters/kysely-people";
 import { kyselyQuizzes } from "./adapters/kysely-quizzes";
 import { kyselyProgress } from "./adapters/kysely-progress";
+import { kyselyReels } from "./adapters/kysely-reels";
 import { kyselyPreferences } from "./adapters/kysely-preferences";
 import { fileSink } from "./adapters/file-sink";
 import { firehoseSink } from "./adapters/firehose-sink";
@@ -167,6 +168,7 @@ import type {
   Usernames,
   Progress,
   Quizzes,
+  Reels,
   SessionReader,
 } from "./ports";
 
@@ -218,6 +220,11 @@ export function outboundLinks(): OutboundLinks {
 
 export function progress(): Progress {
   return kyselyProgress(db());
+}
+
+// ADR-0064: Reels' catalogue, views and answers.
+export function reels(): Reels {
+  return kyselyReels(db());
 }
 
 export function notes(): Notes {

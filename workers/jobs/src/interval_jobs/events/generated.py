@@ -72,6 +72,10 @@ type EventName = Literal[
     "quiz_finished",
     "quiz_started",
     "reason_reported",
+    "reel_finished",
+    "reel_quiz_answered",
+    "reel_skipped",
+    "reel_started",
     "session_started",
     "signup_completed",
     "source_hidden",
@@ -141,6 +145,10 @@ EVENT_VERSIONS: dict[EventName, int] = {
     "quiz_finished": 1,
     "quiz_started": 3,
     "reason_reported": 1,
+    "reel_finished": 1,
+    "reel_quiz_answered": 1,
+    "reel_skipped": 1,
+    "reel_started": 1,
     "session_started": 1,
     "signup_completed": 1,
     "source_hidden": 1,
@@ -466,6 +474,24 @@ class ReasonReportedProps(_Model):
         "freshness",
         "explore",
     ]
+
+
+class ReelFinishedProps(_Model):
+    concept_id: str = Field(pattern=r"^[1-9][0-9]{0,18}$")
+
+
+class ReelQuizAnsweredProps(_Model):
+    concept_id: str = Field(pattern=r"^[1-9][0-9]{0,18}$")
+    kind: Literal["quiz", "predict"]
+    result: Literal["right", "wrong"]
+
+
+class ReelSkippedProps(_Model):
+    concept_id: str = Field(pattern=r"^[1-9][0-9]{0,18}$")
+
+
+class ReelStartedProps(_Model):
+    concept_id: str = Field(pattern=r"^[1-9][0-9]{0,18}$")
 
 
 class SessionStartedProps(_Model):
@@ -870,6 +896,30 @@ class ReasonReportedEvent(_EnvelopeBase):
     props: ReasonReportedProps
 
 
+class ReelFinishedEvent(_EnvelopeBase):
+    name: Literal["reel_finished"]
+    version: Literal[1]
+    props: ReelFinishedProps
+
+
+class ReelQuizAnsweredEvent(_EnvelopeBase):
+    name: Literal["reel_quiz_answered"]
+    version: Literal[1]
+    props: ReelQuizAnsweredProps
+
+
+class ReelSkippedEvent(_EnvelopeBase):
+    name: Literal["reel_skipped"]
+    version: Literal[1]
+    props: ReelSkippedProps
+
+
+class ReelStartedEvent(_EnvelopeBase):
+    name: Literal["reel_started"]
+    version: Literal[1]
+    props: ReelStartedProps
+
+
 class SessionStartedEvent(_EnvelopeBase):
     name: Literal["session_started"]
     version: Literal[1]
@@ -966,6 +1016,10 @@ type Envelope = Annotated[
     | QuizFinishedEvent
     | QuizStartedEvent
     | ReasonReportedEvent
+    | ReelFinishedEvent
+    | ReelQuizAnsweredEvent
+    | ReelSkippedEvent
+    | ReelStartedEvent
     | SessionStartedEvent
     | SignupCompletedEvent
     | SourceHiddenEvent

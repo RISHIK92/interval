@@ -486,14 +486,23 @@ export const ReelsResponse = z.object({
 });
 export type ReelsResponse = z.infer<typeof ReelsResponse>;
 
+// A concept's slug and a published version (12 hex), as the feed gave them.
+const ReelSlug = z
+  .string()
+  .max(80)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const ReelVersion = z.string().regex(/^[0-9a-f]{12}$/);
+// A quiz card's index in the session; a visit never reaches the cap.
+const ReelSlot = z.number().int().nonnegative().max(999);
+
 // POST /api/reels/view: what the viewer has watched of a reel so far this session,
 // sent as it plays and when it's left. `played`: seconds actually played (each moment
 // once, seeking skipped); `reached`: the furthest second. `event` names what happened
 // (DB-5): started once, finished at the end, skipped when left before qualifying.
 export const ReelViewBody = z.object({
   session: ReelSession,
-  slug: z.string(),
-  version: z.string(),
+  slug: ReelSlug,
+  version: ReelVersion,
   played: z.number().nonnegative(),
   reached: z.number().nonnegative(),
   event: z.enum(["progress", "started", "finished", "skipped"]),
@@ -509,8 +518,8 @@ export type ReelViewResult = z.infer<typeof ReelViewResult>;
 // starts).
 export const ReelQuizBody = z.object({
   session: ReelSession,
-  slot: z.number().int().nonnegative(),
-  slugs: z.array(z.string()).min(1).max(6),
+  slot: ReelSlot,
+  slugs: z.array(ReelSlug).min(1).max(6),
 });
 export type ReelQuizBody = z.infer<typeof ReelQuizBody>;
 export const ReelQuestion = z.object({
@@ -530,8 +539,8 @@ export type ReelQuizResponse = z.infer<typeof ReelQuizResponse>;
 // `<slug>:p:<beat id>` (reelPredictKey).
 export const ReelAnswerBody = z.object({
   session: ReelSession,
-  slot: z.number().int().nonnegative().nullable(),
-  key: z.string(),
+  slot: ReelSlot.nullable(),
+  key: z.string().max(200),
   chosen: z.number().int().min(0).max(3),
 });
 export type ReelAnswerBody = z.infer<typeof ReelAnswerBody>;

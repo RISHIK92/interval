@@ -15,6 +15,7 @@
     "problems:load": "scripts/with-env.sh node --import ./scripts/ts-resolve.mjs apps/web/scripts/problems-load.ts",
     "game:battle": "scripts/with-env.sh node --import ./scripts/ts-resolve.mjs apps/web/scripts/battle-create.ts",
     "game:match": "scripts/with-env.sh node --import ./scripts/ts-resolve.mjs apps/web/scripts/match-create.ts",
+    "reels:sync": "scripts/with-env.sh node --import ./scripts/ts-resolve.mjs apps/web/scripts/reels-sync.ts",
     "events:codegen": "pnpm --filter @interval/events events:codegen",
     "tokens:codegen": "pnpm --filter @interval/tokens tokens:codegen",
     "format": "turbo run format //#format:py",

@@ -1340,6 +1340,47 @@ export interface ReasonReport {
   user_id: string;
 }
 
+export interface ReelAnswer {
+  answered_at: Generated<Timestamp>;
+  chosen: number;
+  concept_id: Int8;
+  correct: boolean;
+  id: Generated<Int8>;
+  question_key: string;
+  session_id: string;
+  slot: number | null;
+  user_id: string;
+}
+
+export interface ReelQuizCard {
+  question_key: string;
+  served_at: Generated<Timestamp>;
+  session_id: string;
+  slot: number;
+  user_id: string;
+}
+
+export interface ReelVideo {
+  concept_id: Int8;
+  files: string[];
+  questions: Json;
+  seconds: number;
+  synced_at: Generated<Timestamp>;
+  version: string;
+}
+
+export interface ReelView {
+  concept_id: Int8;
+  played_seconds: number;
+  qualified_at: Timestamp | null;
+  reached_seconds: number;
+  session_id: string;
+  started_at: Generated<Timestamp>;
+  updated_at: Generated<Timestamp>;
+  user_id: string;
+  version: string;
+}
+
 export interface RoomRating {
   battle_mode: string;
   games: Generated<number>;
@@ -1769,6 +1810,10 @@ export interface DB {
   ranking_config: RankingConfig;
   rating_history: RatingHistory;
   reason_report: ReasonReport;
+  reel_answer: ReelAnswer;
+  reel_quiz_card: ReelQuizCard;
+  reel_video: ReelVideo;
+  reel_view: ReelView;
   room_rating: RoomRating;
   room_rating_history: RoomRatingHistory;
   schema_meta: SchemaMeta;

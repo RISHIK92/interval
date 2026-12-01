@@ -226,6 +226,33 @@ export async function mergeGuest(
         where o.user_id = ${accountId} and o.match_id = g.match_id
           and o.slot = g.slot)`.execute(trx);
 
+  // ADR-0064 (owner, 2026-12-01): its reel views, answers and served quiz cards, kept
+  // like its games; one the account has too (the same visit and reel, question or card)
+  // stays the account's, and the guest's goes with the guest.
+  await sql`
+    insert into reel_view
+      (user_id, session_id, concept_id, version, played_seconds, reached_seconds,
+       qualified_at, started_at, updated_at)
+    select ${accountId}, session_id, concept_id, version, played_seconds,
+           reached_seconds, qualified_at, started_at, updated_at
+    from reel_view where user_id = ${guestId}
+    on conflict do nothing`.execute(trx);
+  await sql`
+    insert into reel_answer
+      (user_id, session_id, slot, question_key, concept_id, chosen, correct,
+       answered_at)
+    select ${accountId}, session_id, slot, question_key, concept_id, chosen, correct,
+           answered_at
+    from reel_answer where user_id = ${guestId}
+    order by id
+    on conflict do nothing`.execute(trx);
+  await sql`
+    insert into reel_quiz_card
+      (user_id, session_id, slot, question_key, served_at)
+    select ${accountId}, session_id, slot, question_key, served_at
+    from reel_quiz_card where user_id = ${guestId}
+    on conflict do nothing`.execute(trx);
+
   await trx.deleteFrom("app_user").where("id", "=", guestId).execute();
   return true;
 }

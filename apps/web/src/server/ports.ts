@@ -2658,3 +2658,118 @@ export interface Asks {
     dayStart: Date,
   ): Promise<{ userUsd: number; globalUsd: number; globalCapCents: number }>;
 }
+
+// ADR-0064: Reels. The catalogue is each concept's current published, ready video
+// (`reels:sync`), with its questions: the spec's quiz items and its pause-and-predict
+// beats, text filled as the reel plays it (core, general), each under a stable key.
+export type ReelQuestionEntry = {
+  key: string;
+  kind: "quiz" | "predict";
+  stem: string;
+  options: string[];
+  correct: number;
+  explain: string;
+  beat: string;
+};
+export type ReelCatalogueEntry = {
+  slug: string;
+  version: string;
+  seconds: number;
+  files: string[];
+  questions: ReelQuestionEntry[];
+};
+// What the existing signals say about a concept for one learner (PER-2, ADR-0064).
+export type ReelSignals = {
+  conceptId: string;
+  due: boolean; // its review card has come due
+  probability: number | null; // concept_mastery's; null: no evidence yet
+  mastered: boolean;
+  interest: boolean; // one of the learner's topics or goal concepts
+  // Qualified-watched in the last 7 days, in another session (this session's watches
+  // don't move reels, so a reload keeps the order).
+  watchedRecently: boolean;
+  // Its prerequisites in the catalogue the learner hasn't mastered.
+  prerequisites: string[];
+};
+
+// A catalogue reel with what ordering reads about its concept for one learner.
+export type ReelCard = ReelSignals & {
+  slug: string;
+  name: string;
+  version: string;
+  seconds: number;
+  files: string[];
+};
+// A reel's view this session after a report: seconds played and reached so far, kept
+// at their highest and never past its length.
+export type ReelViewed = {
+  conceptId: string;
+  seconds: number;
+  played: number;
+  reached: number;
+  qualified: boolean;
+  // The session's first report of this reel (DB-5: one reel_started per visit).
+  first: boolean;
+};
+export type ReelQuizCandidate = {
+  key: string;
+  conceptId: string;
+  slug: string;
+  conceptName: string;
+  stem: string;
+  options: string[];
+  due: boolean;
+  probability: number | null;
+};
+export type ReelAnswered = {
+  conceptId: string;
+  kind: ReelQuestionEntry["kind"];
+  correct: boolean;
+  correctOption: number;
+  explain: string;
+};
+export interface Reels {
+  // The catalogue's reels of live concepts, with this learner's signals; watches in
+  // `sessionId` don't count as recent.
+  catalogue(userId: string, sessionId: string): Promise<ReelCard[]>;
+  // Records what was watched (null: no such reel in the catalogue).
+  view(
+    userId: string,
+    sessionId: string,
+    seen: { slug: string; version: string; played: number; reached: number },
+  ): Promise<ReelViewed | null>;
+  // Marks the view watched, once. The user's first watch of the concept ever credits
+  // it as reading does (explored).
+  qualify(userId: string, sessionId: string, conceptId: string): Promise<void>;
+  // The question of the session's quiz card at `slot`: the one it was served, else
+  // `pick`'s choice among the slugs' concepts watched this session, never a question
+  // the user answered right nor one answered this session, kept as the card's. Null
+  // when the card was answered or there's nothing to ask.
+  quizCard(
+    userId: string,
+    sessionId: string,
+    slot: number,
+    slugs: string[],
+    pick: (candidates: ReelQuizCandidate[]) => ReelQuizCandidate | null,
+  ): Promise<ReelQuizCandidate | null>;
+  // A quiz card's answer (`slot` set: only the question the card was served) or a
+  // predict beat's (null, in a reel viewed this session): practice for the concept.
+  // Mastery moves on every answer; the review card is rated on the session's first
+  // answer for the concept only. "repeat" for a second answer to the question or the
+  // card this session; null when the key can't be answered here.
+  answer(
+    userId: string,
+    sessionId: string,
+    slot: number | null,
+    key: string,
+    chosen: number,
+  ): Promise<ReelAnswered | "repeat" | null>;
+  // The live concepts' slugs, for the sync to look up.
+  liveSlugs(): Promise<string[]>;
+  // Writes the catalogue: `published` upserted, every other reel removed except the
+  // `kept` slugs' (unreadable this time, left as they were).
+  sync(
+    published: ReelCatalogueEntry[],
+    kept: string[],
+  ): Promise<{ upserted: number; removed: number }>;
+}

@@ -893,3 +893,124 @@ test("estimates score as the game does: half a point rounds up", async () => {
     expect(await owner(trx, accountDay)).toBeUndefined();
   });
 });
+
+test("the guest's reel views, answers and cards move to the account; the account's own stay", async () => {
+  await inRollback(async (trx, { guest, account, concepts }) => {
+    const [first, second] = concepts;
+    if (first === undefined || second === undefined)
+      throw new Error("concepts");
+    const [visit, shared] = [randomUUID(), randomUUID()];
+    const watchedAt = new Date("2026-11-30T10:00:00Z");
+    const view = (
+      userId: string,
+      session: string,
+      concept: string,
+      played: number,
+      qualifiedAt: Date | null = null,
+    ) =>
+      trx
+        .insertInto("reel_view")
+        .values({
+          user_id: userId,
+          session_id: session,
+          concept_id: concept,
+          version: "0123456789ab",
+          played_seconds: played,
+          reached_seconds: played,
+          qualified_at: qualifiedAt,
+        })
+        .execute();
+    await view(guest, visit, first, 50, watchedAt);
+    await view(guest, shared, second, 10);
+    await view(account, shared, second, 90);
+    const answer = (
+      userId: string,
+      session: string,
+      slot: number | null,
+      key: string,
+      chosen = 0,
+    ) =>
+      trx
+        .insertInto("reel_answer")
+        .values({
+          user_id: userId,
+          session_id: session,
+          slot,
+          question_key: key,
+          concept_id: first,
+          chosen,
+          correct: true,
+        })
+        .execute();
+    await answer(guest, visit, 0, "a:q:1");
+    // The same card of the same visit as the account's: the account's stays.
+    await answer(guest, shared, 0, "a:q:2");
+    await answer(account, shared, 0, "a:q:3");
+    // The same question in the same visit: the account's stays.
+    await answer(guest, shared, null, "a:p:x", 2);
+    await answer(account, shared, null, "a:p:x", 1);
+    for (const [userId, session, key] of [
+      [guest, visit, "a:q:1"],
+      [guest, shared, "a:q:2"],
+      [account, shared, "a:q:3"],
+    ] as const)
+      await trx
+        .insertInto("reel_quiz_card")
+        .values({
+          user_id: userId,
+          session_id: session,
+          slot: 0,
+          question_key: key,
+        })
+        .execute();
+    expect(await mergeGuest(trx, guest, account)).toBe(true);
+    const views = await trx
+      .selectFrom("reel_view")
+      .select(["session_id", "concept_id", "played_seconds", "qualified_at"])
+      .where("user_id", "=", account)
+      .orderBy("played_seconds")
+      .execute();
+    expect(views).toEqual([
+      {
+        session_id: visit,
+        concept_id: first,
+        played_seconds: 50,
+        qualified_at: watchedAt,
+      },
+      {
+        session_id: shared,
+        concept_id: second,
+        played_seconds: 90,
+        qualified_at: null,
+      },
+    ]);
+    const answers = await trx
+      .selectFrom("reel_answer")
+      .select(["question_key", "chosen"])
+      .where("user_id", "=", account)
+      .orderBy("question_key")
+      .execute();
+    expect(answers).toEqual([
+      { question_key: "a:p:x", chosen: 1 },
+      { question_key: "a:q:1", chosen: 0 },
+      { question_key: "a:q:3", chosen: 0 },
+    ]);
+    const cards = await trx
+      .selectFrom("reel_quiz_card")
+      .select(["session_id", "question_key"])
+      .where("user_id", "=", account)
+      .orderBy("question_key")
+      .execute();
+    expect(cards).toEqual([
+      { session_id: visit, question_key: "a:q:1" },
+      { session_id: shared, question_key: "a:q:3" },
+    ]);
+    expect(
+      await trx
+        .selectFrom("reel_view")
+        .select("user_id")
+        .where("user_id", "=", guest)
+        .execute(),
+    ).toEqual([]);
+  });
+});

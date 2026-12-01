@@ -102,9 +102,9 @@ const moved = (p: RawBuilder<unknown>) => sql`
   end`;
 
 // Practiced at 0.5; mastered at 0.85 with right answers on two UTC days (owner,
-// 2026-10-28: any quiz's answers count). The statement can't see the answer it is
-// recording, so its day (`done`'s: today for a sprint answer, the match's day for a
-// live match answer applied later) joins the days when it is right.
+// 2026-10-28: any quiz's answers count; ADR-0064: a reel's too). The statement can't
+// see the answer it is recording, so its day (`done`'s: today for a sprint answer, the
+// match's day for a live match answer applied later) joins the days when it is right.
 // shortcut: the days come from the statement's snapshot, so a right answer on another
 // UTC day committing at the same moment is missed; only across midnight, and the next
 // right answer counts it. Lock the user's answers if that ever matters.
@@ -123,6 +123,11 @@ const stateOf = (
           on qc.question_id = qa.question_id and qc.concept_id = ${conceptId}
         where qa.correct
         union
+        -- ADR-0064: a reel's quiz card or predict beat is practice too.
+        select (ra.answered_at at time zone 'UTC')::date
+        from reel_answer ra
+        where ra.user_id = ${userId} and ra.concept_id = ${conceptId} and ra.correct
+        union
         select (select day from done) where (select correct from done)
       ) days
     ) >= 2 then 'mastered'
@@ -130,19 +135,23 @@ const stateOf = (
     else 'explored'
   end)::learner_state`;
 
-// PER-2, Q-P2-15: an answer's evidence moves each live concept its question tests, from
-// the statement's `done` (the answer's correctness; none for a repeat). In concept
-// order, so answers at once lock shared rows in one order. Sprint answers and live
-// match answers (P3-W15-S05) both use it.
-const masteryFrom = (userId: string, questionId: string) => sql`
+// PER-2, Q-P2-15: an answer's evidence moves each live concept `concepts` selects (one
+// `concept_id` column), from the statement's `done` (the answer's correctness and UTC
+// day; none for a repeat). In concept order, so answers at once lock shared rows in one
+// order. Sprint answers, live match answers (P3-W15-S05) and reel answers (ADR-0064)
+// all use it.
+export const masteryFrom = (
+  userId: string,
+  concepts: RawBuilder<unknown>,
+) => sql`
   insert into concept_mastery
     (user_id, concept_id, probability, state, evidence_count)
-  select ${userId}, qc.concept_id, ${moved(sql`0`)},
-         ${stateOf(moved(sql`0`), sql`qc.concept_id`, userId)}, 1
-  from question_concept qc
-  join concept c on c.id = qc.concept_id and c.retired_at is null
-  where qc.question_id = ${questionId} and exists (select 1 from done)
-  order by qc.concept_id
+  select ${userId}, t.concept_id, ${moved(sql`0`)},
+         ${stateOf(moved(sql`0`), sql`t.concept_id`, userId)}, 1
+  from (${concepts}) t
+  join concept c on c.id = t.concept_id and c.retired_at is null
+  where exists (select 1 from done)
+  order by t.concept_id
   on conflict (user_id, concept_id) do update set
     probability = ${moved(sql`concept_mastery.probability`)},
     state = ${stateOf(
@@ -153,15 +162,19 @@ const masteryFrom = (userId: string, questionId: string) => sql`
     evidence_count = concept_mastery.evidence_count + 1,
     updated_at = now()`;
 
+// The concepts a bank question tests, for masteryFrom.
+const testedBy = (questionId: string) =>
+  sql`select concept_id from question_concept where question_id = ${questionId}`;
+
 // Kysely can't nest transactions: inside one (as the tests run), use it.
-const inTransaction = <T>(
+export const inTransaction = <T>(
   db: Kysely<DB>,
   body: (trx: Kysely<DB>) => Promise<T>,
 ): Promise<T> => (db.isTransaction ? body(db) : db.transaction().execute(body));
 
 // P2-W9-S04 (PER-2, Q-P2-16): each live concept the attempt's answered questions test
 // gets one FSRS rating: Good when all its answers were right, Again when any was
-// wrong. Cards are locked in concept order, like mastery's rows.
+// wrong.
 async function rateConcepts(
   trx: Kysely<DB>,
   userId: string,
@@ -183,9 +196,26 @@ async function rateConcepts(
     .groupBy("qc.concept_id")
     .orderBy("qc.concept_id")
     .execute();
-  if (results.length === 0) return;
-  // Two of the user's quizzes finishing at once would both read "no card" for a new
-  // concept: one at a time per user, for this transaction.
+  await rateReviews(
+    trx,
+    userId,
+    results.map((r) => ({ conceptId: r.concept_id, right: r.all_right })),
+    now,
+  );
+}
+
+// One FSRS rating per concept given (Good when right, Again when not): a quiz's
+// (rateConcepts) or a reel answer's (ADR-0064). Cards are locked in concept order, like
+// mastery's rows.
+export async function rateReviews(
+  trx: Kysely<DB>,
+  userId: string,
+  ratings: { conceptId: string; right: boolean }[],
+  now: Date,
+): Promise<void> {
+  if (ratings.length === 0) return;
+  // Two of the user's ratings at once (two quizzes finishing, a reel answer) would both
+  // read "no card" for a new concept: one at a time per user, for this transaction.
   await sql`select pg_advisory_xact_lock(hashtext(${`concept_review:${userId}`}))`.execute(
     trx,
   );
@@ -196,13 +226,13 @@ async function rateConcepts(
     .where(
       "concept_id",
       "in",
-      results.map((r) => r.concept_id),
+      ratings.map((r) => r.conceptId),
     )
     .orderBy("concept_id")
     .forUpdate()
     .execute();
   const byConcept = new Map(existing.map((r) => [r.concept_id, r]));
-  for (const { concept_id, all_right } of results) {
+  for (const { conceptId: concept_id, right } of ratings) {
     const was = byConcept.get(concept_id);
     const next = rate(
       was === undefined
@@ -218,7 +248,7 @@ async function rateConcepts(
             state: fsrsState(was.state),
             lastReview: was.last_review,
           },
-      all_right,
+      right,
       now,
     );
     const row = {
@@ -783,7 +813,7 @@ export function kyselyQuizzes(db: Kysely<DB>): Quizzes {
                     correct_count = correct_count + ${answer.correct ? 1 : 0}
                 where id = ${answer.question_id}
               ),
-              mastery as (${masteryFrom(userId, answer.question_id)})
+              mastery as (${masteryFrom(userId, testedBy(answer.question_id))})
               select 1
             `.execute(trx);
           // Rated now: a review since the match (a sprint) must not be moved back.
@@ -1086,7 +1116,7 @@ export function kyselyQuizzes(db: Kysely<DB>): Quizzes {
         -- PER-2, Q-P2-15: quiz evidence moves each live concept the question tests
         -- strongly. p is moved from the locked row (do update), so two answers at once
         -- both count; in id order, so they lock shared rows in one order.
-        mastery as (${masteryFrom(userId, questionId)})
+        mastery as (${masteryFrom(userId, testedBy(questionId))})
         select * from done
       `.execute(db);
       const first = rows[0];
