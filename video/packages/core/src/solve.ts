@@ -29,6 +29,9 @@ const COLW = diagramBox(1080, 1920).w / COLS;
 
 type Pt = { col: number; row: number };
 type Sz = { cols: number; rows: number };
+const TRIM_ABOVE = 8;
+const TRIM_FLOOR = 6;
+
 type Raw = { id: string; kind: keyof typeof DEFAULT_SIZE; label: string; at: Pt; size?: Sz; repeat?: { count: string; max: number; dir: "row" | "column"; in?: string; pool?: boolean | string } };
 type RawArrow = { from: string; to: string; label?: string };
 type RawDiagram = { shapes: Raw[]; arrows: RawArrow[] };
@@ -377,7 +380,9 @@ function candidates(d: RawDiagram, i: Issue): Cand[] {
         break;
       }
     }
-    for (let m = max - 1; m >= 2; m--)
+    // Only a long run of copies is trimmed, and never below 6: a small set (5 replicas, 3
+    // gateways) is the point of the picture (golden-2: quorums cut to 1 + "+4 more").
+    if (max > TRIM_ABOVE) for (let m = max - 1; m >= TRIM_FLOOR; m--)
       out.push({ strategy: "crowded", shape: s.id, reason: `too many copies of ${s.id} for its box; lowered repeat.max from ${max} to ${m} (the "+k more" marker covers the rest)`, apply: () => { s.repeat!.max = m; } });
   };
 

@@ -61,9 +61,11 @@ describe("solveLayout strategies: fails before, passes after", { timeout: 240_00
     const spec = make([{ id: "w", kind: "service", label: "worker {i}", at: { col: 8, row: 0 }, size: { cols: 8, rows: 2 }, repeat: { count: "users/capacity*3", max: 6, dir: "row" } }, sh("srv", 10, 10)], [{ from: "w", to: "srv" }]);
     expect(problems(spec).length).toBeGreaterThan(0);
     const r = solveLayout(spec);
-    expect(problems(r.spec)).toEqual([]);
     expect(strategies(r)).toContain("crowded");
     expect(diagramOf(r.spec).shapes[0].size.cols).toBeGreaterThan(8);
+    // 6 copies are never trimmed; what widening can't fix goes to the model as an instruction.
+    expect(diagramOf(r.spec).shapes[0].repeat.max).toBe(6);
+    expect(r.unsolved.map((u: { message: string }) => u.message).sort()).toEqual(problems(r.spec).map((p) => p.replace(/^[a-z-]+: /, "")).sort());
   });
 
   it("3 crowded repeat: lowers max when the box cannot grow", () => {
@@ -71,6 +73,14 @@ describe("solveLayout strategies: fails before, passes after", { timeout: 240_00
     const r = solveLayout(spec);
     expect(problems(r.spec)).toEqual([]);
     expect(diagramOf(r.spec).shapes[0].repeat.max).toBeLessThan(14);
+  });
+
+  // golden-2 (2026-12-01): quorums' 5 replicas were cut to 1 + "+4 more", which destroys a
+  // quorum diagram. A small set of copies is the point of the picture: never trimmed.
+  it("3 crowded repeat: never trims a set of 8 or fewer copies", () => {
+    const spec = make([{ id: "r", kind: "service", label: "replica number {i}", at: { col: 8, row: 4 }, size: { cols: 8, rows: 2 }, repeat: { count: "5", max: 5, dir: "row" } }, sh("a", 0, 4), sh("b", 18, 4)], [{ from: "a", to: "r" }]);
+    const r = solveLayout(spec);
+    expect(diagramOf(r.spec).shapes[0].repeat.max).toBe(5);
   });
 
   it("4 label: a label that is drawn under the readable size widens its shape", () => {

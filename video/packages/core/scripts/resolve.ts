@@ -83,10 +83,21 @@ function diagramFacts(beat: ResolvedBeat): Facts {
         if (a.to === g.id && s.shown.has(a.from)) linked.add(a.from);
         if (a.from === g.id && s.shown.has(a.to)) linked.add(a.to);
       }
+      const isAlive = (id: string) => byId.get(id) !== undefined && st(id) !== "dead" && !s.crosses.has(id);
+      if (g.members !== undefined && g.members.length > 0) {
+        // A pool of repeat copies: its members are the copies, and an overflow marker ("+k
+        // more") stands for the rest. Other shapes inside the frame are not members (golden-2).
+        const shown = new Set(drawn.map((x) => x.id));
+        const repeated = g.members[0]!.replace(/\d+$/, ""); // copies are <id>1..<id>N; the marker is <id>-more
+        const more = drawn.find((x) => x.id === `${repeated}-more`);
+        const copies = g.members.filter((id) => shown.has(id) && id !== more?.id);
+        const k = Number(/\+(\d+)/.exec(more?.label ?? "")?.[1] ?? 0);
+        lines.push(`count: group "${g.label}" (${g.id}) shows ${copies.length} of its ${copies.length + k} members (${copies.join(", ") || "none"})${more ? ` plus a "${more.label}" marker` : ""}; ${copies.filter(isAlive).length} of those alive`);
+        continue;
+      }
       const geo = drawn.filter((x) => x.kind !== "group" && inside(g, x)).map((x) => x.id);
       const all = [...new Set([...geo, ...[...linked].filter((id) => s.shown.has(id))])].filter((id) => id !== g.id);
-      const alive = all.filter((id) => byId.get(id) && st(id) !== "dead" && !s.crosses.has(id)).length;
-      lines.push(`count: group "${g.label}" (${g.id}) has ${all.length} member shapes drawn (${all.join(", ") || "none"}); ${alive} alive`);
+      lines.push(`count: group "${g.label}" (${g.id}) has ${all.length} member shapes drawn (${all.join(", ") || "none"}); ${all.filter(isAlive).length} alive`);
     }
     for (const a of v.diagram.arrows.filter((x) => s.shown.has(`${x.from}->${x.to}`) && x.label !== undefined)) lines.push(`arrow ${a.from}->${a.to} labelled "${a.label}"`);
     for (const [id, l] of s.labels) if (s.shown.has(id)) lines.push(`status label under ${id} ("${byId.get(id)?.label}"): "${l.text}"`);
