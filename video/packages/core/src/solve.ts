@@ -261,7 +261,6 @@ export function solveLayout(input: unknown): SolveResult {
       let accepted = false;
       for (const cand of candidates(d, target)) {
         if (evals >= MAX_EVALS) break;
-        if (process.env.SOLVE_DEBUG) console.error("try", cand.strategy, cand.reason);
         const snap = structuredClone(d);
         cand.apply();
         const next = score();
