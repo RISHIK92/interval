@@ -18,5 +18,7 @@ def test_resume_skips_plan_and_draft(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(stages, "manifest", lambda w: {"status": "failed"})
     monkeypatch.setattr(stages.Work, "save", lambda self, **kw: None)
     monkeypatch.setattr(stages.prompts, "draft_messages", lambda *a, **k: [])
+    monkeypatch.setattr(stages, "normalize_spec", lambda spec: (calls.append("normalize") or spec, []))
+    monkeypatch.setattr(stages.Work, "spec", lambda self: {})
     stages.run("jwt", "JWT", "security", [], resume=True, max_draft_calls=1)
-    assert "plan" not in calls and "draft" not in calls and calls[0] == "validate"
+    assert "plan" not in calls and "draft" not in calls and calls[:2] == ["normalize", "validate"]

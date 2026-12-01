@@ -132,6 +132,18 @@ def normalize_spec(spec: dict) -> tuple[dict, list[str]]:
     second arrow joining the same pair of shapes is merged into the first (a response rides
     its request's arrow back), its label kept and steps pointed at the survivor."""
     changes: list[str] = []
+    # Slot values carry no article: the narration supplies it ("A {lock} is placed"), and a
+    # default of "a lock" read "A a lock" (race-conditions).
+    art = re.compile(r"^(?:a|an|the)\s+", re.I)
+    for sl in spec.get("slots") or []:
+        if not isinstance(sl, dict):
+            continue
+        for key in ("default", "options"):
+            vals = sl.get(key)
+            fixed = [art.sub("", v) if isinstance(v, str) else v for v in vals] if isinstance(vals, list) else art.sub("", vals) if isinstance(vals, str) else vals
+            if fixed != vals:
+                sl[key] = fixed
+                changes.append(f"slot {sl.get('id')}: dropped the article from its {key}")
     # A variable written as a slot ({keys} for {=keys|int}) becomes a formula: int when every
     # scenario's value is whole, else 1dp (golden-3: three quizzes were rejected for this).
     names = set(spec.get("vars") or {}) | set(spec.get("derived") or {})
@@ -1026,6 +1038,10 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
     if resume:
         pl = prior or {}
         print("[resume] finishing the existing draft (no plan, no new draft)", flush=True)
+        spec, normalized = normalize_spec(w.spec())  # fixes added since the draft was made
+        if normalized:
+            w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
+            w.save(normalized=normalized)
     else:
         print(f"[plan] {model_for('DECISION_MODEL')}", flush=True)
         pl = plan(w, sources, prereqs)

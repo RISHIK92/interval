@@ -2,11 +2,8 @@
   "concept": "race-conditions",
   "title": "Race conditions",
   "spec": "examples/generated/race-conditions/spec.json",
-  "status": "needs_review",
-  "status_reasons": [
-    "QA still has 7 overlap/offcanvas issue(s) after repair budget",
-    "factcheck (decisions) mean 0.962 (threshold 0.8), 1 weak claim(s)"
-  ],
+  "status": "ready",
+  "status_reasons": [],
   "plan": null,
   "sources": {
     "skip_reason": null,
@@ -16,7 +13,7 @@
   "further_reading": [],
   "review": {
     "model": "perplexity/pplx-decider-v1.2",
-    "cost_usd": 0.0002366,
+    "cost_usd": 0.00023616,
     "predict": {
       "beat": "predict",
       "picked": "B",
@@ -29,29 +26,29 @@
       }
     },
     "rights": {
-      "hook": 0.094,
-      "problem": 0.704,
+      "hook": 0.096,
+      "problem": 0.696,
       "math": 0.024,
-      "mechanism": 0.512,
-      "predict": 0.045,
-      "toctou": 0.329,
-      "fix": 0.852,
-      "debug": 0.711,
-      "recap": 0.546
+      "mechanism": 0.51,
+      "predict": 0.035,
+      "toctou": 0.383,
+      "fix": 0.835,
+      "debug": 0.654,
+      "recap": 0.609
     },
     "verbatim": {},
     "diagrams": {
       "mechanism": {
-        "score": 0.677,
+        "score": 0.687,
         "problem": "none",
-        "problem_p": 0.727,
+        "problem_p": 0.717,
         "claim": "Threads race to read and write the same balance. Because the scheduler can swap between them at any time, you don't know the order. 30 is applied to the last value seen, not to 70."
       },
       "fix": {
-        "score": 0.855,
+        "score": 0.83,
         "problem": "none",
-        "problem_p": 0.934,
-        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
+        "problem_p": 0.936,
+        "claim": "Operations on shared state sit in critical sections that must be mutually exclusive. Put lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
       }
     },
     "screen": {
@@ -65,13 +62,13 @@
       },
       "math": {
         "issues": [],
-        "a": 0.941
+        "a": 0.94
       },
       "mechanism": {
         "issues": [],
-        "a": 0.927,
-        "b": 0.996,
-        "c": 0.995
+        "a": 0.918,
+        "b": 0.994,
+        "c": 0.994
       },
       "toctou": {
         "issues": [],
@@ -79,7 +76,7 @@
       },
       "fix": {
         "issues": [],
-        "a": 0.995,
+        "a": 0.997,
         "b": 0.999,
         "c": 0.998
       },
@@ -101,12 +98,12 @@
     "reasons": [],
     "valid": 4,
     "rounds": 2,
-    "cost_usd": 2.3e-05,
+    "cost_usd": 2e-05,
     "questions": [
       {
-        "stem": "What primarily makes race conditions hard to reproduce?",
+        "stem": "A race condition bug disappears when you add logging or run under a debugger. What is this called?",
         "beat": "debug",
-        "correct": 1,
+        "correct": 0,
         "checks": {
           "shape": true,
           "size": true,
@@ -121,21 +118,21 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.998,
-          "picked": "B",
+          "p_key": 0.981,
+          "picked": "A",
           "probabilities": {
-            "A": 0.0,
-            "B": 0.998,
-            "C": 0.0,
-            "D": 0.001
+            "A": 0.981,
+            "B": 0.016,
+            "C": 0.002,
+            "D": 0.002
           }
         },
-        "concept_p": 0.997,
+        "concept_p": 0.655,
         "problems": [],
         "citation": "These bugs are hard to reproduce. The result is nondeterministic, so it can vanish under a debugger or extra logging, a Heisenbug."
       },
       {
-        "stem": "Two threads each withdraw 30 from a shared balance of 100, without locking. Final balance is?",
+        "stem": "Two threads each withdraw 30 from a shared balance of 100 without locking. Final balance?",
         "beat": "math",
         "correct": 2,
         "checks": {
@@ -152,21 +149,52 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.615,
+          "p_key": 0.624,
           "picked": "C",
           "probabilities": {
-            "A": 0.29,
-            "B": 0.069,
-            "C": 0.615,
-            "D": 0.026
+            "A": 0.263,
+            "B": 0.039,
+            "C": 0.624,
+            "D": 0.073
           }
         },
-        "concept_p": 0.874,
+        "concept_p": 0.908,
         "problems": [],
         "citation": "Each thread checks the balance is 100, then acts. Two of them act, taking 30 each, that is 60 out of 100. The value ends at 40, over by -40."
       },
       {
-        "stem": "In a check-then-use gap, what can happen between checking and using?",
+        "stem": "A lock is placed around the read and write of a shared balance. What happens to the second thread?",
+        "beat": "predict",
+        "correct": 0,
+        "checks": {
+          "shape": true,
+          "size": true,
+          "stand_alone": true,
+          "citation": true,
+          "banned_options": true,
+          "length_giveaway": true,
+          "beat": true,
+          "stem_unique": true,
+          "blind": true,
+          "concept": true,
+          "position": true
+        },
+        "blind": {
+          "p_key": 0.99,
+          "picked": "A",
+          "probabilities": {
+            "A": 0.99,
+            "B": 0.003,
+            "C": 0.005,
+            "D": 0.002
+          }
+        },
+        "concept_p": 0.943,
+        "problems": [],
+        "citation": "Put lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
+      },
+      {
+        "stem": "What characterizes a TOCTOU bug?",
         "beat": "toctou",
         "correct": 0,
         "checks": {
@@ -183,49 +211,18 @@
           "position": true
         },
         "blind": {
-          "p_key": 0.997,
+          "p_key": 0.996,
           "picked": "A",
           "probabilities": {
-            "A": 0.997,
+            "A": 0.996,
             "B": 0.002,
             "C": 0.001,
             "D": 0.001
           }
         },
-        "concept_p": 0.989,
+        "concept_p": 0.95,
         "problems": [],
         "citation": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it. The state can change in between."
-      },
-      {
-        "stem": "How does a lock around shared data prevent race conditions?",
-        "beat": "fix",
-        "correct": 0,
-        "checks": {
-          "shape": true,
-          "size": true,
-          "stand_alone": true,
-          "citation": true,
-          "banned_options": true,
-          "length_giveaway": true,
-          "beat": true,
-          "stem_unique": true,
-          "blind": true,
-          "concept": true,
-          "position": true
-        },
-        "blind": {
-          "p_key": 0.97,
-          "picked": "A",
-          "probabilities": {
-            "A": 0.97,
-            "B": 0.003,
-            "C": 0.025,
-            "D": 0.002
-          }
-        },
-        "concept_p": 0.987,
-        "problems": [],
-        "citation": "Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
       }
     ],
     "rounds_log": [
@@ -235,39 +232,28 @@
         "passed": 1,
         "failed": [
           {
-            "stem": "Two threads each withdraw 30 from a shared balance of 100, but no lock is used. What is the final balance?",
-            "beat": "math",
+            "stem": "Two threads withdraw from a shared balance of 100 at the same time. Each checks the balance, then withdraws 30. The final balance is 40. Why?",
+            "beat": "mechanism",
             "correct": 3,
             "checks": {
               "shape": true,
-              "size": true,
+              "size": false,
               "stand_alone": true,
               "citation": true,
               "banned_options": true,
               "length_giveaway": true,
               "beat": true,
-              "stem_unique": true,
-              "blind": false,
-              "concept": true
+              "stem_unique": true
             },
-            "blind": {
-              "p_key": 0.583,
-              "picked": "D",
-              "probabilities": {
-                "A": 0.246,
-                "B": 0.14,
-                "C": 0.031,
-                "D": 0.583
-              }
-            },
-            "concept_p": 0.949,
+            "blind": null,
+            "concept_p": null,
             "problems": [
-              "a reader answering from the stem and options alone picked D (p=0.58) and gave the keyed option D only p=0.58: the question is ambiguous or the key is wrong; make exactly one option clearly correct"
+              "stem is 141 chars; max 110: cut the setup, keep the question"
             ]
           },
           {
-            "stem": "A file's permissions are checked, then the file is opened. An attacker swaps the file between these steps. What is this bug called?",
-            "beat": "toctou",
+            "stem": "A lock is placed around the read and write of a shared balance. What happens to a second thread trying to access it?",
+            "beat": "predict",
             "correct": 1,
             "checks": {
               "shape": true,
@@ -282,13 +268,13 @@
             "blind": null,
             "concept_p": null,
             "problems": [
-              "stem is 131 chars; max 110: cut the setup, keep the question"
+              "stem is 116 chars; max 110: cut the setup, keep the question"
             ]
           },
           {
-            "stem": "How does adding a lock around shared data prevent race conditions?",
-            "beat": "fix",
-            "correct": 2,
+            "stem": "A banking app checks if an account has sufficient funds, then later deducts the amount. Another process can change the balance in between. What is this bug called?",
+            "beat": "toctou",
+            "correct": 1,
             "checks": {
               "shape": true,
               "size": false,
@@ -302,8 +288,8 @@
             "blind": null,
             "concept_p": null,
             "problems": [
-              "option 2 is 54 chars; max 50: use a 2-6 word phrase, not a sentence",
-              "the correct option is 54 chars and the longest other is 36: it gives itself away; make the wrong options as long and as detailed as the right one"
+              "stem is 163 chars; max 110: cut the setup, keep the question",
+              "the correct option is 21 chars and the longest other is 9: it gives itself away; make the wrong options as long and as detailed as the right one"
             ]
           }
         ]
@@ -354,135 +340,57 @@
   },
   "cost_usd": {
     "by_stage": {
-      "repair-qa": {
-        "calls": 6,
-        "tokens_in": 95230,
-        "tokens_out": 19192,
-        "cost_usd": 0.0
-      },
       "factcheck": {
         "calls": 1,
-        "tokens_in": 5108,
+        "tokens_in": 5105,
         "tokens_out": 35,
         "cost_usd": 0.000102
       },
-      "repair-claims": {
-        "calls": 4,
-        "tokens_in": 63121,
-        "tokens_out": 12848,
-        "cost_usd": 0.0
-      },
       "review": {
         "calls": 2,
-        "tokens_in": 11830,
+        "tokens_in": 11808,
         "tokens_out": 52,
-        "cost_usd": 0.000237
+        "cost_usd": 0.000236
       },
       "quiz": {
         "calls": 2,
-        "tokens_in": 4959,
-        "tokens_out": 976,
+        "tokens_in": 4930,
+        "tokens_out": 1051,
         "cost_usd": 0.0
       },
       "quiz-judge": {
         "calls": 2,
-        "tokens_in": 1150,
-        "tokens_out": 10,
-        "cost_usd": 2.3e-05
+        "tokens_in": 980,
+        "tokens_out": 8,
+        "cost_usd": 1.9e-05
       }
     },
     "voice": 0.0,
     "render_compute": "not metered (local CPU)",
-    "total": 0.000362
+    "total": 0.000357
   },
-  "repair_rounds": 6,
+  "repair_rounds": 0,
   "validation": {
     "ok": true,
     "issues": []
   },
   "qa": {
-    "ok": false,
+    "ok": true,
     "frames": 522,
-    "issues": [
-      {
-        "beat": "fix",
-        "t": 81.21,
-        "scenario": "general",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"balance + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "fix",
-        "t": 81.21,
-        "scenario": "general",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"one at a time\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "fix",
-        "t": 82.33,
-        "scenario": "ecommerce",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"order total + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "fix",
-        "t": 81.21,
-        "scenario": "gaming",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"inventory + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "fix",
-        "t": 82.33,
-        "scenario": "fintech",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"account balance + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "fix",
-        "t": 82.33,
-        "scenario": "social",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"post count + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      },
-      {
-        "beat": "fix",
-        "t": 82.33,
-        "scenario": "media",
-        "level": "core",
-        "kind": "unreadable",
-        "message": "text \"upload quota + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)"
-      }
-    ]
+    "issues": []
   },
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
     "claims": 14,
     "not_claims": 3,
-    "mean_score": 0.962,
-    "min_score": 0.647,
-    "overall_accuracy": 0.703,
+    "mean_score": 0.969,
+    "min_score": 0.751,
+    "overall_accuracy": 0.731,
     "threshold": 0.8,
     "claim_min": 0.7,
-    "passed": false,
-    "weak_claims": [
-      {
-        "id": "predict#1",
-        "beat": "predict",
-        "claim": "A a lock is placed around the read and the write.",
-        "context": "Before the next step, predict.",
-        "score": 0.647,
-        "general": 0.588
-      }
-    ]
+    "passed": true,
+    "weak_claims": []
   },
   "geometry": {
     "beats": 0,
@@ -499,77 +407,20 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
-    "video_seconds": 102.3,
-    "wall_seconds": 114.1,
-    "cpu_seconds": 111.7,
+    "video_seconds": 101.6,
+    "wall_seconds": 116.8,
+    "cpu_seconds": 111.9,
     "has_audio": false,
-    "cpu_per_video_minute": 65.5,
-    "bytes": 2805844
+    "cpu_per_video_minute": 66.1,
+    "bytes": 2781486
   },
   "critic": null,
   "checks": {
-    "findings": [
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 81.21,
-        "explanation": "text \"balance + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 81.21,
-        "explanation": "text \"one at a time\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 82.33,
-        "explanation": "text \"order total + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 81.21,
-        "explanation": "text \"inventory + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 82.33,
-        "explanation": "text \"account balance + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 82.33,
-        "explanation": "text \"post count + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      },
-      {
-        "severity": "blocker",
-        "kind": "unreadable",
-        "beat": "fix",
-        "t": 82.33,
-        "explanation": "text \"upload quota + lock\" has contrast 2.6:1 against the background (at least 3:1); use the ink or muted colour role for it (live, data and family colours are too pale on this background)",
-        "source": "qa:unreadable"
-      }
-    ],
+    "findings": [],
     "qa_ran": true,
     "screen_ran": true
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 102.3
+  "video_seconds": 101.6
 }

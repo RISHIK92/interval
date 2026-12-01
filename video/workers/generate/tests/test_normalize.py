@@ -52,3 +52,12 @@ def test_a_variable_written_as_a_slot_becomes_a_formula() -> None:
     assert out["quiz"][0]["stem"] == "A limiter allows {=allowed|int}. How many keys?"
     assert out["quiz"][0]["options"][0] == "{=keys|int}"
     assert changes
+
+
+def test_slot_values_carry_no_article() -> None:
+    # race-conditions: slot `lock` defaulted to "a lock" and "A {lock} is placed" read "A a lock".
+    spec = {"slots": [{"id": "lock", "kind": "tech", "default": "a lock", "options": ["mutex", "an advisory lock", "the redis lock"]}], "beats": []}
+    out, changes = normalize_spec(spec)
+    assert out["slots"][0]["default"] == "lock"
+    assert out["slots"][0]["options"] == ["mutex", "advisory lock", "redis lock"]
+    assert changes

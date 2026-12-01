@@ -12,7 +12,7 @@
     {
       "id": "lock",
       "kind": "tech",
-      "default": "a lock",
+      "default": "lock",
       "options": [
         "mutex",
         "postgres advisory lock",
@@ -604,56 +604,56 @@
   ],
   "quiz": [
     {
-      "stem": "What primarily makes race conditions hard to reproduce?",
+      "stem": "A race condition bug disappears when you add logging or run under a debugger. What is this called?",
       "options": [
-        "They always cause crashes",
-        "They depend on timing",
-        "They require special hardware",
-        "They only occur in old systems"
+        "Heisenbug",
+        "Starvation",
+        "Livelock",
+        "Deadlock"
       ],
-      "correct": 1,
-      "explain": "Race conditions are nondeterministic because they depend on the relative timing of threads, so they may not show up consistently.",
+      "correct": 0,
+      "explain": "A Heisenbug vanishes when you try to observe it because timing changes.",
       "beat": "debug",
       "citation": "These bugs are hard to reproduce. The result is nondeterministic, so it can vanish under a debugger or extra logging, a Heisenbug."
     },
     {
-      "stem": "Two threads each withdraw 30 from a shared balance of 100, without locking. Final balance is?",
+      "stem": "Two threads each withdraw 30 from a shared balance of 100 without locking. Final balance?",
       "options": [
         "70",
         "100",
         "40",
-        "30"
+        "10"
       ],
       "correct": 2,
-      "explain": "Both threads read 100, subtract 30, and write 70; the second write overwrites the first, leaving 40 instead of 70.",
+      "explain": "Both threads act on the original 100, so each subtracts 30 from 100, leaving 40.",
       "beat": "math",
       "citation": "Each thread checks the balance is 100, then acts. Two of them act, taking 30 each, that is 60 out of 100. The value ends at 40, over by -40."
     },
     {
-      "stem": "In a check-then-use gap, what can happen between checking and using?",
+      "stem": "A lock is placed around the read and write of a shared balance. What happens to the second thread?",
       "options": [
-        "State changes unexpectedly",
-        "Use is delayed",
-        "Check result is cached",
-        "Check is repeated"
+        "It waits until the lock is released",
+        "It proceeds without acquiring the lock",
+        "It reads the balance before it is updated",
+        "It causes a deadlock"
       ],
       "correct": 0,
-      "explain": "TOCTOU bugs occur when the state changes after the check but before the use, making the check result invalid.",
-      "beat": "toctou",
-      "citation": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it. The state can change in between."
+      "explain": "With mutual exclusion, only one thread can be inside the critical section; the other must wait.",
+      "beat": "predict",
+      "citation": "Put lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
     },
     {
-      "stem": "How does a lock around shared data prevent race conditions?",
+      "stem": "What characterizes a TOCTOU bug?",
       "options": [
-        "It serializes access to the data",
-        "It prevents thread scheduling changes",
-        "It makes all operations atomic",
-        "It eliminates all timing dependencies"
+        "State changes between a check and its use",
+        "A lock is acquired in the wrong order",
+        "Two threads write to memory simultaneously",
+        "A loop never terminates due to a stale condition"
       ],
       "correct": 0,
-      "explain": "A lock ensures only one thread at a time executes the critical section, preventing interleaving.",
-      "beat": "fix",
-      "citation": "Put a lock around the shared data so only one thread is inside at a time: 100 minus 30 is 70."
+      "explain": "TOCTOU stands for time-of-check to time-of-use: the state can change after you check it but before you use it.",
+      "beat": "toctou",
+      "citation": "A whole class of bugs, time-of-check to time-of-use, comes from this gap: check a value, then use it. The state can change in between."
     }
   ]
 }
