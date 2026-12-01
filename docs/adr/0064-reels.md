@@ -38,6 +38,8 @@ Answers to follow-up questions (owner, 2026-12-01):
 - **Where.** On phones, a Reels tab replaces Library. Wide screens have both in the sidebar.
 - **Events (DB-5).** `reel_started`, `reel_finished`, `reel_skipped`, `reel_quiz_answered`.
 
+Answers (owner, 2026-12-01): phones reach Library from a row on Profile. The renderers move into the pnpm workspace and `roughjs` 4.6.6 is approved (option A).
+
 ## Options for the open technical point: bringing the renderers into the apps
 
 ### A. Move `video/packages/{core,render-web,render-native}` into the pnpm workspace
@@ -67,7 +69,6 @@ A. ADR-0062 already plans `packages/video-core` beside `packages/diagrams`. Appr
 
 ## Open questions
 
-- On phones, where does Library go once Reels takes its tab? (Profile, Home, or Explore.)
 - Does watching alone, with no quiz, move concept state (explored)?
 - Sessions: does a new window seed start per visit to Reels, or per day?
 - Guests: do reels need an account (ADR-0029: guests only play)?

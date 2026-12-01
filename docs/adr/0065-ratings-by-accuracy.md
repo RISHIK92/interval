@@ -48,6 +48,8 @@ For each player:
 - The result against the opponent is `s = 0.5 + (p_me − p_opp) / 2`. The two results add up to 1. An even match is 0.5; a 100% to 0% match is 1 and 0.
 - `s` goes into Glicko-2 as the game's score. The opponent's rating still weighs it, so beating a stronger player moves a rating more.
 
+Answers (owner, 2026-12-01): a wrong answer costs half a right one; sprint's `total` is the larger number either player answered.
+
 ## Options
 
 ### Rooms of 3–4 (ranked windows; hidden for now, ADR-0063)
@@ -75,6 +77,4 @@ For each player:
 
 ## Open questions
 
-- Sprint's `total`: the larger number answered (the recommendation) or a fixed 60-second ceiling?
-- Should a wrong answer cost half a right one, or nothing (plain accuracy)?
 - Friend challenges: stay unrated (Q-P3-16)?
