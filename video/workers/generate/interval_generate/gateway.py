@@ -47,6 +47,7 @@ DEFAULTS = {
     "SUFFICIENCY_MODEL": "decisions:perplexity/pplx-decider-v1.2",
     # Web-search fallback (OpenRouter chat, Perplexity Sonar; listed at openrouter.ai/api/v1/models).
     "SEARCH_MODEL": "perplexity/sonar",
+    "VISION_MODEL": "batch:deepseek/deepseek-v4.1-flash",
 }
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
 TIMEOUT_S = 300.0
@@ -93,6 +94,11 @@ def _quota(status: int, body: str) -> bool:
 # unset. Decisions = TAGGING_MODEL (pplx-decider); the OpenRouter LLM = PATHS_MODEL
 # (synchronous; QUESTIONS/NOTES_MODEL are batch tiers, results hours later).
 INTERVAL_VARS = {
+    # The video pipeline's own lines in the monorepo .env (owner, 2026-12-01).
+    "EXPLAINER_MODEL": "VIDEO_DRAFT_MODEL",
+    "FACTCHECK_MODEL": "VIDEO_DRAFT_MODEL",
+    "SEARCH_MODEL": "VIDEO_SEARCH_MODEL",
+    "VISION_MODEL": "VIDEO_CRITIC_MODEL",
     "DECISION_MODEL": "TAGGING_MODEL",
     "SUFFICIENCY_MODEL": "TAGGING_MODEL",
     "FALLBACK_MODEL": "PATHS_MODEL",
@@ -151,6 +157,8 @@ def route(model: str) -> Route:
     key = load_api_key()
     if not key:
         raise ModelError("OPENROUTER_API_KEY is not set (environment or the monorepo .env)")
+    if sep and prefix == "batch":  # Interval's "batch:<id>" = OpenRouter's "<id>:batch" tier
+        return Route("openrouter", URL, {"authorization": f"Bearer {key}"}, bare if bare.endswith(":batch") else f"{bare}:batch")
     return Route("openrouter", URL, {"authorization": f"Bearer {key}"}, bare if sep and prefix == "openrouter" else model)
 
 

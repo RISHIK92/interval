@@ -113,7 +113,8 @@ def extract(mp4: Path, frames: list[dict], out_dir: Path) -> None:
 
 # ---- the model call --------------------------------------------------------------------------
 def vision_model() -> str:
-    return os.environ.get("VISION_MODEL") or load_env_var("VISION_MODEL") or DEFAULT_VISION_MODEL
+    from .gateway import model_for
+    return model_for("VISION_MODEL")  # VIDEO_CRITIC_MODEL in the monorepo .env
 
 
 def _norm(raw: object) -> dict | None:
