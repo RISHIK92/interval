@@ -14,7 +14,7 @@ from pathlib import Path
 
 from interval_video_spec import validate_explainer
 
-from . import prompts, voice
+from . import gateway, prompts, screen, voice
 from .gateway import REPO, Ledger, ModelError, complete, decide, list_models, model_for, parse_json
 
 CORE = REPO / "packages/core"
@@ -371,13 +371,17 @@ def review(w: Work, sources: list[dict]) -> dict:
         q[f"rights:{b['id']}"] = _noul_q(f"Does this narration reproduce source wording closely? Narration: \"{n}\"", "It copies or nearly copies sentences or distinctive phrasing from the source passages", "It is in the author's own words")
     # diagram meaning, per diagram beat: a plain-text step-by-step description (resolve.ts
     # --diagram-steps) judged against the narration. Same decision call as the rest.
-    dsteps = {x["beat"]: x for x in _node("resolve.ts", str(w.spec_path), "--diagram-steps").get("diagrams", [])}
+    rj = _node("resolve.ts", str(w.spec_path), "--diagram-steps", "--screen-facts")
+    dsteps = {x["beat"]: x for x in rj.get("diagrams", [])}
     for bid, x in dsteps.items():
         desc = "\n".join(f"Step {st['step']} (as the narrator says \"{st['said']}\"; intended: {st['describe']}):\n{st['state']}" for st in x["steps"])
         ask = f"A diagram is shown beside this narration, built up in steps. Narration: \"{x['narration']}\"\nThe diagram, step by step, as plain text:\n{desc}\n"
         q[f"diagram:{bid}"] = _noul_q(ask + "Does this diagram, step by step, depict exactly what the narration says (for example: redundancy means every client and service can reach every replica; a failure reroutes traffic to the survivors), with nothing contradicting it?", "Yes: the diagram depicts what the narration says, step by step, and nothing in it contradicts the narration", "No: something in the diagram contradicts, omits or misrepresents what the narration says")
         q[f"diagram-problem:{bid}"] = {"type": "choice", "instructions": ask + "What is the main problem, if any, with how this diagram depicts the narration?", "criteria": DIAGRAM_PROBLEMS}
-    d = decide(ledger=w.ledger, stage="review", state=_state(w, sources), questions=q)
+    # On-screen consistency in text (screen.py): numbers, labels and counts per beat, from the same resolve.ts
+    # call. Same decision call, so one call per video; replaces the vision critic's contradiction/mislabel finds.
+    q.update(screen.screen_questions(rj))
+    d = decide(ledger=w.ledger, stage="review", state={**_state(w, sources), **screen.screen_state(rj)}, questions=q)
     out["cost_usd"] = round(out["cost_usd"] + d.cost_usd, 8); out["model"] = d.model
     backup = json.loads(json.dumps(spec))
     changes, rights = [], {}
@@ -401,6 +405,7 @@ def review(w: Work, sources: list[dict]) -> dict:
         kind, kp = d.choice(f"diagram-problem:{bid}")
         diagrams[bid] = {"score": sc, "problem": kind if sc < DIAGRAM_MIN else "none", "problem_p": round(kp.get(kind, 0), 3), "claim": x["narration"]}
     out["diagrams"] = diagrams
+    out["screen"] = screen.screen_results(d, rj)
     if changes:
         w.spec_path.write_text(json.dumps(spec, indent=2) + "\n")
         issues = _node("validate.ts", str(w.spec_path))["issues"]
@@ -412,6 +417,9 @@ def review(w: Work, sources: list[dict]) -> dict:
     out["spec_changes"] = changes
     if any(v["score"] < DIAGRAM_MIN for v in diagrams.values()):
         reasons.append("diagram meaning: " + "; ".join(f"beat {b} scored {v['score']} ({v['problem']})" for b, v in diagrams.items() if v["score"] < DIAGRAM_MIN))
+    bad_screen = [i for r in out["screen"].values() for i in r["issues"]]
+    if bad_screen:
+        reasons.append("on-screen consistency: " + "; ".join(f"beat {i['path'].split('/')[1]} {i['check']} scored {i['score']}" + (f" ({i['fact'][:90]})" if i["fact"] else "") for i in bad_screen))
     out["needs_review"] = bool(reasons)
     out["reasons"] = reasons
     w.save(review=out)
@@ -608,7 +616,10 @@ def manifest(w: Work) -> dict:
         "geometry": {k: v for k, v in w.results.get("geometry", {}).items() if k != "clips"} or None,
         "voice": {k: v for k, v in w.results.get("voice", {}).items() if k != "beats"} or None,
         "render": w.results.get("render"),
-        "critic": w.results.get("critic"),
+        "critic": w.results.get("critic"),  # only when the vision audit ran (VIDEO_CRITIC_SAMPLE or --vision)
+        # Programmatic findings under the critic's kinds (contradiction, mislabel, clutter, collision, unreadable):
+        # qa.ts issues left after repair, and review's on-screen consistency issues.
+        "checks": {"findings": screen.qa_findings(w.results.get("qa")) + screen.finding_lines((w.results.get("review") or {}).get("screen") or {}), "qa_ran": w.results.get("qa") is not None, "screen_ran": bool((w.results.get("review") or {}).get("screen"))},
         # Provisional when OpenRouter was out of quota: decisions answered on Azure, web
         # search and the vision critic skipped (owner, 2026-12-01).
         "provisional": ({"why": "openrouter quota", "decisions_on_azure": gateway.EMULATED["decisions"], "search_and_critic": "skipped"} if gateway.OPENROUTER_SPENT["value"] else None),
@@ -619,8 +630,26 @@ def manifest(w: Work) -> dict:
     return m
 
 
+# ---- optional vision audit ---------------------------------------------------------------------
+def vision_audit(concept: str, force: bool | None = None) -> bool:
+    """The frame checks are programmatic (qa.ts, review's screen questions); the vision critic only audits a
+    sample. VIDEO_CRITIC_SAMPLE is the share of videos (0..1, default 0 = off), chosen by a hash of the concept so
+    the same concept is always in or out. `force` (the --vision flag) overrides."""
+    if force is not None:
+        return force
+    from .gateway import load_env_var
+    try:
+        share = float(load_env_var("VIDEO_CRITIC_SAMPLE") or 0)
+    except ValueError:
+        share = 0.0
+    if share <= 0:
+        return False
+    import hashlib
+    return int(hashlib.sha256(concept.encode()).hexdigest()[:8], 16) / 0x100000000 < share
+
+
 # ---- the whole thing -----------------------------------------------------------------------
-def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None) -> dict:
+def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 4, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None, vision: bool | None = None) -> dict:
     from . import gateway
     if gateway.RUN["id"] is None:  # run directly (not via the worker)
         gateway.new_run()
@@ -700,11 +729,14 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         # Diagram meaning (owner, 2026-11-30: api-gateway drew partitioning for "run two so one
         # can fail"). One repair round with its own budget, then the check runs again; a
         # still-failing beat is flagged for a human.
+        # The on-screen consistency check (screen.py: numbers, labels, counts) shares this one round.
         bad = {b: v for b, v in (rv.get("diagrams") or {}).items() if v["score"] < DIAGRAM_MIN}
-        if bad:
-            print(f"[diagram] repairing {', '.join(bad)}", flush=True)
+        sbad = {b: r for b, r in (rv.get("screen") or {}).items() if r["issues"]}
+        if bad or sbad:
+            print(f"[diagram] repairing {', '.join(dict.fromkeys([*bad, *sbad]))}", flush=True)
             backup = w.spec_path.read_text()
             fixes = [{"path": f"beats/{b}/visual", "message": f"the diagram does not depict the narration (reviewer score {v['score']}, problem: {v['problem']}). Narration claim: \"{v['claim']}\". Redraw this beat's diagram so every step shows exactly what the narration says: redundancy means every client and every service can reach every replica (draw all those arrows); a failure marks the component dead (state dead, cross) and the next step reroutes flows through the survivors to all services; no arrow or flow may use a dead component as the active path. Keep every shape and arrow id used in steps.show, keep the narration and its `at` anchors valid."} for b, v in bad.items()]
+            fixes += [{"path": i["path"], "message": i["message"]} for r in sbad.values() for i in r["issues"]]
             dlft = [2]
             try:
                 repair(w, base, fixes, "repair-diagram", dlft)
@@ -727,14 +759,17 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
                 status = "needs_review"
                 reasons.append("diagram repair reverted: the redrawn spec failed validation/QA")
                 reasons += [f"diagram meaning: beat {b} scored {v['score']} ({v['problem']}): {v['claim'][:80]}" for b, v in bad.items()]
+                reasons += [f"on-screen consistency: beat {i['path'].split('/')[1]} {i['check']} scored {i['score']}: {(i['fact'] or '')[:90]}" for r in sbad.values() for i in r["issues"]]
             else:
                 w.save(diagram_repaired=list(bad), video_seconds=_node("resolve.ts", str(w.spec_path))["seconds"])
                 factcheck(w, sources, factcheck_mode)
                 rv = review(w, sources)
                 still = {b: v for b, v in (rv.get("diagrams") or {}).items() if v["score"] < DIAGRAM_MIN}
-                if still:
+                sstill = [i for r in (rv.get("screen") or {}).values() for i in r["issues"]]
+                if still or sstill:
                     status = "needs_review"
                     reasons += [f"diagram meaning: beat {b} still scored {v['score']} ({v['problem']}) after repair: {v['claim'][:80]}" for b, v in still.items()]
+                    reasons += [f"on-screen consistency: beat {i['path'].split('/')[1]} {i['check']} still scored {i['score']} after repair: {(i['fact'] or '')[:90]}" for i in sstill]
     else:
         status = "needs_review"
         reasons.append("factcheck skipped")
@@ -751,7 +786,7 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
         w.save(render={"status": "skipped", "reason": "--skip-render"})
     else:
         rr = render(w, render_timeout)
-        if rr.get("status") == "ok":  # frame critic: a vision model looks at keyframes of the real MP4
+        if rr.get("status") == "ok" and vision_audit(concept, vision):  # optional sample audit: a vision model looks at keyframes of the real MP4
             try:
                 from . import critic
                 print(f"[critic] {critic.vision_model()}", flush=True)

@@ -37,4 +37,14 @@ describe("qa.ts text collisions", () => {
     const r = qa((sh) => (sh.find((s) => s.id === "c4")!.at = { col: 10, row: 5 }), "through");
     expect(r.issues.some((i) => i.kind === "line-through-text" && /runs through/.test(i.message)), JSON.stringify(r.issues)).toBe(true);
   });
+
+  it("resolve.ts --screen-facts lists group member counts, status labels and the example's numbers", () => {
+    const f = new URL("../../../examples/generated/autoscaling/spec.json", import.meta.url).pathname;
+    const out = JSON.parse(execFileSync("npx", ["tsx", "scripts/resolve.ts", f, "--screen-facts"], { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" }).trim().split("\n").pop()!);
+    expect(out.numbers.users).toBe(50000);
+    const lines: string[] = out.facts.find((x: { beat: string }) => x.beat === "scaling").steps[0].lines;
+    expect(lines).toContain('status label under grp ("autoscaling group"): "2 running"');
+    expect(lines).toContain('count: 6 "server" shapes drawn (6 alive, 0 dead, 0 hot)');
+    expect(lines.some((l) => l.startsWith('count: group "autoscaling group"'))).toBe(true);
+  });
 }, 120_000);

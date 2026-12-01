@@ -1,5 +1,10 @@
 """Frame critic: a vision model looks at a few keyframes of the rendered MP4 next to that beat's narration.
 
+OPTIONAL SAMPLE AUDIT (owner, 2026-12-01): every frame is generated from an exact display list, so the pipeline
+checks it programmatically instead (qa.ts: unreadable, cut-off, density, dead-invariant, overlap; review's
+on-screen consistency questions, screen.py). stages.run calls this only for the VIDEO_CRITIC_SAMPLE share of
+concepts (default 0 = off) or with `run --vision`.
+
 The text-only checks (factcheck, diagram-meaning decision, QA geometry) never see the pixels, so a dead
 gateway that still sends traffic, or a 27-arrow mesh, passes them. This stage extracts at most MAX_FRAMES
 PNGs (540 px wide) with Remotion's bundled ffmpeg, sends each with its beat's narration to VISION_MODEL
@@ -177,7 +182,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("spec"); ap.add_argument("mp4")
     ap.add_argument("--out", default="/tmp/critic-frames"); ap.add_argument("--model", default=None)
     ap.add_argument("--max-frames", type=int, default=MAX_FRAMES)
+    ap.add_argument("--vision", action="store_true", help="send keyframes to the vision model (costs money); without it, print the programmatic QA findings for the spec and stop")
     a = ap.parse_args(argv)
+    if not a.vision:
+        from . import screen
+        r = subprocess.run(["npx", "tsx", "scripts/qa.ts", str(Path(a.spec).resolve())], cwd=CORE, capture_output=True, text=True, timeout=240)
+        res = json.loads(next(ln for ln in reversed(r.stdout.splitlines()) if ln.startswith("{")))
+        for f in screen.qa_findings(res):
+            print(f"{f['beat']:14} {f['t']:6.1f}s  {f['severity']:7} {f['kind']:13} {f['explanation']}")
+        print(f"programmatic QA only: frames={res['frames']} findings={len(res['issues'])} (add --vision for the vision audit)")
+        return 0
     ledger = Ledger(Path(a.out) / "ledger.jsonl")
     res = critique(Path(a.spec), Path(a.mp4), ledger, Path(a.out), a.max_frames, a.model)
     for f in res["frames"]:

@@ -5,9 +5,13 @@
 // step (shapes with labels and states, arrows, flows, labels, meters), for the meaning review: the
 // repeat expansion lives in personalize, so the walk is done here over the resolved beats.
 import { readFileSync } from "node:fs";
-import { Explainer, Learner, diagramState, estimateTiming, personalize, withLead } from "../src/index.ts";
+import { Explainer, Learner, computeVars, diagramState, estimateTiming, personalize, withLead } from "../src/index.ts";
 import type { ResolvedBeat } from "../src/index.ts";
 
+// --screen-facts adds, per beat, every fact on screen as plain text (shape labels with kind and state,
+// group/pool labels with the members drawn, counts of look-alike shapes, arrow labels, status labels,
+// meter values, crosses, math lines, card texts), from the resolved core/general variant, plus the worked
+// example's numbers, for the semantic consistency check (labels vs narration vs each other).
 const spec = Explainer.parse(JSON.parse(readFileSync(process.argv[2]!, "utf8")));
 const res = personalize(spec, Learner.parse({ level: "core", domain: "general" }));
 const t = estimateTiming(res);
@@ -43,11 +47,78 @@ function diagramSteps(beat: ResolvedBeat) {
   });
 }
 
+type Facts = { beat: string; kind: string; narration: string; steps?: { step: number; said: string; lines: string[] }[]; lines?: string[] };
+const stem = (label: string) => label.replace(/\s*\d+$/, "").trim().toLowerCase();
+
+function diagramFacts(beat: ResolvedBeat): Facts {
+  const v = beat.visual;
+  if (v.kind !== "diagram") throw new Error("not a diagram");
+  const bt = withLead(beat, t.beats.find((b) => b.id === beat.id)!);
+  const shapes = v.diagram.shapes;
+  const byId = new Map(shapes.map((x) => [x.id, x]));
+  const size = (x: (typeof shapes)[number]) => x.size ?? { cols: x.kind === "group" ? 4 : x.kind === "client" || x.kind === "database" ? 2 : 3, rows: x.kind === "group" ? 4 : 2 };
+  const inside = (g: (typeof shapes)[number], x: (typeof shapes)[number]) => {
+    const gs = size(g), xs = size(x);
+    const [cx, cy] = [x.at.col + xs.cols / 2, x.at.row + xs.rows / 2];
+    return cx >= g.at.col && cx <= g.at.col + gs.cols && cy >= g.at.row && cy <= g.at.row + gs.rows;
+  };
+  const steps = v.steps.map((step, k) => {
+    const at = bt.lead !== undefined && step.at === bt.lead.at ? bt.lead.t : bt.words[Math.min(step.at, bt.words.length - 1)]!.start;
+    const s = diagramState(v, bt, at + 1e-6);
+    const st = (id: string) => s.state.get(id) ?? "ok";
+    const lines: string[] = [];
+    const drawn = shapes.filter((x) => s.shown.has(x.id));
+    for (const x of drawn)
+      lines.push(`${x.kind === "group" ? "group/pool" : "shape"} ${x.id} labelled "${x.label}" (${x.kind})${st(x.id) === "ok" ? "" : `, state ${st(x.id)}`}${s.crosses.has(x.id) ? ", crossed out" : ""}`);
+    const stems = new Map<string, typeof drawn>();
+    for (const x of drawn.filter((y) => y.kind !== "group" && y.kind !== "note")) stems.set(stem(x.label), [...(stems.get(stem(x.label)) ?? []), x]);
+    for (const [name, xs] of stems) {
+      if (xs.length < 2) continue;
+      const dead = xs.filter((x) => st(x.id) === "dead" || s.crosses.has(x.id)).length;
+      lines.push(`count: ${xs.length} "${name}" shapes drawn (${xs.length - dead} alive, ${dead} dead, ${xs.filter((x) => st(x.id) === "hot").length} hot)`);
+    }
+    for (const g of drawn.filter((y) => y.kind === "group")) {
+      const linked = new Set<string>(g.members ?? []);
+      for (const a of v.diagram.arrows) {
+        if (a.to === g.id && s.shown.has(a.from)) linked.add(a.from);
+        if (a.from === g.id && s.shown.has(a.to)) linked.add(a.to);
+      }
+      const geo = drawn.filter((x) => x.kind !== "group" && inside(g, x)).map((x) => x.id);
+      const all = [...new Set([...geo, ...[...linked].filter((id) => s.shown.has(id))])].filter((id) => id !== g.id);
+      const alive = all.filter((id) => byId.get(id) && st(id) !== "dead" && !s.crosses.has(id)).length;
+      lines.push(`count: group "${g.label}" (${g.id}) has ${all.length} member shapes drawn (${all.join(", ") || "none"}); ${alive} alive`);
+    }
+    for (const a of v.diagram.arrows.filter((x) => s.shown.has(`${x.from}->${x.to}`) && x.label !== undefined)) lines.push(`arrow ${a.from}->${a.to} labelled "${a.label}"`);
+    for (const [id, l] of s.labels) if (s.shown.has(id)) lines.push(`status label under ${id} ("${byId.get(id)?.label}"): "${l.text}"`);
+    for (const [id, m] of s.meters) if (s.shown.has(id)) lines.push(`load meter under ${id} ("${byId.get(id)?.label}"): ${Math.round(m.value * 100)}% full`);
+    if (s.flows.some((f) => f.end > at + 1e-6)) lines.push("traffic dots flow along the arrows (illustrative rate, not a number)");
+    return { step: k + 1, said: beat.words.slice(Math.max(0, step.at - 3), step.at + 4).join(" "), lines };
+  });
+  return { beat: beat.id, kind: "diagram", narration: beat.narration, steps };
+}
+
+function screenFacts(beat: ResolvedBeat): Facts {
+  const v = beat.visual;
+  const base = { beat: beat.id, narration: beat.narration };
+  switch (v.kind) {
+    case "diagram": return diagramFacts(beat);
+    case "hook": return { ...base, kind: v.kind, lines: v.lines.map((l) => `line: "${l.text}"`) };
+    case "math": return { ...base, kind: v.kind, lines: [...v.lines.map((l) => `math line: "${l.text}"`), ...(v.callout ? [`callout: "${v.callout.text}"`] : [])] };
+    case "cards": return { ...base, kind: v.kind, lines: [...v.cards.map((c) => `card "${c.title}": "${c.body}"`), ...(v.footer ?? []).map((l) => `footer: "${l.text}"`)] };
+    case "checklist": return { ...base, kind: v.kind, lines: v.items.map((i) => `item: "${i.text}"`) };
+    case "predict": return { ...base, kind: v.kind, lines: [`question: "${v.question}"`, ...v.options.map((o, i) => `option ${"ABCD"[i]}: "${o}"`), `explanation: "${v.explain}"`] };
+    case "geometry": return { ...base, kind: v.kind, lines: [`geometry scene ${v.scene} with parameters ${JSON.stringify(v.params)}`] };
+  }
+}
+const sc = spec.scenarios.find((x) => x.domain === "general") ?? spec.scenarios[0];
+const numbers = sc ? computeVars(spec, sc.vars) : {};
+
 console.log(
   JSON.stringify({
     seconds: Math.round(t.total * 10) / 10,
     beats: res.beats.map((b) => ({ id: b.id, kind: b.visual.kind, narration: b.narration, words: b.words.length })),
     geometry: res.beats.flatMap((b) => (b.visual.kind === "geometry" ? [{ beat: b.id, scene: b.visual.scene, params: b.visual.params }] : [])),
+    ...(process.argv.includes("--screen-facts") ? { numbers, facts: res.beats.map(screenFacts) } : {}),
     ...(process.argv.includes("--diagram-steps") ? { diagrams: res.beats.flatMap((b) => (b.visual.kind === "diagram" ? [{ beat: b.id, narration: b.narration, steps: diagramSteps(b) }] : [])) } : {}),
   }),
 );

@@ -5,9 +5,12 @@
 // crowded: repeated shapes), any arrow or shape stroke crossing a text box with no paper backing
 // over it (line-through-text), and a beat whose visual stays empty after its header (blank-visual).
 // (crowded: repeated shapes), and a beat whose visual stays empty after its header (blank-visual).
+// Programmatic replacements for the vision critic (checks.ts): unreadable (text under 22 px at 1080
+// wide, or under 3:1 contrast), cut-off (text wider than its shape's box), dead-invariant (solid arrow
+// or flow dot on a dead shape) and density (too many shapes or texts in one region).
 // Prints {"ok", "frames", "issues": [...]} as JSON.
 import { readFileSync } from "node:fs";
-import { Explainer, Learner, centre, diagramBox, diagramState, edgePoint, estimateTiming, frame, measure, personalize, shapeBox, withLead } from "../src/index.ts";
+import { Explainer, Learner, HOP_S, centre, checkCutOff, checkDeadInvariant, checkDensity, checkReadable, deadAt, densityCells, diagramBox, diagramState, settledTexts, edgePoint, estimateTiming, frame, measure, personalize, shapeBox, withLead } from "../src/index.ts";
 import type { GeometryClip, Node } from "../src/index.ts";
 import { inflate, segHitsRect, segsCross, type Rect, type Seg } from "../src/place.ts";
 
@@ -168,6 +171,9 @@ for (const sc of spec.scenarios) {
         const m = 4;
         if (b.x0 < -m || b.y0 < -m || b.x1 > list.width + m || b.y1 > list.height + m) rec("offcanvas", `text "${b.text}" leaves the ${list.width}x${list.height} canvas (x ${Math.round(b.x0)}..${Math.round(b.x1)}, y ${Math.round(b.y0)}..${Math.round(b.y1)}); shorten it`);
       }
+      // Programmatic checks that replace the vision critic (checks.ts): readable size and contrast on every frame.
+      const settled = settledTexts(list.nodes);
+      for (const f of checkReadable(list, settled)) rec(f.kind, f.message);
       // Who a piece of text belongs to, so a message can say what to move.
       const dg = beat.visual.kind === "diagram" ? beat.visual.diagram : undefined;
       const ownerOf = (txt: string) => {
@@ -256,6 +262,20 @@ for (const sc of spec.scenarios) {
           const name = rep.length > 0 ? rep.join(", ") : "the repeated shapes";
           rec("arrow-clutter", `${live.length} arrows and ${crossings} crossings on screen at once (at most ${MAX_ARROWS} arrows, about ${MAX_CROSSINGS} crossings); draw ${name} as a pool (group: repeat.pool true, or repeat.in a group shape) and connect the pool, not each member`);
         }
+        // Guard: the engine keeps dead shapes out of the traffic; a solid arrow or a live dot there is a bug.
+        const bl = withLead(beat, bt);
+        const deadNow = (id: string) => deadAt(v, bl, id, t);
+        for (const f of checkDeadInvariant(list.nodes, deadNow, (id) => deadNow(id) && deadAt(v, bl, id, t - HOP_S - 0.05))) rec(f.kind, f.message);
+        // Text wider than the shape it was fitted to.
+        const fitted = visible.filter((sh) => sh.kind !== "note").flatMap((sh) => {
+          const b = shapeBox(area, sh);
+          return settled.filter((x) => sh.label.includes(x.text) && x.text.length > 1 && (x.x0 + x.x1) / 2 >= b.x && (x.x0 + x.x1) / 2 <= b.x + b.w && x.y1 >= b.y && x.y0 <= b.y + b.h + 40)
+            .map((x) => ({ text: x.text, x0: b.x, x1: b.x + b.w, what: `the label of shape ${sh.id}` }));
+        });
+        for (const f of checkCutOff(list, settled, fitted, false)) rec(f.kind, f.message);
+        const inArea = settled.filter((x) => x.y0 >= area.y && x.y1 <= area.y + area.h);
+        const cell = (sh: (typeof visible)[number]) => { const b = shapeBox(area, sh); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+        for (const f of checkDensity(densityCells(area, inArea.map((x) => ({ x: (x.x0 + x.x1) / 2, y: (x.y0 + x.y1) / 2 })), visible.filter((sh) => sh.kind !== "group").map(cell)))) rec(f.kind, f.message);
         for (const sh of visible) {
           if (sh.kind === "group") continue; // a group frames its members: their labels sit inside it by design
           const b = shapeBox(area, sh);

@@ -13,8 +13,10 @@ export type Paint = {
 
 export type Node =
   // A path drawn on: `draw` 0..1 is how much of its length shows (pathLength = 1).
-  | { t: "path"; d: string; paint: Paint; draw?: number }
-  | { t: "circle"; cx: number; cy: number; r: number; paint: Paint }
+  // `src` names what a node draws, for the programmatic QA only (renderers ignore it):
+  // "a:<from>-><to>" an arrow, "dot:<from>><to>" a flow dot on that hop.
+  | { t: "path"; d: string; paint: Paint; draw?: number; src?: string }
+  | { t: "circle"; cx: number; cy: number; r: number; paint: Paint; src?: string }
   // One already-wrapped line of text; `reveal` 0..1 wipes it in left to right.
   | {
       t: "text";

@@ -105,6 +105,7 @@ def score_concept(slug: str, d: Path, why: str = "") -> dict:
         status = "failed"
         reasons.append(f"render {render.get('status', 'missing')}: {render.get('error') or render.get('reason') or ''}"[:200])
     fc, rv, qa, cr = m.get("factcheck") or {}, m.get("review") or {}, m.get("qa") or {}, m.get("critic") or {}
+    ck = m.get("checks") or {}  # programmatic findings (qa.ts, on-screen consistency), same kinds as the critic's
     diagrams = {b: v.get("score") for b, v in (rv.get("diagrams") or {}).items()}
     rows = _last_run_rows(d / "ledger.jsonl")
     unpriced = sum(1 for r in rows if r.get("provider") == "azure" and not r.get("cost_usd") and r.get("ok", True))
@@ -129,6 +130,7 @@ def score_concept(slug: str, d: Path, why: str = "") -> dict:
         unpriced_calls=unpriced,
         critic={"model": cr.get("model"), "frames": len(cr.get("frames") or []), "blockers": cr.get("blockers"), "minors": cr.get("minors"), "errors": len(cr.get("errors") or []) if cr else None,
                 "findings": [f"{x['severity']} {x['kind']} @{x['beat']} {x['t']}s: {x['explanation']}" for x in cr.get("findings", [])]} if cr else None,
+        checks={"ran": bool(ck.get("qa_ran")), "findings": [f"{x['severity']} {x['kind']} @{x['beat']} {x['t']}s: {x['explanation']}" for x in ck.get("findings", [])]},
     )
     return row
 
@@ -140,10 +142,12 @@ def totals(rows: list[dict]) -> dict:
     pct = lambda k: round(100.0 * k / n, 1)
     # a ready video with a claim the fact-checker rated weak, or a diagram under the meaning threshold (0.6)
     factual = [r["concept"] for r in ready if r.get("weak_claims") or r.get("factcheck_passed") is False]
+    # findings from the programmatic checks and, when it audited the video, the vision critic: same kinds
+    found = lambda r: ((r.get("checks") or {}).get("findings") or []) + ((r.get("critic") or {}).get("findings") or [])
     diagram = [r["concept"] for r in ready if (r.get("diagram_min") is not None and r["diagram_min"] < 0.6)
-               or any("contradiction" in f or "mislabel" in f for f in ((r.get("critic") or {}).get("findings") or []) if f.startswith("blocker"))]
-    unchecked = [r["concept"] for r in ready if not r.get("critic") or r["critic"].get("errors") == r["critic"].get("frames")]
-    collisions = [r["concept"] for r in rows if r.get("qa_issues") or any(f.startswith("blocker") and f.split()[1] in COLLISION_KINDS for f in ((r.get("critic") or {}).get("findings") or []))]
+               or any("contradiction" in f or "mislabel" in f for f in found(r) if f.startswith("blocker"))]
+    unchecked = [r["concept"] for r in ready if not (r.get("checks") or {}).get("ran") and (not r.get("critic") or r["critic"].get("errors") == r["critic"].get("frames"))]
+    collisions = [r["concept"] for r in rows if r.get("qa_issues") or any(f.startswith("blocker") and f.split()[1] in COLLISION_KINDS for f in found(r))]
     costs = [r["cost_usd"] for r in rows if r.get("cost_usd") is not None]
     walls = [r["wall_seconds"] for r in rows if r.get("wall_seconds") is not None]
     mean = lambda xs: round(sum(xs) / len(xs), 4) if xs else None
@@ -204,7 +208,7 @@ def markdown(card: dict) -> str:
         L.append(f"| {r['concept']} | {r['status']} | {r.get('factcheck_mean')}/{r.get('weak_claims')} | {ds} | {r.get('qa_issues') or '-'} | {r.get('rights_rewrites')} | {r.get('repair_rounds')} | {r.get('video_seconds')} | {r.get('cost_usd')} | {r.get('wall_seconds')} | {f'{c['blockers']}/{c['minors']}' if c else '-'} |")
     L += ["", "## Reasons and critic findings", ""]
     for r in card["concepts"]:
-        bits = list(r.get("reasons") or []) + [f"critic: {x}" for x in ((r.get("critic") or {}).get("findings") or [])]
+        bits = list(r.get("reasons") or []) + [f"check: {x}" for x in ((r.get("checks") or {}).get("findings") or [])] + [f"critic: {x}" for x in ((r.get("critic") or {}).get("findings") or [])]
         if bits:
             L += [f"**{r['concept']}** ({r['status']})", ""] + [f"- {b}" for b in bits] + [""]
     return "\n".join(L) + "\n"

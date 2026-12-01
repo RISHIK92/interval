@@ -32,6 +32,7 @@ def main(argv=None) -> int:
     r.add_argument("--prereqs", default="", help="comma list of slug or slug:Name prerequisite candidates (default: Interval's concept seeds)")
     r.add_argument("--skip-render", action="store_true")
     r.add_argument("--render-timeout", type=int, default=900)
+    r.add_argument("--vision", action="store_true", default=None, help="also run the vision frame audit on the rendered MP4 (default: only the VIDEO_CRITIC_SAMPLE share of concepts)")
     r.add_argument("--tts", choices=["stub", "deepgram", "sarvam"], default=None)
     d = sub.add_parser("draft"); common(d, True)
     v = sub.add_parser("validate", help="schema + zod rules + personalize every scenario x level"); common(v); v.add_argument("--sources")
@@ -47,7 +48,7 @@ def main(argv=None) -> int:
 
     load_api_key()  # only OPENROUTER_API_KEY; never printed
     if a.cmd == "run":
-        out = stages.run(a.concept, a.title or a.concept, a.family, _sources(a.sources), max_draft_calls=a.max_draft_calls, max_factcheck_calls=a.max_factcheck_calls, factcheck_mode=a.factcheck, prereqs=[p for p in a.prereqs.split(',') if p.strip()] or None, skip_render=a.skip_render, tts=a.tts, render_timeout=a.render_timeout)
+        out = stages.run(a.concept, a.title or a.concept, a.family, _sources(a.sources), max_draft_calls=a.max_draft_calls, max_factcheck_calls=a.max_factcheck_calls, factcheck_mode=a.factcheck, prereqs=[p for p in a.prereqs.split(',') if p.strip()] or None, skip_render=a.skip_render, tts=a.tts, render_timeout=a.render_timeout, vision=a.vision)
         print(json.dumps({"status": out["status"], "total_usd": out["cost_usd"]["total"], "manifest": f"examples/generated/{a.concept}/manifest.json"}))
         return 0 if out["status"] != "failed" else 1
     w = stages.Work(a.concept, a.title or a.concept, a.family)

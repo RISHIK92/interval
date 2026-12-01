@@ -234,7 +234,7 @@ export function diagramState(v: DiagramVisual, bt: BeatTiming & { lead?: Lead },
 
 // Is a shape dead at a given time? A `state: dead` or a `cross` kills it (a later `state` revives
 // it); a pool is dead when every member is.
-function deadAt(v: DiagramVisual, bt: BeatTiming & { lead?: Lead }, id: string, time: number): boolean {
+export function deadAt(v: DiagramVisual, bt: BeatTiming & { lead?: Lead }, id: string, time: number): boolean {
   const members = v.diagram.shapes.find((x) => x.id === id)?.members;
   if (members !== undefined && members.length > 0) return members.every((m) => deadAt(v, bt, m, time));
   let dead = false;
@@ -367,7 +367,7 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
       roughness: 0.8,
       dash: a.style === "dashed" || dead ? [10, 10] : undefined,
     });
-    wires.push(...toNodes(paths, drawAt(t0)));
+    wires.push(...toNodes(paths, drawAt(t0)).map((n) => (n.t === "path" ? { ...n, src: `a:${key}` } : n)));
   }
   // Shapes.
   for (const sh of ordered) {
@@ -540,9 +540,11 @@ function diagram(c: Ctx, v: DiagramVisual): Node[] {
         if (d.hops.some((id) => !s.shown.has(id) || !shapes.has(id))) continue;
         // A dot rides a visible arrow, hop by hop, in the arrow's direction.
         if (d.hops.slice(1).some((id, i) => { const ar = hopArrow(v.diagram.shapes, v.diagram.arrows, d.hops[i]!, id, false); return ar === undefined || !s.shown.has(arrowKey(ar)); })) continue;
-        const pos = alongHops(d.hops, (c.t - d.spawn) / HOP);
+        const u = (c.t - d.spawn) / HOP;
+        const pos = alongHops(d.hops, u);
         if (pos === undefined) continue;
-        motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
+        const hi = Math.floor(u);
+        motion.push({ t: "circle", cx: r1(pos[0]), cy: r1(pos[1]), r: 10, src: `dot:${d.hops[hi]}>${d.hops[hi + 1]}`, paint: { fill: roleColor(p, f.flow.color), stroke: p.ink, strokeWidth: 2 } });
       }
     }
     for (const pl of s.pulses) {
