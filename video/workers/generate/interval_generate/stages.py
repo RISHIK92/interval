@@ -1011,20 +1011,28 @@ def vision_audit(concept: str, force: bool | None = None) -> bool:
 
 
 # ---- the whole thing -----------------------------------------------------------------------
-def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 6, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None, vision: bool | None = None) -> dict:
+def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft_calls: int = 6, max_factcheck_calls: int = 1, factcheck_mode: str = "decisions", prereqs: list[str] | None = None, skip_render: bool = False, tts: str | None = None, render_timeout: int = 900, further_reading: list[dict] | None = None, sources_report: dict | None = None, vision: bool | None = None, resume: bool = False) -> dict:
+    """The whole pipeline for one concept. resume=True finishes the existing spec instead of
+    planning and drafting a new one (a draft stopped by a since-fixed bug, e.g. jwt)."""
     from . import gateway
     if gateway.RUN["id"] is None:  # run directly (not via the worker)
         gateway.new_run()
     w = Work(concept, title, family)
+    prior = w.results.get("plan") if resume else None
     w.results = {}
-    w.save(further_reading=further_reading or [], sources_report=sources_report)
+    w.save(further_reading=further_reading or [], sources_report=sources_report, resumed=resume)
     left = [max_draft_calls]
     reasons: list[str] = []
-    print(f"[plan] {model_for('DECISION_MODEL')}", flush=True)
-    pl = plan(w, sources, prereqs)
+    if resume:
+        pl = prior or {}
+        print("[resume] finishing the existing draft (no plan, no new draft)", flush=True)
+    else:
+        print(f"[plan] {model_for('DECISION_MODEL')}", flush=True)
+        pl = plan(w, sources, prereqs)
     base = prompts.draft_messages(concept, title, family, sources, pl, further_reading)
-    print(f"[draft] {model_for('EXPLAINER_MODEL')}", flush=True)
-    draft(w, sources, left)
+    if not resume:
+        print(f"[draft] {model_for('EXPLAINER_MODEL')}", flush=True)
+        draft(w, sources, left)
     rounds, issues, qa_res = 0, [], {}
     while True:
         issues = validate(w, sources)

@@ -163,7 +163,7 @@ def check_settings() -> str | None:
     return None
 
 
-def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False) -> int:
+def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False, resume: bool = False) -> int:
     bad = check_settings()
     if bad:
         log(event="config_error", error=bad)
@@ -193,7 +193,11 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
             break
         gateway.new_run()  # the sources' calls belong to this concept's run
         try:
-            res = sources.resolve(c)
+            saved = STATE_DIR / "runs" / slug / "sources.json"
+            if resume and saved.exists():  # finish a draft with the sources it was grounded in
+                res = {"sources": json.loads(saved.read_text()), "report": {"skip_reason": None, "cost_usd": 0.0, "resumed": True}}
+            else:
+                res = sources.resolve(c)
         except gateway.QuotaExhausted as e:
             log(event="quota_stop", concept=slug, error=str(e)[:200])
             return QUOTA_EXIT
@@ -219,7 +223,7 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
             continue
         status, cost, manifest, err = "failed", 0.0, None, None
         try:
-            out = stages.run(slug, c["name"], c["topic"], pub, skip_render=skip_render, further_reading=[{k: f[k] for k in ('title', 'url')} | {'id': f['id']} for f in further], sources_report=report)
+            out = stages.run(slug, c["name"], c["topic"], pub, skip_render=skip_render, further_reading=[{k: f[k] for k in ('title', 'url')} | {'id': f['id']} for f in further], sources_report=report, resume=resume)
             status, cost = out["status"], float(out["cost_usd"]["total"])
             manifest = f"examples/generated/{slug}/manifest.json"
             if status == "failed":
@@ -300,6 +304,7 @@ def main(argv=None) -> int:
     y.add_argument("--limit", type=int, default=10); y.add_argument("--dry-run", action="store_true")
     y.add_argument("--max-usd", type=float, default=0.50); y.add_argument("--skip-render", action="store_true")
     y.add_argument("--concept", default=None, help="only this concept slug"); y.add_argument("--force", action="store_true", help="regenerate even if sources are unchanged")
+    y.add_argument("--resume", action="store_true", help="finish the existing draft (no plan, no new draft) with its saved sources")
     r = sub.add_parser("sources", help="resolve and print a concept's sources; no generation"); r.add_argument("slug")
     r.add_argument("--no-search", action="store_true", help="free layers + gate + sufficiency only; never call the paid web search")
     r.add_argument("--layers", default=None, help="comma list/order of free layers (default all; old behaviour: wikipedia-top1,allowlist)")
@@ -340,7 +345,7 @@ def main(argv=None) -> int:
         print(sources.summary(sources.resolve(c, search=not a.no_search, layers=a.layers.split(",") if a.layers else None), a.passages))
         print(f"further reading (links only): {[f['url'] for f in further_reading(a.slug)]}")
         return 0
-    return daily(a.limit, a.dry_run, a.max_usd, a.skip_render, a.concept, a.force)
+    return daily(a.limit, a.dry_run, a.max_usd, a.skip_render, a.concept, a.force, a.resume)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@
   },
   "derived": {
     "dbCostMs": "users*dbQueries*dbMs",
-    "jwtCostMs": "users*sessionMs",
+    "jwtCostMs": "users*verifyUs/1000",
     "verifyMs": "verifies*verifyUs/1000",
     "savedMs": "dbCostMs-jwtCostMs",
     "savedMin": "savedMs/60000",
@@ -157,7 +157,7 @@
         "tag": "01 \u00b7 hook",
         "title": "One string, many checks"
       },
-      "narration": "On {project}, each {w:thing} arrives with a token. {=users|k} users already hold one. A JWT is a compact claims representation format for space constrained places like HTTP Authorization headers.",
+      "narration": "On {project}, {=users|k} users hold a token. A JWT is a compact claims representation format for space constrained places like HTTP Authorization headers.",
       "visual": {
         "kind": "hook",
         "lines": [
@@ -174,14 +174,14 @@
           },
           {
             "text": "a compact claims format",
-            "at": 15,
+            "at": 14,
             "size": "m",
             "color": "muted"
           }
         ],
         "circle": 1
       },
-      "describe": "Hook: every request carries a JWT, and many users hold one."
+      "describe": "Hook: a compact claims format for space constrained places like HTTP headers, held by many users."
     },
     {
       "id": "what-is-jwt",
@@ -250,7 +250,7 @@
             "color": "data"
           },
           {
-            "text": "{=users|k} \u00d7 {=sessionMs|int} ms = {=jwtCostMs|k} ms",
+            "text": "{=users|k} \u00d7 {=verifyUs|int} \u00b5s = {=jwtCostMs|k} ms",
             "at": 24,
             "size": "l",
             "color": "go"
@@ -412,7 +412,7 @@
         "tag": "05 \u00b7 predict",
         "title": "Your turn"
       },
-      "narration": "The token's head names a type and an algorithm. Guess what sits right after the first dot, once decoded.",
+      "narration": "A JWT is the payload of a JWS structure. Guess what sits right after the first dot, once decoded.",
       "visual": {
         "kind": "predict",
         "question": "What comes right after the first dot?",
@@ -426,11 +426,14 @@
         "explain": "The payload is the JWT claims set, a JSON object of claim names and values, base64url encoded.",
         "concept": "jwt-structure"
       },
-      "describe": "Predict what the middle part of a JWT holds."
+      "describe": "Predict what the middle part of a JWT holds.",
+      "levels": [
+        "deep"
+      ]
     },
     {
       "id": "claims",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "06 \u00b7 claims",
         "title": "Claims in the token"
@@ -465,7 +468,11 @@
           }
         ]
       },
-      "describe": "Registered claim names inside the payload and what each one means."
+      "describe": "Registered claim names inside the payload and what each one means.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
       "id": "stateful-cost",
@@ -596,38 +603,41 @@
           }
         ]
       },
-      "describe": "Checking for revocation adds a data-store lookup to every request."
+      "describe": "Checking for revocation adds a data-store lookup to every request.",
+      "levels": [
+        "core",
+        "deep"
+      ]
     },
     {
       "id": "verify-cost",
       "priority": 3,
       "levels": [
-        "core",
         "deep"
       ],
       "header": {
         "tag": "08 \u00b7 verifying",
         "title": "Verify the signature"
       },
-      "narration": "The format also allows unsigned tokens, and some verification libraries accepted them in the past. So verify the signature: {=verifies|k} checks of {=verifyUs|int} \u00b5s is {=verifyMs|k} ms per run.",
+      "narration": "The JWT format allows for tokens that don't contain a signature. So verify the signature: {=verifies|k} checks of {=verifyUs|int} \u00b5s is {=verifyMs|k} ms per run.",
       "visual": {
         "kind": "math",
         "lines": [
           {
             "text": "{=verifies|k} checks",
-            "at": 22,
+            "at": 20,
             "size": "l"
           },
           {
             "text": "\u00d7 {=verifyUs|int} \u00b5s = {=verifyMs|k} ms",
-            "at": 26,
+            "at": 24,
             "size": "l",
             "color": "data"
           }
         ],
         "callout": {
           "text": "an unsigned JWT must be rejected",
-          "at": 27,
+          "at": 24,
           "color": "family"
         }
       },
@@ -635,7 +645,7 @@
     },
     {
       "id": "recap",
-      "priority": 1,
+      "priority": 2,
       "header": {
         "tag": "recap",
         "title": "JSON Web Tokens"
@@ -693,56 +703,56 @@
   ],
   "quiz": [
     {
-      "stem": "What is the JWT payload?",
+      "stem": "A JWT is primarily designed to be:",
       "options": [
-        "The JWT claims set, as a JSON object",
-        "The server's private key",
-        "A database row id",
-        "A raw HTML page"
+        "Stateful and server-stored",
+        "Encrypted and human-readable",
+        "Verbose and XML-based",
+        "Compact and URL-safe"
+      ],
+      "correct": 3,
+      "explain": "JWTs are compact claims representations for space-constrained places like HTTP headers.",
+      "beat": "what-is-jwt",
+      "citation": "A JWT is a compact claims representation format for space constrained places like HTTP Authorization headers."
+    },
+    {
+      "stem": "With 50k users, why does verifying a JWT signature beat a database lookup?",
+      "options": [
+        "It encrypts the user's session data",
+        "It avoids a per-request database query",
+        "It requires a shared secret key",
+        "It stores the session on the client"
+      ],
+      "correct": 1,
+      "explain": "The server checks the signature instead of querying the database, so it scales better.",
+      "beat": "the-math",
+      "citation": "As JWTs are self-contained, the server verifies the signature instead of querying the database each time."
+    },
+    {
+      "stem": "On login, the server signs a JWT with its private key. Who can verify later requests?",
+      "options": [
+        "Any party with the public key",
+        "Any party with the private key",
+        "Only the issuing server",
+        "Only the user's browser"
       ],
       "correct": 0,
-      "explain": "The claims travel as a JSON object, the JWT claims set, inside the payload.",
-      "beat": "what-is-jwt",
-      "citation": "This JSON object is the JWT Claims Set."
+      "explain": "The public key lets any holder verify the token without asking the server.",
+      "beat": "verify-flow",
+      "citation": "any party holding the public key can verify whether it is legitimate, without asking the server."
     },
     {
-      "stem": "Why can a server verify a JWT without a database query?",
+      "stem": "A service must invalidate sessions before JWT expiry. What is the consequence?",
       "options": [
-        "Because the token carries a database pointer",
-        "Because JWTs are self-contained and signed",
-        "Because the client sends a password too",
-        "Because the signature is empty"
+        "Tokens become automatically encrypted",
+        "The tokens remain fully stateless",
+        "The signature verification is skipped",
+        "Tokens must be checked against a data store"
       ],
-      "correct": 1,
-      "explain": "As JWTs are self-contained, checking the signature needs no database lookup.",
-      "beat": "the-math",
-      "citation": "As JWTs are self-contained, all the necessary information is there, reducing the need to query the database multiple times."
-    },
-    {
-      "stem": "What does the exp claim control?",
-      "options": [
-        "The signing algorithm",
-        "The token's audience",
-        "The time after which the JWT must not be accepted",
-        "The issuer's name"
-      ],
-      "correct": 2,
-      "explain": "exp is a NumericDate: after it the JWT must not be accepted, with some leeway for clock skew.",
-      "beat": "claims",
-      "citation": "the 'exp' (expiration time) claim identifies the expiration time on or after which the JWT MUST NOT be accepted for processing."
-    },
-    {
-      "stem": "What is the cost of revoking a JWT before it expires?",
-      "options": [
-        "Nothing, JWTs stay stateless",
-        "A data-store check makes it stateful",
-        "The signing key must be deleted",
-        "The client must download a new library"
-      ],
-      "correct": 1,
-      "explain": "Checking revocation against a data store undermines the stateless advantage of JWTs.",
+      "correct": 3,
+      "explain": "Revocation requires a data store lookup, which makes the tokens stateful again.",
       "beat": "stateful-cost",
-      "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store. This renders the tokens no longer stateless, undermining the primary advantage of JWTs."
+      "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store."
     }
   ]
 }
