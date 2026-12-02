@@ -1,7 +1,7 @@
 import type { Capability } from "@interval/db";
 import { headers } from "next/headers";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { gameEnv, windowTimeZone } from "../../env";
 import { windowStatus, windowsFrom } from "../../server/battle-windows";
 import { leagueWeek, timeLeft } from "../../server/leagues";
@@ -675,7 +675,8 @@ function Action({ way }: { way: Way }) {
 }
 
 // Wide screens: a quick game's tile and panel, with its ways in made here so the
-// server's start actions stay on the server.
+// server's start actions stay on the server. Keyed: they reach the client inside the
+// games array, where React checks elements for keys.
 function quickGame(
   game: Game,
   web: NonNullable<Game["web"]>,
@@ -683,7 +684,7 @@ function quickGame(
 ): QuickGame {
   const solo =
     way.kind === "start" ? (
-      <form action={way.action} className="shrink-0">
+      <form key="solo" action={way.action} className="shrink-0">
         <button type="submit" className={PLAY}>
           {TRIANGLE}
           Play solo
@@ -696,14 +697,14 @@ function quickGame(
     name: game.name,
     format: web.format,
     about: web.about,
-    icon: game.icon,
+    icon: <Fragment key="icon">{game.icon}</Fragment>,
     tint: game.tint,
     panel: web.panel,
-    art: web.art,
+    art: <Fragment key="art">{web.art}</Fragment>,
     solo,
     live:
       liveHref === null ? null : (
-        <Link href={liveHref} className={PLAY}>
+        <Link key="live" href={liveHref} className={PLAY}>
           {TRIANGLE}
           Play 1v1 live
         </Link>
