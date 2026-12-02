@@ -429,9 +429,10 @@ export function ReelPlayer({
   );
 }
 
-// The reel's frame: the whole screen on a phone, a 9:16 card on wide screens.
+// The reel's frame: the whole screen on a phone, a 9:16 card on wide screens, outlined
+// there so a white reel doesn't melt into the page (owner, 2026-12-02).
 const FRAME =
-  "relative h-full w-full overflow-hidden bg-well lg:aspect-[9/16] lg:w-auto lg:max-w-full lg:rounded-3xl";
+  "relative h-full w-full overflow-hidden bg-well lg:aspect-[9/16] lg:w-auto lg:max-w-full lg:rounded-3xl lg:border lg:border-hairline";
 
 // While a reel or the feed loads: the reel's frame, with quiet blocks where the tag,
 // the controls and the explainer's lines will be, so nothing jumps when it arrives.
