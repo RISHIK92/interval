@@ -19,7 +19,7 @@ from interval_jobs.ports import Files, Pronunciations, TtsProvider, TtsSamples
 from interval_jobs.pronunciations import spoken
 
 SCRIPTS = 5
-LABELS = ("A", "B", "C")
+LABELS = ("A", "B", "C", "D")
 
 
 class TtsScriptsError(ValueError):

@@ -2329,6 +2329,16 @@ class Pronunciations(Protocol):
         ...
 
 
+# OPS-4: a provider that bills in steps (Deepgram: each part said, then heard) and fails
+# after one has answered still owes for it; the gateway records this before passing the
+# error on, so a retry's spend isn't hidden.
+class TtsPartlyBilled(RuntimeError):
+    def __init__(self, message: str, characters: int, cost_usd: Decimal) -> None:
+        super().__init__(message)
+        self.characters = characters
+        self.cost_usd = cost_usd
+
+
 # TTS (TTS-1, TTS-3, P4-W22-S03): a script said by a provider, with each word's time
 # when the provider gives it (Q-P4-08: forced alignment later, when one doesn't).
 @dataclass(frozen=True)

@@ -30,6 +30,7 @@ from interval_jobs.ports import (
     Message,
     ModelError,
     Speech,
+    TtsPartlyBilled,
     TtsProvider,
     Usage,
 )
@@ -124,7 +125,19 @@ class AiGateway:
         refused = self._over_budget(feature, None)
         if refused is not None:
             return refused
-        speech = tts.speak(text)
+        try:
+            speech = tts.speak(text)
+        except TtsPartlyBilled as spent:
+            self._record(
+                feature,
+                None,
+                tts.provider,
+                tts.voice,
+                spent.characters,
+                0,
+                spent.cost_usd,
+            )
+            raise
         usage = self._record(
             feature,
             None,

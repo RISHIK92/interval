@@ -50,7 +50,13 @@ from interval_jobs.adapters.postgres import PostgresAi, PostgresStore, unit_of_w
 from interval_jobs.adapters.s3_files import S3Client, S3Files
 from interval_jobs.adapters.sqs_queue import SqsClient, SqsConsumer, SqsQueue
 from interval_jobs.adapters.trafilatura_extractor import TrafilaturaExtractor
-from interval_jobs.adapters.tts import ElevenLabsTts, InworldTts, PollyClient, PollyTts
+from interval_jobs.adapters.tts import (
+    DeepgramTts,
+    ElevenLabsTts,
+    InworldTts,
+    PollyClient,
+    PollyTts,
+)
 from interval_jobs.adapters.voyage import VoyageClient
 from interval_jobs.ai.gateway import AiGateway
 from interval_jobs.events.emitter import Emitter
@@ -384,6 +390,13 @@ def tts_providers(client: httpx.Client) -> list[TtsProvider]:
     key, voice = os.environ.get("INWORLD_API_KEY"), os.environ.get("INWORLD_VOICE")
     if key and voice:
         providers.append(InworldTts(client, key, voice))
+    # ADR-0062: the same key and voice model the explainer videos use.
+    key, voice = (
+        os.environ.get("DEEPGRAM_API_KEY"),
+        os.environ.get("DEEPGRAM_VOICE_MODEL"),
+    )
+    if key and voice:
+        providers.append(DeepgramTts(client, key, DeepgramTts.model_id(voice)))
     # Polly signs with the worker's own AWS credentials (as S3); its voice turns it on.
     voice = os.environ.get("POLLY_VOICE")
     if voice:

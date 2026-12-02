@@ -27,7 +27,14 @@ type AiFeature = Literal[
     "ask",
 ]
 type AiProvider = Literal[
-    "openrouter", "voyage", "groq", "google", "elevenlabs", "inworld", "polly"
+    "openrouter",
+    "voyage",
+    "groq",
+    "google",
+    "elevenlabs",
+    "inworld",
+    "polly",
+    "deepgram",
 ]
 type BetaGroup = Literal["student", "developer"]
 type BookCheckpointStatus = Literal["preparing", "ready", "failed"]

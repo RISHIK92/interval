@@ -66,7 +66,7 @@ export function kyselyAdminTts(db: Kysely<DB>): AdminTts {
           .filter((r) => r.script_no === n)
           .map((r) => ({
             id: r.id,
-            label: r.voice_label as "A" | "B" | "C",
+            label: r.voice_label as "A" | "B" | "C" | "D",
             picked: r.picked_at !== null,
             provider: revealed ? r.provider : null,
           })),

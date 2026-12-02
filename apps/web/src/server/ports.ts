@@ -2103,7 +2103,7 @@ export interface AdminPronunciations {
 // unnamed until every script has the owner's pick (owner, 2026-11-09).
 export type TtsVoice = {
   id: string;
-  label: "A" | "B" | "C";
+  label: "A" | "B" | "C" | "D";
   picked: boolean;
   // Null until the run is revealed: the page can't show what it isn't given.
   provider: string | null;

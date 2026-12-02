@@ -26,9 +26,22 @@ from interval_jobs.adapters.memory import (
     InMemoryTtsSamples,
 )
 from interval_jobs.adapters.s3_files import S3Client, S3Files
-from interval_jobs.adapters.tts import ElevenLabsTts, InworldTts, PollyTts, TtsError
+from interval_jobs.adapters.tts import (
+    DeepgramTts,
+    ElevenLabsTts,
+    InworldTts,
+    PollyTts,
+    TtsError,
+    _parts,  # pyright: ignore[reportPrivateUsage]
+)
 from interval_jobs.ai.gateway import AiGateway, OverBudget
-from interval_jobs.ports import Pronunciation, Speech, TtsProvider, WordTime
+from interval_jobs.ports import (
+    Pronunciation,
+    Speech,
+    TtsPartlyBilled,
+    TtsProvider,
+    WordTime,
+)
 from interval_jobs.tts_blind import (
     TtsScriptsError,
     Unit,
@@ -118,7 +131,11 @@ def test_an_answer_not_understood_is_an_error_not_audio() -> None:
         ElevenLabsTts(client(garbled, seen), "k", "v").speak("Hi")
 
 
-@pytest.mark.parametrize("make", [_eleven, _inworld])
+def _deepgram(c: httpx.Client) -> TtsProvider:
+    return DeepgramTts(c, "k", "aura-2-orion-en")
+
+
+@pytest.mark.parametrize("make", [_eleven, _inworld, _deepgram])
 def test_a_refusal_is_an_error_not_audio(
     make: Callable[[httpx.Client], TtsProvider],
 ) -> None:
@@ -126,6 +143,151 @@ def test_a_refusal_is_an_error_not_audio(
     tts = make(client(httpx.Response(401), seen))
     with pytest.raises(TtsError):
         tts.speak("Hi")
+
+
+def heard(*words: tuple[str, float, float], duration: float = 1.5) -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "metadata": {"duration": duration},
+            "results": {
+                "channels": [
+                    {
+                        "alternatives": [
+                            {
+                                "words": [
+                                    {"word": w.lower(), "punctuated_word": w}
+                                    | {"start": s, "end": e}
+                                    for w, s, e in words
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+        },
+    )
+
+
+def deepgram(
+    seen: list[httpx.Request], *listens: httpx.Response, speak: int = 200
+) -> DeepgramTts:
+    """Deepgram as its API reference gives it: /v1/speak answers MP3; /v1/listen
+    (nova-3) answers the words it heard, with times; one reply a call, in order."""
+    replies = list(listens) or [heard(("Hi", 0.1, 0.4), ("you.", 0.5, 0.9))]
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path == "/v1/speak":
+            return httpx.Response(speak, content=MP3)
+        return replies.pop(0) if len(replies) > 1 else replies[0]
+
+    return DeepgramTts(
+        httpx.Client(transport=httpx.MockTransport(handle)), "k", "aura-2-orion-en"
+    )
+
+
+# ADR-0062 (owner, 2026-12-02: Listen voiced by Deepgram): Aura-2 gives no word times,
+# so Deepgram's own speech-to-text hears them back (TTS-3's alignment fallback); both
+# are billed.
+def test_deepgram_says_it_then_hears_each_words_time() -> None:
+    seen: list[httpx.Request] = []
+    got = deepgram(seen).speak("Hi you.")
+    assert got.audio == MP3
+    assert got.words == [WordTime("Hi", 0.1, 0.4), WordTime("you.", 0.5, 0.9)]
+    assert got.characters == 7
+    # 7 characters at $0.030 a thousand, and 1.5 s heard at $0.0043 a minute.
+    assert got.cost_usd == Decimal("0.000210") + Decimal("0.000108")
+    speak, listen = seen
+    assert speak.url.path == "/v1/speak"
+    assert dict(speak.url.params) == {"model": "aura-2-orion-en", "encoding": "mp3"}
+    assert speak.headers["authorization"] == "Token k"
+    assert json.loads(speak.content) == {"text": "Hi you."}
+    assert listen.url.path == "/v1/listen"
+    # smart_format writes numbers as digits, as the scripts do, for the captions.
+    assert dict(listen.url.params) == {
+        "model": "nova-3",
+        "language": "en",
+        "smart_format": "true",
+    }
+    assert listen.headers["content-type"] == "audio/mpeg"
+    assert listen.content == MP3
+
+
+# Each part is heard on its own and its times moved past the parts before: nothing
+# leans on two MP3 files joined still reading as one.
+def test_deepgram_says_a_long_script_in_parts_under_its_limit() -> None:
+    seen: list[httpx.Request] = []
+    sentence = "A cache keeps recent answers close. "
+    text = (sentence * 80).strip()  # about 2,900 characters
+    got = deepgram(
+        seen, heard(("A", 0.0, 0.2), duration=40.0), heard(("cache", 0.1, 0.5))
+    ).speak(text)
+    said = [json.loads(r.content)["text"] for r in seen if r.url.path == "/v1/speak"]
+    assert len(said) == 2
+    assert all(len(part) <= DeepgramTts.MAX_CHARACTERS for part in said)
+    assert " ".join(said) == text
+    assert got.audio == MP3 * 2
+    assert [r.content for r in seen if r.url.path == "/v1/listen"] == [MP3, MP3]
+    assert got.words == [WordTime("A", 0.0, 0.2), WordTime("cache", 40.1, 40.5)]
+
+
+@pytest.mark.parametrize(
+    ("text", "limit", "parts"),
+    [
+        ("Short.", 10, ["Short."]),
+        ("x" * 25, 10, ["x" * 10, "x" * 10, "x" * 5]),  # no space: a hard cut
+        ("abcd efgh", 9, ["abcd efgh"]),  # exactly the limit
+        ("One two. Three", 8, ["One two.", "Three"]),  # a sentence ends at the limit
+        ("One.\nTwo three", 12, ["One.", "Two three"]),  # ends at a line break
+        ("One two three", 9, ["One two", "three"]),  # no sentence end: a space
+    ],
+)
+def test_deepgram_parts(text: str, limit: int, parts: list[str]) -> None:
+    assert _parts(text, limit) == parts
+
+
+def test_deepgram_unheard_or_refused_is_an_error_not_audio() -> None:
+    seen: list[httpx.Request] = []
+    with pytest.raises(TtsError, match="not understood"):
+        deepgram(seen, httpx.Response(200, json={"results": {}})).speak("Hi")
+    with pytest.raises(TtsError, match="nothing heard"):
+        deepgram(seen, heard()).speak("Hi")
+    empty: dict[str, object] = {
+        "metadata": {"duration": 0},
+        "results": {"channels": []},
+    }
+    with pytest.raises(TtsError, match="nothing heard"):
+        deepgram(seen, httpx.Response(200, json=empty)).speak("Hi")
+    with pytest.raises(TtsError, match="deepgram listen: 402"):
+        deepgram(seen, httpx.Response(402)).speak("Hi")
+    with pytest.raises(TtsError, match="deepgram speak: 401"):
+        deepgram(seen, speak=401).speak("Hi")
+    with pytest.raises(TtsError, match="nothing to say"):
+        deepgram(seen).speak("  ")
+
+
+# OPS-4: Aura bills each part as it answers; a later failure still owes it, so the
+# error carries the spend and the gateway records it before passing the error on.
+def test_deepgram_failing_after_speaking_carries_what_it_spent() -> None:
+    seen: list[httpx.Request] = []
+    with pytest.raises(TtsPartlyBilled) as failed:
+        deepgram(seen, httpx.Response(500)).speak("Hi you.")
+    assert failed.value.characters == 7
+    assert failed.value.cost_usd == Decimal("0.000210")
+    gw, ledger = gateway()
+    tts = deepgram(seen, httpx.Response(500))
+    with pytest.raises(TtsPartlyBilled):
+        gw.speak(feature="tts", tts=tts, text="Hi you.")
+    recorded = [u for u in ledger.rows if u.feature == "tts"]
+    assert [(u.provider, u.input_tokens, u.cost_usd) for u in recorded] == [
+        ("deepgram", 7, Decimal("0.000210"))
+    ]
+
+
+def test_a_bare_deepgram_voice_is_aura_2_in_english() -> None:
+    assert DeepgramTts.model_id("orion") == "aura-2-orion-en"
+    assert DeepgramTts.model_id(" Aura-2-Thalia-EN ") == "aura-2-thalia-en"
 
 
 @dataclass
@@ -209,6 +371,8 @@ def test_each_provider_is_on_only_with_its_key_and_voice(
         "INWORLD_API_KEY",
         "INWORLD_VOICE",
         "POLLY_VOICE",
+        "DEEPGRAM_API_KEY",
+        "DEEPGRAM_VOICE_MODEL",
         "TTS_PROVIDER",
     ):
         monkeypatch.delenv(name, raising=False)
@@ -227,6 +391,14 @@ def test_each_provider_is_on_only_with_its_key_and_voice(
         monkeypatch.setenv("TTS_PROVIDER", "inworld")
         chosen = compose.tts_provider(http)
         assert chosen is not None and chosen.provider == "inworld"
+        # Deepgram (ADR-0062): on with its key and voice model, as the videos set them.
+        monkeypatch.setenv("DEEPGRAM_API_KEY", "k")
+        assert "deepgram" not in [p.provider for p in compose.tts_providers(http)]
+        monkeypatch.setenv("DEEPGRAM_VOICE_MODEL", "orion")
+        monkeypatch.setenv("TTS_PROVIDER", "deepgram")
+        chosen = compose.tts_provider(http)
+        assert chosen is not None and chosen.provider == "deepgram"
+        assert chosen.voice == "aura-2-orion-en"
 
 
 def test_the_repos_scripts_parse_and_a_wrong_file_is_refused() -> None:
@@ -295,8 +467,13 @@ def test_the_blind_test_stops_at_the_budget_and_needs_two_providers() -> None:
         unit, gw, files, [FakeTts("polly", []), FakeTts("inworld", [])], SCRIPTS
     )
     assert got.over_budget and got.made == 0 and files.stored == {}
-    with pytest.raises(TtsScriptsError, match="2-3 providers"):
+    with pytest.raises(TtsScriptsError, match="2-4 providers"):
         blind_test(unit, gw, files, [FakeTts("polly", [])], SCRIPTS)
+    # Four, Deepgram among them (ADR-0062), is the most: one label each, A to D.
+    names: list[AiProvider] = ["polly", "inworld", "elevenlabs", "deepgram", "google"]
+    five: list[TtsProvider] = [FakeTts(p, []) for p in names]
+    with pytest.raises(TtsScriptsError, match="2-4 providers"):
+        blind_test(unit, gw, files, five, SCRIPTS)
     assert store.tts_samples.saved == []
 
 

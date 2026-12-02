@@ -7,7 +7,7 @@ import type { ColumnType } from "kysely";
 
 export type AiFeature = "ask" | "code_review" | "concept_drafting" | "embeddings" | "explainer" | "hld_coach" | "hld_judge" | "interviewer" | "notes" | "paths" | "project_notes" | "questions" | "scenes" | "tagging" | "technologies" | "tts";
 
-export type AiProvider = "elevenlabs" | "google" | "groq" | "inworld" | "openrouter" | "polly" | "voyage";
+export type AiProvider = "deepgram" | "elevenlabs" | "google" | "groq" | "inworld" | "openrouter" | "polly" | "voyage";
 
 export type ArrayType<T> = ArrayTypeImpl<T> extends (infer U)[]
   ? U[]

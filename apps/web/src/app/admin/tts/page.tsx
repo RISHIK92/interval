@@ -10,10 +10,11 @@ const NAMES: Record<string, string> = {
   elevenlabs: "ElevenLabs",
   inworld: "Inworld",
   polly: "Amazon Polly",
+  deepgram: "Deepgram",
 };
 
 // P4-W22-S03 (TTS-1, Q-P4-07): the blind test. The same five scripts said by each
-// provider (`tts-blind-test`), as voices A, B, C in an order shuffled per script; the
+// provider (`tts-blind-test`), as voices A to D in an order shuffled per script; the
 // owner picks one for each. Which provider each voice was shows only once all five have
 // a pick (owner, 2026-11-09). Choosing the provider (TTS_PROVIDER) is the owner's step.
 export default async function TtsPage(props: {

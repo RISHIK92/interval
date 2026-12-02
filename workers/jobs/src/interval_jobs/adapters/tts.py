@@ -1,12 +1,14 @@
-"""TTS providers (TTS-1, TTS-3, Q-P4-07, P4-W22-S03): ElevenLabs and Inworld over HTTP,
-Amazon Polly through boto3. Each gives MP3 and each word's time. Request and response
-shapes are as each provider's API reference gave them on 2026-11-09.
+"""TTS providers (TTS-1, TTS-3, Q-P4-07, P4-W22-S03): ElevenLabs, Inworld and Deepgram
+(ADR-0062) over HTTP, Amazon Polly through boto3. Each gives MP3 and each word's time.
+Request and response shapes are as each provider's API reference gave them on 2026-11-09
+(Deepgram's on 2026-11-30).
 
 Costs are list prices per 1,000 characters, an estimate the shared daily budget counts
 (OPS-4); the account's own plan may differ, so they are kept here, named."""
 
 import base64
 import json
+import re
 from decimal import Decimal
 from typing import Any, Protocol
 
@@ -14,7 +16,7 @@ import httpx
 from pydantic import BaseModel
 
 from interval_db.generated import AiProvider
-from interval_jobs.ports import Speech, WordTime
+from interval_jobs.ports import Speech, TtsPartlyBilled, WordTime
 
 
 class TtsError(RuntimeError):
@@ -180,6 +182,167 @@ class InworldTts:
             len(text),
             _cost(len(text), self.PER_THOUSAND),
         )
+
+
+class _DeepgramWord(BaseModel):
+    word: str
+    punctuated_word: str | None = None
+    start: float
+    end: float
+
+
+class _DeepgramAlternative(BaseModel):
+    words: list[_DeepgramWord]
+
+
+class _DeepgramChannel(BaseModel):
+    alternatives: list[_DeepgramAlternative]
+
+
+class _DeepgramResults(BaseModel):
+    channels: list[_DeepgramChannel]
+
+
+class _DeepgramMetadata(BaseModel):
+    duration: float
+
+
+class _DeepgramHeard(BaseModel):
+    metadata: _DeepgramMetadata
+    results: _DeepgramResults
+
+
+class DeepgramTts:
+    """Deepgram Aura-2 (ADR-0062; the owner voices Listen with it, 2026-12-02). Aura-2
+    gives no word times, so Deepgram's speech-to-text (nova-3) hears the audio back for
+    them: TTS-3's alignment fallback, as the explainer videos do. Both are billed."""
+
+    URL = "https://api.deepgram.com/v1"
+    STT_MODEL = "nova-3"
+    MAX_CHARACTERS = 2000  # Aura-2's limit a request: longer scripts go in parts
+    PER_THOUSAND = "0.030"  # Aura-2 pay-as-you-go, list price, an estimate
+    STT_PER_MINUTE = "0.0043"  # nova-3 pre-recorded pay-as-you-go, likewise
+
+    def __init__(self, client: httpx.Client, key: str, model: str) -> None:
+        self._client = client
+        self._key = key
+        self._model = model
+
+    @staticmethod
+    def model_id(value: str) -> str:
+        """A full id (`aura-2-orion-en`) as given; a bare voice (`orion`) in English, as
+        the videos' DEEPGRAM_VOICE_MODEL takes it."""
+        v = value.strip().lower()
+        return v if v.startswith("aura") else f"aura-2-{v}-en"
+
+    @property
+    def provider(self) -> AiProvider:
+        return "deepgram"
+
+    @property
+    def voice(self) -> str:
+        return self._model
+
+    def _headers(self) -> dict[str, str]:
+        return {"authorization": f"Token {self._key}"}
+
+    def _say(self, text: str) -> bytes:
+        response = self._client.post(
+            f"{self.URL}/speak",
+            params={"model": self._model, "encoding": "mp3"},
+            headers=self._headers(),
+            json={"text": text},
+            timeout=120,
+        )
+        if response.status_code != 200:
+            raise TtsError(f"deepgram speak: {response.status_code}")
+        return response.content
+
+    def _hear(self, audio: bytes) -> _DeepgramHeard:
+        response = self._client.post(
+            f"{self.URL}/listen",
+            # smart_format writes numbers as digits, as the scripts do, so the captions
+            # find them.
+            params={"model": self.STT_MODEL, "language": "en", "smart_format": "true"},
+            headers={**self._headers(), "content-type": "audio/mpeg"},
+            content=audio,
+            timeout=120,
+        )
+        if response.status_code != 200:
+            raise TtsError(f"deepgram listen: {response.status_code}")
+        try:
+            return _DeepgramHeard.model_validate(response.json())
+        except ValueError as error:
+            raise TtsError(f"deepgram: an answer not understood: {error}") from error
+
+    def speak(self, text: str) -> Speech:
+        parts = _parts(text, self.MAX_CHARACTERS)
+        if not parts:
+            raise TtsError("deepgram: nothing to say")
+        audio: list[bytes] = []
+        words: list[WordTime] = []
+        characters = 0
+        # The voice and the hearing in one usage row, as one step of voicing; the
+        # characters are the voice's, which the row's model (the Aura id) names.
+        cost = Decimal(0)
+        offset = 0.0
+        try:
+            for part in parts:
+                said = self._say(part)
+                characters += len(part)
+                cost += _cost(len(part), self.PER_THOUSAND)
+                # Each part heard on its own, its times moved past the parts before:
+                # joined MP3 files may carry each one's header and length partway.
+                heard = self._hear(said)
+                cost += (
+                    Decimal(str(heard.metadata.duration))
+                    * Decimal(self.STT_PER_MINUTE)
+                    / 60
+                ).quantize(Decimal("0.000001"))
+                channels = heard.results.channels
+                alternatives = channels[0].alternatives if channels else []
+                found = alternatives[0].words if alternatives else []
+                if not found:
+                    raise TtsError("deepgram: nothing heard")
+                words += [
+                    WordTime(
+                        w.punctuated_word or w.word, w.start + offset, w.end + offset
+                    )
+                    for w in found
+                ]
+                offset += heard.metadata.duration
+                audio.append(said)
+        except (TtsError, httpx.HTTPError) as error:
+            if cost > 0:
+                raise DeepgramPartlyBilled(str(error), characters, cost) from error
+            raise
+        # MP3 frames decode one after another; HLS packaging re-segments the whole.
+        return Speech(b"".join(audio), words, characters, cost)
+
+
+class DeepgramPartlyBilled(TtsError, TtsPartlyBilled):
+    """Deepgram failed after a part was said (and billed)."""
+
+
+_SENTENCE_END = re.compile(r"[.?!]\s")
+
+
+def _parts(text: str, limit: int) -> list[str]:
+    """The text in parts of at most `limit` characters, cut after a sentence where one
+    fits, else at a space, else hard; whitespace at the cuts is dropped."""
+    parts: list[str] = []
+    rest = text.strip()
+    while len(rest) > limit:
+        window = rest[: limit + 1]
+        ends = [m.start() + 1 for m in _SENTENCE_END.finditer(window)]
+        cut = ends[-1] if ends else window.rfind(" ")
+        if cut <= 0:
+            cut = limit
+        parts.append(rest[:cut].strip())
+        rest = rest[cut:].strip()
+    if rest:
+        parts.append(rest)
+    return parts
 
 
 class PollyClient(Protocol):
