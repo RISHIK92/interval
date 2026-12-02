@@ -259,7 +259,8 @@ test("remounted, it continues the reel's record: one start, the seconds kept", a
   expect(skipped?.played).toBeGreaterThan(2);
   root = createRoot(host);
   await render(true);
-  await until(() => seconds() >= 1);
+  // Past what it played before: new seconds, so leaving reports them.
+  await until(() => seconds() >= 5);
   await render(false);
   expect(events().filter((e) => e.event === "started")).toHaveLength(1);
   const last = events().at(-1);
@@ -297,4 +298,72 @@ test("unmounted, it stops its frames and releases its audio", async () => {
     expect(a.loads).toBeGreaterThan(0);
   }
   root = createRoot(host);
+});
+
+// Owner, 2026-12-02: a finished reel loops back to its start and plays on; the
+// finish is reported once, and the first beat sounds again.
+test("at its end the reel loops back to the start and plays on", async () => {
+  await render(true);
+  const hint = () => host.textContent.includes("Pick an answer");
+  await until(hint);
+  const hookStarts = audio("hook")?.starts.length ?? 0;
+  await act(async () => {
+    host
+      .querySelector('[data-choice="predict:1"]')
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await tick();
+  });
+  await until(() => events().some((e) => e.event === "finished"));
+  await until(() => seconds() >= 1 && seconds() < 5);
+  expect(
+    host.querySelector('button[aria-label="Pause Caching"]'),
+  ).not.toBeNull();
+  expect(audio("hook")?.starts.length).toBeGreaterThan(hookStarts);
+  expect(audio("hook")?.paused).toBe(false);
+  expect(events().filter((e) => e.event === "finished")).toHaveLength(1);
+});
+
+test("a predict passed over doesn't hold again when the reel loops", async () => {
+  await render(true);
+  const hint = () => host.textContent.includes("Pick an answer");
+  await until(hint);
+  // A tap on the reel (not an option) passes the question over.
+  await act(async () => {
+    host
+      .querySelector("svg")
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await tick();
+  });
+  await until(() => events().some((e) => e.event === "finished"));
+  const predict = timing.beats.find((b) => b.id === "predict");
+  let held = false;
+  await until(() => {
+    held ||= hint();
+    return seconds() > (predict?.start ?? 0) + 3 && seconds() < 50;
+  });
+  expect(held).toBe(false);
+  expect(posts).toEqual([]);
+});
+
+test("until its files load, the reel shows a skeleton that says it's loading", async () => {
+  let land = (): void => undefined;
+  const gate = new Promise<void>((done) => {
+    land = done;
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      await gate;
+      return fakeFetch(url, init);
+    }),
+  );
+  await render(true);
+  const status = host.querySelector('[role="status"]');
+  expect(status?.textContent).toBe("Loading Caching");
+  expect(host.querySelector(".motion-safe\\:animate-pulse")).not.toBeNull();
+  await act(async () => {
+    land();
+    await tick();
+  });
+  expect(host.textContent).not.toContain("Loading Caching");
 });

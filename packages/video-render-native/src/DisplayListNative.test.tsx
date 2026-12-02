@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import TestRenderer, { act } from "react-test-renderer";
-import type { DisplayList } from "@interval/video-core";
+import { measure as coreMeasure, type DisplayList } from "@interval/video-core";
 
 // react-native can't run in Node: map each react-native-svg export to a host element named like its tag.
 vi.mock("react-native-svg", () => {
@@ -15,7 +15,7 @@ vi.mock("react-native-svg", () => {
 
 const { DisplayListNative } = await import("./DisplayListNative");
 const { toTree, pathLength } = await import("./index");
-import type { TNode } from "./tree";
+import type { Families, TNode } from "./tree";
 
 const measure = (t: string, _f: string, s: number) => t.length * s * 0.5;
 
@@ -113,5 +113,41 @@ describe("DisplayListNative", () => {
     act(() => { r = TestRenderer.create(<DisplayListNative list={list} onChoose={onChoose} />); });
     r.root.findAll((x) => x.type === "rect" && !!x.props.onPress)[0]!.props.onPress();
     expect(onChoose).toHaveBeenCalledWith("a", true);
+  });
+
+  it("draws each font and weight in the host's registered family, never bolded again", () => {
+    const families: Families = {
+      sans: { 400: "Outfit-Regular", 700: "Outfit-Bold" },
+      mono: { 400: "JetBrainsMono-Regular", 700: "JetBrainsMono-Bold" },
+      hand: { 400: "Kalam-Regular", 700: "Kalam-Bold" },
+    };
+    const lines: DisplayList = {
+      ...list,
+      nodes: (["sans", "mono", "hand"] as const).flatMap((font) =>
+        ([400, 700] as const).map((weight) => ({ t: "text" as const, x: 0, y: 0, text: font, size: 10, weight, font, color: "#fff", anchor: "start" as const })),
+      ),
+    };
+    let r!: TestRenderer.ReactTestRenderer;
+    act(() => { r = TestRenderer.create(<DisplayListNative list={lines} families={families} />); });
+    const drawn = r.root.findAllByType("text").map((t) => [t.props.fontFamily, t.props.fontWeight]);
+    expect(drawn).toEqual([
+      ["Outfit-Regular", 400], ["Outfit-Bold", 400],
+      ["JetBrainsMono-Regular", 400], ["JetBrainsMono-Bold", 400],
+      ["Kalam-Regular", 400], ["Kalam-Bold", 400],
+    ]);
+  });
+
+  it("names the display list's families and weights when the host registered none", () => {
+    let r!: TestRenderer.ReactTestRenderer;
+    act(() => { r = TestRenderer.create(<DisplayListNative list={list} measure={measure} />); });
+    const drawn = r.root.findAllByType("text").map((t) => [t.props.fontFamily, t.props.fontWeight]);
+    expect(drawn).toEqual([["Kalam", 700], ["JetBrains Mono", 400]]);
+  });
+
+  it("clips a reveal to core's measured width by default", () => {
+    let r!: TestRenderer.ReactTestRenderer;
+    act(() => { r = TestRenderer.create(<DisplayListNative list={list} />); });
+    const clip = r.root.findByType("clipPath").findByType("rect").props;
+    expect(clip.width).toBeCloseTo(coreMeasure("hello", 20, "hand", 700) * 0.5);
   });
 });

@@ -171,6 +171,17 @@ describe("WatchLog", () => {
     watchedOne.played(0, 85, 0);
     expect(watchedOne.left()).toBe("progress");
   });
+
+  // A finished reel loops (owner, 2026-12-02): seconds played again add nothing, so
+  // nothing more is sent, however long it stays on screen.
+  test("played again after the end: no more progress, nothing on leaving", () => {
+    const log = new WatchLog(20);
+    log.played(0, 20, 20);
+    for (let at = 0; at < 20; at += 1)
+      expect(log.played(at, at + 1, 1)).toEqual([]);
+    expect(log.left()).toBeNull();
+    expect(log.totals()).toEqual({ played: 20, reached: 20 });
+  });
 });
 
 // A remounted player continues the reel's record: one per reel version in the feed.

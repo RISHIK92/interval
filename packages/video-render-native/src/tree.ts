@@ -1,10 +1,14 @@
-import type { DisplayList, Node, Paint } from "@interval/video-core";
+import { measure, type DisplayList, type Font, type Node, type Paint, type Weight } from "@interval/video-core";
 import { pathLength } from "./pathLength";
 
-export type Measure = (text: string, font: "sans" | "mono" | "hand", size: number, weight: number) => number;
+export type Measure = (text: string, font: Font, size: number, weight: Weight) => number;
 
-// Fallback until core exports measure(): rough average advance.
-export const defaultMeasure: Measure = (text, _f, size, weight) => text.length * size * (weight === 700 ? 0.6 : 0.55);
+// Core's static metrics come from the same files the hosts bundle, so with those loaded
+// a reveal's clip is as wide as the drawn text.
+export const defaultMeasure: Measure = (text, font, size, weight) => measure(text, size, font, weight);
+
+// The family name a host registered each bundled file under.
+export type Families = Record<Font, Record<Weight, string>>;
 
 // Normalised, renderer-neutral tree. Web and native renderers are both checked against this.
 export type TNode =

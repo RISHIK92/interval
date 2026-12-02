@@ -10,7 +10,7 @@ import {
   View,
   type ListViewToken,
 } from "react-native";
-import { ReelPlayer } from "../../components/ReelPlayer";
+import { ReelPlayer, ReelSkeleton } from "../../components/ReelPlayer";
 import { ReelQuizCard } from "../../components/ReelQuizCard";
 import { useColors, useScheme } from "../../components/theme";
 import {
@@ -191,14 +191,16 @@ export default function ReelsScreen() {
     [inFront, visible, near, visit, look, window.width, height],
   );
 
-  if (feed.session !== visit.session || feed.status !== "ok")
+  if (feed.session === visit.session && feed.status === "failed")
     return (
       <View style={[styles.centre, { backgroundColor: c.page }]}>
-        <Text style={{ color: c.ink }}>
-          {feed.session === visit.session && feed.status === "failed"
-            ? "Couldn't load Reels."
-            : "Loading…"}
-        </Text>
+        <Text style={{ color: c.ink }}>{"Couldn't load Reels."}</Text>
+      </View>
+    );
+  if (feed.session !== visit.session || feed.status !== "ok")
+    return (
+      <View style={{ flex: 1, backgroundColor: c.page }}>
+        <ReelSkeleton reducedMotion={reducedMotion} label="Loading reels" />
       </View>
     );
   if (items.length === 0)

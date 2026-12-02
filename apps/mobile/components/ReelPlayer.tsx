@@ -1,14 +1,19 @@
 import { type Reel, reelPredictKey } from "@interval/api-client";
+import { playback, type Published, watched } from "@interval/video-core";
 import {
-  measure,
-  playback,
-  type Published,
-  watched,
-} from "@interval/video-core";
-import { DisplayListNative, type Measure } from "@interval/video-render-native";
+  DisplayListNative,
+  type Families,
+} from "@interval/video-render-native";
+import { useFonts } from "expo-font";
 import { type AudioPlayer, createAudioPlayer } from "expo-audio";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import monoBold from "../assets/fonts/JetBrainsMono-Bold.ttf";
+import monoRegular from "../assets/fonts/JetBrainsMono-Regular.ttf";
+import kalamBold from "../assets/fonts/Kalam-Bold.ttf";
+import kalamRegular from "../assets/fonts/Kalam-Regular.ttf";
+import outfitBold from "../assets/fonts/Outfit-Bold.ttf";
+import outfitRegular from "../assets/fonts/Outfit-Regular.ttf";
 import { listen, setAppAudioMode } from "../lib/listen";
 import {
   answerReel,
@@ -28,9 +33,22 @@ const PROGRESS_EVERY_MS = 5000;
 // A predict beat holds just before its answer shows, until a tap.
 const HOLD_BEFORE_ANSWER_S = 0.05;
 
-// The renderer's measure takes (text, font, size, weight), core's (text, size, font, weight).
-const measured: Measure = (text, font, size, weight) =>
-  measure(text, size, font, weight === 700 ? 700 : 400);
+// The videos' own fonts (owner, 2026-12-02), cut to one file per weight from the files
+// core's measure() is made from, so the text fits as measured. Each registers under its
+// file's name.
+const FONT_FILES = {
+  "Outfit-Regular": outfitRegular,
+  "Outfit-Bold": outfitBold,
+  "JetBrainsMono-Regular": monoRegular,
+  "JetBrainsMono-Bold": monoBold,
+  "Kalam-Regular": kalamRegular,
+  "Kalam-Bold": kalamBold,
+};
+const FAMILIES: Families = {
+  sans: { 400: "Outfit-Regular", 700: "Outfit-Bold" },
+  mono: { 400: "JetBrainsMono-Regular", 700: "JetBrainsMono-Bold" },
+  hand: { 400: "Kalam-Regular", 700: "Kalam-Bold" },
+};
 
 // The reel audio shares the app's audio mode with Listen; set once it has been.
 let moded = false;
@@ -66,6 +84,11 @@ export function ReelPlayer({
   height,
 }: Props) {
   const c = useColors();
+  // Until the fonts load (or if they fail), the text is in the system font.
+  const [fontsLoaded, fontsError] = useFonts(FONT_FILES);
+  useEffect(() => {
+    if (fontsError !== null) console.error("reel fonts", fontsError);
+  }, [fontsError]);
   const active = visible && inFront;
   const watch = visit.watch(reel.slug);
   const [published, setPublished] = useState<Published | "failed" | null>(null);
@@ -221,6 +244,8 @@ export function ReelPlayer({
     // Timed by the frames' own clock (ms); the first frame only sets the start.
     let last: number | null = null;
     let reported = 0;
+    // Seconds played again (the reel looped) add nothing: progress only when they grow.
+    let reportedPlayed = watch.coverage.played();
     let frame = 0;
     const tick = (now: number) => {
       if (last === null) {
@@ -243,7 +268,10 @@ export function ReelPlayer({
       sound(to);
       if (now - reported >= PROGRESS_EVERY_MS) {
         reported = now;
-        viewRef.current("progress");
+        if (watch.coverage.played() > reportedPlayed) {
+          reportedPlayed = watch.coverage.played();
+          viewRef.current("progress");
+        }
       }
       if (hold !== undefined) {
         setHeld(hold.beat);
@@ -254,7 +282,12 @@ export function ReelPlayer({
           watch.sent.finished = true;
           viewRef.current("finished");
         }
-        return;
+        // A finished reel loops back to its start (owner, 2026-12-02). Silenced first,
+        // so the first beat's narration starts again even when it was the last one.
+        silence();
+        watch.clock = 0;
+        setT(0);
+        sound(0);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -325,18 +358,11 @@ export function ReelPlayer({
       setHeld(null);
       return;
     }
-    if (timing !== null && t >= timing.total) {
-      // A replay asks again what was passed over, never what was answered.
-      watch.clock = 0;
-      watch.passed.clear();
-      setT(0);
-      setPaused(false);
-      return;
-    }
     setPaused((p) => !p);
   };
 
   const list = show === null || show === "failed" ? null : show.frameAt(t);
+  const failed = show === "failed" || published === "failed";
   return (
     <View
       style={{ width, height, backgroundColor: list?.background ?? c.page }}
@@ -344,10 +370,10 @@ export function ReelPlayer({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          held !== null
-            ? `${reel.name}. Waiting for your answer; tap to see it`
-            : timing !== null && t >= timing.total
-              ? `${reel.name}. Replay`
+          list === null
+            ? `${reel.name}. ${failed ? "Couldn't load" : "Loading"}`
+            : held !== null
+              ? `${reel.name}. Waiting for your answer; tap to see it`
               : playing
                 ? `${reel.name}. Pause`
                 : `${reel.name}. Play`
@@ -356,15 +382,21 @@ export function ReelPlayer({
         style={styles.fill}
       >
         {list === null ? (
-          <View style={styles.centre}>
-            <Text style={{ color: c["ink-muted"] }}>
-              {show === "failed" || published === "failed"
-                ? "Couldn't load this reel."
-                : "Loading…"}
-            </Text>
-          </View>
+          failed ? (
+            <View style={styles.centre}>
+              <Text style={{ color: c["ink-muted"] }}>
+                {"Couldn't load this reel."}
+              </Text>
+            </View>
+          ) : (
+            <ReelSkeleton reducedMotion={look.reducedMotion} label={null} />
+          )
         ) : (
-          <DisplayListNative list={list} onChoose={choose} measure={measured} />
+          <DisplayListNative
+            list={list}
+            onChoose={choose}
+            {...(fontsLoaded ? { families: FAMILIES } : {})}
+          />
         )}
       </Pressable>
       <View pointerEvents="none" style={styles.caption}>
@@ -385,6 +417,64 @@ export function ReelPlayer({
   );
 }
 
+// While a reel or the feed loads: quiet blocks where the explainer's title, lines and
+// picture will be, pulsing unless the viewer asked for less motion.
+// Inside a reel the reel's own label says it's loading, so the skeleton has none there.
+export function ReelSkeleton({
+  reducedMotion,
+  label,
+}: {
+  reducedMotion: boolean;
+  label: string | null;
+}) {
+  const c = useColors();
+  const pulse = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (reducedMotion) {
+      pulse.setValue(1);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 0.45,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+    };
+  }, [pulse, reducedMotion]);
+  const block = { backgroundColor: c.hairline, opacity: pulse };
+  return (
+    <View
+      {...(label === null
+        ? {}
+        : {
+            accessible: true,
+            accessibilityRole: "progressbar" as const,
+            accessibilityLabel: label,
+            accessibilityState: { busy: true },
+            accessibilityLiveRegion: "polite" as const,
+          })}
+      style={[styles.skeleton, { backgroundColor: c.well }]}
+    >
+      <Animated.View style={[block, styles.skeletonTitle]} />
+      <Animated.View style={[block, styles.skeletonLine]} />
+      <Animated.View style={[block, styles.skeletonLine, { width: "80%" }]} />
+      <Animated.View style={[block, styles.skeletonPicture]} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   centre: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -398,6 +488,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   name: { fontWeight: "600", flexShrink: 1 },
+  skeleton: { flex: 1, justifyContent: "center", gap: 12, padding: 32 },
+  skeletonTitle: { height: 28, width: "75%", borderRadius: 12 },
+  skeletonLine: { height: 16, width: "100%", borderRadius: 8 },
+  skeletonPicture: { height: 128, marginTop: 16, borderRadius: 16 },
   tag: {
     fontSize: 12,
     fontWeight: "600",

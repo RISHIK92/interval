@@ -1,15 +1,18 @@
 import React from "react";
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect, Text as SvgText, TSpan } from "react-native-svg";
-import type { DisplayList, Node } from "@interval/video-core";
-import { FONTS } from "@interval/video-core";
-import { defaultMeasure, type Measure } from "./tree";
+import { FONTS, type DisplayList, type Font, type Node, type Weight } from "@interval/video-core";
+import { defaultMeasure, type Families, type Measure } from "./tree";
 import { pathLength } from "./pathLength";
 
 export type Props = {
   list: DisplayList;
   onChoose?: (id: string, correct: boolean) => void;
-  // Static text metrics (core's measure()); falls back to an average-advance estimate.
+  // Static text metrics; the default is core's measure(), made from the bundled files.
   measure?: Measure;
+  // The host's registered font files, one family name per font and weight. Without
+  // them text names the display list's families, which a phone doesn't have, so it
+  // shows in the system font (as it does while the host is still loading the files).
+  families?: Families;
 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -22,7 +25,16 @@ function present<T extends Record<string, unknown>>(props: T): { [K in keyof T]?
   };
 }
 
-function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["onChoose"]): React.ReactElement {
+// A registered family is one static weight already: asking it for bold as well makes
+// Android draw a synthetic bold over the bold file.
+function face(font: Font, weight: Weight, families: Families | undefined): { fontFamily: string; fontWeight: Weight } {
+  return families === undefined ? { fontFamily: FONTS[font], fontWeight: weight } : { fontFamily: families[font][weight], fontWeight: 400 };
+}
+
+type Ctx = { measure: Measure; families: Families | undefined; onChoose: Props["onChoose"] };
+
+function renderNode(n: Node, key: string, ctx: Ctx): React.ReactElement {
+  const { measure, onChoose } = ctx;
   switch (n.t) {
     case "path": {
       const p = n.paint;
@@ -48,7 +60,7 @@ function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["on
     case "text": {
       const reveal = clamp01(n.reveal ?? 1);
       const text = (
-        <SvgText key={key} x={n.x} y={n.y} fontFamily={FONTS[n.font]} fontSize={n.size} fontWeight={n.weight}
+        <SvgText key={key} x={n.x} y={n.y} {...face(n.font, n.weight, ctx.families)} fontSize={n.size}
           fill={n.color} textAnchor={n.anchor} opacity={n.opacity ?? 1}
           {...present({
             letterSpacing: n.letterSpacing ? n.letterSpacing * n.size : undefined,
@@ -75,7 +87,7 @@ function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["on
       const [tx, ty] = n.translate ?? [0, 0];
       return (
         <G key={key} opacity={n.opacity ?? 1} transform={tx || ty ? `translate(${tx} ${ty})` : undefined}>
-          {n.children.map((c, i) => renderNode(c, `${key}.${i}`, measure, onChoose))}
+          {n.children.map((c, i) => renderNode(c, `${key}.${i}`, ctx))}
         </G>
       );
     }
@@ -86,11 +98,12 @@ function renderNode(n: Node, key: string, measure: Measure, onChoose?: Props["on
   }
 }
 
-export function DisplayListNative({ list, onChoose, measure = defaultMeasure }: Props) {
+export function DisplayListNative({ list, onChoose, measure = defaultMeasure, families }: Props) {
+  const ctx: Ctx = { measure, families, onChoose };
   return (
     <Svg width="100%" height="100%" viewBox={`0 0 ${list.width} ${list.height}`}>
       <Rect x={0} y={0} width={list.width} height={list.height} fill={list.background} />
-      {list.nodes.map((n, i) => renderNode(n, `n${i}`, measure, onChoose))}
+      {list.nodes.map((n, i) => renderNode(n, `n${i}`, ctx))}
     </Svg>
   );
 }

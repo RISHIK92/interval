@@ -133,8 +133,11 @@ export class WatchLog {
   constructor(private readonly seconds: number) {}
 
   played(from: number, to: number, wallSeconds: number): ViewEvent[] {
+    const before = this.coverage.played();
     this.coverage.add(from, to);
-    this.unreported = true;
+    // Seconds played again (the reel looped) add nothing to report.
+    const grew = this.coverage.played() > before;
+    if (grew) this.unreported = true;
     const events: ViewEvent[] = [];
     if (!this.started) {
       this.started = true;
@@ -147,7 +150,7 @@ export class WatchLog {
       events.push("finished");
       return events;
     }
-    this.sinceProgress += wallSeconds;
+    if (grew) this.sinceProgress += wallSeconds;
     if (events.length === 0 && this.sinceProgress >= PROGRESS_EVERY) {
       this.sinceProgress = 0;
       events.push("progress");

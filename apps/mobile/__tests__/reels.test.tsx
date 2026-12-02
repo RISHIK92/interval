@@ -237,7 +237,7 @@ test("the clock sounds the beat under it, with only the next one ready", async (
   ]);
 });
 
-test("a predict beat holds for an answer, taken once; a replay doesn't ask again", async () => {
+test("a predict beat holds for an answer, taken once; the loop doesn't ask again", async () => {
   serve(
     { reels: reels("a"), quizAfter: [] },
     {
@@ -265,12 +265,15 @@ test("a predict beat holds for an answer, taken once; a replay doesn't ask again
       expect.objectContaining({ slot: null, key: "a:p:predict", chosen: 1 }),
     ]);
   });
-  // It plays on to the end: finished, once.
+  // It plays on to the end, finished once, and loops back to the start (owner,
+  // 2026-12-02): the hook sounds again from its beginning.
+  const hooks = () => players("a").filter((p) => p.beat === "hook.mp3");
   await frames(30, 60);
   await waitFor(() => {
     expect(views("a")).toContain("finished");
   });
-  await fireEvent.press(screen.getByLabelText("Concept a. Replay"));
+  expect(screen.getByLabelText("Concept a. Pause")).toBeOnTheScreen();
+  expect(hooks().at(-1)?.player.seekTo).toHaveBeenCalledWith(0);
   await frames(100, 120);
   expect(
     screen.queryByLabelText(
@@ -280,6 +283,8 @@ test("a predict beat holds for an answer, taken once; a replay doesn't ask again
   await frames(200);
   expect(posts("/api/reels/answer")).toHaveLength(1);
   expect(views("a").filter((e) => e === "finished")).toHaveLength(1);
+  // Seconds played again add nothing, so the loop sends nothing more.
+  expect(views("a").at(-1)).toBe("finished");
 });
 
 test("a reel left once watched isn't skipped", async () => {
@@ -500,4 +505,51 @@ test("Reels says when the feed can't be read", async () => {
   );
   await renderRouter("./app", { initialUrl: "/reels" });
   expect(await screen.findByText("Couldn't load Reels.")).toBeOnTheScreen();
+});
+
+test("while the feed and then a reel load, a skeleton says so", async () => {
+  let feedLands = (): void => undefined;
+  let specLands = (): void => undefined;
+  const feedGate = new Promise<void>((done) => {
+    feedLands = done;
+  });
+  const specGate = new Promise<void>((done) => {
+    specLands = done;
+  });
+  serve({ reels: reels("a"), quizAfter: [] });
+  const served = fetchMock.getMockImplementation();
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    if (url.includes("/api/reels?session=")) await feedGate;
+    if (url.endsWith("/spec.json")) await specGate;
+    return served?.(url, init) ?? new Response(null, { status: 404 });
+  });
+  await renderRouter("./app", { initialUrl: "/reels" });
+  expect(await screen.findByLabelText("Loading reels")).toBeOnTheScreen();
+  await act(async () => {
+    feedLands();
+    await Promise.resolve();
+  });
+  expect(await screen.findByLabelText("Concept a. Loading")).toBeOnTheScreen();
+  await act(async () => {
+    specLands();
+    await Promise.resolve();
+  });
+  await started("a");
+  expect(screen.queryByLabelText("Concept a. Loading")).toBeNull();
+});
+
+test("a predict passed over doesn't hold again when the reel loops", async () => {
+  serve({ reels: reels("a"), quizAfter: [] });
+  await renderRouter("./app", { initialUrl: "/reels" });
+  await started("a");
+  await frames(0, 20);
+  const waiting = "Concept a. Waiting for your answer; tap to see it";
+  await fireEvent.press(await screen.findByLabelText(waiting));
+  await frames(30, 60);
+  await waitFor(() => {
+    expect(views("a")).toContain("finished");
+  });
+  await frames(100, 120);
+  expect(screen.queryByLabelText(waiting)).toBeNull();
+  expect(posts("/api/reels/answer")).toEqual([]);
 });

@@ -38,8 +38,11 @@ Answers to follow-up questions (owner, 2026-12-01):
 - **Players.** The web plays `@interval/video-render-web` and the app plays `@interval/video-render-native`, both from spec and audio. The next 2 reels are preloaded (spec, audio, clips).
 - **Where.** On phones, a Reels tab replaces Library. Wide screens have both in the sidebar.
 - **Events (DB-5).** `reel_started`, `reel_finished`, `reel_skipped`, `reel_quiz_answered`.
+- **A reel's end** (owner, 2026-12-02). A finished reel loops back to its start and plays on. `reel_finished` is reported once. Predicts already answered or passed over don't hold again on the loop.
 
 Answers (owner, 2026-12-01): phones reach Library from a row on Profile. The renderers move into the pnpm workspace and `roughjs` 4.6.6 is approved (option A).
+
+Answer (owner, 2026-12-02): the app adds `expo-font`, so phones show the videos' own fonts.
 
 ## Options for the open technical point: bringing the renderers into the apps
 

@@ -1,9 +1,10 @@
 # @interval/video-render-native
 
-`DisplayListNative({ list, onChoose?, measure? })` draws a core `DisplayList` with react-native-svg.
+`DisplayListNative({ list, onChoose?, measure?, families? })` draws a core `DisplayList` with react-native-svg.
 
 - Path draw-on: `strokeDasharray="L L"` and `strokeDashoffset=L*(1-draw)`, where `L` comes from `pathLength()`. That is a pure-TS length for M L H V C Q Z (absolute and relative), so we never rely on `pathLength` support.
-- Text reveal: a `ClipPath` rect of width `measure(text, font, size, weight) * reveal`. This matches core's static metrics. Until core exports `measure`, pass the `measure` prop. The default is an average-advance estimate.
+- Text reveal: a `ClipPath` rect of width `measure(text, font, size, weight) * reveal`. The default `measure` is core's static metrics, generated from the bundled font files.
+- Fonts: `families` names the family the host registered for each font and weight (one static file each), and that text is drawn at weight 400 so Android doesn't bold a bold file again. Without it, text names core's `FONTS` families, which fall back to the system font on a phone.
 - `choice` is a `G` with `onPress` that calls `onChoose(id, correct)`.
 
 ## Parity

@@ -8,7 +8,7 @@ import { feedItems, mountedItems, newSessionId, sessionFor } from "./feed";
 import type { FeedItem, ReelRecord } from "./feed";
 import { postJson } from "./post";
 import { QuizCard } from "./QuizCard";
-import { ReelPlayer } from "./ReelPlayer";
+import { ReelPlayer, ReelSkeleton } from "./ReelPlayer";
 
 // The share of an item on screen that makes it the one playing.
 const IN_VIEW = 0.6;
@@ -170,11 +170,9 @@ export function ReelsFeed() {
 
   if (session === null || loaded.at === "loading")
     return (
-      <Centered>
-        <p role="status" className="text-ink-muted">
-          Loading reels…
-        </p>
-      </Centered>
+      <div className={`${HEIGHT} flex items-center justify-center lg:py-5`}>
+        <ReelSkeleton />
+      </div>
     );
   if (loaded.at === "failed")
     return (

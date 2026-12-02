@@ -41,6 +41,8 @@ test("a guest gets the feed, with Reels the current tab", async () => {
   const html = await page();
   expect(get).not.toHaveBeenCalled();
   expect(html).toContain("Loading reels");
+  expect(html).toContain("motion-safe:animate-pulse");
+  expect(html).not.toContain("Loading reels…");
   expect(html).toMatch(
     /<a(?=[^>]*href="\/reels")(?=[^>]*aria-current="page")[^>]*>/,
   );

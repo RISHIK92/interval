@@ -235,7 +235,8 @@ export function ReelPlayer({
     [ready],
   );
   useEffect(() => {
-    if (!running) return;
+    // An empty timing would loop on every frame.
+    if (!running || ready.timing.total <= 0) return;
     // Answered beats (this mount or an earlier one) and released ones don't hold.
     const passed = {
       has: (beat: string) =>
@@ -259,8 +260,13 @@ export function ReelPlayer({
         return;
       }
       if (to >= ready.timing.total) {
+        // A finished reel loops back to its start (owner, 2026-12-02). Silenced first,
+        // so the first beat's narration starts again even when it was the last one.
         syncAudio(to, false);
-        setWantPlay(false);
+        tRef.current = 0;
+        setT(0);
+        syncAudio(0, true);
+        frame = requestAnimationFrame(step);
         return;
       }
       syncAudio(to, true);
@@ -289,12 +295,6 @@ export function ReelPlayer({
     if (ready === null) return;
     if (held !== null) {
       release(held);
-      setWantPlay(true);
-    } else if (!wantPlay && tRef.current >= ready.timing.total) {
-      // From the start again: unanswered predicts hold again.
-      tRef.current = 0;
-      setT(0);
-      released.current = new Set();
       setWantPlay(true);
     } else setWantPlay(!wantPlay);
   };
@@ -339,33 +339,29 @@ export function ReelPlayer({
       aria-roledescription="reel"
       aria-label={reel.name}
       data-playing={running ? "" : undefined}
-      className="relative h-full w-full overflow-hidden bg-well lg:aspect-[9/16] lg:w-auto lg:max-w-full lg:rounded-3xl"
+      className={FRAME}
       style={list === null ? undefined : { background: list.background }}
     >
       {list === null ? (
-        <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-          {failed ? (
-            <>
-              <p role="alert" className="text-ink">
-                This reel didn&apos;t load.
-              </p>
-              <button
-                type="button"
-                className="rounded-full border border-hairline bg-page px-4 py-2 text-sm font-semibold text-ink"
-                onClick={() => {
-                  setPublished(null);
-                  setAttempt((n) => n + 1);
-                }}
-              >
-                Try again
-              </button>
-            </>
-          ) : (
-            <p role="status" className="text-ink-muted">
-              Loading {reel.name}…
+        failed ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+            <p role="alert" className="text-ink">
+              This reel didn&apos;t load.
             </p>
-          )}
-        </div>
+            <button
+              type="button"
+              className="rounded-full border border-hairline bg-page px-4 py-2 text-sm font-semibold text-ink"
+              onClick={() => {
+                setPublished(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <ReelSkeletonShapes label={`Loading ${reel.name}`} />
+        )
       ) : (
         <div className="h-full w-full cursor-pointer" onClick={onSurface}>
           <DisplayListSvg list={list} onChoose={onChoose} fontCss={FONT_CSS} />
@@ -430,6 +426,42 @@ export function ReelPlayer({
         </>
       )}
     </section>
+  );
+}
+
+// The reel's frame: the whole screen on a phone, a 9:16 card on wide screens.
+const FRAME =
+  "relative h-full w-full overflow-hidden bg-well lg:aspect-[9/16] lg:w-auto lg:max-w-full lg:rounded-3xl";
+
+// While a reel or the feed loads: the reel's frame, with quiet blocks where the tag,
+// the controls and the explainer's lines will be, so nothing jumps when it arrives.
+export function ReelSkeleton() {
+  return (
+    <section className={FRAME}>
+      <ReelSkeletonShapes label="Loading reels" />
+    </section>
+  );
+}
+
+function ReelSkeletonShapes({ label }: { label: string }) {
+  const block = "bg-hairline motion-safe:animate-pulse";
+  return (
+    <div role="status" className="absolute inset-0">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden="true">
+        <div className={`absolute top-4 left-3 h-5 w-20 rounded-md ${block}`} />
+        <div className="absolute top-3 right-3 flex gap-2">
+          <div className={`size-10 rounded-full ${block}`} />
+          <div className={`size-10 rounded-full ${block}`} />
+        </div>
+        <div className="absolute inset-x-8 top-1/3 flex flex-col gap-3">
+          <div className={`h-7 w-3/4 rounded-xl ${block}`} />
+          <div className={`h-4 w-full rounded-lg ${block}`} />
+          <div className={`h-4 w-5/6 rounded-lg ${block}`} />
+          <div className={`mt-4 h-32 w-full rounded-2xl ${block}`} />
+        </div>
+      </div>
+    </div>
   );
 }
 
