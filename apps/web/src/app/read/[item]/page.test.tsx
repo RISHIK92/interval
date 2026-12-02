@@ -275,6 +275,22 @@ test("a Library open counts nothing and comes back to the Library", async () => 
   expect(html).toContain('name="back" value="/read/5?from=library"');
 });
 
+// Opened from the Reels feed's last card (owner, 2026-12-02): no feed event, and
+// closing or Done goes back to Reels.
+test("a Reels open counts nothing and comes back to Reels", async () => {
+  current.mockResolvedValue(user);
+  reader.mockResolvedValue(page);
+  const html = await render({ from: "reels" });
+  expect(emit).not.toHaveBeenCalled();
+  expect(countExploreOpen).not.toHaveBeenCalled();
+  expect(recordOpen).toHaveBeenCalledExactlyOnceWith("g1", "5");
+  expect(html).toMatch(
+    /<a href="\/reels\?ask=5"[^>]*aria-label="Close reader"/,
+  );
+  expect(html).toContain('name="back" value="/reels"');
+  expect(html).toContain('name="back" value="/read/5?from=reels"');
+});
+
 // P2-W10-S03: opened from a path (Q-P2-27): no feed event, and closing or Done goes back
 // to the path, which asks.
 test("a path open counts nothing and comes back to the path", async () => {

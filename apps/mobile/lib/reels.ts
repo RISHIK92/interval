@@ -4,6 +4,7 @@ import {
   type ReelAnswerBody,
   type ReelQuizBody,
   ReelQuizResponse,
+  ReelRelatedResponse,
   ReelsResponse,
   type ReelViewBody,
   ReelViewResult,
@@ -31,6 +32,17 @@ export const readReels = async (session: string) =>
     }),
     ReelsResponse,
     "reels",
+  );
+
+// Owner, 2026-12-02: articles on the concepts this visit watched, for the caught-up card
+// (ADR-0058: each a deep link through the reader); none for a guest.
+export const readRelated = async (session: string) =>
+  got(
+    await api(`/api/reels/related?session=${encodeURIComponent(session)}`, {
+      method: "GET",
+    }),
+    ReelRelatedResponse,
+    "reels related",
   );
 
 const sendView = async (body: ReelViewBody) =>

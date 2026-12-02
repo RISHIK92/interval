@@ -10,6 +10,7 @@ import {
   View,
   type ListViewToken,
 } from "react-native";
+import { ReelCaughtUp } from "../../components/ReelCaughtUp";
 import { ReelPlayer, ReelSkeleton } from "../../components/ReelPlayer";
 import { ReelQuizCard } from "../../components/ReelQuizCard";
 import { useColors, useScheme } from "../../components/theme";
@@ -22,10 +23,14 @@ import {
 } from "../../lib/reels";
 
 // ADR-0064: Reels, in Library's tab. One reel per page, swiped vertically; a quiz card
-// closes each window. The next two reels load ahead so a swipe is instant.
+// closes each window, and a caught-up card ends the feed (owner, 2026-12-02). The next
+// two reels load ahead so a swipe is instant.
 
 const AHEAD = 2;
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 };
+// The feed's pages: its reels and quiz cards, then the caught-up card.
+type FeedPage = ReelItem | { kind: "caughtUp"; key: string };
+const CAUGHT_UP: FeedPage = { kind: "caughtUp", key: "caught-up" };
 
 // Each feed is for the visit it was read for.
 type Feed =
@@ -133,9 +138,9 @@ export default function ReelsScreen() {
   }, [visit]);
 
   const items = useMemo(
-    () =>
+    (): FeedPage[] =>
       feed.status === "ok" && feed.session === visit.session
-        ? feed.items.filter((item) => !gone.has(item.key))
+        ? [...feed.items.filter((item) => !gone.has(item.key)), CAUGHT_UP]
         : [],
     [feed, gone, visit],
   );
@@ -161,7 +166,16 @@ export default function ReelsScreen() {
   ).current;
 
   const renderItem = useCallback(
-    ({ item, index }: { item: ReelItem; index: number }) => {
+    ({ item, index }: { item: FeedPage; index: number }) => {
+      if (item.kind === "caughtUp")
+        return (
+          <ReelCaughtUp
+            visit={visit}
+            active={inFront && index === visible}
+            width={window.width}
+            height={height}
+          />
+        );
       return item.kind === "reel" ? (
         <ReelPlayer
           reel={item.reel}
@@ -203,7 +217,7 @@ export default function ReelsScreen() {
         <ReelSkeleton reducedMotion={reducedMotion} label="Loading reels" />
       </View>
     );
-  if (items.length === 0)
+  if (!items.some((item) => item.kind === "reel"))
     return (
       <View style={[styles.centre, { backgroundColor: c.page }]}>
         <Text style={{ color: c["ink-muted"] }}>No reels yet.</Text>

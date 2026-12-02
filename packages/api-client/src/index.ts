@@ -486,6 +486,20 @@ export const ReelsResponse = z.object({
 });
 export type ReelsResponse = z.infer<typeof ReelsResponse>;
 
+// Owner, 2026-12-02: the feed's last card offers articles on the concepts watched this
+// visit, as deep links into the publisher's page (ADR-0058); none for a guest.
+export const ReelRelatedArticle = z.object({
+  itemId: z.string().regex(/^[0-9]+$/),
+  title: z.string(),
+  sourceName: z.string(),
+  minutes: z.number().int().nonnegative().nullable(),
+});
+export type ReelRelatedArticle = z.infer<typeof ReelRelatedArticle>;
+export const ReelRelatedResponse = z.object({
+  articles: z.array(ReelRelatedArticle),
+});
+export type ReelRelatedResponse = z.infer<typeof ReelRelatedResponse>;
+
 // A concept's slug and a published version (12 hex), as the feed gave them.
 const ReelSlug = z
   .string()

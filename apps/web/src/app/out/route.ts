@@ -21,7 +21,9 @@ const Open = z.object({
   // "path": a path's reading (P2-W10-S03), counted as a Library open is.
   // "explore": a search result, gap or cited source on Explore (ADR-0046), counted as a
   // Library open is.
-  from: z.enum(["continue", "library", "reader", "path", "explore"]).optional(),
+  from: z
+    .enum(["continue", "library", "reader", "path", "explore", "reels"])
+    .optional(),
   // P7-W46: a feed card a companion surface suggested (its position too).
   via: z.literal("agent").optional(),
   // ADR-0058: "section", from links made before it, now lands on the article.
@@ -66,12 +68,14 @@ export async function GET(request: Request): Promise<Response> {
       ...visitCookieOptions(env().BETTER_AUTH_URL),
       maxAge: undefined,
     };
-    // Not for a Library or path open: the panel is about what the feed sent you to
-    // (owner). Nor for a guest, whose reading isn't tracked (ADR-0029: guests play).
+    // Not for a Library, path, Explore or Reels open: the panel is about what the feed
+    // sent you to (owner). Nor for a guest, whose reading isn't tracked (ADR-0029:
+    // guests play).
     if (
       from !== "library" &&
       from !== "path" &&
       from !== "explore" &&
+      from !== "reels" &&
       !actor.isGuest
     )
       jar.set(READING_COOKIE, item, session);

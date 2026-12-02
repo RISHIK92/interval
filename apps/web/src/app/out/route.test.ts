@@ -207,10 +207,10 @@ test("a Continue link counts as continue_clicked, not as a feed card", async () 
   expect(setCookie).toHaveBeenCalled();
 });
 
-// P1-W5-S05, P2-W10-S03, ADR-0046 (owner): Library, path and Explore opens are an
+// P1-W5-S05, P2-W10-S03, ADR-0046 (owner): Library, path, Explore and Reels opens are an
 // outbound click only, still recorded as opened, without the Now reading cookie; a
 // move inside the reader (ADR-0018) keeps the cookie.
-test.each(["library", "path", "explore", "reader"] as const)(
+test.each(["library", "path", "explore", "reels", "reader"] as const)(
   "a %s open records the outbound click only",
   async (from) => {
     current.mockResolvedValue(user);

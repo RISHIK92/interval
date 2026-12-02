@@ -8,6 +8,7 @@ import { feedItems, mountedItems, newSessionId, sessionFor } from "./feed";
 import type { FeedItem, ReelRecord } from "./feed";
 import { postJson } from "./post";
 import { QuizCard } from "./QuizCard";
+import { CaughtUp } from "./CaughtUp";
 import { ReelPlayer, ReelSkeleton } from "./ReelPlayer";
 
 // The share of an item on screen that makes it the one playing.
@@ -241,6 +242,17 @@ export function ReelsFeed() {
           </div>
         );
       })}
+      {/* Owner, 2026-12-02: past the last reel, the visit's end and the ways on. */}
+      <div
+        data-item={loaded.items.length}
+        className="flex h-full snap-start snap-always items-center justify-center lg:py-5"
+      >
+        <CaughtUp
+          session={session}
+          active={active === loaded.items.length}
+          viewsSent={viewsSent}
+        />
+      </div>
     </div>
   );
 }

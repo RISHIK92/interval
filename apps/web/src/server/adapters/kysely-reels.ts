@@ -1,3 +1,4 @@
+import type { ReelRelatedArticle } from "@interval/api-client";
 import type { DB } from "@interval/db";
 import { type Kysely, type RawBuilder, sql } from "kysely";
 import type {
@@ -6,6 +7,7 @@ import type {
   ReelQuizCandidate,
   Reels,
 } from "../ports";
+import { visibleTo } from "./kysely-explore";
 import { credit } from "./kysely-progress";
 import { inTransaction, masteryFrom, rateReviews } from "./kysely-quizzes";
 
@@ -324,6 +326,41 @@ export function kyselyReels(db: Kysely<DB>): Reels {
         `.execute(trx);
         return { upserted, removed: Number(removed.numAffectedRows ?? 0) };
       }),
+    related: async (userId, sessionId, limit) => {
+      const { rows } = await sql<{
+        item_id: string;
+        title: string;
+        source_name: string;
+        minutes: number | null;
+      }>`
+        with watched as (
+          select concept_id from reel_view
+          where user_id = ${userId} and session_id = ${sessionId}
+            and qualified_at is not null
+        )
+        select ci.id as item_id, ci.title, s.name as source_name,
+               item_minutes(ci.id) as minutes
+        from content_item ci
+        join source s on s.id = ci.source_id
+        join item_concept ic on ic.content_item_id = ci.id
+        where ic.concept_id in (select concept_id from watched)
+          and ${visibleTo(userId)}
+          and not exists (select 1 from user_article_finished f
+                          where f.user_id = ${userId} and f.content_item_id = ci.id)
+          and not exists (select 1 from item_feedback fb
+                          where fb.user_id = ${userId} and fb.content_item_id = ci.id
+                            and fb.kind = 'not_interested')
+        group by ci.id, s.id
+        order by count(*) desc, ci.published_at desc nulls last, ci.id desc
+        limit ${limit}
+      `.execute(db);
+      return rows.map((r): ReelRelatedArticle => ({
+        itemId: r.item_id,
+        title: r.title,
+        sourceName: r.source_name,
+        minutes: r.minutes,
+      }));
+    },
   };
 }
 

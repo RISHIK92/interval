@@ -27,7 +27,14 @@ export async function countOpen(
     itemId: string;
     // `via`: offered by Home's feed, or by a companion surface (P7-W46).
     card: { pos: number; via: "feed" | "agent" } | null;
-    from: "continue" | "library" | "reader" | "path" | "explore" | undefined;
+    from:
+      | "continue"
+      | "library"
+      | "reader"
+      | "path"
+      | "explore"
+      | "reels"
+      | undefined;
     surface: "in_app" | "browser";
   },
 ): Promise<void> {

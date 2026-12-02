@@ -17,6 +17,7 @@ import type {
   Caption,
   ListenResponse,
   PushPreferences,
+  ReelRelatedArticle,
 } from "@interval/api-client";
 import type { MessageName, Messages } from "@interval/db/messages";
 import type { Envelope } from "@interval/events";
@@ -2744,6 +2745,14 @@ export interface Reels {
   // Marks the view watched, once. The user's first watch of the concept ever credits
   // it as reading does (explored).
   qualify(userId: string, sessionId: string, conceptId: string): Promise<void>;
+  // Up to `limit` articles on the concepts watched through in `sessionId`, those on
+  // more of them first, then the newest: visible to the user (link working, source on
+  // and not hidden, not a duplicate), never finished nor marked not interested.
+  related(
+    userId: string,
+    sessionId: string,
+    limit: number,
+  ): Promise<ReelRelatedArticle[]>;
   // The question of the session's quiz card at `slot`: the one it was served, else
   // `pick`'s choice among the slugs' concepts watched this session, never a question
   // the user answered right nor one answered this session, kept as the card's. Null

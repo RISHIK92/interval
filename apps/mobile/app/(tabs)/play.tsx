@@ -4,7 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useColors } from "../../components/theme";
-import { readPlay, startQuiz } from "../../lib/quiz";
+import { notStarted, readPlay, startQuiz } from "../../lib/quiz";
 
 const GAME_TEXT: Record<Game, { title: string; about: string }> = {
   sprint: {
@@ -59,16 +59,7 @@ export default function PlayScreen() {
       })
       .then((got) => {
         if (got.status === "ok") router.push(`/quiz/${got.value.attemptId}`);
-        else
-          setSaid(
-            got.status === "none"
-              ? game === "daily"
-                ? "No challenge is set for today yet."
-                : "You've played every question this week. Read more to unlock new ones."
-              : got.status === "forbidden"
-                ? "Your plan doesn't include this game."
-                : "Couldn't start the game. Try again.",
-          );
+        else setSaid(notStarted(game, got.status));
       });
   };
 

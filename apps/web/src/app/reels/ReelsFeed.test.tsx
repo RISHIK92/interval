@@ -34,6 +34,9 @@ let posts: Call[] = [];
 let fetched: string[] = [];
 let quizzes: Record<number, unknown> = {};
 let quizFails = 0;
+let related: unknown[] = [];
+// Set, the views wait on it before they land.
+let viewsLand: Promise<void> | null = null;
 // The bodies sent with keepalive (they outlive a page being left).
 let keptAlive: unknown[] = [];
 
@@ -64,7 +67,9 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
           explain: "Reads hit the cache first.",
         }),
       );
-    return Promise.resolve(Response.json({ qualified: false }));
+    return (viewsLand ?? Promise.resolve()).then(() =>
+      Response.json({ qualified: false }),
+    );
   }
   if (url.startsWith("/api/reels?session="))
     return Promise.resolve(
@@ -73,6 +78,8 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
         quizAfter: [0, 2],
       }),
     );
+  if (url.startsWith("/api/reels/related?session="))
+    return Promise.resolve(Response.json({ articles: related }));
   if (url.endsWith("/spec.json")) return Promise.resolve(Response.json(spec));
   return Promise.resolve(new Response(null, { status: 404 }));
 }
@@ -128,6 +135,8 @@ beforeEach(async () => {
   fetched = [];
   quizzes = {};
   quizFails = 0;
+  related = [];
+  viewsLand = null;
   keptAlive = [];
   // A new visit: its history entry has no session yet.
   window.history.replaceState(null, "");
@@ -166,17 +175,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("the reels come in order with a card after each window", () => {
+test("the reels come in order with a card after each window, then the end", () => {
   const items = [...host.querySelectorAll<HTMLElement>("[data-item]")];
-  expect(items).toHaveLength(6);
+  expect(items).toHaveLength(7);
   expect(
     items.map((el) =>
       el.querySelector('[aria-label="Quiz"]') !== null
         ? "quiz"
-        : (el.querySelector("section")?.getAttribute("aria-label") ??
-          el.textContent),
+        : el.querySelector("#caught-up") !== null
+          ? "caught up"
+          : (el.querySelector("section")?.getAttribute("aria-label") ??
+            el.textContent),
     ),
-  ).toEqual(["Reel a", "quiz", "Reel b", "Reel c", "quiz", "Reel d"]);
+  ).toEqual([
+    "Reel a",
+    "quiz",
+    "Reel b",
+    "Reel c",
+    "quiz",
+    "Reel d",
+    "caught up",
+  ]);
   // The first reel, the next two preloaded: their specs fetched; d isn't yet.
   const specs = fetched.filter((url) => url.endsWith("spec.json"));
   expect(specs.sort()).toEqual([
@@ -369,4 +388,65 @@ test("on a dropped card, ArrowDown still moves on", async () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
   });
   expect(scrolled).toEqual(["2", "0"]);
+});
+
+// Owner, 2026-12-02: past the last reel, the visit's end: a sprint, a live 1v1, and
+// articles on what was watched, asked for only once the card is near.
+test("the last card says you're caught up, with the ways on and related reading", async () => {
+  related = [
+    {
+      itemId: "42",
+      title: "Caches, plainly",
+      sourceName: "A blog",
+      minutes: 6,
+    },
+  ];
+  const asked = () => fetched.filter((u) => u.startsWith("/api/reels/related"));
+  expect(asked()).toEqual([]);
+  // On the last reel: not yet, its watch isn't in.
+  await show(5);
+  expect(asked()).toEqual([]);
+  await show(6);
+  await until(() => asked().length === 1);
+  const session = /session=([^&]+)/.exec(fetched[0] ?? "")?.[1] ?? "";
+  expect(asked()).toEqual([`/api/reels/related?session=${session}`]);
+  const card = item(host, 6);
+  await until(() => card?.textContent.includes("Caches, plainly") === true);
+  expect(card?.querySelector("h2")?.textContent).toBe("You're caught up");
+  expect(
+    card?.querySelector('a[href="/read/42?from=reels"]')?.textContent,
+  ).toContain("A blog · 6 min");
+  expect(
+    card?.querySelector('a[href="/play/live/fastest-finger"]')?.textContent,
+  ).toContain("Battle others");
+  expect(
+    card?.querySelector('form button[type="submit"]')?.textContent,
+  ).toContain("Test your knowledge");
+});
+
+test("with nothing related, the end card leaves the reading out", async () => {
+  await show(6);
+  const card = item(host, 6);
+  await until(() => card?.querySelector('[role="status"]') === null);
+  expect(card?.textContent).not.toContain("Read related articles");
+  expect(card?.textContent).toContain("Battle others");
+});
+
+test("the end card's reading waits for the visit's views to land", async () => {
+  let land = (): void => undefined;
+  viewsLand = new Promise<void>((done) => {
+    land = done;
+  });
+  await show(5);
+  await show(6);
+  await act(settle);
+  expect(fetched.filter((u) => u.startsWith("/api/reels/related"))).toEqual([]);
+  await act(async () => {
+    land();
+    await settle();
+  });
+  await until(
+    () =>
+      fetched.filter((u) => u.startsWith("/api/reels/related")).length === 1,
+  );
 });

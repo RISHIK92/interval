@@ -20,7 +20,7 @@ const SAVED_MOST_LIMIT = 5;
 
 // An item the page may show this user: its link works, its source is on and not one
 // the user hid, and it isn't a duplicate. `ci` and `s` must be in scope.
-const visibleTo = (userId: string) => sql`
+export const visibleTo = (userId: string) => sql`
   ci.link_broken_at is null and s.active and ci.duplicate_of is null
   and not exists (select 1 from user_hidden_source h
                   where h.user_id = ${userId} and h.source_id = s.id)`;

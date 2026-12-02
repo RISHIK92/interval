@@ -25,6 +25,19 @@ export const startQuiz = async (
     | { chapterId: string },
 ) => got(await api("/api/quiz", { method: "POST", body }), QuizStarted, "quiz");
 
+// Why a game didn't start, as Play and the Reels caught-up card say it.
+export const notStarted = (
+  game: Game,
+  status: "conflict" | "none" | "forbidden" | "failed",
+): string =>
+  status === "none"
+    ? game === "daily"
+      ? "No challenge is set for today yet."
+      : "You've played every question this week. Read more to unlock new ones."
+    : status === "forbidden"
+      ? "Your plan doesn't include this game."
+      : "Couldn't start the game. Try again.";
+
 export const readQuiz = async (attemptId: string) =>
   got(await api(`/api/quiz/${attemptId}`, { method: "GET" }), QuizView, "quiz");
 

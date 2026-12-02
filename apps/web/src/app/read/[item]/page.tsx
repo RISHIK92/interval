@@ -27,10 +27,11 @@ export const dynamic = "force-dynamic";
 // open from the Library, which counts none either and goes back there (owner,
 // 2026-10-26). "path" is a path's reading (P2-W10-S03): it names its path, counts
 // nothing, and goes back to the path. ADR-0058: a section or chip an older link names
-// is ignored (zod drops unknown keys).
+// is ignored (zod drops unknown keys). "reels" is the Reels feed's last card (owner,
+// 2026-12-02): as the Library, it counts nothing and goes back there.
 const Read = z.object({
   pos: z.coerce.number().int().min(1).max(200).optional(),
-  from: z.enum(["continue", "reader", "library", "path"]).optional(),
+  from: z.enum(["continue", "reader", "library", "path", "reels"]).optional(),
   path: z.string().regex(BIGINT_ID).optional(),
   // P7-W46: a card a companion surface suggested, as /out's.
   via: z.literal("agent").optional(),
@@ -102,9 +103,9 @@ export default async function ReadPage({
   const domain = new URL(publisher).hostname.replace(/^www\./, "");
   // Back to where it was opened, asking "Finished?" about it (C-22's prompt): the
   // feed, the Library, or the path.
-  const library = from === "library";
+  const listBack = from === "library" || from === "reels" ? from : null;
   const back =
-    path !== undefined ? `/paths/${path}` : library ? "/library" : null;
+    path !== undefined ? `/paths/${path}` : listBack ? `/${listBack}` : null;
   const closeHref = `${back ?? "/"}?ask=${item}`;
   const allNotes = await notes().onItems(actor.userId, [item]);
   const note = allNotes[0]?.body ?? null;
@@ -115,7 +116,7 @@ export default async function ReadPage({
   const voiced = (await listening().voiced(item)).length > 0;
   const here = readHref({
     itemId: item,
-    from: path !== undefined ? { path } : library ? "library" : "reader",
+    from: path !== undefined ? { path } : (listBack ?? "reader"),
   });
   return (
     <main className="flex h-dvh flex-col">

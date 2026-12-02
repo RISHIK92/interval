@@ -14,7 +14,8 @@ export function outHref(link: {
     | "library"
     | "reader"
     | "path"
-    | "explore";
+    | "explore"
+    | "reels";
 }): string {
   const query = new URLSearchParams({ item: link.itemId });
   if (typeof link.from === "string") {
@@ -30,8 +31,8 @@ export function outHref(link: {
 // ADR-0018: a link into Interval's in-app reader, for a page that allows framing. /read
 // records the open as /out does. "reader" is a move inside the reader (back after
 // Save); "library" an open from the Library, which counts no feed event (owner,
-// 2026-10-26); a path's reading names its path, to come back to (P2-W10-S03), and
-// counts none either.
+// 2026-10-26), and "reels" one from the Reels feed's last card (owner, 2026-12-02); a
+// path's reading names its path, to come back to (P2-W10-S03), and counts none either.
 export function readHref(link: {
   itemId: string;
   from:
@@ -39,7 +40,8 @@ export function readHref(link: {
     | { path: string }
     | "continue"
     | "reader"
-    | "library";
+    | "library"
+    | "reels";
 }): string {
   const query = new URLSearchParams();
   if (typeof link.from === "string") {

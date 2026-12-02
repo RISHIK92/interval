@@ -607,3 +607,137 @@ test("right reel answers on two UTC days reach mastered", async () => {
     });
   });
 });
+
+// Owner, 2026-12-02: the feed's last card offers articles on what was watched this
+// visit: deep links (ADR-0058), never one finished, not wanted, hidden or broken.
+test("related articles: on this visit's watched concepts, most shared first", async () => {
+  await inRollback(async (trx, { userId, a, b, c, ids }) => {
+    const reels = kyselyReels(trx);
+    await reels.sync([entry(a), entry(b), entry(c)], []);
+    const session = randomUUID();
+    const [idA, idB, idC] = [ids[a] ?? "", ids[b] ?? "", ids[c] ?? ""];
+    await watch(reels, userId, session, a, idA);
+    await watch(reels, userId, session, b, idB);
+    // Started but not watched through: its concept doesn't count.
+    await reels.view(userId, session, {
+      slug: c,
+      version: VERSION,
+      played: 5,
+      reached: 5,
+    });
+    const source = async (active = true) =>
+      (
+        await trx
+          .insertInto("source")
+          .values({
+            name: `reels-${randomUUID()}`,
+            feed_url: `https://${randomUUID()}.example.test/feed.xml`,
+            rights_profile: "metadata_only",
+            active,
+            topics: ["databases"],
+          })
+          .returning("id")
+          .executeTakeFirstOrThrow()
+      ).id;
+    const [on, off, hidden] = [
+      await source(),
+      await source(false),
+      await source(),
+    ];
+    await trx
+      .insertInto("user_hidden_source")
+      .values({ user_id: userId, source_id: hidden })
+      .execute();
+    const article = async (
+      title: string,
+      concepts: string[],
+      sourceId = on,
+      broken = false,
+      published = new Date("2026-11-01T00:00:00Z"),
+    ) => {
+      const { id } = await trx
+        .insertInto("content_item")
+        .values({
+          source_id: sourceId,
+          guid: randomUUID(),
+          canonical_url: `https://example.test/${randomUUID()}`,
+          title,
+          link_broken_at: broken ? new Date() : null,
+          published_at: published,
+        })
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      await trx
+        .insertInto("item_tagging")
+        .values({
+          content_item_id: id,
+          difficulty: "intermediate",
+          model: "m",
+          prompt_version: 1,
+        })
+        .execute();
+      if (concepts.length > 0)
+        await trx
+          .insertInto("item_concept")
+          .values(
+            concepts.map((concept_id) => ({ concept_id, content_item_id: id })),
+          )
+          .execute();
+      return id;
+    };
+    await article("On A", [idA]);
+    await article("On A and B", [idA, idB]);
+    // Newer than "On A": of two on one concept, the newest first.
+    await article(
+      "On B, newer",
+      [idB],
+      on,
+      false,
+      new Date("2026-11-20T00:00:00Z"),
+    );
+    await article(
+      "On A, oldest",
+      [idA],
+      on,
+      false,
+      new Date("2026-10-01T00:00:00Z"),
+    );
+    await article("On C only", [idC]);
+    await article("Untagged", []);
+    await article("Source off", [idA], off);
+    await article("Source hidden", [idA], hidden);
+    await article("Link broken", [idA], on, true);
+    const finished = await article("Finished", [idA]);
+    const unwanted = await article("Not wanted", [idA]);
+    await trx
+      .insertInto("user_article_finished")
+      .values({
+        user_id: userId,
+        content_item_id: finished,
+        method: "mark_done",
+      })
+      .execute();
+    await trx
+      .insertInto("item_feedback")
+      .values({
+        user_id: userId,
+        content_item_id: unwanted,
+        kind: "not_interested",
+      })
+      .execute();
+
+    const got = await reels.related(userId, session, 3);
+    // Three at most: the one on both concepts, then the newest.
+    expect(got.map((r) => r.title)).toEqual([
+      "On A and B",
+      "On B, newer",
+      "On A",
+    ]);
+    expect(got[0]).toMatchObject({
+      sourceName: expect.stringMatching(/^reels-/),
+    });
+    expect(typeof got[0]?.itemId).toBe("string");
+    // Another visit's watches don't count.
+    expect(await reels.related(userId, randomUUID(), 3)).toEqual([]);
+  });
+});

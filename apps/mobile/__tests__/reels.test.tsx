@@ -68,7 +68,10 @@ const serve = (
       await viewsLand;
       return Response.json({ qualified: false });
     }
-    const route = routes[`${method} ${path}`];
+    // A route named without its query answers any query.
+    const route =
+      routes[`${method} ${path}`] ??
+      routes[`${method} ${path.replace(/\?.*$/, "")}`];
     return route === undefined
       ? new Response(null, { status: 404 })
       : route(bodyOf(init));
@@ -552,4 +555,176 @@ test("a predict passed over doesn't hold again when the reel loops", async () =>
   await frames(100, 120);
   expect(screen.queryByLabelText(waiting)).toBeNull();
   expect(posts("/api/reels/answer")).toEqual([]);
+});
+
+// Owner, 2026-12-02: the feed's last card, caught up, offers a sprint, a live match and
+// articles on what this visit watched (ADR-0058: opened as Home opens a card's).
+const related = {
+  articles: [
+    {
+      itemId: "6",
+      title: "Caching at the edge",
+      sourceName: "Acme",
+      minutes: 7,
+    },
+    {
+      itemId: "9",
+      title: "Cache stampedes",
+      sourceName: "Blog",
+      minutes: null,
+    },
+  ],
+};
+const relatedReads = () =>
+  fetchMock.mock.calls
+    .filter(([url]) => url.startsWith(`${SITE}/api/reels/related?`))
+    .map(([url, init]) => ({
+      session: new URL(url).searchParams.get("session"),
+      method: init?.method,
+    }));
+
+const toTheEnd = async (routes: Routes) => {
+  serve({ reels: reels("a"), quizAfter: [] }, routes);
+  await renderRouter("./app", { initialUrl: "/reels" });
+  await started("a");
+  expect(relatedReads()).toEqual([]);
+  await show(1);
+  expect(await screen.findByText("You're caught up")).toBeOnTheScreen();
+};
+
+test("the feed ends caught up, with articles on what the visit watched", async () => {
+  await toTheEnd({
+    "GET /api/reels/related": () => Response.json(related),
+  });
+  expect(
+    await screen.findByRole("link", { name: /^Caching at the edge/ }),
+  ).toBeOnTheScreen();
+  expect(relatedReads()).toEqual([{ session: sessions()[0], method: "GET" }]);
+  expect(screen.getByText("Read related articles")).toBeOnTheScreen();
+  expect(screen.getByText("Acme · 7 min")).toBeOnTheScreen();
+  expect(screen.getByText("Blog")).toBeOnTheScreen();
+  jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  await fireEvent.press(
+    screen.getByRole("link", { name: /^Caching at the edge/ }),
+  );
+  expect(screen).toHavePathname("/read/6");
+});
+
+// The visit's views land first, so the reels just watched count toward the reading.
+test("caught up, the reading waits for the visit's views to land", async () => {
+  let land = (): void => undefined;
+  const gate = new Promise<void>((done) => {
+    land = done;
+  });
+  serve(
+    { reels: reels("a"), quizAfter: [] },
+    { "GET /api/reels/related": () => Response.json(related) },
+    gate,
+  );
+  await renderRouter("./app", { initialUrl: "/reels" });
+  await started("a");
+  await show(1);
+  expect(await screen.findByText("You're caught up")).toBeOnTheScreen();
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(relatedReads()).toEqual([]);
+  await act(async () => {
+    land();
+    await Promise.resolve();
+  });
+  await waitFor(() => {
+    expect(relatedReads()).toHaveLength(1);
+  });
+});
+
+test("caught up, a sprint starts as Play starts one", async () => {
+  await toTheEnd({
+    "GET /api/reels/related": () => Response.json({ articles: [] }),
+    "POST /api/quiz": () => Response.json({ attemptId: "40" }, { status: 201 }),
+  });
+  jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  await fireEvent.press(
+    screen.getByRole("button", { name: /^Test your knowledge/ }),
+  );
+  await waitFor(() => {
+    expect(screen).toHavePathname("/quiz/40");
+  });
+  expect(posts("/api/quiz")).toEqual([{ game: "sprint" }]);
+});
+
+test("caught up, a sprint that can't start says why", async () => {
+  await toTheEnd({
+    "GET /api/reels/related": () => Response.json({ articles: [] }),
+    "POST /api/quiz": () => new Response(null, { status: 403 }),
+  });
+  await fireEvent.press(
+    screen.getByRole("button", { name: /^Test your knowledge/ }),
+  );
+  expect(
+    await screen.findByText("Your plan doesn't include this game."),
+  ).toBeOnTheScreen();
+});
+
+test("caught up, a battle opens the live fastest-finger match, as Play does", async () => {
+  await toTheEnd({
+    "GET /api/reels/related": () => Response.json({ articles: [] }),
+  });
+  jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  await fireEvent.press(screen.getByRole("button", { name: /^Battle others/ }));
+  expect(screen).toHavePathname("/live/fastest_finger");
+});
+
+test("caught up with nothing related, or for a guest, the reading goes", async () => {
+  await toTheEnd({
+    "GET /api/reels/related": () => Response.json({ articles: [] }),
+  });
+  await waitFor(() => {
+    expect(relatedReads()).toHaveLength(1);
+  });
+  await waitFor(() => {
+    expect(screen.queryByLabelText("Loading related reading")).toBeNull();
+  });
+  expect(screen.queryByText("Read related articles")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: /^Test your knowledge/ }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByRole("button", { name: /^Battle others/ }),
+  ).toBeOnTheScreen();
+});
+
+test("caught up, related reading loads quietly and, failing, is left out", async () => {
+  let land = (): void => undefined;
+  const gate = new Promise<void>((done) => {
+    land = done;
+  });
+  const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  serve({ reels: reels("a"), quizAfter: [] });
+  const served = fetchMock.getMockImplementation();
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    if (url.includes("/api/reels/related?")) {
+      await gate;
+      return new Response(null, { status: 503 });
+    }
+    return served?.(url, init) ?? new Response(null, { status: 404 });
+  });
+  await renderRouter("./app", { initialUrl: "/reels" });
+  await started("a");
+  await show(1);
+  expect(
+    await screen.findByLabelText("Loading related reading"),
+  ).toBeOnTheScreen();
+  await act(async () => {
+    land();
+    await Promise.resolve();
+  });
+  await waitFor(() => {
+    expect(screen.queryByLabelText("Loading related reading")).toBeNull();
+  });
+  expect(screen.queryByText("Read related articles")).toBeNull();
+  expect(warn).toHaveBeenCalled();
+  expect(
+    screen.getByRole("button", { name: /^Battle others/ }),
+  ).toBeOnTheScreen();
 });
