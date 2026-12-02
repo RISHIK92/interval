@@ -733,9 +733,7 @@ test("related articles: on this visit's watched concepts, most shared first", as
       "On B, newer",
       "On A",
     ]);
-    expect(got[0]).toMatchObject({
-      sourceName: expect.stringMatching(/^reels-/),
-    });
+    expect(got[0]?.sourceName).toMatch(/^reels-/);
     expect(typeof got[0]?.itemId).toBe("string");
     // Another visit's watches don't count.
     expect(await reels.related(userId, randomUUID(), 3)).toEqual([]);
