@@ -74,9 +74,15 @@ test("the feed in order with its quiz cards, the same on a reload", async () => 
   expect(again).toEqual(body);
 });
 
-test("refused: not from the site or app, signed out, or no session", async () => {
+// A browser sends no Origin on a same-origin GET: the site's own read carries none.
+test("the site's own read, with no Origin, gets the feed", async () => {
   current.mockResolvedValue(guest);
-  expect((await get(`?session=${SESSION}`, {})).status).toBe(403);
+  catalogue.mockResolvedValue([card("plain")]);
+  expect((await get(`?session=${SESSION}`, {})).status).toBe(200);
+});
+
+test("refused: signed out, or no session", async () => {
+  current.mockResolvedValue(guest);
   expect((await get("")).status).toBe(400);
   expect((await get("?session=nope")).status).toBe(400);
   current.mockResolvedValue(null);
