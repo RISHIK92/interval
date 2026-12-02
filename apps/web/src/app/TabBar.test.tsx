@@ -12,8 +12,8 @@ afterEach(() => {
   competitive.shown = true;
 });
 
-// The design's five tabs (owner, 2026-10-26): Home, Explore (ADR-0046), Paths, Play and
-// Reels (ADR-0064, in Library's place on phones); Library stays in the wide sidebar.
+// The design's five tabs (owner, 2026-10-26; reordered 2026-12-02): Home, Explore (ADR-0046),
+// Reels (ADR-0064, in Library's place on phones), Play and Paths; Library stays wide only.
 test.each(["home", "explore", "library", "paths", "play", "reels"] as const)(
   "on %s, the tabs, that one current",
   (current) => {
@@ -88,7 +88,7 @@ test("Leagues, the wordmark and the profile show only in the wide sidebar", () =
       `<a(?=[^>]*href="/profile")[^>]*${wide}[^>]*>.*?Profile and settings`,
     ),
   );
-  // Home, Explore, Paths, Play, Leagues, Reels, Library and the profile are the only links.
+  // Home, Explore, Reels, Play, Leagues, Paths, Library and the profile are the only links.
   expect(html.match(/<a /g)).toHaveLength(8);
 });
 
@@ -156,9 +156,26 @@ test("Reels is a tab everywhere; Library only in the wide sidebar", () => {
   );
   expect(classOf("/reels").split(" ")).not.toContain("hidden");
   expect(html).toMatch(/<a(?=[^>]*href="\/reels")[^>]*><svg[^]*?<\/svg>Reels</);
-  // Phones: Home, Explore, Paths, Play and Reels; Library and Leagues are wide only.
+  // Phones: Home, Explore, Reels, Play and Paths; Library and Leagues are wide only.
   const phoneTabs = [...html.matchAll(/<a[^>]*class="([^"]*)"[^>]*>/g)].filter(
     (m) => !(m[1] ?? "").split(" ").includes("hidden"),
   );
   expect(phoneTabs).toHaveLength(5);
+});
+
+// Owner, 2026-12-02: Home, Explore, Reels, Play, Paths, Library (Leagues, when shown,
+// beside Play), then the profile.
+test("the tabs come in the owner's order", () => {
+  const html = renderToStaticMarkup(<TabBar current="home" firstName={null} />);
+  const hrefs = [...html.matchAll(/<a[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+  expect(hrefs).toEqual([
+    "/",
+    "/explore",
+    "/reels",
+    "/play",
+    "/leagues",
+    "/paths",
+    "/library",
+    "/profile",
+  ]);
 });

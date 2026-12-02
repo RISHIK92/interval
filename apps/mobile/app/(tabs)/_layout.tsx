@@ -76,9 +76,10 @@ export default function TabsLayout() {
       >
         <Tabs.Screen name="index" options={{ title: "Home" }} />
         <Tabs.Screen name="explore" options={{ title: "Explore" }} />
-        <Tabs.Screen name="paths" options={{ title: "Paths" }} />
-        <Tabs.Screen name="play" options={{ title: "Play" }} />
+        {/* The owner's order (2026-12-02). */}
         <Tabs.Screen name="reels" options={{ title: "Reels" }} />
+        <Tabs.Screen name="play" options={{ title: "Play" }} />
+        <Tabs.Screen name="paths" options={{ title: "Paths" }} />
       </Tabs>
       <OpenTapped />
     </>

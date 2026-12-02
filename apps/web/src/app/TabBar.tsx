@@ -167,6 +167,7 @@ export function TabBar({
         current={current === "home"}
         icon={ICONS.home}
       />
+      {/* The owner's order (2026-12-02): Home, Explore, Reels, Play, Paths, Library. */}
       <Live
         href="/explore"
         name="Explore"
@@ -174,10 +175,10 @@ export function TabBar({
         icon={ICONS.explore}
       />
       <Live
-        href="/paths"
-        name="Paths"
-        current={current === "paths"}
-        icon={ICONS.paths}
+        href="/reels"
+        name="Reels"
+        current={current === "reels"}
+        icon={ICONS.reels}
       />
       <Live
         href="/play"
@@ -197,10 +198,10 @@ export function TabBar({
         />
       ) : null}
       <Live
-        href="/reels"
-        name="Reels"
-        current={current === "reels"}
-        icon={ICONS.reels}
+        href="/paths"
+        name="Paths"
+        current={current === "paths"}
+        icon={ICONS.paths}
       />
       {/* ADR-0064: on phones Reels takes Library's tab; Library is a row on Profile. */}
       <Live

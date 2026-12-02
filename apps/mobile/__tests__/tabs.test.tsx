@@ -3,10 +3,17 @@ import { renderRouter } from "expo-router/testing-library";
 
 // P4-W19-S01 (§4.1, Q-P4-01): the five areas as tabs, Profile from the avatar.
 // ADR-0064: Reels in Library's place.
-test("the five areas are tabs, Home first", async () => {
+test("the five areas are tabs, in order", async () => {
   await renderRouter("./app", { initialUrl: "/" });
-  for (const tab of ["Home", "Explore", "Paths", "Play", "Reels"])
+  // The owner's order (2026-12-02).
+  const order = ["Home", "Explore", "Reels", "Play", "Paths"];
+  for (const tab of order)
     expect(await screen.findAllByText(tab)).not.toHaveLength(0);
+  order.forEach((name, i) => {
+    expect(
+      screen.getByLabelText(`${name}, tab, ${String(i + 1)} of 5`),
+    ).toBeOnTheScreen();
+  });
   // P4-W20-S01: Home is the feed (here with no network).
   expect(await screen.findByText(/Couldn't load your feed/)).toBeOnTheScreen();
 });
