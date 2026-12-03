@@ -12,7 +12,7 @@ beforeEach(() => {
     granted: false,
   } as Notifications.NotificationPermissionsStatus);
   globalThis.fetch = fetchMock as unknown as typeof fetch;
-  // Profile's read of the push settings (P4-W24-S01) answers as a plan without push,
+  // Settings' read of the push settings (P4-W24-S01) answers as a plan without push,
   // unless a test says otherwise; the rest are this phone's registration calls.
   fetchMock.mockImplementation((url) =>
     Promise.resolve(
@@ -26,8 +26,8 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-// This phone's registration calls: Profile's read of the push settings (P4-W24-S01) left
-// out.
+// This phone's registration calls: Settings' read of the push settings (P4-W24-S01)
+// left out.
 const sent = () =>
   fetchMock.mock.calls
     .filter(([url]) => !url.endsWith("/api/push/preferences"))
@@ -49,7 +49,7 @@ test("Notify me on this phone asks, registers its token, and says it's on", asyn
     type: "ios",
     data: "a1b2c3",
   });
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   expect(mocked.requestPermissionsAsync).not.toHaveBeenCalled();
   await fireEvent.press(
     await screen.findByRole("button", { name: "Notify me on this phone" }),
@@ -80,7 +80,7 @@ test("a denied permission says so and registers nothing", async () => {
   mocked.requestPermissionsAsync.mockResolvedValue({
     granted: false,
   } as Notifications.NotificationPermissionsStatus);
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   await fireEvent.press(
     await screen.findByRole("button", { name: "Notify me on this phone" }),
   );
@@ -99,7 +99,7 @@ test("a plan without push says so", async () => {
     data: "fcm-token",
   });
   fetchMock.mockResolvedValue(new Response(null, { status: 403 }));
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   await fireEvent.press(
     await screen.findByRole("button", { name: "Notify me on this phone" }),
   );
@@ -115,7 +115,7 @@ test("after a restart, Turn off is there and removes the phone's token", async (
     granted: true,
   } as Notifications.NotificationPermissionsStatus);
   mocked.getDevicePushTokenAsync.mockResolvedValue({ type: "ios", data: "t1" });
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   await fireEvent.press(
     await screen.findByRole("button", { name: "Turn off" }),
   );
@@ -130,7 +130,7 @@ test("signing out removes the phone's token first", async () => {
     granted: true,
   } as Notifications.NotificationPermissionsStatus);
   mocked.getDevicePushTokenAsync.mockResolvedValue({ type: "ios", data: "t1" });
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   await fireEvent.press(
     await screen.findByRole("button", { name: "Sign out" }),
   );
@@ -156,7 +156,7 @@ test("push settings load, and a switch or the hour saves at once", async () => {
         : new Response(null, { status: 204 }),
     ),
   );
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   expect(await screen.findByLabelText("Hour 20:00")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Later" })).toBeDisabled();
   await fireEvent(
@@ -190,7 +190,7 @@ test("a plan without push shows no push settings", async () => {
       }),
     ),
   );
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   expect(await screen.findByText("Signed in as")).toBeOnTheScreen();
   expect(screen.queryByText("Notifications")).toBeNull();
 });
@@ -209,7 +209,7 @@ test("a save that fails goes back to what the server last confirmed", async () =
         : new Response(null, { status: 500 }),
     ),
   );
-  await renderRouter("./app", { initialUrl: "/profile" });
+  await renderRouter("./app", { initialUrl: "/settings" });
   const daily = await screen.findByLabelText("Daily challenge");
   await fireEvent(daily, "valueChange", true);
   expect(

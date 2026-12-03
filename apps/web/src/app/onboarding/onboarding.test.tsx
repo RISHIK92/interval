@@ -310,7 +310,7 @@ test("choosing the stack goal without GitHub goes to connect it; connected, to t
     level: "beginner",
   });
   await expect(onboardingAction(answers)).rejects.toThrow(
-    /^redirect:\/profile#github$/,
+    /^redirect:\/profile\/settings#github$/,
   );
   githubGet.mockResolvedValueOnce({
     login: "octo",

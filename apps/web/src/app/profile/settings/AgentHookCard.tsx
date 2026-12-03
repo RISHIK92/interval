@@ -1,5 +1,5 @@
-import type { AgentDevice } from "../../server/ports";
-import { revokeAgentDeviceAction } from "./actions";
+import type { AgentDevice } from "../../../server/ports";
+import { revokeAgentDeviceAction } from "../actions";
 import { AddDevice } from "./AddDevice";
 
 const when = (date: Date) =>
@@ -22,9 +22,9 @@ export function AgentHookCard({
   return (
     <section aria-labelledby="agent-hook" className="flex flex-col gap-4">
       <div>
-        <h2 id="agent-hook" className="text-section">
+        <h3 id="agent-hook" className="text-section">
           Agent hook
-        </h2>
+        </h3>
         <p className="mt-1 text-sm text-ink-muted">
           When your coding agent starts a task, Interval offers a short session;
           when it finishes, your place is saved. It sends only

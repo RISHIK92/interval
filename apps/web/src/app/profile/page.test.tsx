@@ -1,93 +1,51 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type {
-  AgentHook,
   Actor,
-  Feedback,
   Follows,
-  GitHubAccounts,
   Leagues,
   PlayerCountries,
   PlayerUniversities,
   Preferences,
   Progress,
-  University,
   Usernames,
 } from "../../server/ports";
 
-// §5A, Q-P1-36, P1-W4-S08: choices, hidden sources, and what was inferred.
+// Profile (owner, 2026-12-03): who the player is, what they know, their goals and their
+// friends; the settings are on /profile/settings.
 const current = vi.fn<(headers: Headers) => Promise<Actor | null>>();
 const get = vi.fn<(userId: string) => Promise<Preferences | null>>();
-const hiddenSources = vi.fn<Feedback["hiddenSources"]>(() =>
-  Promise.resolve([{ sourceId: "7", name: "Example Engineering" }]),
-);
-const inferred = vi.fn<Feedback["inferred"]>(() =>
-  Promise.resolve({
-    more: [{ itemId: "1", title: "Raft in practice" }],
-    less: [{ itemId: "2", title: "Yet another ORM" }],
-    avoidedConcepts: [{ slug: "wal", name: "Write-ahead log" }],
-  }),
-);
 const explored = vi.fn<Progress["concepts"]>(() => Promise.resolve([]));
-let githubOffered = true;
-const githubConnection = vi.fn<GitHubAccounts["get"]>(() =>
-  Promise.resolve(null),
-);
 const peopleSearch = vi.fn<Usernames["search"]>(() => Promise.resolve([]));
 const following = vi.fn<Follows["following"]>(() => Promise.resolve([]));
 const followers = vi.fn<Follows["followers"]>(() => Promise.resolve([]));
 const usernameGet = vi.fn<Usernames["get"]>(() =>
   Promise.resolve({ username: "ada", searchable: true }),
 );
-const agentDevices = vi.fn<AgentHook["devices"]>(() => Promise.resolve([]));
-const pushGet = vi.fn(() =>
-  Promise.resolve({
-    digest: true,
-    pathReminder: false,
-    dailyChallenge: false,
-    hour: 9,
-  }),
-);
-let pushKey: string | null = null;
-vi.mock("../../env", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  pushEnv: () => (pushKey === null ? null : { VAPID_PUBLIC_KEY: pushKey }),
-}));
 // ADR-0036: what the plan grants (all, unless a test says not).
 const can = vi.fn<(userId: string, capability: string) => Promise<boolean>>(
   () => Promise.resolve(true),
 );
-vi.mock("../../server/container", () => ({
-  entitlements: () => ({ can }),
-  pushSettings: () => ({ get: pushGet }),
-  agentHook: () => ({ devices: agentDevices }),
-  usernames: () => ({ get: usernameGet, search: peopleSearch }),
-  follows: () => ({ following, followers }),
-  sessionReader: () => ({ current }),
-  preferences: () => ({ get }),
-  feedback: () => ({ hiddenSources, inferred }),
-  progress: () => ({ concepts: explored }),
-  githubApp: () => (githubOffered ? {} : null),
-  githubAccounts: () => ({ get: githubConnection }),
-  playerCountries: () => ({ get: countryGet }),
-  playerUniversities: () => ({ get: universityGet, search: universitySearch }),
-  feedReader: () => ({ topicsWithReading: () => Promise.resolve([]) }),
-  leagues: () => ({ tier: leagueTier }),
-}));
 const leagueTier = vi.fn<Leagues["tier"]>(() => Promise.resolve(null));
 const universityGet = vi.fn<PlayerUniversities["get"]>(() =>
   Promise.resolve({ university: null, changeableFrom: null }),
 );
-const universitySearch = vi.fn<PlayerUniversities["search"]>(() =>
-  Promise.resolve([]),
-);
 const countryGet = vi.fn<PlayerCountries["get"]>(() =>
   Promise.resolve({ country: null, changeableFrom: null }),
 );
-const themeCookie = vi.fn<(name: string) => { value: string } | undefined>();
+vi.mock("../../server/container", () => ({
+  entitlements: () => ({ can }),
+  usernames: () => ({ get: usernameGet, search: peopleSearch }),
+  follows: () => ({ following, followers }),
+  sessionReader: () => ({ current }),
+  preferences: () => ({ get }),
+  progress: () => ({ concepts: explored }),
+  playerCountries: () => ({ get: countryGet }),
+  playerUniversities: () => ({ get: universityGet }),
+  leagues: () => ({ tier: leagueTier }),
+}));
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers()),
-  cookies: () => Promise.resolve({ get: themeCookie }),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -103,9 +61,6 @@ vi.mock("../competitive", () => ({
     return competitive.shown;
   },
 }));
-afterEach(() => {
-  competitive.shown = true;
-});
 
 const preferences = {
   goals: ["stay-sharp" as const],
@@ -116,7 +71,7 @@ const preferences = {
 
 afterEach(() => {
   vi.clearAllMocks();
-  githubOffered = true;
+  competitive.shown = true;
 });
 
 async function page(query: Record<string, string> = {}): Promise<string> {
@@ -134,46 +89,79 @@ test("an account with no username is sent to choose one, then back to Profile", 
   await expect(page()).rejects.toThrow("redirect:/username?next=%2Fprofile");
 });
 
-test("the choices form is filled in with the user's choices", async () => {
+test("no session goes to /join, a guest to /sign-up, not onboarded to /onboarding", async () => {
+  current.mockResolvedValue(null);
+  await expect(page()).rejects.toThrow("redirect:/join");
   current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
+  get.mockResolvedValue(null);
+  await expect(page()).rejects.toThrow("redirect:/onboarding");
+  // ADR-0029: guests play, and only play.
+  current.mockResolvedValue(guest);
+  await expect(page()).rejects.toThrow("redirect:/sign-up");
+});
+
+// Owner, 2026-12-03: the header names the player; Settings is a link from it.
+test("the header: the first name and @username, a Settings link, and the way back", async () => {
+  current.mockResolvedValue(user);
+  const named = { ...preferences, firstName: "Ada" };
+  get.mockResolvedValue(named);
+  const html = await page();
+  expect(html).toMatch(/<h1[^>]*>Ada<\/h1>/);
+  expect(html).toContain("@ada");
+  expect(html).toMatch(
+    /<a[^>]*href="\/profile\/settings"[^>]*>[^]*?Settings<\/a>/,
+  );
+  expect(html).toMatch(
+    /<a[^>]*href="\/"[^>]*aria-label="Back to your feed"|<a[^>]*aria-label="Back to your feed"[^>]*href="\/"/,
+  );
+  // The sidebar marks the profile row.
+  expect(html).toMatch(
+    /<a(?=[^>]*href="\/profile")(?=[^>]*aria-current="page")[^>]*>/,
+  );
+  // No first name: the username heads the page.
+  get.mockResolvedValue(preferences);
+  expect(await page()).toMatch(/<h1[^>]*>@ada<\/h1>/);
+});
+
+// P3-W14-S02, P3-W14-S03: the boards' country and university, once set.
+test("the header shows the country and university by name once set", async () => {
+  current.mockResolvedValue(user);
+  get.mockResolvedValue(preferences);
+  const bare = await page();
+  expect(bare).not.toContain("India");
+  countryGet.mockResolvedValueOnce({ country: "IN", changeableFrom: null });
+  universityGet.mockResolvedValueOnce({
+    university: {
+      id: "7",
+      name: "Indian Institute of Technology Delhi",
+      country: "IN",
+      listed: true,
+    },
+    changeableFrom: null,
   });
   const html = await page();
-  const checked = (value: string) =>
-    (html.match(/<input[^>]*>/g) ?? []).some(
-      (tag) => tag.includes(`value="${value}"`) && tag.includes("checked"),
-    );
-  expect(checked("system-design-interviews")).toBe(true); // ADR-0015
-  expect(checked("stay-sharp")).toBe(false);
-  expect(checked("databases")).toBe(true);
-  expect(checked("backend")).toBe(false);
-  expect(checked("advanced")).toBe(true);
-  // ADR-0058: no break length to choose.
-  expect(html).not.toContain('name="breakLength"');
+  expect(html).toContain("India");
+  expect(html).toContain("Indian Institute of Technology Delhi");
 });
 
-test("hidden sources and inferred interests are listed with their actions", async () => {
+// The settings moved off Profile (owner, 2026-12-03).
+test("Profile holds no settings", async () => {
   current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
-  const html = await page({ saved: "reset" });
-  expect(html).toContain("Example Engineering");
-  expect(html).toContain('name="sourceId" value="7"');
-  expect(html).toContain("Raft in practice");
-  expect(html).toContain("Yet another ORM");
-  expect(html).toContain("Write-ahead log");
-  expect(html).toContain("Reset inferred interests");
-  expect(html).toContain("Inferred interests reset.");
+  get.mockResolvedValue(preferences);
+  const html = await page();
+  for (const gone of [
+    "Save choices",
+    "Hidden sources",
+    "Connect GitHub",
+    'name="theme"',
+    'name="country"',
+    "Sign out",
+  ])
+    expect(html).not.toContain(gone);
 });
 
-// ADR-0015: the goals read as they were picked; the way back is the feed.
-test("the user's goals are listed by their labels, with a way back to the feed", async () => {
+// ADR-0015: the goals read as they were picked; changing them is in Settings.
+test("the user's goals are listed by their labels, with Change leading to the choices", async () => {
   current.mockResolvedValue(user);
   get.mockResolvedValue({
     goals: ["system-design-interviews", "stay-sharp"],
@@ -181,14 +169,13 @@ test("the user's goals are listed by their labels, with a way back to the feed",
     level: "advanced",
   });
   const html = await page();
-  const goals = /<section aria-label="Your goals">(.*?)<\/section>/.exec(
-    html,
-  )?.[1];
+  const goals =
+    /<section aria-labelledby="goals-heading">(.*?)<\/section>/.exec(html)?.[1];
   expect(goals).toContain("Pass system design interviews");
   expect(goals).toContain("Stay sharp, nothing formal");
   expect(goals).not.toContain("Finally finish that book");
-  expect(html).toMatch(
-    /<a[^>]*href="\/"[^>]*aria-label="Back to your feed"|<a[^>]*aria-label="Back to your feed"[^>]*href="\/"/,
+  expect(goals).toMatch(
+    /<a[^>]*href="\/profile\/settings#choices"[^>]*>Change<\/a>/,
   );
 });
 
@@ -208,81 +195,50 @@ test("on phones, a row leads to the Library", async () => {
   expect(row?.[2]).toContain("Library");
 });
 
-test("no session goes to /join, a guest to /sign-up, not onboarded to /onboarding", async () => {
-  current.mockResolvedValue(null);
-  await expect(page()).rejects.toThrow("redirect:/join");
-  current.mockResolvedValue(user);
-  get.mockResolvedValue(null);
-  await expect(page()).rejects.toThrow("redirect:/onboarding");
-  // ADR-0029: guests play, and only play.
-  current.mockResolvedValue(guest);
-  await expect(page()).rejects.toThrow("redirect:/sign-up");
-});
-
-// The query string picks a fixed message; it is never shown itself.
-test("notices come from fixed text, never from the query string", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
-  const odd = await page({ saved: "<b>x</b>", missing: "constructor" });
-  expect(odd).not.toContain('role="status"');
-  expect(odd).not.toContain('role="alert"');
-  expect(odd).not.toContain("&lt;b&gt;x");
-  expect(await page({ missing: "topic" })).toMatch(
-    /<p role="alert"[^>]*>Pick at least one topic\.<\/p>/,
-  );
-});
-
-// The device's theme (owner, 2026-10-26): three choices, the current one pressed.
-test("appearance offers light, dark and the device's own, this device's marked", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
-  themeCookie.mockReturnValue({ value: "dark" });
-  const html = await page();
-  for (const theme of ["light", "dark", "system"]) {
-    expect(html).toMatch(
-      new RegExp(
-        `name="theme"[^>]*value="${theme}"|value="${theme}"[^>]*name="theme"`,
-      ),
-    );
-  }
-  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-  expect(html).toMatch(
-    /aria-pressed="true"[^>]*value="dark"|value="dark"[^>]*aria-pressed="true"/,
-  );
-  expect(html).toMatch(/<input[^>]*name="back"[^>]*value="\/profile"/);
-});
-
-// The markup's order is what a screen reader and Tab follow; on phones it is also the
-// order shown, so wide screens may only rearrange it visually.
-test("the sections come in the phone order", async () => {
+// Owner, 2026-12-03: the concepts at a glance, counted from the concepts by topic.
+test("the stats count mastered, practiced, explored and due concepts", async () => {
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
-  const html = await page();
-  const headings = [...html.matchAll(/<h2[^>]*>\s*([^<]+?)\s*<\/h2>/g)].map(
-    (match) => match[1],
-  );
-  expect(headings.filter((h) => h !== "Settings")).toEqual([
-    "Your goals",
-    "GitHub",
-    "Country",
-    "Friends",
-    "University",
-    "Agent hook",
-    "Notifications",
-    "Appearance",
-    "Your choices",
-    "Hidden sources",
-    "Inferred from your feedback",
-    "Your concepts",
+  const stats = (html: string) =>
+    Object.fromEntries(
+      [
+        ...(
+          /<ul aria-label="Your concepts at a glance"[^>]*>(.*?)<\/ul>/.exec(
+            html,
+          )?.[1] ?? ""
+        ).matchAll(/<li[^>]*>(.*?)<\/li>/g),
+      ].map((m) => {
+        const text = (m[1] ?? "").replace(/<[^>]*>/g, "");
+        const match = /^(\d+)(.*)$/.exec(text);
+        return [match?.[2] ?? "", Number(match?.[1])] as const;
+      }),
+    );
+  expect(stats(await page())).toEqual({
+    Mastered: 0,
+    Practiced: 0,
+    Explored: 0,
+    "Due for review": 0,
+  });
+  explored.mockResolvedValueOnce([
+    {
+      topic: "distributed-systems",
+      concepts: [
+        { slug: "raft", name: "Raft", state: "mastered", due: true },
+        { slug: "paxos", name: "Paxos", state: "explored", due: false },
+        { slug: "gossip", name: "Gossip", state: "mastered", due: false },
+      ],
+    },
+    {
+      topic: "databases",
+      concepts: [{ slug: "mvcc", name: "MVCC", state: "practiced", due: true }],
+    },
   ]);
+  expect(stats(await page())).toEqual({
+    Mastered: 2,
+    Practiced: 1,
+    Explored: 1,
+    "Due for review": 2,
+  });
 });
 
 // Q-P2-04, P2-W7-S02: what reading has explored, by topic (§3.1 learner state).
@@ -312,8 +268,7 @@ test("Profile lists the user's concepts by topic with their states, or says how 
     },
   ]);
   const html = await page();
-  // The choices form names every topic too: look only at this section.
-  const section = html.slice(html.indexOf("Your concepts"));
+  const section = html.slice(html.indexOf("Your concepts</h2>"));
   expect(section.indexOf("Raft")).toBeLessThan(section.indexOf("Paxos"));
   expect(section.indexOf("Distributed systems")).toBeGreaterThan(-1);
   expect(section.indexOf("Distributed systems")).toBeLessThan(
@@ -324,14 +279,16 @@ test("Profile lists the user's concepts by topic with their states, or says how 
   expect(section).toMatch(/Raft[^]*?Mastered[^]*?Paxos[^]*?Explored/);
   expect(section).toMatch(/MVCC[^]*?Practiced/);
   // P2-W9-S04: a due card says so beside the state, which it doesn't replace.
-  expect(section).toMatch(/Raft[^]*?Mastered · Due for review[^]*?Paxos/);
-  expect(section).not.toMatch(/Paxos[^]*?Explored · Due/);
+  expect(section).toMatch(/Raft[^]*?Mastered[^]*?Due for review[^]*?Paxos/);
+  expect(section).not.toMatch(/Paxos[^]*?Due for review/);
+  // Owner, 2026-12-03: each topic says how much of it is mastered.
+  expect(section).toMatch(/Distributed systems[^]*?1 of 2 mastered/);
+  expect(section).toMatch(/Databases[^]*?0 of 1 mastered/);
   expect(explored).toHaveBeenCalledWith("u1");
 });
 
-// ADR-0049 (option 2): software design's concepts show now; the topic itself is offered
-// only once it has reading, though a choice the user already made stays (PER-1).
-test("software design: its concepts are listed, and the topic is offered only with reading", async () => {
+// ADR-0049 (option 2): software design's concepts show now.
+test("software design: its concepts are listed", async () => {
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
   explored.mockResolvedValueOnce([
@@ -348,274 +305,9 @@ test("software design: its concepts are listed, and the topic is offered only wi
     },
   ]);
   const html = await page();
-  expect(html.slice(html.indexOf("Your concepts"))).toMatch(
+  expect(html.slice(html.indexOf("Your concepts</h2>"))).toMatch(
     /Software design[^]*?Encapsulation/,
   );
-  expect(html).not.toContain('value="software-design"');
-  get.mockResolvedValue({ ...preferences, topics: ["software-design"] });
-  expect(await page()).toContain('value="software-design"');
-});
-
-// P2-W12-S01 (§5H, ADR-0024): connecting GitHub, accounts only.
-describe("GitHub", () => {
-  test("an account not connected can connect, or link an App installed before", async () => {
-    current.mockResolvedValue(user);
-    get.mockResolvedValue(preferences);
-    const html = await page();
-    expect(html).toContain('href="/api/github/connect"');
-    expect(html).toContain('href="/api/github/connect?link=1"');
-    expect(html).toContain(
-      "Interval reads your repositories&#x27; names and dependency files",
-    );
-  });
-
-  test("connected: who, where, and Disconnect with how to revoke on GitHub", async () => {
-    current.mockResolvedValue(user);
-    get.mockResolvedValue(preferences);
-    githubConnection.mockResolvedValueOnce({
-      login: "octo",
-      connectedAt: new Date(),
-      installations: [
-        { installationId: "11", accountLogin: "octo", accountType: "User" },
-        {
-          installationId: "12",
-          accountLogin: "acme",
-          accountType: "Organization",
-        },
-      ],
-      syncedMinutesAgo: null,
-      repositories: [],
-    });
-    const html = await page();
-    expect(html).toContain("Connected as @octo");
-    expect(html).toContain("On your account");
-    expect(html).toContain("On acme");
-    expect(html).toMatch(/popover[tT]arget="disconnect-github"/);
-    expect(html).toContain("Disconnect GitHub");
-    expect(html).toContain(
-      'href="https://github.com/settings/installations/11"',
-    );
-    expect(html).toContain(
-      'href="https://github.com/organizations/acme/settings/installations/12"',
-    );
-    expect(html).toContain('href="https://github.com/settings/installations"');
-  });
-
-  test("not configured says so", async () => {
-    current.mockResolvedValue(user);
-    get.mockResolvedValue(preferences);
-    githubOffered = false;
-    const html = await page();
-    expect(html).toContain("Connecting GitHub isn&#x27;t available yet.");
-    expect(html).not.toContain("/api/github/connect");
-  });
-
-  test("the callback's outcomes are told in fixed words", async () => {
-    current.mockResolvedValue(user);
-    get.mockResolvedValue(preferences);
-    expect(await page({ saved: "github" })).toContain("GitHub connected.");
-    expect(await page({ github: "failed" })).toContain(
-      "GitHub couldn&#x27;t be connected. Try again.",
-    );
-    expect(await page({ github: "none" })).toContain(
-      "Install Interval on at least one repository",
-    );
-    expect(await page({ github: "<b>x</b>" })).not.toContain("<b>x</b>");
-  });
-});
-
-// P2-W12-S02: what the worker read, and Refresh.
-test("connected and read: the repositories with their languages and dependencies, and Refresh", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue(preferences);
-  githubConnection.mockResolvedValueOnce({
-    login: "octo",
-    connectedAt: new Date(),
-    installations: [
-      { installationId: "11", accountLogin: "octo", accountType: "User" },
-    ],
-    syncedMinutesAgo: 5,
-    repositories: [
-      {
-        fullName: "octo/api",
-        languages: ["TypeScript", "Go"],
-        dependencies: 12,
-        technologies: ["PostgreSQL", "Redis"],
-      },
-    ],
-  });
-  const html = await page();
-  expect(html).toContain("octo/api");
-  expect(html).toContain("TypeScript, Go · 12 dependencies");
-  // P2-W12-S04: what the repository's dependencies map to.
-  expect(html).toContain("Uses PostgreSQL, Redis");
-  expect(html).toMatch(/Read \d+ min ago/);
-  expect(html).toMatch(/<form[^>]*>[^]*?Refresh<\/button>/);
-  // Before the first read.
-  githubConnection.mockResolvedValueOnce({
-    login: "octo",
-    connectedAt: new Date(),
-    installations: [
-      { installationId: "11", accountLogin: "octo", accountType: "User" },
-    ],
-    syncedMinutesAgo: null,
-    repositories: [],
-  });
-  expect(await page()).toContain("Reading your repositories…");
-});
-
-// P3-W14-S02 (§6.7, Q-P3-08; owner, 2026-11-02).
-describe("country", () => {
-  const signedIn = () => {
-    current.mockResolvedValue(user);
-    get.mockResolvedValue(preferences);
-  };
-  const tag = (html: string, pattern: RegExp) =>
-    (html.match(/<(select|option|button)[^>]*>/g) ?? []).find((t) =>
-      pattern.test(t),
-    ) ?? "";
-
-  test("not set: every country by name, none chosen, and no Remove", async () => {
-    signedIn();
-    const html = await page();
-    expect(html).toContain("Country");
-    expect(html).toMatch(/<option value="IN"[^>]*>India<\/option>/);
-    expect(html).toMatch(/<option value="DE"[^>]*>Germany<\/option>/);
-    expect(html).not.toMatch(/<option value="EU"/);
-    expect(tag(html, /value="IN"/)).not.toContain("selected");
-    expect(tag(html, /<select/)).not.toContain("disabled");
-    // "Not set" can't be saved.
-    expect(tag(html, /<select/)).toContain("required");
-    expect(html).not.toContain("Remove country");
-  });
-
-  test("set and changeable: chosen in the list, with Remove", async () => {
-    signedIn();
-    countryGet.mockResolvedValueOnce({ country: "IN", changeableFrom: null });
-    const html = await page({ saved: "country" });
-    expect(tag(html, /value="IN"/)).toContain("selected");
-    expect(html).toContain("Remove country");
-    expect(html).toContain("Country saved. Country boards update in a moment.");
-  });
-
-  test("inside the month: the list is locked until a given day, Remove still there", async () => {
-    signedIn();
-    countryGet.mockResolvedValueOnce({
-      country: "IN",
-      changeableFrom: new Date("2026-12-02T10:00:00Z"),
-    });
-    const html = await page({ country: "soon" });
-    expect(tag(html, /<select/)).toContain("disabled");
-    // It opens at 10:00 UTC on the 2nd, so the first whole day is the 3rd.
-    expect(html).toContain("You can change it again from 3 December 2026.");
-    expect(html).toContain("Remove country");
-    expect(html).toContain("A country can be changed once a month.");
-  });
-
-  test("removed inside the month: Not set, locked, and no Remove", async () => {
-    signedIn();
-    countryGet.mockResolvedValueOnce({
-      country: null,
-      changeableFrom: new Date("2026-12-02T10:00:00Z"),
-    });
-    const html = await page();
-    expect(tag(html, /<select/)).toContain("disabled");
-    expect(html).toContain("You can change it again from 3 December 2026.");
-    expect(html).not.toContain("Remove country");
-  });
-});
-
-// P3-W14-S03 (§6.7, ADR-0032): picked from the list or typed; once a month.
-describe("university", () => {
-  const signedIn = () => {
-    current.mockResolvedValue(user);
-    get.mockResolvedValue(preferences);
-  };
-  const DELHI: University = {
-    id: "7",
-    name: "Indian Institute of Technology Delhi",
-    country: "IN",
-    listed: true,
-  };
-  const TYPED: University = {
-    id: "9",
-    name: "Night School",
-    country: null,
-    listed: false,
-  };
-
-  test("not set: a search and a typed name, no results until searched, no Remove", async () => {
-    signedIn();
-    const html = await page();
-    expect(html).toContain('aria-label="University"');
-    expect(html).toMatch(/<form[^>]*action="\/profile"[^>]*method="get"/);
-    expect(html).toMatch(/<input[^>]*name="uq"/);
-    expect(html).toMatch(/<input[^>]*required[^>]*name="name"/);
-    expect(html).toContain("Use this name");
-    expect(universitySearch).not.toHaveBeenCalled();
-    expect(html).not.toContain("Remove university");
-  });
-
-  test("searching lists matches, each with its country and a Choose button", async () => {
-    signedIn();
-    universitySearch.mockResolvedValueOnce([DELHI, TYPED]);
-    const html = await page({ uq: " delhi " });
-    expect(universitySearch).toHaveBeenCalledExactlyOnceWith("delhi", 20);
-    expect(html).toMatch(/<input[^>]*name="uq"[^>]*value=" delhi "/);
-    expect(html).toContain("Indian Institute of Technology Delhi");
-    expect(html).toContain("India");
-    expect(html).toContain(
-      'aria-label="Choose Indian Institute of Technology Delhi"',
-    );
-    expect(html).toMatch(/<input[^>]*name="universityId"[^>]*value="7"/);
-    expect(html).toContain("Added by players");
-  });
-
-  test("a search with no match says so; one letter isn't searched", async () => {
-    signedIn();
-    const none = await page({ uq: "zzzz" });
-    expect(none).toContain("No university matches");
-    await page({ uq: "z" });
-    expect(universitySearch).toHaveBeenCalledOnce();
-  });
-
-  test("set: shown with its country, with Remove", async () => {
-    signedIn();
-    universityGet.mockResolvedValueOnce({
-      university: DELHI,
-      changeableFrom: null,
-    });
-    const html = await page({ saved: "university" });
-    expect(html).toContain("Indian Institute of Technology Delhi");
-    expect(html).toContain("Remove university");
-    expect(html).toContain(
-      "University saved. University boards update in a moment.",
-    );
-  });
-
-  test("inside the month: no search or typing, the day it opens, Remove still there", async () => {
-    signedIn();
-    universityGet.mockResolvedValueOnce({
-      university: TYPED,
-      changeableFrom: new Date("2026-12-02T10:00:00Z"),
-    });
-    const html = await page({ university: "soon", uq: "delhi" });
-    expect(html).not.toMatch(/name="uq"/);
-    expect(html).not.toContain("Use this name");
-    expect(universitySearch).not.toHaveBeenCalled();
-    expect(html).toContain("Night School");
-    expect(html).toContain("You can change it again from 3 December 2026.");
-    expect(html).toContain("Remove university");
-    expect(html).toContain("A university can be changed once a month.");
-  });
-
-  test("a typed name of the wrong length is explained", async () => {
-    signedIn();
-    const html = await page({ university: "name" });
-    expect(html).toContain(
-      "A university&#x27;s name is 2 to 120 letters, without hidden characters.",
-    );
-  });
 });
 
 // P3-W14-S05 (§6.7, Q-P3-11; owner, 2026-11-02): following by username, one way.
@@ -678,7 +370,9 @@ describe("friends", () => {
     following.mockResolvedValue([BOB]);
     followers.mockResolvedValue([BOB, CAT]);
     const html = await page({ saved: "followed" });
-    expect(html).toMatch(/<h3[^>]*>Following<\/h3>[^]*?@bob/);
+    expect(html).toMatch(
+      /<h3[^>]*>Following<span[^>]*>1<\/span><\/h3>[^]*?@bob/,
+    );
     expect(html).toMatch(/name="userId" value="b2"[^]*?Unfollow/);
     expect(html).toContain('aria-label="Follow back @cat"');
     expect(html).not.toContain('aria-label="Follow back @bob"');
@@ -693,116 +387,45 @@ describe("friends", () => {
     signedIn();
     expect(await page({ friend })).toContain(text);
   });
-});
 
-// P3-W17-S04 (§7, Q-P3-28): the agent hook's devices, with Revoke, and a way to add one.
-test("the agent hook card lists devices with Revoke, and adds one", async () => {
-  agentDevices.mockResolvedValueOnce([
-    {
-      id: "d1",
-      name: "Work laptop",
-      createdAt: new Date("2026-11-01T00:00:00Z"),
-      lastUsedAt: new Date("2026-11-02T00:00:00Z"),
-    },
-  ]);
-  const html = await page();
-  expect(html).toContain("Agent hook");
-  expect(html).toContain("Work laptop");
-  expect(html).toContain("Last used 2 Nov 2026");
-  expect(html).toContain('name="device" value="d1"');
-  expect(html).toContain("Revoke");
-  expect(html).toContain("Add a device");
-  expect(html).toContain("never prompts or code");
+  // The query string picks a fixed message; it is never shown itself.
+  test("the friends' notices come from fixed text, in the friends section", async () => {
+    signedIn();
+    const html = await page({ saved: "search-off" });
+    expect(html).toMatch(
+      /id="friends"[^]*?role="status"[^>]*>You&#x27;re hidden from people search\./,
+    );
+    const odd = await page({ saved: "<b>x</b>", friend: "constructor" });
+    expect(odd).not.toContain('role="status"');
+    expect(odd).not.toContain('role="alert"');
+    expect(odd).not.toContain("&lt;b&gt;x");
+    // A settings notice isn't Profile's.
+    expect(await page({ saved: "choices" })).not.toContain('role="status"');
+  });
 });
-
-// P3-W17-S05b (Q-P3-18): "Notify me on this device" once web push is configured, in the
-// Notifications card since P4-W24-S01 (the agent hook's nudge uses the same browser).
-test("this browser's notifications are offered only when push is configured", async () => {
-  pushKey = null;
-  expect(await page()).not.toContain("Notify me on this device");
-  pushKey = `B${"a".repeat(86)}`;
-  expect(await page()).toContain("Notify me on this device");
-  pushKey = null;
-});
-
-// ADR-0036 (OPS-3): the agent hook and web push show only on a plan that has them.
-test("without agent.hook the card is gone; without push.notify, no notifications", async () => {
-  pushKey = `B${"a".repeat(86)}`;
-  can.mockImplementation((_user, capability) =>
-    Promise.resolve(capability !== "push.notify"),
-  );
-  const noPush = await page();
-  expect(noPush).toContain("Agent hook");
-  expect(noPush).not.toContain("Notify me on this device");
-  // P4-W24-S01: nor the push settings.
-  expect(noPush).not.toContain('aria-label="Notifications"');
-  can.mockImplementation((_user, capability) =>
-    Promise.resolve(capability !== "agent.hook"),
-  );
-  expect(await page()).not.toContain("Agent hook");
-  can.mockImplementation(() => Promise.resolve(true));
-  pushKey = null;
-});
-
-// A downgraded user still sees their devices, to revoke them; adding is gone.
-test("without agent.hook, existing devices stay revocable and nothing can be added", async () => {
-  can.mockImplementation((_user, capability) =>
-    Promise.resolve(capability !== "agent.hook"),
-  );
-  agentDevices.mockResolvedValueOnce([
-    {
-      id: "d1",
-      name: "Work laptop",
-      createdAt: new Date("2026-11-01T00:00:00Z"),
-      lastUsedAt: null,
-    },
-  ]);
-  const html = await page();
-  expect(html).toContain("Work laptop");
-  expect(html).toContain("Revoke");
-  expect(html).not.toContain("Add a device");
-  can.mockImplementation(() => Promise.resolve(true));
-});
-
-// P4-W24-S01 (Q-P4-13): which pushes and when, on a plan with push.notify.
-test("Notifications: each kind with what it sends, the hour, and this browser", async () => {
-  pushKey = `B${"a".repeat(86)}`;
-  const html = await page();
-  expect(html).toContain('aria-label="Notifications"');
-  expect(html).toContain("never between 21:00 and 08:00");
-  expect(html).toMatch(
-    /role="switch"[^>]*checked=""[^>]*\/>.*?Your break is ready/,
-  );
-  expect(html).toMatch(/<option value="9" selected="">09:00<\/option>/);
-  expect(html).toContain("This browser");
-  pushKey = null;
-});
-
 // ADR-0045 (Profile, web): the header names the player's league once they have one.
 test("the header names the player's league, on a plan with leagues", async () => {
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
   leagueTier.mockResolvedValue("sapphire");
-  expect(await page()).toMatch(/@[a-z_]+ · Sapphire league/);
+  expect(await page()).toMatch(/<li[^>]*>[^]*?Sapphire league[^]*?<\/li>/);
   can.mockImplementation((_, capability) =>
     Promise.resolve(capability !== "play.league"),
   );
   expect(await page()).not.toContain("Sapphire league");
   can.mockImplementation(() => Promise.resolve(true));
   leagueTier.mockResolvedValue(null);
-  expect(await page()).not.toContain(" league<");
+  expect(await page()).not.toContain(" league</span>");
 });
 
-// Owner (2026-12-01, ADR-0063): leagues and ranked hidden. No league in the header, no
-// push for a ranked window nobody can register for, and no league read.
-test("with leagues and ranked hidden, Profile names neither", async () => {
+// Owner (2026-12-01, ADR-0063): leagues and ranked hidden: no league in the header, and
+// no league read.
+test("with leagues and ranked hidden, Profile names no league", async () => {
   competitive.shown = false;
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
   leagueTier.mockResolvedValue("sapphire");
-  const html = await page();
-  expect(html).toContain('aria-label="Notifications"');
-  expect(html).not.toMatch(/league/i);
-  expect(html).not.toContain("Battle windows");
+  expect(await page()).not.toMatch(/league/i);
   expect(leagueTier).not.toHaveBeenCalled();
+  leagueTier.mockResolvedValue(null);
 });

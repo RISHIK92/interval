@@ -94,7 +94,7 @@ export type BoardView = {
         pinned: Pinned | null;
         missing: Missing;
       }
-    // Set on Profile first.
+    // Set in Settings first.
     | { kind: "unset"; what: "country" | "university" | "follows" };
 };
 

@@ -21,7 +21,10 @@ test("the five areas are tabs, in order", async () => {
 test("the avatar opens Profile", async () => {
   await renderRouter("./app", { initialUrl: "/" });
   await fireEvent.press(await screen.findByLabelText("Profile"));
-  expect(await screen.findByText("Signed in as")).toBeOnTheScreen();
+  // Here with no network (its tests: profile.test.tsx).
+  expect(
+    await screen.findByText("Couldn't load your profile."),
+  ).toBeOnTheScreen();
 });
 
 test("/explore opens its own area", async () => {

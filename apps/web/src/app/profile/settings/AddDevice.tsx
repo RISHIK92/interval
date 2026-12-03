@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "../ui/Button";
-import { FIELD } from "../ui/field";
-import { addAgentDeviceAction, type DeviceState } from "./actions";
+import { Button } from "../../ui/Button";
+import { FIELD } from "../../ui/field";
+import { addAgentDeviceAction, type DeviceState } from "../actions";
 
 // P3-W17-S04 (Q-P3-28): a device's token, shown this once with how to use it.
 export function AddDevice() {

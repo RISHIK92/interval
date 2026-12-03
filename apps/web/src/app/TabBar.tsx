@@ -233,7 +233,7 @@ export function TabBar({
               {firstName}
             </span>
           )}
-          <span className="text-xs">Profile and settings</span>
+          <span className="text-xs">Profile</span>
         </span>
       </Link>
     </nav>

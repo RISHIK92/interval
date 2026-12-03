@@ -84,9 +84,7 @@ test("Leagues, the wordmark and the profile show only in the wide sidebar", () =
   );
   expect(html).toMatch(new RegExp(`<span[^>]*${wide}[^>]*>.*?Interval`));
   expect(html).toMatch(
-    new RegExp(
-      `<a(?=[^>]*href="/profile")[^>]*${wide}[^>]*>.*?Profile and settings`,
-    ),
+    new RegExp(`<a(?=[^>]*href="/profile")[^>]*${wide}[^>]*>.*?Profile<`),
   );
   // Home, Explore, Reels, Play, Leagues, Paths, Library and the profile are the only links.
   expect(html.match(/<a /g)).toHaveLength(8);
@@ -109,7 +107,7 @@ test("on Profile, the profile row is current; elsewhere maybe nothing is", () =>
 test("the sidebar's profile shows the initial and first name, or a glyph", () => {
   const named = renderToStaticMarkup(<TabBar current="home" firstName="ada" />);
   expect(named).toMatch(
-    /href="\/profile"[^>]*>.*?<span[^>]*aria-hidden="true"[^>]*>A<\/span>.*?ada.*?Profile and settings/,
+    /href="\/profile"[^>]*>.*?<span[^>]*aria-hidden="true"[^>]*>A<\/span>.*?ada.*?Profile</,
   );
   const unnamed = renderToStaticMarkup(
     <TabBar current="home" firstName={null} />,

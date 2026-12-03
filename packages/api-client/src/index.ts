@@ -568,3 +568,52 @@ export const ReelAnswerResult = z.object({
 export type ReelAnswerResult = z.infer<typeof ReelAnswerResult>;
 export const reelPredictKey = (slug: string, beatId: string): string =>
   `${slug}:p:${beatId}`;
+
+// Owner, 2026-12-03: Profile in the app, as the web's Profile shows it: who the player
+// is, their goals, and their concepts by topic. Settings (choices, GitHub, country,
+// university) stay on the web for now. A guest has no profile (ADR-0029); an account
+// not yet onboarded or without a username gets 409 with FeedSetup, as the feed does.
+
+// §3.1's learner states (LearnerState in @interval/db); `due` is its FSRS card having
+// come due (P2-W9-S04), shown beside the state.
+const LEARNER_STATES = [
+  "explored",
+  "practiced",
+  "mastered",
+  "due_for_review",
+] as const;
+const Count = z.number().int().nonnegative();
+const ProfileConcept = z.object({
+  slug: z.string(),
+  name: z.string(),
+  state: z.enum(LEARNER_STATES),
+  due: z.boolean(),
+});
+const ProfileTopic = z.object({
+  topic: z.string(),
+  name: z.string(),
+  // Of the concepts the player has evidence for in this topic (no row is unseen).
+  mastered: Count,
+  total: Count,
+  concepts: z.array(ProfileConcept),
+});
+export const ProfileResponse = z.object({
+  firstName: z.string().nullable(),
+  username: z.string(),
+  // ADR-0045: the league tier's name, on a plan with leagues; null while leagues are
+  // hidden (ADR-0063, PROPOSED).
+  league: z.string().nullable(),
+  country: z.object({ code: z.string(), name: z.string() }).nullable(),
+  university: z.object({ name: z.string() }).nullable(),
+  goals: z.array(z.object({ id: z.string(), text: z.string() })),
+  stats: z.object({
+    mastered: Count,
+    practiced: Count,
+    explored: Count,
+    due: Count,
+  }),
+  topics: z.array(ProfileTopic),
+  following: Count,
+  followers: Count,
+});
+export type ProfileResponse = z.infer<typeof ProfileResponse>;

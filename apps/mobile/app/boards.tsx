@@ -8,14 +8,14 @@ import { readBoard } from "../lib/boards";
 const NOT_YET = "You're not on this board yet: play to join it.";
 // Owner, 2026-11-09: these are set on the web's Profile for now.
 const UNSET = {
-  country: "Set your country on Profile on the web to see its board.",
-  university: "Set your university on Profile on the web to see its board.",
+  country: "Set your country in Settings on the web to see its board.",
+  university: "Set your university in Settings on the web to see its board.",
   follows: "Follow people on Profile on the web to see them here.",
 } as const;
 const MISSING = {
   not_yet: NOT_YET,
   set_university:
-    "Set your university on Profile on the web to see where it stands.",
+    "Set your university in Settings on the web to see where it stands.",
   university_absent:
     "Your university isn't on this board yet: its players haven't played.",
 } as const;

@@ -237,7 +237,7 @@ test("Boards: rows, the player's own marked and pinned; a chip reads that board"
   await fireEvent.press(screen.getByRole("button", { name: "Country" }));
   expect(
     await screen.findByText(
-      "Set your country on Profile on the web to see its board.",
+      "Set your country in Settings on the web to see its board.",
     ),
   ).toBeOnTheScreen();
 });

@@ -67,6 +67,96 @@
       opacity: 0;
     }
   }
+
+  /* The Play page's arcade motion (owner, 2026-12-03: "fun and crazy playable with
+     animations"). Used only behind motion-safe, so reduced motion keeps it still. */
+  --animate-play-bob: play-bob 6s ease-in-out infinite;
+  --animate-play-tick: play-tick 6s steps(12) infinite;
+  --animate-play-flicker: play-flicker 3.2s linear infinite;
+  --animate-play-grow: play-grow 2.4s ease-in-out infinite alternate;
+  --animate-play-shimmer: play-shimmer 3.5s ease-in-out infinite;
+  --animate-play-pop: play-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-play-wiggle: play-wiggle 0.5s ease-in-out;
+  --animate-play-nudge: play-nudge 1.6s ease-in-out infinite;
+
+  @keyframes play-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--play-tilt, 0deg));
+    }
+    50% {
+      transform: translateY(-8px) rotate(calc(var(--play-tilt, 0deg) * -1));
+    }
+  }
+
+  @keyframes play-tick {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes play-flicker {
+    0%,
+    86%,
+    90%,
+    94%,
+    100% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 0.3;
+    }
+    92% {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes play-grow {
+    from {
+      transform: scaleY(0.35);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* A 300%-wide gradient: at 0% the number shows plain ink; the light stripe sweeps
+     across on the way to 100%, then waits. */
+  @keyframes play-shimmer {
+    0%,
+    35% {
+      background-position: 0% 0;
+    }
+    100% {
+      background-position: 100% 0;
+    }
+  }
+
+  @keyframes play-pop {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes play-wiggle {
+    25% {
+      transform: rotate(-8deg) scale(1.06);
+    }
+    75% {
+      transform: rotate(6deg) scale(1.06);
+    }
+  }
+
+  @keyframes play-nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(var(--play-nudge, 2px));
+    }
+  }
 }
 
 /* Type: Outfit, tight on headings, tabular numbers. */

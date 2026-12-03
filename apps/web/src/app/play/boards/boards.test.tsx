@@ -215,18 +215,18 @@ test("country and university boards use the player's own", async () => {
   });
 });
 
-test("no country or university set: a link to Profile, no board", async () => {
+test("no country or university set: a link to Settings, no board", async () => {
   current.mockResolvedValue(account);
   countryGet.mockResolvedValueOnce({ country: null, changeableFrom: null });
   const html = await page({ scope: "country" });
-  expect(html).toContain("Set your country on Profile");
-  expect(html).toMatch(/href="\/profile"/);
+  expect(html).toContain("Set your country in Settings");
+  expect(html).toMatch(/href="\/profile\/settings"/);
   universityGet.mockResolvedValueOnce({
     university: null,
     changeableFrom: null,
   });
   expect(await page({ scope: "university" })).toContain(
-    "Set your university on Profile",
+    "Set your university in Settings",
   );
   expect(top).not.toHaveBeenCalled();
 });
@@ -307,7 +307,7 @@ test("universities: no university, or one without a score, is said so", async ()
     changeableFrom: null,
   });
   const html = await page({ scope: "universities" });
-  expect(html).toContain("Set your university on Profile");
+  expect(html).toContain("Set your university in Settings");
   // Only the first view, which had a university, asked for its standing.
   expect(universityStanding).toHaveBeenCalledOnce();
 });

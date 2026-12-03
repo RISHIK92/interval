@@ -42,6 +42,8 @@ export default function RootLayout() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ title: "Profile" }} />
+          {/* Owner, 2026-12-03: Settings, split from Profile, opens from its gear. */}
+          <Stack.Screen name="settings" options={{ title: "Settings" }} />
           {/* Every other screen is for a signed-in user too: signed out, a deep link to
             one lands on sign-in (P4-W21-S03). */}
           <Stack.Screen name="read/[item]" />

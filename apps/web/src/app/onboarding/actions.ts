@@ -59,6 +59,6 @@ export async function onboardingAction(form: FormData): Promise<void> {
     form.getAll("goal").includes("stack-i-use") &&
     (await githubAccounts().get(actor.userId)) === null
   )
-    redirect("/profile#github");
+    redirect("/profile/settings#github");
   redirect("/");
 }

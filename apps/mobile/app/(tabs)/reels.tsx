@@ -1,7 +1,6 @@
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   AppState,
   FlatList,
   StyleSheet,
@@ -14,6 +13,7 @@ import { ReelCaughtUp } from "../../components/ReelCaughtUp";
 import { ReelPlayer, ReelSkeleton } from "../../components/ReelPlayer";
 import { ReelQuizCard } from "../../components/ReelQuizCard";
 import { useColors, useScheme } from "../../components/theme";
+import { useReducedMotion } from "../../components/useReducedMotion";
 import {
   feedItems,
   newSession,
@@ -36,29 +36,6 @@ const CAUGHT_UP: FeedPage = { kind: "caughtUp", key: "caught-up" };
 type Feed =
   | { status: "loading" | "failed"; session: string | null }
   | { status: "ok"; session: string; items: ReelItem[] };
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((on) => {
-        if (live) setReduced(on);
-      })
-      .catch((error: unknown) => {
-        console.warn("reduce motion: not read", error);
-      });
-    const changed = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
-    return () => {
-      live = false;
-      changed.remove();
-    };
-  }, []);
-  return reduced;
-}
 
 function useAppState(): string | null {
   const [state, setState] = useState<string | null>(

@@ -37,7 +37,7 @@ test("a wrong password says so and stays on sign-in", async () => {
   });
 });
 
-test("signing in opens the tabs; Profile shows who, and Sign out goes back", async () => {
+test("signing in opens the tabs; Settings, from Profile, shows who, and Sign out goes back", async () => {
   fakeAuth.signedOut();
   fakeAuth.signIn.mockResolvedValueOnce({ error: null });
   await renderRouter("./app", { initialUrl: "/" });
@@ -49,6 +49,8 @@ test("signing in opens the tabs; Profile shows who, and Sign out goes back", asy
   await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByText(/Couldn't load your feed/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByLabelText("Profile"));
+  // Owner, 2026-12-03: Sign out is in Settings, behind Profile's gear.
+  await fireEvent.press(await screen.findByRole("link", { name: "Settings" }));
   expect(await screen.findByText("ada@example.test")).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
   expect(
@@ -82,6 +84,7 @@ test.each([
   "/live/sprint",
   "/books/4",
   "/books/4/checkpoint/8",
+  "/settings",
 ])("signed out, %s opens sign-in", async (url) => {
   fakeAuth.signedOut();
   await renderRouter("./app", { initialUrl: url });

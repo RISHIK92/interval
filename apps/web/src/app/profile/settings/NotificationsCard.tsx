@@ -2,7 +2,7 @@
 
 import { PUSH_HOURS, type PushPreferences } from "@interval/api-client";
 import { useState } from "react";
-import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
+import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 import { NotifyHere } from "./NotifyHere";
 
 // P4-W24-S01 (Q-P4-13; owner, 2026-11-11): which pushes, each off until turned on, and
@@ -73,7 +73,7 @@ export function NotificationsCard(props: {
 
   return (
     <section aria-label="Notifications" className="flex flex-col gap-4">
-      <h2 className="text-section">Notifications</h2>
+      <h3 className="text-section">Notifications</h3>
       <p className="text-sm text-ink-muted">
         At most one a day, at the hour you pick, never between 21:00 and 08:00.
       </p>

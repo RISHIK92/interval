@@ -152,7 +152,7 @@ describe("editing the explicit choices", () => {
           ["breakLength", "8-15"],
         ]),
       ),
-    ).rejects.toThrow("redirect:/profile?saved=choices");
+    ).rejects.toThrow("redirect:/profile/settings?saved=choices");
     // ADR-0058: a break length an old form still posts is not kept.
     expect(update).toHaveBeenCalledExactlyOnceWith("g1", {
       goals: ["system-design-interviews"],
@@ -188,7 +188,7 @@ describe("editing the explicit choices", () => {
           ["level", "advanced"],
         ]),
       ),
-    ).rejects.toThrow("redirect:/profile?missing=topic-unavailable");
+    ).rejects.toThrow("redirect:/profile/settings?missing=topic-unavailable");
     expect(update).not.toHaveBeenCalled();
   });
 
@@ -196,7 +196,7 @@ describe("editing the explicit choices", () => {
     const { updatePreferencesAction } = await actions();
     await expect(
       updatePreferencesAction(form([["level", "advanced"]])),
-    ).rejects.toThrow("redirect:/profile?missing=topic");
+    ).rejects.toThrow("redirect:/profile/settings?missing=topic");
     expect(update).not.toHaveBeenCalled();
     expect(enqueue).not.toHaveBeenCalled();
   });
@@ -205,7 +205,7 @@ describe("editing the explicit choices", () => {
 test("reset clears the inferred layer and never the explicit choices", async () => {
   const { resetInferredAction } = await actions();
   await expect(resetInferredAction()).rejects.toThrow(
-    "redirect:/profile?saved=reset",
+    "redirect:/profile/settings?saved=reset",
   );
   expect(resetInferred).toHaveBeenCalledExactlyOnceWith("g1");
   expect(update).not.toHaveBeenCalled();
@@ -215,7 +215,7 @@ test("reset clears the inferred layer and never the explicit choices", async () 
 test("unhide restores one source on the next recompute", async () => {
   const { unhideSourceAction } = await actions();
   await expect(unhideSourceAction(form([["sourceId", "7"]]))).rejects.toThrow(
-    "redirect:/profile?saved=unhidden",
+    "redirect:/profile/settings?saved=unhidden",
   );
   expect(unhideSource).toHaveBeenCalledExactlyOnceWith("g1", "7");
   expect(enqueue).toHaveBeenCalledOnce();
@@ -226,7 +226,7 @@ test("a malformed source id is refused", async () => {
   const { unhideSourceAction } = await actions();
   await expect(
     unhideSourceAction(form([["sourceId", "7 or 1=1"]])),
-  ).rejects.toThrow(/^redirect:\/profile$/);
+  ).rejects.toThrow(/^redirect:\/profile\/settings$/);
   expect(unhideSource).not.toHaveBeenCalled();
 });
 
@@ -253,7 +253,7 @@ test("disconnect deletes the user's GitHub connection and says how to revoke on 
   const { disconnectGitHubAction } = await import("./actions");
   current.mockResolvedValue(user);
   await expect(disconnectGitHubAction()).rejects.toThrow(
-    "redirect:/profile?saved=github-off",
+    "redirect:/profile/settings?saved=github-off",
   );
   expect(disconnect).toHaveBeenCalledWith("g1");
   expect(emit).toHaveBeenCalledWith(
@@ -270,7 +270,9 @@ test("disconnect deletes the user's GitHub connection and says how to revoke on 
   // Nothing was connected: nothing recorded.
   emit.mockClear();
   disconnect.mockResolvedValueOnce(false);
-  await expect(disconnectGitHubAction()).rejects.toThrow("redirect:/profile");
+  await expect(disconnectGitHubAction()).rejects.toThrow(
+    "redirect:/profile/settings",
+  );
   expect(emit).not.toHaveBeenCalled();
 });
 
@@ -278,7 +280,7 @@ test("refresh queues a read of the user's repositories, one a minute", async () 
   const { refreshGitHubAction } = await import("./actions");
   current.mockResolvedValue(user);
   await expect(refreshGitHubAction()).rejects.toThrow(
-    "redirect:/profile?saved=github-refresh",
+    "redirect:/profile/settings?saved=github-refresh",
   );
   expect(enqueue).toHaveBeenCalledWith(
     "github_sync",
@@ -293,11 +295,13 @@ test("refresh does nothing for someone not connected, and says so when the queue
   const { refreshGitHubAction } = await import("./actions");
   current.mockResolvedValue(user);
   githubGet.mockResolvedValueOnce(null);
-  await expect(refreshGitHubAction()).rejects.toThrow("redirect:/profile");
+  await expect(refreshGitHubAction()).rejects.toThrow(
+    "redirect:/profile/settings",
+  );
   expect(enqueue).not.toHaveBeenCalled();
   enqueue.mockRejectedValueOnce(new Error("valkey down"));
   await expect(refreshGitHubAction()).rejects.toThrow(
-    "redirect:/profile?github=refresh-failed",
+    "redirect:/profile/settings?github=refresh-failed",
   );
 });
 
@@ -329,7 +333,7 @@ describe("country", () => {
   test("saving sets it and rebuilds the boards of the country it was", async () => {
     const { setCountryAction } = await actions();
     await expect(setCountryAction(country("BR"))).rejects.toThrow(
-      "redirect:/profile?saved=country",
+      "redirect:/profile/settings?saved=country",
     );
     expect(setCountry).toHaveBeenCalledExactlyOnceWith("g1", "BR");
     expect(invalidate).toHaveBeenCalledExactlyOnceWith("g1", [
@@ -346,7 +350,7 @@ describe("country", () => {
     const { setCountryAction } = await actions();
     setCountry.mockResolvedValueOnce({ ok: true, previous: "BR" });
     await expect(setCountryAction(country("BR"))).rejects.toThrow(
-      "redirect:/profile?saved=country",
+      "redirect:/profile/settings?saved=country",
     );
     expect(emit).not.toHaveBeenCalled();
   });
@@ -358,7 +362,7 @@ describe("country", () => {
       changeableFrom: new Date("2026-12-02T10:00:00Z"),
     });
     await expect(setCountryAction(country("BR"))).rejects.toThrow(
-      "redirect:/profile?country=soon",
+      "redirect:/profile/settings?country=soon",
     );
     expect(invalidate).not.toHaveBeenCalled();
   });
@@ -368,7 +372,7 @@ describe("country", () => {
     async (code) => {
       const { setCountryAction } = await actions();
       await expect(setCountryAction(country(code))).rejects.toThrow(
-        "redirect:/profile",
+        "redirect:/profile/settings",
       );
       expect(setCountry).not.toHaveBeenCalled();
     },
@@ -377,7 +381,7 @@ describe("country", () => {
   test("removing is always allowed, and rebuilds the boards it was on", async () => {
     const { removeCountryAction } = await actions();
     await expect(removeCountryAction()).rejects.toThrow(
-      "redirect:/profile?saved=country-removed",
+      "redirect:/profile/settings?saved=country-removed",
     );
     expect(removeCountry).toHaveBeenCalledExactlyOnceWith("g1");
     expect(invalidate).toHaveBeenCalledExactlyOnceWith("g1", [
@@ -391,7 +395,7 @@ describe("country", () => {
     // Nothing to remove: no event.
     removeCountry.mockResolvedValueOnce(null);
     await expect(removeCountryAction()).rejects.toThrow(
-      "redirect:/profile?saved=country-removed",
+      "redirect:/profile/settings?saved=country-removed",
     );
     expect(emit).toHaveBeenCalledOnce();
   });
@@ -420,7 +424,7 @@ describe("university", () => {
     const { chooseUniversityAction } = await actions();
     await expect(
       chooseUniversityAction(fields("universityId", "7")),
-    ).rejects.toThrow("redirect:/profile?saved=university");
+    ).rejects.toThrow("redirect:/profile/settings?saved=university");
     expect(setUniversity).toHaveBeenCalledExactlyOnceWith("g1", "7");
     // P3-W14-S04: its boards, and the averages of the one it left.
     expect(invalidate).toHaveBeenCalledExactlyOnceWith("g1", [
@@ -442,7 +446,7 @@ describe("university", () => {
     });
     await expect(
       chooseUniversityAction(fields("universityId", "7")),
-    ).rejects.toThrow("redirect:/profile?saved=university");
+    ).rejects.toThrow("redirect:/profile/settings?saved=university");
     expect(emit).not.toHaveBeenCalled();
     expect(invalidate).not.toHaveBeenCalled();
   });
@@ -453,7 +457,7 @@ describe("university", () => {
       const { chooseUniversityAction } = await actions();
       await expect(
         chooseUniversityAction(fields("universityId", id)),
-      ).rejects.toThrow("redirect:/profile");
+      ).rejects.toThrow("redirect:/profile/settings");
       expect(setUniversity).not.toHaveBeenCalled();
     },
   );
@@ -463,7 +467,7 @@ describe("university", () => {
     setUniversity.mockResolvedValueOnce({ ok: false, reason: "unknown" });
     await expect(
       chooseUniversityAction(fields("universityId", "8")),
-    ).rejects.toThrow(/^redirect:\/profile$/);
+    ).rejects.toThrow(/^redirect:\/profile\/settings$/);
     expect(emit).not.toHaveBeenCalled();
   });
 
@@ -478,10 +482,10 @@ describe("university", () => {
     setTypedUniversity.mockResolvedValueOnce(refused);
     await expect(
       chooseUniversityAction(fields("universityId", "7")),
-    ).rejects.toThrow("redirect:/profile?university=soon");
+    ).rejects.toThrow("redirect:/profile/settings?university=soon");
     await expect(
       typeUniversityAction(fields("name", "Night School")),
-    ).rejects.toThrow("redirect:/profile?university=soon");
+    ).rejects.toThrow("redirect:/profile/settings?university=soon");
     expect(emit).not.toHaveBeenCalled();
   });
 
@@ -489,14 +493,14 @@ describe("university", () => {
     const { typeUniversityAction } = await actions();
     await expect(
       typeUniversityAction(fields("name", "𝔘".repeat(120))),
-    ).rejects.toThrow("redirect:/profile?saved=university");
+    ).rejects.toThrow("redirect:/profile/settings?saved=university");
   });
 
   test("a typed name is set as typed, and recorded as not listed", async () => {
     const { typeUniversityAction } = await actions();
     await expect(
       typeUniversityAction(fields("name", "  Night   School ")),
-    ).rejects.toThrow("redirect:/profile?saved=university");
+    ).rejects.toThrow("redirect:/profile/settings?saved=university");
     expect(setTypedUniversity).toHaveBeenCalledExactlyOnceWith(
       "g1",
       "Night School",
@@ -523,7 +527,7 @@ describe("university", () => {
   ])("a typed name that can't be shown (%j) is sent back", async (name) => {
     const { typeUniversityAction } = await actions();
     await expect(typeUniversityAction(fields("name", name))).rejects.toThrow(
-      "redirect:/profile?university=name",
+      "redirect:/profile/settings?university=name",
     );
     expect(setTypedUniversity).not.toHaveBeenCalled();
   });
@@ -531,7 +535,7 @@ describe("university", () => {
   test("removing is always allowed and records the change", async () => {
     const { removeUniversityAction } = await actions();
     await expect(removeUniversityAction()).rejects.toThrow(
-      "redirect:/profile?saved=university-removed",
+      "redirect:/profile/settings?saved=university-removed",
     );
     expect(removeUniversity).toHaveBeenCalledExactlyOnceWith("g1");
     expect(invalidate).toHaveBeenCalledExactlyOnceWith("g1", [
@@ -544,7 +548,7 @@ describe("university", () => {
     );
     removeUniversity.mockResolvedValueOnce(null);
     await expect(removeUniversityAction()).rejects.toThrow(
-      "redirect:/profile?saved=university-removed",
+      "redirect:/profile/settings?saved=university-removed",
     );
     expect(emit).toHaveBeenCalledOnce();
   });
@@ -711,7 +715,7 @@ test("adding a device returns its token this once; a bad name or a full list say
     name: "Work laptop",
   });
   expect(addDevice).toHaveBeenCalledWith("g1", "Work laptop");
-  expect(revalidatePath).toHaveBeenCalledWith("/profile");
+  expect(revalidatePath).toHaveBeenCalledWith("/profile/settings");
   expect(await addAgentDeviceAction(null, named("   "))).toEqual({
     message: "Name the device in 1 to 40 characters.",
   });

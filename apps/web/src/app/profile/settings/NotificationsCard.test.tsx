@@ -5,7 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { NotificationsCard } from "./NotificationsCard";
 
 const competitive = vi.hoisted(() => ({ shown: true }));
-vi.mock("../competitive", () => ({
+vi.mock("../../competitive", () => ({
   get LEAGUES_AND_RANKED_SHOWN() {
     return competitive.shown;
   },

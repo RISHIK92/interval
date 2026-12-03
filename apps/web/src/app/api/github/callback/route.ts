@@ -33,7 +33,7 @@ export async function GET(request: Request): Promise<Response> {
   const nonce = jar.get(NONCE_COOKIE)?.value ?? null;
   // Repositories changed under the App's settings on GitHub: nothing to prove here.
   if (code === null && query.get("setup_action") === "update")
-    return see("/profile");
+    return see("/profile/settings");
   // Only a state that matches this browser's nonce counts: the cookie alone can be
   // planted (a cross-site visit to /connect). An install whose redirect dropped the
   // state is sent through GitHub's authorize page, which carries a fresh one back.
@@ -64,7 +64,7 @@ export async function GET(request: Request): Promise<Response> {
   // Relative: behind the load balancer request.url isn't the public origin.
   const response = new NextResponse(null, {
     status: 303,
-    headers: { Location: `/profile?${outcome}` },
+    headers: { Location: `/profile/settings?${outcome}` },
   });
   // Spent either way.
   response.cookies.set(NONCE_COOKIE, "", {

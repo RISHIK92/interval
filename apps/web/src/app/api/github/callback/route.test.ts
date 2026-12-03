@@ -91,7 +91,9 @@ test("the user's installations come from GitHub's answer; the query's installati
     [mine],
     {},
   );
-  expect(response.headers.get("location")).toBe("/profile?saved=github");
+  expect(response.headers.get("location")).toBe(
+    "/profile/settings?saved=github",
+  );
   // The nonce is spent.
   expect(response.headers.get("set-cookie")).toMatch(/iv_github=;.*Max-Age=0/i);
   expect(emit).toHaveBeenCalledTimes(1);
@@ -114,12 +116,14 @@ test("no nonce, a wrong one, no code, or GitHub refusing: nothing stored", async
     await callback("code=c1&state=other"),
     await callback(`state=${NONCE}`),
   ])
-    expect(response.headers.get("location")).toBe("/profile?github=failed");
+    expect(response.headers.get("location")).toBe(
+      "/profile/settings?github=failed",
+    );
   expect(exchange).not.toHaveBeenCalled();
   exchange.mockRejectedValueOnce(new Error("github: code not exchanged (bad)"));
   expect(
     (await callback(`code=c1&state=${NONCE}`)).headers.get("location"),
-  ).toBe("/profile?github=failed");
+  ).toBe("/profile/settings?github=failed");
   expect(warn).toHaveBeenCalledWith(
     "github: connect failed",
     expect.objectContaining({ error: expect.anything() as unknown }),
@@ -129,7 +133,7 @@ test("no nonce, a wrong one, no code, or GitHub refusing: nothing stored", async
   installations.mockResolvedValueOnce([]);
   expect(
     (await callback(`code=c1&state=${NONCE}`)).headers.get("location"),
-  ).toBe("/profile?github=none");
+  ).toBe("/profile/settings?github=none");
   expect(connect).toHaveBeenCalledWith(
     "u1",
     { githubUserId: "42", login: "octo" },
@@ -166,7 +170,7 @@ test("an install whose redirect dropped the state goes through authorize with a 
   expect(response.headers.get("set-cookie")).toContain(`iv_github=${fresh}`);
   // Without any nonce: refused outright.
   expect((await callback("code=c1", null)).headers.get("location")).toBe(
-    "/profile?github=failed",
+    "/profile/settings?github=failed",
   );
 });
 
@@ -176,7 +180,7 @@ test("repositories changed on GitHub (no code) just go back to Profile", async (
     (await callback("setup_action=update&installation_id=11")).headers.get(
       "location",
     ),
-  ).toBe("/profile");
+  ).toBe("/profile/settings");
   expect(exchange).not.toHaveBeenCalled();
 });
 
