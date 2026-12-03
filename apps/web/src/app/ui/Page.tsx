@@ -52,7 +52,8 @@ export function Page({
   railLabel?: string;
   className?: string; // the main column's own layout (flex, gaps)
   phoneTabBar?: boolean; // false: a page that never had the phone tab bar
-  // Home's design (owner, 2026-11-29) has no rail and spreads to 1240 px instead.
+  // Home's design (owner, 2026-11-29) and the Play lobby (owner, 2026-12-03) spread to
+  // 1240 px instead; a rail beside it widens on extra-wide screens to fill it.
   wide?: boolean;
   children: ReactNode;
 }) {
@@ -69,7 +70,7 @@ export function Page({
         {rail === undefined ? null : (
           <aside
             aria-label={railLabel}
-            className="hidden lg:flex lg:w-65 lg:shrink-0 lg:flex-col lg:gap-3 lg:py-7 lg:pr-6"
+            className={`hidden lg:flex lg:w-65 lg:shrink-0 ${wide ? "xl:w-75" : ""} lg:flex-col lg:gap-3 lg:py-7 lg:pr-6`}
           >
             {rail}
           </aside>

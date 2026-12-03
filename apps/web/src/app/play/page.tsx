@@ -561,6 +561,8 @@ export default async function PlayPage(props: {
       firstName={chosen?.firstName ?? null}
       rail={rail}
       railLabel="Your games"
+      // Owner (2026-12-03): the lobby uses the width a wide screen has, as Home does.
+      wide
       className="flex flex-col gap-6 lg:gap-7"
     >
       {/* Owner (2026-12-03): an arcade lobby's hero, "Ready to play?", with shapes
