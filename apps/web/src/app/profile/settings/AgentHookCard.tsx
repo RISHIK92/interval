@@ -9,8 +9,9 @@ const when = (date: Date) =>
     year: "numeric",
   });
 
-// P3-W17-S04 (§7, C-09, Q-P3-28): the agent hook's devices. A device sends only
-// "started" and "finished", never prompts or code.
+// P3-W17-S04 (§7, C-09, Q-P3-28): the agent hook's devices, in Settings' Agent hook row
+// (owner, 2026-12-03). A device sends only "started" and "finished", never prompts or
+// code.
 export function AgentHookCard({
   devices,
   canAdd,
@@ -20,18 +21,7 @@ export function AgentHookCard({
   canAdd: boolean;
 }) {
   return (
-    <section aria-labelledby="agent-hook" className="flex flex-col gap-4">
-      <div>
-        <h3 id="agent-hook" className="text-section">
-          Agent hook
-        </h3>
-        <p className="mt-1 text-sm text-ink-muted">
-          When your coding agent starts a task, Interval offers a short session;
-          when it finishes, your place is saved. It sends only
-          &ldquo;started&rdquo; and &ldquo;finished&rdquo;: never prompts or
-          code.
-        </p>
-      </div>
+    <>
       {devices.length === 0 ? null : (
         <ul className="flex flex-col gap-2">
           {devices.map((d) => (
@@ -62,6 +52,23 @@ export function AgentHookCard({
         </ul>
       )}
       {canAdd ? <AddDevice /> : null}
-    </section>
+      <p className="flex items-center gap-2 text-[13px] text-ink-muted">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        Only &ldquo;started&rdquo; and &ldquo;finished&rdquo; are sent: never
+        prompts or code.
+      </p>
+    </>
   );
 }

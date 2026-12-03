@@ -1094,6 +1094,9 @@ export interface Accounts {
   resetPassword(token: string, newPassword: string): Promise<boolean>;
   // ADR-0030, local only: no link. False when no account has a password for it.
   setPassword(email: string, newPassword: string): Promise<boolean>;
+  // The account's name, whose first word is the name shown (owner, 2026-12-03: Save name
+  // in Settings). False for a guest or no such account: nothing changes.
+  rename(userId: string, name: string): Promise<boolean>;
 }
 
 // DB-5: where events go. Returns the records it could not deliver, for one retry.
@@ -1487,11 +1490,15 @@ export type Preferences = {
 
 export interface PreferencesStore {
   // With when onboarding saved them: a first feed is only waited for just after.
-  // The account's first name rides along for Home's greeting (ADR-0019).
-  get(
-    userId: string,
-  ): Promise<
-    (Preferences & { onboardedAt: Date; firstName: string | null }) | null
+  // The account's first name rides along for Home's greeting (ADR-0019), and its whole
+  // name for Settings' display name (owner, 2026-12-03); both null for a guest.
+  get(userId: string): Promise<
+    | (Preferences & {
+        onboardedAt: Date;
+        firstName: string | null;
+        name: string | null;
+      })
+    | null
   >;
   // Onboarding happens once: false when the user already had preferences, which
   // are then left as they were (a resubmit can't overwrite them).

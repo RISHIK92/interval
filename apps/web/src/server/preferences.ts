@@ -16,7 +16,7 @@ import {
 // break length; one an old form still sends is ignored.
 
 // "topic-unavailable": a topic that isn't offered (ADR-0049), apart from none at all.
-type OnboardingField = "goal" | "topic" | "topic-unavailable" | "level";
+export type OnboardingField = "goal" | "topic" | "topic-unavailable" | "level";
 // `created` is false when the user had already onboarded: nothing was changed.
 type OnboardingResult =
   { ok: true; created: boolean } | { ok: false; field: OnboardingField };

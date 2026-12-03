@@ -1,5 +1,5 @@
 import type { FeedSetup } from "@interval/api-client";
-import { preferences, sessionReader } from "./container";
+import { preferences, sessionReader, usernames } from "./container";
 import type { EventContext } from "./events";
 import { appPlatform, fromSiteOrApp } from "./same-origin";
 
@@ -23,4 +23,32 @@ export async function appAccount(
     sessionId: null,
     ...(source === undefined ? {} : { source }),
   };
+}
+
+// Every Profile answer depends on the session, so none is stored by a cache.
+const NO_STORE = { "Cache-Control": "no-store" };
+
+// Owner, 2026-12-03: who may use the app's Profile routes: an account (ADR-0029) that
+// has onboarded and picked a username, as the web's Profile requires (else 409 says
+// which). Another site can't send a change for a signed-in user (`changes`); a read is
+// safe without the check, as a cross-site page can't read the answer (no CORS).
+export async function profileAppAccount(
+  request: Request,
+  { changes }: { changes: boolean },
+) {
+  if (changes && !fromSiteOrApp(request))
+    return new Response(null, { status: 403, headers: NO_STORE });
+  const actor = await sessionReader().current(request.headers);
+  if (actor === null || actor.isGuest)
+    return new Response(null, { status: 401, headers: NO_STORE });
+  const setup = (due: FeedSetup["setup"]) =>
+    Response.json({ setup: due } satisfies FeedSetup, {
+      status: 409,
+      headers: NO_STORE,
+    });
+  const chosen = await preferences().get(actor.userId);
+  if (chosen === null) return setup("onboarding");
+  const me = await usernames().get(actor.userId);
+  if (me === null) return setup("username");
+  return { actor, chosen, me };
 }

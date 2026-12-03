@@ -220,14 +220,15 @@ test("no country or university set: a link to Settings, no board", async () => {
   countryGet.mockResolvedValueOnce({ country: null, changeableFrom: null });
   const html = await page({ scope: "country" });
   expect(html).toContain("Set your country in Settings");
-  expect(html).toMatch(/href="\/profile\/settings"/);
+  // Straight to the field in Settings (owner, 2026-12-03).
+  expect(html).toMatch(/href="\/profile\/settings#country"/);
   universityGet.mockResolvedValueOnce({
     university: null,
     changeableFrom: null,
   });
-  expect(await page({ scope: "university" })).toContain(
-    "Set your university in Settings",
-  );
+  const university = await page({ scope: "university" });
+  expect(university).toContain("Set your university in Settings");
+  expect(university).toMatch(/href="\/profile\/settings#university"/);
   expect(top).not.toHaveBeenCalled();
 });
 
@@ -245,8 +246,9 @@ test("friends: the player and those they follow, ranked among themselves", async
   ]);
   expect(html).toContain("@name_b2");
   following.mockResolvedValueOnce([]);
-  expect(await page({ scope: "friends" })).toContain(
-    "Follow people on Profile",
+  // Friends are in Profile's Settings tab (owner, 2026-12-03).
+  expect(await page({ scope: "friends" })).toMatch(
+    /<a[^>]*href="\/profile\/settings#friends"[^>]*>Follow people on Profile<\/a>/,
   );
 });
 

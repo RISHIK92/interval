@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type {
   AgentHook,
   Actor,
-  Feedback,
+  Follows,
   GitHubAccounts,
   PlayerCountries,
   PlayerUniversities,
@@ -12,20 +12,21 @@ import type {
   Usernames,
 } from "../../../server/ports";
 
-// Settings (owner, 2026-12-03): §5A, Q-P1-36, P1-W4-S08: choices, hidden sources, and
-// what was inferred; the account's connections, devices and theme.
+// Profile's Settings tab (owner, 2026-12-03): the display name, country and university;
+// GitHub, the agent hook, notifications, the theme and friends; then Sign out.
 const current = vi.fn<(headers: Headers) => Promise<Actor | null>>();
-const get = vi.fn<(userId: string) => Promise<Preferences | null>>();
-const hiddenSources = vi.fn<Feedback["hiddenSources"]>(() =>
-  Promise.resolve([{ sourceId: "7", name: "Example Engineering" }]),
-);
-const inferred = vi.fn<Feedback["inferred"]>(() =>
-  Promise.resolve({
-    more: [{ itemId: "1", title: "Raft in practice" }],
-    less: [{ itemId: "2", title: "Yet another ORM" }],
-    avoidedConcepts: [{ slug: "wal", name: "Write-ahead log" }],
-  }),
-);
+// The store's read; Profile shows the first name and Settings the whole one.
+const get =
+  vi.fn<
+    (
+      userId: string,
+    ) => Promise<
+      (Preferences & { firstName: string | null; name: string | null }) | null
+    >
+  >();
+const peopleSearch = vi.fn<Usernames["search"]>(() => Promise.resolve([]));
+const following = vi.fn<Follows["following"]>(() => Promise.resolve([]));
+const followers = vi.fn<Follows["followers"]>(() => Promise.resolve([]));
 let githubOffered = true;
 const githubConnection = vi.fn<GitHubAccounts["get"]>(() =>
   Promise.resolve(null),
@@ -55,15 +56,14 @@ vi.mock("../../../server/container", () => ({
   entitlements: () => ({ can }),
   pushSettings: () => ({ get: pushGet }),
   agentHook: () => ({ devices: agentDevices }),
-  usernames: () => ({ get: usernameGet }),
+  usernames: () => ({ get: usernameGet, search: peopleSearch }),
+  follows: () => ({ following, followers }),
   sessionReader: () => ({ current }),
   preferences: () => ({ get }),
-  feedback: () => ({ hiddenSources, inferred }),
   githubApp: () => (githubOffered ? {} : null),
   githubAccounts: () => ({ get: githubConnection }),
   playerCountries: () => ({ get: countryGet }),
   playerUniversities: () => ({ get: universityGet, search: universitySearch }),
-  feedReader: () => ({ topicsWithReading: () => Promise.resolve([]) }),
 }));
 const universityGet = vi.fn<PlayerUniversities["get"]>(() =>
   Promise.resolve({ university: null, changeableFrom: null }),
@@ -102,6 +102,7 @@ const preferences = {
   topics: ["databases" as const],
   level: "beginner" as const,
   firstName: null,
+  name: null,
 };
 
 afterEach(() => {
@@ -137,93 +138,107 @@ test("no session goes to /join, a guest to /sign-up, not onboarded to /onboardin
   await expect(page()).rejects.toThrow("redirect:/sign-up");
 });
 
-test("Settings leads back to Profile, under its own heading", async () => {
+test("the header and the tabs, Settings marked", async () => {
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
   const html = await page();
-  expect(html).toMatch(/<a[^>]*href="\/profile"[^>]*>[^]*?Profile<\/a>/);
-  expect(html).toMatch(/<h1[^>]*>Settings<\/h1>/);
+  expect(html).toMatch(/<h1[^>]*>@ada<\/h1>/);
+  expect(html).toMatch(
+    /<a(?=[^>]*href="\/profile\/settings")(?=[^>]*aria-current="page")[^>]*>Settings<\/a>/,
+  );
   // The sidebar marks the profile row here too.
   expect(html).toMatch(
     /<a(?=[^>]*href="\/profile")(?=[^>]*aria-current="page")[^>]*>/,
   );
+  // The choices are on Preferences now.
+  expect(html).not.toContain("Save choices");
+  expect(html).not.toContain("Hidden sources");
 });
 
-test("the choices form is filled in with the user's choices", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
-  const html = await page();
-  const checked = (value: string) =>
-    (html.match(/<input[^>]*>/g) ?? []).some(
-      (tag) => tag.includes(`value="${value}"`) && tag.includes("checked"),
-    );
-  expect(checked("system-design-interviews")).toBe(true); // ADR-0015
-  expect(checked("stay-sharp")).toBe(false);
-  expect(checked("databases")).toBe(true);
-  expect(checked("backend")).toBe(false);
-  expect(checked("advanced")).toBe(true);
-  // ADR-0058: no break length to choose.
-  expect(html).not.toContain('name="breakLength"');
-});
-
-test("hidden sources and inferred interests are listed with their actions", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
-  const html = await page({ saved: "reset" });
-  expect(html).toContain("Example Engineering");
-  expect(html).toContain('name="sourceId" value="7"');
-  expect(html).toContain("Raft in practice");
-  expect(html).toContain("Yet another ORM");
-  expect(html).toContain("Write-ahead log");
-  expect(html).toContain("Reset inferred interests");
-  expect(html).toContain("Inferred interests reset.");
-});
-
-// The wireframe: "Inferred interests show a count to review".
-test("the inferred heading counts what there is to review", async () => {
+// Owner, 2026-12-03: one row per section, in the design's order, then Sign out.
+test("the sections: Profile, GitHub, Agent hook, Notifications, Appearance, Friends", async () => {
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
-  const heading = (html: string) =>
-    /<h3[^>]*>Inferred from your feedback(.*?)<\/h3>/.exec(html)?.[1] ?? "";
-  // One more, one less and one avoided concept.
-  expect(heading(await page())).toMatch(/>3<span[^>]*> to review<\/span>/);
-  inferred.mockResolvedValueOnce({ more: [], less: [], avoidedConcepts: [] });
-  expect(heading(await page())).toMatch(/>0<span[^>]*> to review<\/span>/);
+  const html = await page();
+  const headings = [
+    ...html.matchAll(/<h2 id="([^"]*)-title"[^>]*>(.*?)<\/h2>/g),
+  ].map((match) => `${match[1] ?? ""}:${match[2] ?? ""}`);
+  expect(headings).toEqual([
+    "profile:Profile",
+    "github:GitHub",
+    "agent-hook:Agent hook",
+    "notifications:Notifications",
+    "appearance:Appearance",
+    "friends:Friends",
+  ]);
+  expect(html).toMatch(/<section id="github"/);
+  // Play's boards link straight to the country and university fields.
+  expect(html).toMatch(/<section id="country"/);
+  expect(html).toMatch(/<section id="university"/);
+  expect(html).toMatch(/<section id="friends"/);
+  expect(html.indexOf("Friends</h2>")).toBeLessThan(html.indexOf("Sign out"));
+});
+
+// Owner, 2026-12-03: the display name, with Save name; its limits are sign-up's.
+test("Profile: the display name with Save name, then country and university", async () => {
+  current.mockResolvedValue(user);
+  get.mockResolvedValue({
+    ...preferences,
+    firstName: "Ada",
+    name: "Ada Lovelace",
+  });
+  const html = await page({ saved: "name" });
+  const profile =
+    /<section id="profile"[^>]*>(.*?)<\/section><section id="github"/.exec(
+      html,
+    )?.[1] ?? "";
+  expect(profile).toMatch(
+    /<label[^>]*for="first-name"[^>]*>Display name<\/label>/,
+  );
+  const input = /<input[^>]*id="first-name"[^>]*>/.exec(profile)?.[0] ?? "";
+  expect(input).toContain('name="firstName"');
+  // The whole stored name, so saving it again keeps the surname.
+  expect(input).toContain('value="Ada Lovelace"');
+  expect(input).toContain('maxLength="80"');
+  expect(input).toContain("required");
+  expect(profile).toMatch(/<button[^>]*type="submit"[^>]*>Save name<\/button>/);
+  expect(profile.indexOf("Save name")).toBeLessThan(profile.indexOf("Country"));
+  expect(profile.indexOf("Country")).toBeLessThan(
+    profile.indexOf("University"),
+  );
+  expect(html).toContain("Name saved.");
+  // No first name yet: an empty field.
+  get.mockResolvedValue(preferences);
+  expect(await page()).toMatch(/<input[^>]*id="first-name"[^>]*value=""/);
+});
+
+test("a name outside the limits is explained", async () => {
+  current.mockResolvedValue(user);
+  get.mockResolvedValue(preferences);
+  const html = await page({ name: "invalid" });
+  expect(html).toMatch(
+    /<p id="name-problem" role="alert"[^>]*>Enter a name of up to 80 characters\.<\/p>/,
+  );
+  expect(html).toMatch(
+    /<input[^>]*aria-invalid="true"[^>]*id="first-name"|<input[^>]*id="first-name"[^>]*aria-invalid="true"/,
+  );
+  expect(await page({ name: "<b>" })).not.toContain('role="alert"');
 });
 
 // The query string picks a fixed message; it is never shown itself.
 test("notices come from fixed text, never from the query string", async () => {
   current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
-  const odd = await page({ saved: "<b>x</b>", missing: "constructor" });
+  get.mockResolvedValue(preferences);
+  const odd = await page({ saved: "<b>x</b>", github: "constructor" });
   expect(odd).not.toContain('role="status"');
   expect(odd).not.toContain('role="alert"');
   expect(odd).not.toContain("&lt;b&gt;x");
-  expect(await page({ missing: "topic" })).toMatch(
-    /<p role="alert"[^>]*>Pick at least one topic\.<\/p>/,
-  );
 });
 
 // The device's theme (owner, 2026-10-26): three choices, the current one pressed.
 test("appearance offers light, dark and the device's own, this device's marked", async () => {
   current.mockResolvedValue(user);
-  get.mockResolvedValue({
-    goals: ["system-design-interviews"],
-    topics: ["databases"],
-    level: "advanced",
-  });
+  get.mockResolvedValue(preferences);
   themeCookie.mockReturnValue({ value: "dark" });
   const html = await page();
   for (const theme of ["light", "dark", "system"]) {
@@ -242,47 +257,6 @@ test("appearance offers light, dark and the device's own, this device's marked",
   );
 });
 
-// Owner, 2026-12-03: the settings in groups, each under its heading, in this order;
-// #choices is where Profile's goals card leads.
-test("the settings come in groups: Feed, Account, Devices, Appearance, then Sign out", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue(preferences);
-  const html = await page();
-  // The inferred heading's count is left out: its own test checks it.
-  const headings = [...html.matchAll(/<h([23])[^>]*>(.*?)<\/h[23]>/g)].map(
-    (match) =>
-      `${match[1] ?? ""}:${(match[2] ?? "").replace(/<span[^]*$/, "").trim()}`,
-  );
-  expect(headings).toEqual([
-    "2:Feed",
-    "3:Your choices",
-    "3:Inferred from your feedback",
-    "3:Hidden sources",
-    "2:Account",
-    "3:GitHub",
-    "3:Country",
-    "3:University",
-    "2:Devices",
-    "3:Agent hook",
-    "3:Notifications",
-    "2:Appearance",
-    "3:Theme",
-  ]);
-  expect(html).toMatch(/id="choices"[^]*?Your choices/);
-  expect(html).toContain('id="github"');
-  expect(html.indexOf("Theme")).toBeLessThan(html.indexOf("Sign out"));
-});
-
-// ADR-0049 (option 2): a topic is offered only once it has reading, though a choice the
-// user already made stays (PER-1).
-test("software design is offered only with reading, or once chosen", async () => {
-  current.mockResolvedValue(user);
-  get.mockResolvedValue(preferences);
-  expect(await page()).not.toContain('value="software-design"');
-  get.mockResolvedValue({ ...preferences, topics: ["software-design"] });
-  expect(await page()).toContain('value="software-design"');
-});
-
 // P2-W12-S01 (§5H, ADR-0024): connecting GitHub, accounts only.
 describe("GitHub", () => {
   test("an account not connected can connect, or link an App installed before", async () => {
@@ -291,9 +265,12 @@ describe("GitHub", () => {
     const html = await page();
     expect(html).toContain('href="/api/github/connect"');
     expect(html).toContain('href="/api/github/connect?link=1"');
+    // §5H, ADR-0024: what's read, and never code, said once.
     expect(html).toContain(
-      "Interval reads your repositories&#x27; names and dependency files",
+      "Interval reads your repositories to tie examples to the stack you use.",
     );
+    expect(html).toContain("Only names and dependency files, never your code.");
+    expect(html.match(/Interval reads your repositories/g)).toHaveLength(1);
   });
 
   test("connected: who, where, and Disconnect with how to revoke on GitHub", async () => {
@@ -315,8 +292,8 @@ describe("GitHub", () => {
     });
     const html = await page();
     expect(html).toContain("Connected as @octo");
-    expect(html).toContain("On your account");
-    expect(html).toContain("On acme");
+    expect(html).toContain("Choose repositories on your account");
+    expect(html).toContain("Choose repositories on acme");
     expect(html).toMatch(/popover[tT]arget="disconnect-github"/);
     expect(html).toContain("Disconnect GitHub");
     expect(html).toContain(
@@ -409,7 +386,7 @@ describe("country", () => {
     expect(html).toMatch(/<option value="DE"[^>]*>Germany<\/option>/);
     expect(html).not.toMatch(/<option value="EU"/);
     expect(tag(html, /value="IN"/)).not.toContain("selected");
-    expect(tag(html, /<select/)).not.toContain("disabled");
+    expect(tag(html, /<select/)).not.toContain('disabled=""');
     // "Not set" can't be saved.
     expect(tag(html, /<select/)).toContain("required");
     expect(html).not.toContain("Remove country");
@@ -431,7 +408,7 @@ describe("country", () => {
       changeableFrom: new Date("2026-12-02T10:00:00Z"),
     });
     const html = await page({ country: "soon" });
-    expect(tag(html, /<select/)).toContain("disabled");
+    expect(tag(html, /<select/)).toContain('disabled=""');
     // It opens at 10:00 UTC on the 2nd, so the first whole day is the 3rd.
     expect(html).toContain("You can change it again from 3 December 2026.");
     expect(html).toContain("Remove country");
@@ -445,7 +422,7 @@ describe("country", () => {
       changeableFrom: new Date("2026-12-02T10:00:00Z"),
     });
     const html = await page();
-    expect(tag(html, /<select/)).toContain("disabled");
+    expect(tag(html, /<select/)).toContain('disabled=""');
     expect(html).toContain("You can change it again from 3 December 2026.");
     expect(html).not.toContain("Remove country");
   });
@@ -560,7 +537,7 @@ test("the agent hook card lists devices with Revoke, and adds one", async () => 
   expect(html).toContain("Last used 2 Nov 2026");
   expect(html).toContain('name="device" value="d1"');
   expect(html).toContain("Revoke");
-  expect(html).toContain("Add a device");
+  expect(html).toContain("Add device");
   expect(html).toContain("never prompts or code");
 });
 
@@ -584,7 +561,7 @@ test("without agent.hook the card is gone; without push.notify, no notifications
   expect(noPush).toContain("Agent hook");
   expect(noPush).not.toContain("Notify me on this device");
   // P4-W24-S01: nor the push settings.
-  expect(noPush).not.toContain('aria-label="Notifications"');
+  expect(noPush).not.toContain('<section id="notifications"');
   can.mockImplementation((_user, capability) =>
     Promise.resolve(capability !== "agent.hook"),
   );
@@ -609,7 +586,7 @@ test("without agent.hook, existing devices stay revocable and nothing can be add
   const html = await page();
   expect(html).toContain("Work laptop");
   expect(html).toContain("Revoke");
-  expect(html).not.toContain("Add a device");
+  expect(html).not.toContain("Add device");
   can.mockImplementation(() => Promise.resolve(true));
 });
 
@@ -617,10 +594,15 @@ test("without agent.hook, existing devices stay revocable and nothing can be add
 test("Notifications: each kind with what it sends, the hour, and this browser", async () => {
   pushKey = `B${"a".repeat(86)}`;
   const html = await page();
-  expect(html).toContain('aria-label="Notifications"');
+  expect(html).toContain('<section id="notifications"');
   expect(html).toContain("never between 21:00 and 08:00");
+  const switchOf = (key: string) =>
+    new RegExp(`<input[^>]*id="push-${key}"[^>]*>`).exec(html)?.[0] ?? "";
+  expect(switchOf("digest")).toMatch(/role="switch"/);
+  expect(switchOf("digest")).toContain('checked=""');
+  expect(switchOf("pathReminder")).not.toContain('checked=""');
   expect(html).toMatch(
-    /role="switch"[^>]*checked=""[^>]*\/>.*?Your break is ready/,
+    /<label[^>]*for="push-digest"[^>]*>Your break is ready</,
   );
   expect(html).toMatch(/<option value="9" selected="">09:00<\/option>/);
   expect(html).toContain("This browser");
@@ -634,6 +616,106 @@ test("with leagues and ranked hidden, no battle-window push is offered", async (
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
   const html = await page();
-  expect(html).toContain('aria-label="Notifications"');
+  expect(html).toContain('<section id="notifications"');
   expect(html).not.toContain("Battle windows");
+});
+
+// P3-W14-S05 (§6.7, Q-P3-11; owner, 2026-11-02): following by username, one way. In
+// Settings' Friends row since the redesign (owner, 2026-12-03).
+describe("friends", () => {
+  const signedIn = () => {
+    current.mockResolvedValue(user);
+    get.mockResolvedValue(preferences);
+  };
+  const BOB = { userId: "b2", username: "bob" };
+  const CAT = { userId: "c3", username: "cat" };
+  const friends = (html: string) =>
+    html.slice(html.indexOf('<section id="friends"'));
+
+  test("your username, the search switch, one field to search or follow, and the lists", async () => {
+    signedIn();
+    const html = friends(await page());
+    expect(html).toContain("@ada");
+    expect(html).toMatch(/name="searchable" value="off"/);
+    expect(html).toMatch(
+      /<button(?=[^>]*role="switch")(?=[^>]*aria-checked="true")[^>]*>/,
+    );
+    expect(html).toContain("Show me in people search");
+    expect(html).toMatch(
+      /<form[^>]*action="\/profile\/settings#friends"[^>]*method="get"/,
+    );
+    expect(html).toMatch(/<input[^>]*name="username"/);
+    expect(html).toMatch(/>Search<\/button>/);
+    expect(html).toMatch(/<button[^>]*>Follow<\/button>/);
+    expect(html).toContain("Following · 0");
+    expect(html).toContain("Followers · 0");
+    expect(html).toContain("You don&#x27;t follow anyone yet.");
+    expect(html).toContain("Nobody follows you yet.");
+    expect(peopleSearch).not.toHaveBeenCalled();
+  });
+
+  test("hidden from search: the switch is off and turns it back on", async () => {
+    signedIn();
+    usernameGet.mockResolvedValueOnce({ username: "ada", searchable: false });
+    const html = friends(await page());
+    expect(html).toMatch(/name="searchable" value="on"/);
+    expect(html).toMatch(
+      /<button(?=[^>]*role="switch")(?=[^>]*aria-checked="false")[^>]*>/,
+    );
+  });
+
+  test("search lists others by prefix: Follow, or Unfollow; never yourself", async () => {
+    signedIn();
+    following.mockResolvedValue([BOB]);
+    peopleSearch.mockResolvedValueOnce([
+      { userId: "u1", username: "ada" },
+      BOB,
+      CAT,
+    ]);
+    const html = await page({ username: " Ca " });
+    expect(peopleSearch).toHaveBeenCalledExactlyOnceWith("ca", 21);
+    expect(html).toMatch(/<input[^>]*name="username"[^>]*value=" Ca "/);
+    expect(html).toContain('aria-label="Follow @cat"');
+    expect(html).toContain('aria-label="Unfollow @bob"');
+    expect(html).not.toContain('aria-label="Follow @ada"');
+    following.mockResolvedValue([]);
+  });
+
+  test("a search with no match says so", async () => {
+    signedIn();
+    expect(await page({ username: "zz" })).toContain("Nobody by that name");
+  });
+
+  test("whom you follow, with Unfollow; your followers in full, with Follow back", async () => {
+    signedIn();
+    following.mockResolvedValue([BOB]);
+    followers.mockResolvedValue([BOB, CAT]);
+    const html = await page({ saved: "followed" });
+    expect(html).toMatch(/Following · 1<\/h3>[^]*?@bob/);
+    expect(html).toMatch(/name="userId" value="b2"[^]*?Unfollow/);
+    expect(html).toContain('aria-label="Follow back @cat"');
+    expect(html).not.toContain('aria-label="Follow back @bob"');
+    following.mockResolvedValue([]);
+    followers.mockResolvedValue([]);
+  });
+
+  test.each([
+    ["nobody", "Nobody has that username."],
+    ["self", "That&#x27;s you."],
+  ])("a follow that couldn't happen (%s) says why", async (friend, text) => {
+    signedIn();
+    expect(friends(await page({ friend }))).toContain(text);
+  });
+
+  // The query string picks a fixed message; it is never shown itself.
+  test("the friends' notices come from fixed text, in the friends section", async () => {
+    signedIn();
+    const html = await page({ saved: "search-off" });
+    expect(friends(html)).toMatch(
+      /role="status"[^>]*>You&#x27;re hidden from people search\./,
+    );
+    const odd = await page({ saved: "<b>x</b>", friend: "constructor" });
+    expect(odd).not.toContain('role="status"');
+    expect(odd).not.toContain('role="alert"');
+  });
 });

@@ -3,210 +3,155 @@ import Link from "next/link";
 import {
   entitlements,
   follows,
+  githubAccounts,
+  githubApp,
   leagues,
-  playerCountries,
-  playerUniversities,
   progress,
-  usernames,
 } from "../../server/container";
-import type { LearnerState, Topic } from "@interval/db";
 import type { ConceptsByTopic } from "../../server/ports";
-import { countryName } from "../../server/countries";
 import { TIER_NAMES } from "../../server/leagues";
-import { GOAL_TEXT, LEVEL_NAMES, TOPIC_NAMES } from "../ChoicesFields";
-import { TabBar } from "../TabBar";
-import { buttonClass } from "../ui/Button";
-import { Card } from "../ui/Card";
-import { PAGE_TITLE } from "../ui/Page";
+import { GOAL_TEXT, LEVEL_NAMES, TOPIC_NAMES } from "../../server/choice-names";
 import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
 import { STATE_WORDS } from "../learnerState";
+import { startReviewAction } from "../quiz/actions";
 import { profileAccount } from "./account";
-import { FriendsSection } from "./FriendsSection";
+import { Cube, ProfileFrame, topicVar } from "./ProfileFrame";
 
 export const dynamic = "force-dynamic";
 
-// A topic's colour from the design's topic family (tint, line, left).
-const topicVar = (topic: Topic, role: "tint" | "line" | "left") =>
-  `var(--${topic}-${role})`;
+type Concept = ConceptsByTopic["concepts"][number];
 
-// Profile (owner, 2026-12-03): who the player is and what they know (§3.1 learner
-// state, Q-P2-04), their goals and their friends. What they set lives in Settings.
+// A card come due (P2-W9-S04), or a concept FSRS has marked due for review.
+const isDue = (concept: Concept) =>
+  concept.due || concept.state === "due_for_review";
+
+const CARD = "rounded-3xl border border-hairline bg-card shadow-card";
+
+// Profile's Progress tab (owner, 2026-12-03): who the player is and what they know (§3.1
+// learner state, Q-P2-04), what's due, and their goals, GitHub and friends at a glance.
+// What they choose is on Preferences, what they set on Settings.
 export default async function ProfilePage(props: {
-  searchParams: Promise<{ saved?: string; pq?: string; friend?: string }>;
+  searchParams: Promise<{ show?: string }>;
 }) {
   const { actor, chosen, me } = await profileAccount("/profile");
-  const { saved, pq, friend } = await props.searchParams;
-  // Usernames are 20 characters at most.
-  const people = (pq ?? "").trim().toLowerCase().slice(0, 20);
-  const [concepts, country, university, followingList, followerList, found] =
-    await Promise.all([
-      progress().concepts(actor.userId),
-      playerCountries().get(actor.userId),
-      playerUniversities().get(actor.userId),
-      follows().following(actor.userId),
-      follows().followers(actor.userId),
-      // One more than shown, as the player may be among them.
-      people.length >= 2
-        ? usernames().search(people, 21)
-        : Promise.resolve(null),
-    ]);
-  // ADR-0045 (Profile, web): the header's league, on a plan with leagues; none while
-  // leagues are hidden (ADR-0063, PROPOSED).
+  const { show } = await props.searchParams;
+  const onlyDue = show === "due";
+  const offered = githubApp() !== null;
+  const [concepts, followingList, followerList, github] = await Promise.all([
+    progress().concepts(actor.userId),
+    follows().following(actor.userId),
+    follows().followers(actor.userId),
+    // P2-W12-S01 (§5H, ADR-0024): only where connecting GitHub is offered.
+    offered ? githubAccounts().get(actor.userId) : Promise.resolve(null),
+  ]);
+  // ADR-0045 (Profile, web): the league, on a plan with leagues; none while leagues are
+  // hidden (ADR-0063, PROPOSED).
   const league =
     LEAGUES_AND_RANKED_SHOWN &&
     (await entitlements().can(actor.userId, "play.league"))
       ? await leagues().tier(actor.userId)
       : null;
-  const name = chosen.firstName ?? null;
+  const all = concepts.flatMap((group) => group.concepts);
+  const due = all.filter(isDue);
+  // The topics with something due, in the concepts' order.
+  const dueTopics = concepts
+    .filter((group) => group.concepts.some(isDue))
+    .map((group) => TOPIC_NAMES[group.topic]);
   return (
-    <main className="px-4 pt-6 pb-24 lg:pt-7 lg:pr-8 lg:pb-12 lg:pl-[14.5rem]">
-      {/* Phones reach Profile from a header and leave by Back; wide screens keep the sidebar. */}
-      <div className="hidden lg:block">
-        <TabBar current="profile" firstName={name} />
-      </div>
-      {/* Phones: one column in the markup's order (hero, stats, Library, goals, concepts,
-        friends). Wide screens: the concepts on the left, goals and friends on the right. */}
-      <div className="mx-auto flex max-w-xl flex-col gap-5 lg:grid lg:max-w-[1040px] lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start">
+    <ProfileFrame
+      current="progress"
+      firstName={chosen.firstName}
+      username={me.username}
+      chosen={chosen}
+      action={
         <Link
-          href="/"
-          aria-label="Back to your feed"
-          className="flex size-10 items-center justify-center rounded-full border border-hairline bg-page lg:hidden"
+          href="/profile/preferences"
+          className="flex h-[46px] items-center rounded-full border-[1.5px] border-hairline-strong px-5 text-[15px] font-semibold hover:text-select"
         >
-          <Glyph path="M15 5l-7 7 7 7" className="size-5" />
+          Edit goals and topics
         </Link>
-
-        <Card className="overflow-hidden lg:col-span-2 lg:row-start-1">
-          <div
-            aria-hidden="true"
-            className="h-24 lg:h-28"
-            style={{
-              background:
-                "linear-gradient(120deg, var(--distributed-systems-tint), var(--review-tint) 55%, var(--system-design-tint))",
-            }}
-          />
-          <div className="px-5 pb-5 lg:px-7 lg:pb-6">
-            <div className="-mt-10 flex items-end justify-between gap-3 lg:-mt-12">
-              <span
-                aria-hidden="true"
-                className="flex size-20 items-center justify-center rounded-full border-4 border-card text-3xl font-bold text-page lg:size-24 lg:text-4xl"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--distributed-systems-left), var(--review-right))",
-                }}
-              >
-                {(name ?? me.username).charAt(0).toUpperCase()}
-              </span>
-              <Link
-                href="/profile/settings"
-                className={`${buttonClass("secondary")} gap-2 px-4 py-2 text-sm`}
-              >
-                <Glyph
-                  className="size-4"
-                  path={
-                    <>
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-                    </>
-                  }
-                />
-                Settings
-              </Link>
-            </div>
-            <h1 className={`mt-3 ${PAGE_TITLE}`}>
-              {name ?? `@${me.username}`}
-            </h1>
-            {name === null ? null : (
-              <p className="mt-0.5 text-[15px] text-ink-muted">
-                @{me.username}
-              </p>
-            )}
-            {league === null &&
-            country.country === null &&
-            university.university === null ? null : (
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {league === null ? null : (
-                  <Chip icon="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3">
-                    {TIER_NAMES[league]} league
-                  </Chip>
-                )}
-                {country.country === null ? null : (
-                  <Chip
-                    icon={
-                      <>
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-                      </>
-                    }
-                  >
-                    {countryName(country.country)}
-                  </Chip>
-                )}
-                {university.university === null ? null : (
-                  <Chip icon="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6">
-                    {university.university.name}
-                  </Chip>
-                )}
-              </ul>
-            )}
-          </div>
-        </Card>
-
-        <Stats concepts={concepts} />
-
-        {/* ADR-0064 (owner, 2026-12-01): Reels took Library's phone tab, so phones reach
-          Library from here; wide screens keep it in the sidebar. */}
-        <Link
-          href="/library"
-          className="flex items-center gap-3 rounded-3xl border border-hairline bg-card px-5 py-4 shadow-card lg:hidden"
-        >
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--databases-tint) text-(--databases-line)"
+      }
+    >
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5">
+          <ul
+            aria-label="Your concepts at a glance"
+            className="flex flex-wrap gap-3"
           >
-            <Glyph path="M5 4v16M9 4v16M13 5l4 15" className="size-5" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-semibold text-ink">Library</span>
-            <span className="text-[13px] text-ink-muted">
-              Saved, history and notes
-            </span>
-          </span>
-          <Glyph path="M9 5l7 7-7 7" className="size-5 text-ink-muted" />
-        </Link>
+            <Stat label="Concepts explored" value={all.length} />
+            <Stat label="Due for review" value={due.length} review />
+            <Stat
+              label="Practiced"
+              value={all.filter((c) => c.state === "practiced").length}
+            />
+          </ul>
 
-        <Card className="p-5 lg:col-start-2 lg:row-start-3 lg:p-6">
-          <section aria-labelledby="goals-heading">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 id="goals-heading" className="text-section">
+          {/* ADR-0064 (owner, 2026-12-01): Reels took Library's phone tab, so phones reach
+            Library from here; wide screens keep it in the sidebar. */}
+          <Link
+            href="/library"
+            className={`${CARD} flex items-center gap-3 px-5 py-4 lg:hidden`}
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--databases-tint) text-(--databases-line)"
+            >
+              <Glyph path="M5 4v16M9 4v16M13 5l4 15" className="size-5" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="font-semibold text-ink">Library</span>
+              <span className="text-[13px] text-ink-muted">
+                Saved, history and notes
+              </span>
+            </span>
+            <Glyph path="M9 5l7 7-7 7" className="size-5 text-ink-muted" />
+          </Link>
+
+          {due.length === 0 ? null : (
+            <DueBanner count={due.length} topics={dueTopics} />
+          )}
+
+          <ConceptsCard
+            concepts={concepts}
+            onlyDue={onlyDue}
+            total={all.length}
+            due={due.length}
+          />
+        </div>
+
+        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
+          <section
+            aria-labelledby="goals-heading"
+            className={`${CARD} flex flex-col gap-4 p-6`}
+          >
+            <div className="flex items-center justify-between">
+              <h2 id="goals-heading" className="text-[19px] font-bold">
                 Your goals
               </h2>
               <Link
-                href="/profile/settings#choices"
-                className="text-sm font-semibold text-select"
+                href="/profile/preferences"
+                className="py-2.5 text-[15px] font-semibold hover:text-select"
               >
-                Change
+                Edit
               </Link>
             </div>
             {chosen.goals.length === 0 ? (
               <p className="text-sm text-ink-muted">No goal picked yet.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-4">
                 {chosen.goals.map((goal) => {
                   const [title, detail, topic] = GOAL_TEXT[goal];
                   return (
-                    <li
-                      key={goal}
-                      className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                      style={{ background: topicVar(topic, "tint") }}
-                    >
+                    <li key={goal} className="flex items-center gap-3">
+                      <span
+                        className="flex size-11 shrink-0 items-center justify-center rounded-xl"
+                        style={{ background: topicVar(topic, "tint") }}
+                      >
+                        <Cube family={topic} className="size-7" />
+                      </span>
                       <span className="flex min-w-0 flex-col">
-                        <span
-                          className="font-semibold"
-                          style={{ color: topicVar(topic, "line") }}
-                        >
-                          {title}
-                        </span>
-                        <span className="text-[13px] text-ink-soft">
+                        <span className="text-base font-semibold">{title}</span>
+                        <span className="text-[13px] text-ink-muted">
                           {detail}
                         </span>
                       </span>
@@ -215,30 +160,81 @@ export default async function ProfilePage(props: {
                 })}
               </ul>
             )}
-            <p className="mt-3 text-[13px] text-ink-muted">
-              {chosen.topics.map((t) => TOPIC_NAMES[t]).join(", ")}
-              {chosen.topics.length > 0 ? " · " : ""}
-              {LEVEL_NAMES[chosen.level]}
-            </p>
+            <div className="flex flex-col gap-2.5 border-t border-hairline pt-3.5">
+              <span className="text-[13px] font-semibold text-ink-muted">
+                Topics
+              </span>
+              <ul className="flex flex-wrap gap-1.5">
+                {chosen.topics.map((topic) => (
+                  <li
+                    key={topic}
+                    className="rounded-full px-3 py-1.5 text-sm font-medium"
+                    style={{
+                      background: topicVar(topic, "tint"),
+                      color: topicVar(topic, "line"),
+                    }}
+                  >
+                    {TOPIC_NAMES[topic]}
+                  </li>
+                ))}
+              </ul>
+              <span className="text-sm text-ink-soft">
+                Level ·{" "}
+                <strong className="font-semibold text-ink">
+                  {LEVEL_NAMES[chosen.level]}
+                </strong>
+              </span>
+            </div>
           </section>
-        </Card>
 
-        <ConceptsCard concepts={concepts} />
+          {league === null ? null : (
+            <Row
+              tint="bg-(--system-design-tint) text-(--system-design-line)"
+              icon="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"
+              title={`${TIER_NAMES[league]} league`}
+              detail="Your league this week"
+            />
+          )}
 
-        <div className="lg:col-start-2 lg:row-start-4">
-          <FriendsSection
-            me={me}
-            userId={actor.userId}
-            query={pq ?? ""}
-            found={found}
-            following={followingList}
-            followers={followerList}
-            notice={saved}
-            problem={friend}
+          {offered ? (
+            <Row
+              tint="bg-(--databases-tint) text-(--databases-line)"
+              icon={
+                <>
+                  <circle cx="6" cy="5" r="2" />
+                  <circle cx="6" cy="19" r="2" />
+                  <circle cx="18" cy="7" r="2" />
+                  <path d="M6 7v10M18 9a6 6 0 0 1-6 6H6" />
+                </>
+              }
+              title={github === null ? "GitHub" : "GitHub connected"}
+              detail={
+                github === null
+                  ? "Connect it to tie picks to your stack"
+                  : `@${github.login} · ${String(github.repositories.length)} ${github.repositories.length === 1 ? "repository" : "repositories"}`
+              }
+              link={{
+                href: "/profile/settings#github",
+                text: github === null ? "Connect" : "Manage",
+              }}
+            />
+          ) : null}
+
+          <Row
+            tint="bg-(--distributed-systems-tint) text-(--distributed-systems-right)"
+            icon={
+              <>
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14a6 6 0 0 1 3 6" />
+              </>
+            }
+            title={`${String(followingList.length)} following · ${String(followerList.length)} ${followerList.length === 1 ? "follower" : "followers"}`}
+            detail="Follow people by username"
+            link={{ href: "/profile/settings#friends", text: "Find" }}
           />
-        </div>
+        </aside>
       </div>
-    </main>
+    </ProfileFrame>
   );
 }
 
@@ -259,190 +255,231 @@ function Glyph({ path, className }: { path: ReactNode; className: string }) {
   );
 }
 
-function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function Stat({
+  label,
+  value,
+  review = false,
+}: {
+  label: string;
+  value: number;
+  review?: boolean;
+}) {
   return (
-    <li className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-well px-3 py-1 text-[13px] font-semibold text-ink-soft">
-      <Glyph path={icon} className="size-3.5" />
-      <span className="truncate">{children}</span>
+    <li className="flex flex-[1_1_150px] flex-col rounded-[20px] border border-hairline bg-card px-5 py-[18px]">
+      <span
+        className={`text-[32px] leading-tight font-bold tracking-[-0.02em] tabular-nums ${review ? "text-(--review-right)" : ""}`}
+      >
+        {value}
+      </span>
+      <span className="text-sm text-ink-muted">{label}</span>
     </li>
   );
 }
 
-// Owner, 2026-12-03: the concepts at a glance, counted from the same list the concepts
-// card shows. A due card is counted under its state and again as due (P2-W9-S04).
-function Stats({ concepts }: { concepts: ConceptsByTopic[] }) {
-  const all = concepts.flatMap((group) => group.concepts);
-  const count = (state: LearnerState) =>
-    all.filter((concept) => concept.state === state).length;
-  const tiles: { label: string; value: number; mark: ReactNode }[] = [
-    {
-      label: STATE_WORDS.mastered,
-      value: count("mastered"),
-      mark: <StateDot state="mastered" />,
-    },
-    {
-      label: STATE_WORDS.practiced,
-      value: count("practiced"),
-      mark: <StateDot state="practiced" />,
-    },
-    {
-      label: STATE_WORDS.explored,
-      value: count("explored"),
-      mark: <StateDot state="explored" />,
-    },
-    {
-      label: STATE_WORDS.due_for_review,
-      value: all.filter(
-        (concept) => concept.due || concept.state === "due_for_review",
-      ).length,
-      mark: (
-        <span
-          aria-hidden="true"
-          className="flex size-6 items-center justify-center rounded-full bg-(--review-tint) text-(--review-line)"
-        >
-          <Glyph
-            path={
-              <>
-                <circle cx="12" cy="12" r="8" />
-                <path d="M12 8v4l2.5 2.5" />
-              </>
-            }
-            className="size-3.5"
-          />
-        </span>
-      ),
-    },
-  ];
+// The aside's one-line cards: GitHub, friends, the league.
+function Row({
+  tint,
+  icon,
+  title,
+  detail,
+  link,
+}: {
+  tint: string;
+  icon: ReactNode;
+  title: string;
+  detail: string;
+  link?: { href: string; text: string };
+}) {
   return (
-    <ul
-      aria-label="Your concepts at a glance"
-      className="grid grid-cols-2 gap-3 lg:col-span-2 lg:row-start-2 lg:grid-cols-4 lg:gap-4"
-    >
-      {tiles.map((tile) => (
-        <li
-          key={tile.label}
-          className="flex flex-col gap-1 rounded-[22px] border border-hairline bg-card px-4 py-3.5 shadow-card"
+    <section className="flex items-center gap-3.5 rounded-3xl border border-hairline bg-card px-6 py-5">
+      <span
+        aria-hidden="true"
+        className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tint}`}
+      >
+        <Glyph path={icon} className="size-[22px]" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-base font-semibold tabular-nums">{title}</h2>
+        <p className="text-[13px] text-ink-muted">{detail}</p>
+      </div>
+      {link === undefined ? null : (
+        <Link
+          href={link.href}
+          className="py-2.5 text-[15px] font-semibold hover:text-select"
         >
-          <span className="flex items-center justify-between gap-2">
-            <span className="text-[28px] leading-none font-bold tracking-[-0.02em] tabular-nums">
-              {tile.value}
-            </span>
-            {tile.mark}
-          </span>
-          <span className="text-[13px] font-semibold text-ink-muted">
-            {tile.label}
-          </span>
-        </li>
-      ))}
-    </ul>
+          {link.text}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+const listed = (names: string[]) =>
+  names.length < 2
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
+
+// P2-W9-S05 (Q-P2-17): what's due, and the review session over it (oldest first, as
+// startReviewAction takes them).
+function DueBanner({ count, topics }: { count: number; topics: string[] }) {
+  return (
+    <section
+      aria-labelledby="due-heading"
+      className="flex flex-wrap items-center gap-5 rounded-3xl bg-(--review-tint) px-6 py-6 lg:px-7"
+    >
+      <Cube family="review" className="size-16 shrink-0" />
+      <div className="flex-[1_1_260px]">
+        <h2
+          id="due-heading"
+          className="text-[22px] font-bold tracking-[-0.015em]"
+        >
+          {count} {count === 1 ? "concept is" : "concepts are"} due for review
+        </h2>
+        <p className="mt-1.5 text-[15px] leading-[1.45] text-ink-soft">
+          {topics.length > 1 ? "Across" : "In"} {listed(topics)}. Oldest first.
+        </p>
+      </div>
+      <form action={startReviewAction}>
+        <button
+          type="submit"
+          className="flex h-[50px] cursor-pointer items-center gap-2 rounded-full bg-ink px-[26px] text-base font-semibold text-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5">
+            <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+          </svg>
+          Start review
+        </button>
+      </form>
+    </section>
   );
 }
 
 // Q-P2-04, P2-W7-S02: what reading has explored, by topic, each with its state in words
-// (P2-W9-S03, never colour alone) and whether it's due (P2-W9-S04). Each topic's bar is
-// its mastered share (owner, 2026-12-03).
-function ConceptsCard({ concepts }: { concepts: ConceptsByTopic[] }) {
+// (P2-W9-S03, never colour alone) and whether it's due (P2-W9-S04). The redesign (owner,
+// 2026-12-03): plain rows, All or only Due (?show=due), and each topic's due count.
+function ConceptsCard({
+  concepts,
+  onlyDue,
+  total,
+  due,
+}: {
+  concepts: ConceptsByTopic[];
+  onlyDue: boolean;
+  total: number;
+  due: number;
+}) {
+  const groups = concepts
+    .map((group) => ({
+      ...group,
+      dueCount: group.concepts.filter(isDue).length,
+      shown: onlyDue ? group.concepts.filter(isDue) : group.concepts,
+    }))
+    .filter((group) => group.shown.length > 0);
   return (
-    <Card className="p-5 lg:col-start-1 lg:row-span-2 lg:row-start-3 lg:p-6">
-      <section aria-labelledby="concepts-heading" className="flex flex-col">
-        <h2 id="concepts-heading" className="text-section">
+    <section
+      aria-labelledby="concepts-heading"
+      className={`${CARD} px-5 pt-6 pb-3 lg:px-7`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id="concepts-heading"
+          className="text-[22px] font-bold tracking-[-0.015em]"
+        >
           Your concepts
         </h2>
-        {concepts.length === 0 ? (
-          <p className="mt-2 text-ink-muted">
-            Complete an article, or take Test 60s, to start: the concepts it
-            covers show up here.
-          </p>
-        ) : (
-          <div className="mt-4 flex flex-col gap-6">
-            {concepts.map((group) => {
-              const mastered = group.concepts.filter(
-                (concept) => concept.state === "mastered",
-              ).length;
-              const share = (mastered / group.concepts.length) * 100;
-              return (
-                <div key={group.topic}>
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="size-3 shrink-0 rounded-full"
-                      style={{ background: topicVar(group.topic, "left") }}
-                    />
-                    <h3 className="flex-1 font-semibold">
-                      {TOPIC_NAMES[group.topic]}
-                    </h3>
-                    <span className="text-[13px] font-semibold text-ink-muted tabular-nums">
-                      {mastered} of {group.concepts.length} mastered
-                    </span>
-                  </div>
-                  <div
-                    aria-hidden="true"
-                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-track"
-                  >
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${String(share)}%`,
-                        background: topicVar(group.topic, "left"),
-                      }}
-                    />
-                  </div>
-                  <ul className="mt-2 divide-y divide-hairline">
-                    {group.concepts.map((concept) => (
-                      <li
-                        key={concept.slug}
-                        className="flex min-h-11 items-center gap-3 py-2"
-                      >
-                        <StateDot state={concept.state} />
-                        <span className="min-w-0 flex-1 text-[15px] font-medium">
-                          {concept.name}
-                        </span>
-                        <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 text-[13px] font-semibold">
-                          <span
-                            className={
-                              concept.state === "mastered"
-                                ? "text-go-text"
-                                : "text-ink-muted"
-                            }
-                          >
-                            {STATE_WORDS[concept.state]}
-                          </span>
-                          {concept.due ? (
-                            <span className="rounded-full bg-(--review-tint) px-2 py-0.5 text-(--review-line)">
-                              <span className="sr-only">· </span>Due for review
-                            </span>
-                          ) : null}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+        {total === 0 ? null : (
+          <nav
+            aria-label="Show"
+            className="flex gap-1 rounded-[14px] bg-well p-1"
+          >
+            <Filter href="/profile" on={!onlyDue} label="All" count={total} />
+            <Filter
+              href="/profile?show=due"
+              on={onlyDue}
+              label="Due"
+              count={due}
+            />
+          </nav>
         )}
-      </section>
-    </Card>
+      </div>
+      {total === 0 ? (
+        <p className="mt-2 pb-3 text-ink-muted">
+          Complete an article, or take Test 60s, to start: the concepts it
+          covers show up here.
+        </p>
+      ) : groups.length === 0 ? (
+        <p className="mt-2 pb-3 text-ink-muted">Nothing is due for review.</p>
+      ) : (
+        groups.map((group) => (
+          <section key={group.topic} className="pt-[18px]">
+            <div className="flex items-center gap-3 pb-2.5">
+              <span
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+                style={{ background: topicVar(group.topic, "tint") }}
+              >
+                <Cube family={group.topic} className="size-7" />
+              </span>
+              <h3 className="flex-1 text-[17px] font-semibold">
+                {TOPIC_NAMES[group.topic]}
+              </h3>
+              <span className="text-[13px] text-ink-muted tabular-nums">
+                {group.dueCount === 0
+                  ? "Nothing due"
+                  : `${String(group.dueCount)} of ${String(group.concepts.length)} due`}
+              </span>
+            </div>
+            <ul className="border-t border-hairline">
+              {group.shown.map((concept) => (
+                <li
+                  key={concept.slug}
+                  className="flex min-h-[52px] items-center gap-3 border-b border-hairline px-2 py-2"
+                >
+                  <span className="min-w-0 flex-1 text-base font-medium">
+                    {concept.name}
+                  </span>
+                  <span className="flex shrink-0 flex-wrap justify-end gap-1.5 text-[13px] font-semibold">
+                    {concept.due ? (
+                      <span className="rounded-full bg-(--review-tint) px-2.5 py-1 text-(--review-line)">
+                        <span className="sr-only">· </span>Due
+                        <span className="sr-only"> for review</span>
+                      </span>
+                    ) : null}
+                    <span className="rounded-full bg-well px-2.5 py-1 text-ink-soft">
+                      <span className="sr-only">· </span>
+                      {STATE_WORDS[concept.state]}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </section>
   );
 }
 
-// A concept's learner state as the web design's skill dot (§3.1): a tick once mastered,
-// a select ring while practiced, an empty ring when only explored. The words stay beside it.
-function StateDot({ state }: { state: LearnerState }) {
-  const look =
-    state === "mastered"
-      ? "bg-go text-page"
-      : state === "practiced"
-        ? "border-2 border-select bg-select/10"
-        : "border-[1.5px] border-hairline-strong";
+// All or Due as links, so the filter works without JavaScript; the page keeps its place.
+function Filter({
+  href,
+  on,
+  label,
+  count,
+}: {
+  href: string;
+  on: boolean;
+  label: string;
+  count: number;
+}) {
   return (
-    <span
-      aria-hidden="true"
-      className={`flex size-6 shrink-0 items-center justify-center rounded-full ${look}`}
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={on ? "true" : undefined}
+      className={`flex h-10 items-center gap-1.5 rounded-[10px] px-3.5 text-sm font-semibold ${on ? "bg-lift text-ink shadow-card" : "text-ink-soft hover:text-ink"}`}
     >
-      {state === "mastered" ? (
-        <Glyph path="m5 12.5 4.5 4.5L19 7.5" className="size-3 stroke-3" />
-      ) : null}
-    </span>
+      {label}
+      <span className="font-medium text-ink-muted tabular-nums">{count}</span>
+    </Link>
   );
 }

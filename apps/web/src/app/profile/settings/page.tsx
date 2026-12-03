@@ -1,33 +1,27 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { pushEnv } from "../../../env";
+import { BAD_NAME, NAME_MAX_LENGTH } from "../../../server/accounts";
 import {
   agentHook,
   entitlements,
-  feedback,
-  feedReader,
+  follows,
   githubAccounts,
   githubApp,
   playerCountries,
   playerUniversities,
   pushSettings,
+  usernames,
 } from "../../../server/container";
-import { offeredTopics } from "../../../server/preferences";
 import { parseTheme, THEME_COOKIE, THEMES } from "../../../server/theme";
-import { ChoicesFields } from "../../ChoicesFields";
 import { signOutAction } from "../../actions";
-import { TabBar } from "../../TabBar";
 import { setThemeAction } from "../../theme/actions";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { PAGE_TITLE } from "../../ui/Page";
+import { FIELD_OUTLINED } from "../../ui/field";
 import { profileAccount } from "../account";
-import {
-  resetInferredAction,
-  unhideSourceAction,
-  updatePreferencesAction,
-} from "../actions";
+import { saveNameAction } from "../actions";
+import { FriendsSection } from "../FriendsSection";
+import { ProfileFrame } from "../ProfileFrame";
 import { AgentHookCard } from "./AgentHookCard";
 import { CountrySection, UniversitySection } from "./CountryAndUniversity";
 import { GitHubSection } from "./GitHubSection";
@@ -43,9 +37,7 @@ const THEME_LABELS = {
 
 // Fixed text per key: the query string picks which, never what it says.
 const NOTICES: Record<string, string> = {
-  choices: "Your choices are saved. Your feed updates in a moment.",
-  reset: "Inferred interests reset.",
-  unhidden: "Source shown again. Your feed updates in a moment.",
+  name: "Name saved.",
   github: "GitHub connected.",
   "github-refresh": "Reading your repositories again; this takes a minute.",
   country: "Country saved. Country boards update in a moment.",
@@ -62,40 +54,37 @@ const GITHUB_PROBLEMS: Record<string, string> = {
   "refresh-failed":
     "Your repositories couldn't be read again just now. Try later.",
 };
-const MISSING: Record<string, string> = {
-  goal: "Pick at least one goal.",
-  topic: "Pick at least one topic.",
-  level: "Pick a level.",
-  // ADR-0049: a topic that isn't offered, from a stale or forged form.
-  "topic-unavailable": "That topic isn't available yet.",
-};
 
-// Settings, split from Profile (owner, 2026-12-03): what shapes the feed (§5A, "view,
-// edit, or reset anything inferred"; PER-1, Q-P1-36, P1-W4-S08), the account's
-// connections, devices and this device's look, in groups.
+// Profile's Settings tab (owner, 2026-12-03): how the player appears (name, country,
+// university), their connections, devices, this device's look and their friends, one
+// section a row: what it is on the left, its controls on the right.
 export default async function SettingsPage(props: {
   searchParams: Promise<{
     saved?: string;
-    missing?: string;
     github?: string;
     country?: string;
     university?: string;
     uq?: string;
+    name?: string;
+    username?: string;
+    friend?: string;
   }>;
 }) {
-  const { actor, chosen } = await profileAccount("/profile/settings");
+  const { actor, chosen, me } = await profileAccount("/profile/settings");
   const offered = githubApp() !== null;
   const {
     saved,
-    missing,
     github,
     country: countryProblem,
     university: universityProblem,
     uq,
+    name: nameProblem,
+    username: people,
+    friend,
   } = await props.searchParams;
+  // Usernames are 20 characters at most.
+  const peopleQuery = (people ?? "").trim().toLowerCase().slice(0, 20);
   const [
-    hidden,
-    inferred,
     connection,
     country,
     university,
@@ -103,10 +92,10 @@ export default async function SettingsPage(props: {
     hookGranted,
     pushGranted,
     savedPush,
-    topics,
+    followingList,
+    followerList,
+    found,
   ] = await Promise.all([
-    feedback().hiddenSources(actor.userId),
-    feedback().inferred(actor.userId),
     offered ? githubAccounts().get(actor.userId) : Promise.resolve(null),
     playerCountries().get(actor.userId),
     playerUniversities().get(actor.userId),
@@ -115,7 +104,12 @@ export default async function SettingsPage(props: {
     entitlements().can(actor.userId, "agent.hook"),
     entitlements().can(actor.userId, "push.notify"),
     pushSettings().get(actor.userId),
-    offeredTopics(feedReader()),
+    follows().following(actor.userId),
+    follows().followers(actor.userId),
+    // One more than shown, as the player may be among them.
+    peopleQuery.length >= 2
+      ? usernames().search(peopleQuery, 21)
+      : Promise.resolve(null),
   ]);
   // ADR-0036: the push settings only on a plan with push.notify.
   const pushSettingsNow = pushGranted ? savedPush : null;
@@ -126,322 +120,233 @@ export default async function SettingsPage(props: {
       ? await playerUniversities().search(query, 20)
       : null;
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
-  // The wireframe's "Inferred interests show a count to review".
-  const toReview =
-    inferred.more.length +
-    inferred.less.length +
-    inferred.avoidedConcepts.length;
   // ADR-0036: kept for a downgraded user's devices, so they can revoke them.
   const showHook = hookGranted || devices.length > 0;
   return (
-    <main className="px-4 pt-6 pb-24 lg:pt-7 lg:pr-8 lg:pb-12 lg:pl-[14.5rem]">
-      {/* Phones reach Settings from Profile and leave by Back; wide screens keep the sidebar. */}
-      <div className="hidden lg:block">
-        <TabBar current="profile" firstName={chosen.firstName ?? null} />
-      </div>
-      <div className="mx-auto flex max-w-2xl flex-col gap-8">
-        <header className="flex flex-col gap-4">
-          <Link
-            href="/profile"
-            className="inline-flex w-fit items-center gap-1.5 rounded-full py-1 pr-3 text-sm font-semibold text-ink-soft hover:text-ink"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-            Profile
-          </Link>
-          <h1 className={PAGE_TITLE}>Settings</h1>
-          {saved !== undefined && Object.hasOwn(NOTICES, saved) ? (
-            <Banner>
-              <p role="status">{NOTICES[saved]}</p>
-            </Banner>
-          ) : null}
-          {github !== undefined && Object.hasOwn(GITHUB_PROBLEMS, github) ? (
-            <Banner>
-              <p role="alert" className="text-wrong">
-                {GITHUB_PROBLEMS[github]}
+    <ProfileFrame
+      current="settings"
+      firstName={chosen.firstName}
+      username={me.username}
+      chosen={chosen}
+    >
+      {saved !== undefined && Object.hasOwn(NOTICES, saved) ? (
+        <p
+          role="status"
+          className="rounded-2xl border border-hairline bg-card px-5 py-3 font-semibold"
+        >
+          {NOTICES[saved]}
+        </p>
+      ) : null}
+      {github !== undefined && Object.hasOwn(GITHUB_PROBLEMS, github) ? (
+        <p
+          role="alert"
+          className="rounded-2xl border border-hairline bg-card px-5 py-3 text-wrong"
+        >
+          {GITHUB_PROBLEMS[github]}
+        </p>
+      ) : null}
+
+      <div className="rounded-3xl border border-hairline bg-card px-5 shadow-card lg:px-7">
+        <Section
+          id="profile"
+          icon="profile"
+          title="Profile"
+          intro="How you appear on Play and to friends."
+        >
+          <form action={saveNameAction} className="flex flex-col gap-2">
+            <label htmlFor="first-name" className="text-sm font-semibold">
+              Display name
+            </label>
+            <div className="flex flex-wrap gap-2.5">
+              <input
+                id="first-name"
+                name="firstName"
+                type="text"
+                required
+                maxLength={NAME_MAX_LENGTH}
+                autoComplete="given-name"
+                defaultValue={chosen.name ?? ""}
+                aria-invalid={nameProblem === "invalid" ? true : undefined}
+                aria-describedby={
+                  nameProblem === "invalid" ? "name-problem" : undefined
+                }
+                className={`${FIELD_OUTLINED} flex-[1_1_220px]`}
+              />
+              <Button type="submit" className="h-12 px-[22px] text-[15px]">
+                Save name
+              </Button>
+            </div>
+            {nameProblem === "invalid" ? (
+              <p id="name-problem" role="alert" className="text-sm text-wrong">
+                {BAD_NAME}
               </p>
-            </Banner>
-          ) : null}
-          {missing !== undefined && Object.hasOwn(MISSING, missing) ? (
-            <Banner>
-              <p role="alert" className="text-wrong">
-                {MISSING[missing]}
-              </p>
-            </Banner>
-          ) : null}
-        </header>
-
-        <Group id="feed" title="Feed">
-          <Setting icon="choices" id="choices">
-            <section className="flex flex-col gap-4">
-              <div>
-                <h3 className="text-section">Your choices</h3>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Your goals, topics and level. They always win over what your
-                  feedback suggests.
-                </p>
-              </div>
-              <form
-                action={updatePreferencesAction}
-                className="flex flex-col gap-4"
-              >
-                <ChoicesFields current={chosen} offered={topics} />
-                <Button type="submit" className="self-start">
-                  Save choices
-                </Button>
-              </form>
-            </section>
-          </Setting>
-          <Setting icon="inferred">
-            <section className="flex flex-col gap-3">
-              <div>
-                <h3 className="flex items-center gap-2 text-section">
-                  Inferred from your feedback
-                  <span className="rounded-full bg-well px-2 py-0.5 text-[13px] font-semibold text-ink-soft tabular-nums">
-                    {toReview}
-                    <span className="sr-only"> to review</span>
-                  </span>
-                </h3>
-                <p className="mt-1 text-sm text-ink-muted">
-                  These shape your feed alongside your choices, which always
-                  win.
-                </p>
-              </div>
-              <Inferred title="More like these">
-                <TitleList
-                  items={inferred.more.map((item) => ({
-                    key: item.itemId,
-                    text: item.title,
-                  }))}
-                />
-              </Inferred>
-              <Inferred title="Less like these">
-                <TitleList
-                  items={inferred.less.map((item) => ({
-                    key: item.itemId,
-                    text: item.title,
-                  }))}
-                />
-              </Inferred>
-              <Inferred title="Topics pushed down by Not interested">
-                <TitleList
-                  items={inferred.avoidedConcepts.map((concept) => ({
-                    key: concept.slug,
-                    text: concept.name,
-                  }))}
-                />
-              </Inferred>
-              <form action={resetInferredAction}>
-                <Button type="submit" variant="secondary">
-                  Reset inferred interests
-                </Button>
-              </form>
-            </section>
-          </Setting>
-          <Setting icon="hidden">
-            <section className="flex flex-col gap-2">
-              <h3 className="text-section">Hidden sources</h3>
-              {hidden.length === 0 ? (
-                <p className="text-sm text-ink-muted">No hidden sources.</p>
-              ) : (
-                <ul className="divide-y divide-hairline">
-                  {hidden.map((source) => (
-                    <li key={source.sourceId}>
-                      <form
-                        action={unhideSourceAction}
-                        className="flex items-center justify-between gap-3 py-2.5"
-                      >
-                        <span className="min-w-0 truncate font-semibold">
-                          {source.name}
-                        </span>
-                        <input
-                          type="hidden"
-                          name="sourceId"
-                          value={source.sourceId}
-                        />
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                          className="shrink-0 px-4 py-1.5 text-sm"
-                        >
-                          Show again
-                        </Button>
-                      </form>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </Setting>
-        </Group>
-
-        <Group id="account" title="Account">
-          <Setting icon="github">
-            <GitHubSection offered={offered} connection={connection} />
-          </Setting>
-          <Setting icon="country">
-            <CountrySection
-              country={country.country}
-              changeableFrom={country.changeableFrom}
-              refused={countryProblem === "soon"}
-            />
-          </Setting>
-          <Setting icon="university">
-            <UniversitySection
-              university={university.university}
-              changeableFrom={university.changeableFrom}
-              problem={universityProblem}
-              query={uq ?? ""}
-              matches={matches}
-            />
-          </Setting>
-        </Group>
-
-        {showHook || pushSettingsNow !== null ? (
-          <Group id="devices" title="Devices">
-            {showHook ? (
-              <Setting icon="agent">
-                <AgentHookCard canAdd={hookGranted} devices={devices} />
-              </Setting>
             ) : null}
-            {/* P4-W24-S01 (Q-P4-13, ADR-0036): opt-in pushes, on a plan with push.notify. */}
-            {pushSettingsNow === null ? null : (
-              <Setting icon="notifications">
-                <NotificationsCard
-                  initial={pushSettingsNow}
-                  pushKey={pushEnv()?.VAPID_PUBLIC_KEY ?? null}
-                />
-              </Setting>
-            )}
-          </Group>
+          </form>
+          <CountrySection
+            country={country.country}
+            changeableFrom={country.changeableFrom}
+            refused={countryProblem === "soon"}
+          />
+          <UniversitySection
+            university={university.university}
+            changeableFrom={university.changeableFrom}
+            problem={universityProblem}
+            query={uq ?? ""}
+            matches={matches}
+          />
+        </Section>
+
+        <Section
+          id="github"
+          icon="github"
+          title="GitHub"
+          intro="Interval reads your repositories to tie examples to the stack you use."
+        >
+          <GitHubSection offered={offered} connection={connection} />
+        </Section>
+
+        {showHook ? (
+          <Section
+            id="agent-hook"
+            icon="agent"
+            title="Agent hook"
+            intro="When your coding agent starts a task, Interval offers a short session. When it finishes, your place is saved."
+          >
+            <AgentHookCard canAdd={hookGranted} devices={devices} />
+          </Section>
         ) : null}
 
-        {/* This device's theme (owner, 2026-10-26). */}
-        <Group id="appearance" title="Appearance">
-          <Setting icon="appearance">
-            <form action={setThemeAction} aria-label="Appearance">
-              <input type="hidden" name="back" value="/profile/settings" />
-              <h3 className="text-section">Theme</h3>
-              <p className="mt-1 text-sm text-ink-muted">
-                For this device only.
-              </p>
-              <div className="mt-3 flex gap-1 rounded-2xl bg-well p-1">
-                {THEMES.map((option) => (
-                  <button
-                    key={option}
-                    type="submit"
-                    name="theme"
-                    value={option}
-                    aria-pressed={option === theme}
-                    className={`flex-1 cursor-pointer rounded-xl py-2 text-sm font-semibold ${option === theme ? "bg-lift shadow-card" : "text-ink-muted"}`}
-                  >
-                    {THEME_LABELS[option]}
-                  </button>
-                ))}
-              </div>
-            </form>
-          </Setting>
-        </Group>
-
-        <form action={signOutAction}>
-          <button
-            type="submit"
-            className="w-full cursor-pointer rounded-3xl border border-hairline bg-card px-5 py-4 text-left font-semibold text-wrong shadow-card hover:bg-well"
+        {/* P4-W24-S01 (Q-P4-13, ADR-0036): opt-in pushes, on a plan with push.notify. */}
+        {pushSettingsNow === null ? null : (
+          <Section
+            id="notifications"
+            icon="notifications"
+            title="Notifications"
+            intro="At most one a day, at the hour you pick, never between 21:00 and 08:00."
           >
-            Sign out
-          </button>
-        </form>
+            <NotificationsCard
+              initial={pushSettingsNow}
+              pushKey={pushEnv()?.VAPID_PUBLIC_KEY ?? null}
+            />
+          </Section>
+        )}
+
+        {/* This device's theme (owner, 2026-10-26). */}
+        <Section
+          id="appearance"
+          icon="appearance"
+          title="Appearance"
+          intro="For this device only."
+        >
+          <form action={setThemeAction} aria-label="Appearance">
+            <input type="hidden" name="back" value="/profile/settings" />
+            <div className="flex max-w-[420px] gap-1 rounded-[14px] bg-well p-1">
+              {THEMES.map((option) => (
+                <button
+                  key={option}
+                  type="submit"
+                  name="theme"
+                  value={option}
+                  aria-pressed={option === theme}
+                  className={`h-11 flex-1 cursor-pointer rounded-[10px] text-[15px] font-semibold ${option === theme ? "bg-lift text-ink shadow-card" : "text-ink-soft hover:text-ink"}`}
+                >
+                  {THEME_LABELS[option]}
+                </button>
+              ))}
+            </div>
+          </form>
+        </Section>
+
+        {/* P3-W14-S05 (§6.7, Q-P3-11): moved here from Progress (owner, 2026-12-03). */}
+        <Section
+          id="friends"
+          icon="friends"
+          title="Friends"
+          intro={
+            <>
+              You&apos;re{" "}
+              <strong className="font-semibold text-ink">@{me.username}</strong>
+              . People follow by username; they aren&apos;t asked first.
+            </>
+          }
+          last
+        >
+          <FriendsSection
+            me={me}
+            userId={actor.userId}
+            query={people ?? ""}
+            found={found}
+            following={followingList}
+            followers={followerList}
+            notice={saved}
+            problem={friend}
+          />
+        </Section>
       </div>
-    </main>
+
+      <form action={signOutAction} className="flex justify-end">
+        <button
+          type="submit"
+          className="flex h-[46px] cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-hairline-strong px-[22px] text-[15px] font-semibold hover:text-wrong"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-[18px]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11" />
+          </svg>
+          Sign out
+        </button>
+      </form>
+    </ProfileFrame>
   );
 }
 
-function Banner({ children }: { children: ReactNode }) {
-  return <Card className="px-5 py-3">{children}</Card>;
-}
-
-// A group of settings under its heading (owner, 2026-12-03): Feed, Account, Devices,
-// Appearance.
-function Group({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={`group-${id}`} className="flex flex-col gap-3">
-      <h2
-        id={`group-${id}`}
-        className="px-1 text-[13px] font-semibold tracking-[0.06em] text-ink-muted uppercase"
-      >
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-// Each setting's mark, in the design's topic tints.
-const SETTING_ICONS = {
-  choices: {
-    tint: "bg-(--system-design-tint) text-(--system-design-line)",
+// Each section's mark, in the design's topic tints.
+const SECTION_ICONS = {
+  profile: {
+    tint: "bg-(--distributed-systems-tint) text-(--distributed-systems-right)",
     path: (
       <>
-        <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
-        <circle cx="15" cy="6" r="2" />
-        <circle cx="9" cy="12" r="2" />
-        <circle cx="17" cy="18" r="2" />
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
       </>
-    ),
-  },
-  inferred: {
-    tint: "bg-(--review-tint) text-(--review-line)",
-    path: (
-      <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z" />
-    ),
-  },
-  hidden: {
-    tint: "bg-well text-ink-soft",
-    path: (
-      <path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.6 3.5M6.6 6.6A17 17 0 0 0 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" />
-    ),
-  },
-  agent: {
-    tint: "bg-live/10 text-live",
-    path: <path d="M3 4h18v12H3zM8 20h8M12 16v4" />,
-  },
-  notifications: {
-    tint: "bg-(--distributed-systems-tint) text-(--distributed-systems-line)",
-    path: (
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />
     ),
   },
   github: {
     tint: "bg-(--databases-tint) text-(--databases-line)",
     path: (
       <>
-        <circle cx="6" cy="6" r="2" />
-        <circle cx="6" cy="18" r="2" />
-        <circle cx="18" cy="8" r="2" />
-        <path d="M6 8v8M18 10c0 4-6 3-10 6" />
+        <circle cx="6" cy="5" r="2" />
+        <circle cx="6" cy="19" r="2" />
+        <circle cx="18" cy="7" r="2" />
+        <path d="M6 7v10M18 9a6 6 0 0 1-6 6H6" />
       </>
     ),
   },
-  appearance: {
+  agent: {
     tint: "bg-well text-ink-soft",
+    path: (
+      <>
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </>
+    ),
+  },
+  notifications: {
+    tint: "bg-(--review-tint) text-(--review-right)",
+    path: (
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0" />
+    ),
+  },
+  appearance: {
+    tint: "bg-(--system-design-tint) text-(--system-design-right)",
     path: (
       <>
         <circle cx="12" cy="12" r="4" />
@@ -449,43 +354,49 @@ const SETTING_ICONS = {
       </>
     ),
   },
-  country: {
-    tint: "bg-(--system-design-tint) text-(--system-design-line)",
+  friends: {
+    tint: "bg-(--distributed-systems-tint) text-(--distributed-systems-right)",
     path: (
       <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14a6 6 0 0 1 3 6" />
       </>
     ),
   },
-  university: {
-    tint: "bg-(--review-tint) text-(--review-line)",
-    path: <path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6" />,
-  },
 };
 
-// One setting: a card with its mark beside the section (beside it from small tablets up;
-// phones give the forms the full width). `id` makes it a link target, as #choices is.
-function Setting({
-  icon,
+// One settings row: what it is on the left, its controls on the right; they stack on
+// narrow screens. `id` makes it a link target (#github, #friends).
+function Section({
   id,
+  icon,
+  title,
+  intro,
+  last = false,
   children,
 }: {
-  icon: keyof typeof SETTING_ICONS;
-  id?: string;
+  id: string;
+  icon: keyof typeof SECTION_ICONS;
+  title: string;
+  intro: ReactNode;
+  last?: boolean;
   children: ReactNode;
 }) {
-  const mark = SETTING_ICONS[icon];
+  const mark = SECTION_ICONS[icon];
   return (
-    <div id={id} className="scroll-mt-6">
-      <Card className="p-5 sm:flex sm:gap-4 lg:p-6">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`flex scroll-mt-6 flex-wrap gap-x-8 gap-y-4 py-7 ${last ? "" : "border-b border-hairline"}`}
+    >
+      <div className="flex flex-[1_1_240px] gap-3.5">
         <span
           aria-hidden="true"
-          className={`hidden size-10 shrink-0 items-center justify-center rounded-xl sm:flex ${mark.tint}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${mark.tint}`}
         >
           <svg
             viewBox="0 0 24 24"
-            className="size-5"
+            className="size-[22px]"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -495,29 +406,16 @@ function Setting({
             {mark.path}
           </svg>
         </span>
-        <div className="min-w-0 sm:flex-1">{children}</div>
-      </Card>
-    </div>
-  );
-}
-
-function Inferred({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="rounded-2xl bg-well px-4 py-3">
-      <h4 className="text-[13px] font-semibold text-ink-muted">{title}</h4>
-      <div className="mt-1">{children}</div>
-    </div>
-  );
-}
-
-function TitleList({ items }: { items: { key: string; text: string }[] }) {
-  if (items.length === 0)
-    return <p className="text-sm text-ink-muted">None.</p>;
-  return (
-    <ul className="flex flex-col gap-0.5 text-[15px]">
-      {items.map((item) => (
-        <li key={item.key}>{item.text}</li>
-      ))}
-    </ul>
+        <div>
+          <h2 id={`${id}-title`} className="text-lg font-bold">
+            {title}
+          </h2>
+          <p className="mt-1 text-sm leading-[1.45] text-ink-muted">{intro}</p>
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-[18px]">
+        {children}
+      </div>
+    </section>
   );
 }

@@ -76,7 +76,7 @@ test("onboarding's choices are kept once; a second create changes nothing", asyn
 });
 
 // ADR-0019: Home greets the user by first name; a blank name greets no one.
-test("the account's first name comes with the preferences", async () => {
+test("the account's first and whole name come with the preferences", async () => {
   await withUser(async (trx, userId) => {
     const store = kyselyPreferences(trx);
     await store.createIfAbsent(userId, {
@@ -90,17 +90,22 @@ test("the account's first name comes with the preferences", async () => {
         .set({ name })
         .where("id", "=", userId)
         .execute();
-      return (await store.get(userId))?.firstName;
+      const got = await store.get(userId);
+      return got === null ? null : { first: got.firstName, whole: got.name };
     };
-    expect(await named("  Ada  Lovelace ")).toBe("Ada");
-    expect(await named("   ")).toBeNull();
+    // Owner, 2026-12-03: the whole name too, for Settings' display name.
+    expect(await named("  Ada  Lovelace ")).toEqual({
+      first: "Ada",
+      whole: "Ada  Lovelace",
+    });
+    expect(await named("   ")).toEqual({ first: null, whole: null });
     // Better Auth names every guest "Anonymous".
     await trx
       .updateTable("app_user")
       .set({ is_anonymous: true })
       .where("id", "=", userId)
       .execute();
-    expect(await named("Anonymous")).toBeNull();
+    expect(await named("Anonymous")).toEqual({ first: null, whole: null });
   });
 });
 

@@ -456,6 +456,16 @@ export function accounts(auth: Auth, db: Kysely<DB>): Accounts {
         return true;
       });
     },
+    rename: async (userId, name) => {
+      const changed = await db
+        .updateTable("app_user")
+        .set({ name, updated_at: new Date() })
+        .where("id", "=", userId)
+        .where("is_anonymous", "=", false)
+        .returning("id")
+        .executeTakeFirst();
+      return changed !== undefined;
+    },
     resetPassword: async (token, newPassword) => {
       try {
         await auth.api.resetPassword({ body: { token, newPassword } });

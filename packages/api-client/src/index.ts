@@ -581,9 +581,10 @@ export const reelPredictKey = (slug: string, beatId: string): string =>
   `${slug}:p:${beatId}`;
 
 // Owner, 2026-12-03: Profile in the app, as the web's Profile shows it: who the player
-// is, their goals, and their concepts by topic. Settings (choices, GitHub, country,
-// university) stay on the web for now. A guest has no profile (ADR-0029); an account
-// not yet onboarded or without a username gets 409 with FeedSetup, as the feed does.
+// is, their goals, and their concepts by topic. A guest has no profile (ADR-0029); an
+// account not yet onboarded or without a username gets 409 with FeedSetup, as the feed
+// does. The three-tab redesign (owner, 2026-12-03) adds the level, the chosen topics
+// and GitHub, and the Preferences and display-name routes below.
 
 // §3.1's learner states (LearnerState in @interval/db); `due` is its FSRS card having
 // come due (P2-W9-S04), shown beside the state.
@@ -594,6 +595,8 @@ const LEARNER_STATES = [
   "due_for_review",
 ] as const;
 const Count = z.number().int().nonnegative();
+// The explicit choices' level (Difficulty in @interval/db).
+const Level = z.enum(["beginner", "intermediate", "advanced"]);
 const ProfileConcept = z.object({
   slug: z.string(),
   name: z.string(),
@@ -610,13 +613,19 @@ const ProfileTopic = z.object({
 });
 export const ProfileResponse = z.object({
   firstName: z.string().nullable(),
+  // The whole stored name, which Save name edits (owner, 2026-12-03); its first word
+  // is firstName.
+  displayName: z.string().nullable(),
   username: z.string(),
   // ADR-0045: the league tier's name, on a plan with leagues; null while leagues are
   // hidden (ADR-0063, PROPOSED).
   league: z.string().nullable(),
   country: z.object({ code: z.string(), name: z.string() }).nullable(),
   university: z.object({ name: z.string() }).nullable(),
-  goals: z.array(z.object({ id: z.string(), text: z.string() })),
+  // Each goal with the topic family it's drawn in (owner, 2026-12-03).
+  goals: z.array(
+    z.object({ id: z.string(), text: z.string(), topic: z.string() }),
+  ),
   stats: z.object({
     mastered: Count,
     practiced: Count,
@@ -626,5 +635,59 @@ export const ProfileResponse = z.object({
   topics: z.array(ProfileTopic),
   following: Count,
   followers: Count,
+  // The explicit choices' level and topics (PER-1), for the header and Your goals.
+  level: Level,
+  topicsChosen: z.array(z.object({ id: z.string(), name: z.string() })),
+  // §5H, ADR-0024: who is connected and how many repositories were read; null when not
+  // connected (or GitHub isn't offered).
+  github: z.object({ login: z.string(), repositories: Count }).nullable(),
 });
 export type ProfileResponse = z.infer<typeof ProfileResponse>;
+
+// Owner, 2026-12-03: Profile's Preferences (§5A, PER-1, Q-P1-36): the explicit choices,
+// what was inferred from feedback, and the hidden sources. Goal and topic ids are the
+// web's (LearningGoal and Topic in @interval/db), sent as strings as ProfileTopic's are.
+export const PreferencesResponse = z.object({
+  goals: z.array(z.string()),
+  topics: z.array(z.string()),
+  level: Level,
+  // ADR-0015: the goals offered, each in its topic family's colour.
+  goalOptions: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      detail: z.string(),
+      topic: z.string(),
+    }),
+  ),
+  // ADR-0049: the topics offered, plus any the user already has (PER-1).
+  topicOptions: z.array(z.object({ id: z.string(), name: z.string() })),
+  inferred: z.object({
+    more: z.array(z.object({ itemId: z.string(), title: z.string() })),
+    less: z.array(z.object({ itemId: z.string(), title: z.string() })),
+    avoided: z.array(z.object({ slug: z.string(), name: z.string() })),
+  }),
+  hidden: z.array(z.object({ sourceId: z.string(), name: z.string() })),
+});
+export type PreferencesResponse = z.infer<typeof PreferencesResponse>;
+export const PreferencesBody = z.object({
+  goals: z.array(z.string()),
+  topics: z.array(z.string()),
+  level: z.string(),
+});
+export type PreferencesBody = z.infer<typeof PreferencesBody>;
+// A PUT refused (400): what's missing, as the web's form says it. "topic-unavailable":
+// a topic that isn't offered (ADR-0049).
+export const PreferencesProblem = z.object({
+  missing: z.enum(["goal", "topic", "level", "topic-unavailable"]),
+});
+export type PreferencesProblem = z.infer<typeof PreferencesProblem>;
+export const UnhideSourceBody = z.object({ sourceId: ID });
+export type UnhideSourceBody = z.infer<typeof UnhideSourceBody>;
+
+// Owner, 2026-12-03: the display name, with sign-up's limits (1 to 80 characters once
+// trimmed). Its first word is the name the app greets with.
+export const ProfileNameBody = z.object({ firstName: z.string() });
+export type ProfileNameBody = z.infer<typeof ProfileNameBody>;
+export const ProfileNameProblem = z.object({ problem: z.literal("name") });
+export type ProfileNameProblem = z.infer<typeof ProfileNameProblem>;

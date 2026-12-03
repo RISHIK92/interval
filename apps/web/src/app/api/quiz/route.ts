@@ -7,6 +7,7 @@ import {
   startBookCheckpoint,
   startCheckpoint,
   startGame,
+  startReview,
   startTest,
 } from "../../../server/quiz-flow";
 import { appPlatform, fromSiteOrApp } from "../../../server/same-origin";
@@ -21,10 +22,12 @@ const Start = z.union([
   z.object({ chapterId: z.string().regex(BIGINT_ID) }),
   // ADR-0058: an article's quiz; a momentId an older app still sends is ignored.
   z.object({ itemId: z.string().regex(BIGINT_ID) }),
+  // P2-W9-S05 (owner, 2026-12-03): a review of the concepts come due, as the web's.
+  z.object({ review: z.literal(true) }),
 ]);
 
-// P4-W21-S01 (§6.3, Q-P2-14): a solo game, or Test 60s on the reader's article, started
-// as the web's actions start them (server/quiz-flow.ts).
+// P4-W21-S01 (§6.3, Q-P2-14): a solo game, Test 60s on the reader's article, a checkpoint
+// or a review, started as the web's actions start them (server/quiz-flow.ts).
 export async function POST(request: Request): Promise<Response> {
   if (!fromSiteOrApp(request)) return new Response(null, { status: 403 });
   const actor = await sessionReader().current(request.headers);
@@ -46,7 +49,8 @@ export async function POST(request: Request): Promise<Response> {
   return Response.json({ attemptId: started.attemptId }, { status: 201 });
 }
 
-// Checkpoints are on a path or a book, which guests have none of (ADR-0029).
+// Checkpoints are on a path or a book, and reviews on concepts, which guests have none of
+// (ADR-0029).
 async function start(
   context: EventContext,
   guest: boolean,
@@ -57,5 +61,7 @@ async function start(
     return guest ? null : startCheckpoint(context, asked.sectionId);
   if ("chapterId" in asked)
     return guest ? null : startBookCheckpoint(context, asked.chapterId);
+  // ADR-0029: guests play, and only play; a review is of an account's concepts.
+  if ("review" in asked) return guest ? null : startReview(context);
   return startTest(context, asked.itemId);
 }

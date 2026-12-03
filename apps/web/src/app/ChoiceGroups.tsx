@@ -1,55 +1,14 @@
 import type { Topic } from "@interval/db";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import {
-  GOALS,
-  LEVELS,
-  LIVE_GOALS,
-  type Preferences,
-  TOPICS,
-} from "../server/ports";
+import { GOAL_TEXT, LEVEL_NAMES, TOPIC_NAMES } from "../server/choice-names";
+import { GOALS, LEVELS, LIVE_GOALS, TOPICS } from "../server/ports";
 
 type Goal = (typeof GOALS)[number];
 
-// The design's goal options (docs/wireframes/app-design.html, screen 1; ADR-0015), each
-// drawn in the colour of the topic family it leans on.
-export const GOAL_TEXT: Record<Goal, [string, string, Topic]> = {
-  "system-design-interviews": [
-    "Pass system design interviews",
-    "Battles, estimation, real trade-offs",
-    "system-design",
-  ],
-  "stack-i-use": [
-    "Get better at the stack I use",
-    "Picks tied to your real projects",
-    "databases",
-  ],
-  "finish-that-book": [
-    "Finally finish that book",
-    "Split into 4-minute sessions",
-    "distributed-systems",
-  ],
-  "stay-sharp": [
-    "Stay sharp, nothing formal",
-    "A good mix, no syllabus",
-    "backend",
-  ],
-};
-
 const isLive = (goal: Goal) => LIVE_GOALS.some((live) => live === goal);
 
-export const TOPIC_NAMES: Record<Topic, string> = {
-  "system-design": "System design",
-  databases: "Databases",
-  "distributed-systems": "Distributed systems",
-  backend: "Backend",
-  "software-design": "Software design",
-};
-
-export const LEVEL_NAMES: Record<(typeof LEVELS)[number], string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
+// Onboarding's three groups of choices (§5A, C-21, ADR-0015), one step at a time; they
+// start empty. Profile's Preferences draws its own (owner, 2026-12-03).
 
 // A small mark per topic family for the option tiles; decorative.
 function Glyph({ topic }: { topic: Topic }) {
@@ -220,10 +179,7 @@ const OPTIONS = "flex flex-col gap-3 lg:gap-2";
 // Pictured choices sit two to a row on wide screens (web design).
 const TILES = "flex flex-col gap-3 lg:grid lg:grid-cols-2";
 
-// Profile fills the groups in with the saved choices; onboarding starts them empty.
-type Chosen = { current?: Preferences | undefined };
-
-export function GoalChoices({ current }: Chosen) {
+export function GoalChoices() {
   return (
     <div className={TILES}>
       {GOALS.map((goal) => {
@@ -237,7 +193,6 @@ export function GoalChoices({ current }: Chosen) {
               name: "goal",
               value: goal,
               disabled: !live,
-              defaultChecked: live && current?.goals.includes(goal),
             }}
             title={title}
             detail={detail}
@@ -251,24 +206,17 @@ export function GoalChoices({ current }: Chosen) {
   );
 }
 
-// ADR-0049: only the offered topics (offeredTopics), plus any the user already chose,
-// so saving Profile never drops an explicit choice (PER-1).
-export function TopicChoices({
-  current,
-  offered,
-}: Chosen & { offered: readonly Topic[] }) {
+// ADR-0049: only the offered topics (offeredTopics), in display order.
+export function TopicChoices({ offered }: { offered: readonly Topic[] }) {
   return (
     <div className={TILES}>
-      {TOPICS.filter(
-        (t) => offered.includes(t) || current?.topics.includes(t) === true,
-      ).map((topic) => (
+      {TOPICS.filter((t) => offered.includes(t)).map((topic) => (
         <Option
           key={topic}
           input={{
             type: "checkbox",
             name: "topic",
             value: topic,
-            defaultChecked: current?.topics.includes(topic),
           }}
           title={TOPIC_NAMES[topic]}
           topic={topic}
@@ -278,7 +226,7 @@ export function TopicChoices({
   );
 }
 
-export function LevelChoices({ current }: Chosen) {
+export function LevelChoices() {
   return (
     <div className={OPTIONS}>
       {LEVELS.map((level) => (
@@ -289,41 +237,10 @@ export function LevelChoices({ current }: Chosen) {
             name: "level",
             value: level,
             required: true,
-            defaultChecked: current?.level === level,
           }}
           title={LEVEL_NAMES[level]}
         />
       ))}
     </div>
-  );
-}
-
-function Group({ legend, children }: { legend: string; children: ReactNode }) {
-  return (
-    <fieldset className="mt-6">
-      <legend className="mb-3 text-section">{legend}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-// The explicit choices (PER-1) on one page, for Profile (P1-W4-S08), which fills them in;
-// onboarding (C-21) asks the same groups one step at a time.
-export function ChoicesFields({
-  current,
-  offered,
-}: Chosen & { offered: readonly Topic[] }) {
-  return (
-    <>
-      <Group legend="What should your breaks add up to?">
-        <GoalChoices current={current} />
-      </Group>
-      <Group legend="Topics">
-        <TopicChoices current={current} offered={offered} />
-      </Group>
-      <Group legend="Your level">
-        <LevelChoices current={current} />
-      </Group>
-    </>
   );
 }

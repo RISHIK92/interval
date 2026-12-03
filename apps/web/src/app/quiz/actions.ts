@@ -9,11 +9,11 @@ import { BIGINT_ID, checkpointHome } from "../../server/ports";
 import {
   answerChoice,
   answerEstimate,
-  closeLeftOpen,
   finishAttempt,
   startBookCheckpoint,
   startCheckpoint,
   startGame,
+  startReview,
   startTest,
 } from "../../server/quiz-flow";
 import { visitId } from "../../server/visits";
@@ -83,20 +83,15 @@ export async function startDailyAction(): Promise<void> {
   await startGameFromPlay("daily");
 }
 
-// P2-W9-S05 (Q-P2-17): a review session over the concepts that have come due, one
-// session of at most 10 (REVIEW_SIZE in kysely-quizzes.ts).
+// P2-W9-S05 (Q-P2-17): a review session over the concepts that have come due
+// (server/quiz-flow.ts, as the app's POST /api/quiz starts it).
 export async function startReviewAction(): Promise<void> {
   const { actor, context } = await signedIn();
-  await closeLeftOpen(actor.userId, context);
-  const started = await quizzes().startReview(actor.userId);
+  // ADR-0029: guests play, and only play.
+  if (actor.isGuest) redirect("/sign-up");
+  const started = await startReview(context);
   // Nothing due any more (rated elsewhere meanwhile): the queue shows that.
   if (started === null) redirect("/library");
-  if (started.firstTime)
-    events().emit(
-      "quiz_started",
-      { attempt_id: started.attemptId, kind: "review", item_id: null },
-      context,
-    );
   redirect(`/quiz/${started.attemptId}`);
 }
 

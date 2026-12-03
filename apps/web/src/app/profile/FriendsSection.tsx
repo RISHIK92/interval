@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import type { Person } from "../../server/ports";
 import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
-import { FIELD } from "../ui/field";
+import { FIELD_OUTLINED } from "../ui/field";
 import { followAction, searchableAction, unfollowAction } from "./actions";
 
 // Fixed text per key: the query string picks which, never what it says.
@@ -89,15 +88,12 @@ function People({
   children: (person: Person) => ReactNode;
 }) {
   return (
-    <div>
-      <h3 className="flex items-baseline gap-2 font-semibold">
-        {title}
-        <span className="text-[13px] font-medium text-ink-muted tabular-nums">
-          {people.length}
-        </span>
+    <div className="rounded-2xl bg-well px-4 py-3.5">
+      <h3 className="text-[15px] font-semibold tabular-nums">
+        {title} · {people.length}
       </h3>
       {people.length === 0 ? (
-        <p className="mt-1 text-sm text-ink-muted">{empty}</p>
+        <p className="mt-0.5 text-sm text-ink-muted">{empty}</p>
       ) : (
         <ul className="mt-1 divide-y divide-hairline">
           {people.map((person) => (
@@ -113,8 +109,10 @@ function People({
 
 // P3-W14-S05 (§6.7, Q-P3-11; owner, 2026-11-02): one-way follows by username, no accept
 // step; the people you follow make your friends board on Play (S06). Followers are
-// listed in full (owner, 2026-11-02; not capped). On Profile, not Settings (owner,
-// 2026-12-03), so its outcomes are told here, where the redirect's #friends lands.
+// listed in full (owner, 2026-11-02; not capped). In Settings' Friends row since the
+// redesign (owner, 2026-12-03), so its outcomes are told here, where #friends lands.
+// One field, two buttons: Search reads the page again with ?username=, Follow takes
+// the exact username.
 export function FriendsSection({
   me,
   userId,
@@ -137,149 +135,115 @@ export function FriendsSection({
   const followed = new Set(following.map((p) => p.userId));
   const others = found?.filter((p) => p.userId !== userId).slice(0, 20) ?? null;
   return (
-    <Card className="p-5 lg:p-6">
-      <section
-        id="friends"
-        aria-label="Friends"
-        className="flex scroll-mt-6 flex-col gap-4"
+    <>
+      {notice !== undefined && Object.hasOwn(FRIEND_NOTICES, notice) ? (
+        <p
+          role="status"
+          className="rounded-2xl bg-well px-4 py-2.5 text-sm font-semibold"
+        >
+          {FRIEND_NOTICES[notice]}
+        </p>
+      ) : null}
+      {problem !== undefined && Object.hasOwn(FRIEND_PROBLEMS, problem) ? (
+        <p role="alert" className="text-wrong">
+          {FRIEND_PROBLEMS[problem]}
+        </p>
+      ) : null}
+      <form action={searchableAction} className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p id="searchable" className="text-base font-semibold">
+            Show me in people search
+          </p>
+          <p id="searchable-what" className="text-sm text-ink-muted">
+            Turn off to be findable only by exact username.
+          </p>
+        </div>
+        <input
+          type="hidden"
+          name="searchable"
+          value={me.searchable ? "off" : "on"}
+        />
+        <button
+          type="submit"
+          role="switch"
+          aria-checked={me.searchable}
+          aria-labelledby="searchable"
+          aria-describedby="searchable-what"
+          className={`flex h-8 w-[52px] shrink-0 cursor-pointer rounded-full p-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select ${me.searchable ? "justify-end bg-go" : "justify-start bg-hairline-strong"}`}
+        >
+          <span className="size-[26px] rounded-full bg-white shadow-card" />
+        </button>
+      </form>
+      <form
+        action="/profile/settings#friends"
+        method="get"
+        className="flex flex-col gap-2"
       >
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--distributed-systems-tint) text-(--distributed-systems-line)"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="9" cy="8" r="3.5" />
-              <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
-            </svg>
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-section">Friends</h2>
-            <p className="text-sm text-ink-muted">
-              You&apos;re{" "}
-              <span className="font-semibold text-ink">@{me.username}</span>.
-              Follow people by their username; they aren&apos;t asked first.
-            </p>
-          </div>
-        </div>
-        {notice !== undefined && Object.hasOwn(FRIEND_NOTICES, notice) ? (
-          <p
-            role="status"
-            className="rounded-2xl bg-well px-4 py-2.5 text-sm font-semibold"
-          >
-            {FRIEND_NOTICES[notice]}
-          </p>
-        ) : null}
-        {problem !== undefined && Object.hasOwn(FRIEND_PROBLEMS, problem) ? (
-          <p role="alert" className="text-wrong">
-            {FRIEND_PROBLEMS[problem]}
-          </p>
-        ) : null}
-        <form
-          action="/profile#friends"
-          method="get"
-          role="search"
-          className="flex gap-2"
-        >
-          <label className="sr-only" htmlFor="pq">
-            Find people by username
-          </label>
+        <label htmlFor="friend-username" className="text-sm font-semibold">
+          Username
+        </label>
+        <div className="flex flex-wrap gap-2.5">
           <input
-            id="pq"
-            name="pq"
-            type="search"
-            defaultValue={query}
-            placeholder="Find people by username"
-            minLength={2}
-            autoCapitalize="none"
-            className={FIELD}
-          />
-          <Button type="submit" variant="secondary">
-            Search
-          </Button>
-        </form>
-        {others === null ? null : others.length === 0 ? (
-          <p className="text-ink-muted">Nobody by that name in search.</p>
-        ) : (
-          <ul className="-mt-1 divide-y divide-hairline">
-            {others.map((person) => (
-              <PersonRow key={person.userId} person={person}>
-                {followed.has(person.userId) ? (
-                  <UnfollowButton person={person} />
-                ) : (
-                  <FollowButton person={person} />
-                )}
-              </PersonRow>
-            ))}
-          </ul>
-        )}
-        <form action={followAction} className="flex gap-2">
-          <label className="sr-only" htmlFor="follow-username">
-            Follow by exact username
-          </label>
-          <input
-            id="follow-username"
+            id="friend-username"
             name="username"
+            type="search"
             required
-            placeholder="Follow by exact username"
+            defaultValue={query}
+            placeholder="Search or enter an exact username"
             autoCapitalize="none"
-            className={FIELD}
-          />
-          <Button type="submit">Follow</Button>
-        </form>
-        <div className="flex flex-col gap-4 border-t border-hairline pt-4">
-          <People
-            title="Following"
-            empty="You don't follow anyone yet."
-            people={following}
-          >
-            {(person) => <UnfollowButton person={person} />}
-          </People>
-          <People
-            title="Followers"
-            empty="Nobody follows you yet."
-            people={followers}
-          >
-            {(person) =>
-              followed.has(person.userId) ? null : (
-                <FollowButton person={person} back />
-              )
-            }
-          </People>
-        </div>
-        <form
-          action={searchableAction}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-well px-4 py-3"
-        >
-          <span className="text-sm text-ink-soft">
-            {me.searchable
-              ? "People can find you in search."
-              : "You're hidden from people search."}
-          </span>
-          <input
-            type="hidden"
-            name="searchable"
-            value={me.searchable ? "off" : "on"}
+            className={`${FIELD_OUTLINED} flex-[1_1_220px]`}
           />
           <Button
             type="submit"
             variant="secondary"
-            className="px-4 py-1.5 text-sm"
+            className="h-12 px-5 text-[15px]"
           >
-            {me.searchable
-              ? "Hide me from people search"
-              : "Show me in people search"}
+            Search
           </Button>
-        </form>
-      </section>
-    </Card>
+          <Button
+            type="submit"
+            formAction={followAction}
+            className="h-12 px-[22px] text-[15px]"
+          >
+            Follow
+          </Button>
+        </div>
+      </form>
+      {others === null ? null : others.length === 0 ? (
+        <p className="text-ink-muted">Nobody by that name in search.</p>
+      ) : (
+        <ul aria-label="People found" className="divide-y divide-hairline">
+          {others.map((person) => (
+            <PersonRow key={person.userId} person={person}>
+              {followed.has(person.userId) ? (
+                <UnfollowButton person={person} />
+              ) : (
+                <FollowButton person={person} />
+              )}
+            </PersonRow>
+          ))}
+        </ul>
+      )}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-2.5">
+        <People
+          title="Following"
+          empty="You don't follow anyone yet."
+          people={following}
+        >
+          {(person) => <UnfollowButton person={person} />}
+        </People>
+        <People
+          title="Followers"
+          empty="Nobody follows you yet."
+          people={followers}
+        >
+          {(person) =>
+            followed.has(person.userId) ? null : (
+              <FollowButton person={person} back />
+            )
+          }
+        </People>
+      </div>
+    </>
   );
 }

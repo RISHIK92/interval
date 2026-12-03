@@ -171,6 +171,7 @@ test("Profile refuses a topic that isn't offered unless the user already has it"
       level: "beginner",
       onboardedAt: new Date(0),
       firstName: null,
+      name: null,
     }),
   );
   expect(await updatePreferences(preferences, "u1", input, LAUNCH)).toEqual({

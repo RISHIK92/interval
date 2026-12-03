@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Difficulty, Topic } from "@interval/db";
-import { LEVEL_NAMES, TOPIC_NAMES } from "./ChoicesFields";
+import { LEVEL_NAMES, TOPIC_NAMES } from "../server/choice-names";
 import type { FeedCard } from "../server/ports";
 import { AiBox } from "./ui/AiBox";
 import { Card } from "./ui/Card";

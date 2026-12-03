@@ -19,6 +19,7 @@ const get = vi.fn<PreferencesStore["get"]>(() =>
     level: "beginner",
     onboardedAt: new Date(0),
     firstName: null,
+    name: null,
   }),
 );
 vi.mock("../../../server/container", () => ({

@@ -213,7 +213,10 @@ test("Friends ranks the player and those they follow by this week's points", asy
 test("Friends without anyone followed points to Profile", async () => {
   standing.mockResolvedValue({ tier: "gold", cohort: null });
   const html = await page({ tab: "friends" });
-  expect(html).toContain("Follow people on Profile");
+  // Friends are in Profile's Settings tab (owner, 2026-12-03).
+  expect(html).toMatch(
+    /<a[^>]*href="\/profile\/settings#friends"[^>]*>Follow people on Profile<\/a>/,
+  );
   expect(pointsOf).not.toHaveBeenCalled();
 });
 

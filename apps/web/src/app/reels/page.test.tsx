@@ -59,6 +59,7 @@ test("an account's sidebar names it", async () => {
     topics: ["databases"],
     level: "beginner",
     firstName: "ada",
+    name: "ada",
     onboardedAt: new Date(0),
   });
   const html = await page();

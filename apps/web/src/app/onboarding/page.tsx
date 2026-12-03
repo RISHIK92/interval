@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { Topic } from "@interval/db";
 import { feedReader, preferences, sessionReader } from "../../server/container";
 import { offeredTopics } from "../../server/preferences";
-import { GoalChoices, LevelChoices, TopicChoices } from "../ChoicesFields";
+import { GoalChoices, LevelChoices, TopicChoices } from "../ChoiceGroups";
 import { onboardingAction } from "./actions";
 import { OnboardingSteps } from "./OnboardingSteps";
 

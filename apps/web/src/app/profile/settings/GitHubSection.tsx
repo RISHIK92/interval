@@ -13,12 +13,7 @@ export function GitHubSection({
 }) {
   const confirm = "disconnect-github";
   return (
-    <section
-      id="github"
-      aria-label="GitHub"
-      className="flex scroll-mt-6 flex-col gap-3"
-    >
-      <h3 className="text-section">GitHub</h3>
+    <>
       {!offered ? (
         <p className="text-ink-muted">
           Connecting GitHub isn&apos;t available yet.
@@ -26,20 +21,19 @@ export function GitHubSection({
       ) : connection === null ? (
         <>
           <p className="text-ink-muted">
-            Interval reads your repositories&apos; names and dependency files to
-            pick what fits your stack, never your code. You choose the
+            Only names and dependency files, never your code. You choose the
             repositories on GitHub.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="/api/github/connect"
-              className="rounded-full bg-ink px-5 py-2.5 font-semibold text-page"
+              className="flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-page"
             >
               Connect GitHub
             </a>
             <a
               href="/api/github/connect?link=1"
-              className="text-sm font-semibold text-select"
+              className="text-[15px] font-semibold text-select"
             >
               Already installed? Link it
             </a>
@@ -47,43 +41,38 @@ export function GitHubSection({
         </>
       ) : (
         <>
-          <p className="font-semibold">Connected as @{connection.login}</p>
+          <Status connection={connection} />
           {connection.installations.length === 0 ? (
             <p className="text-sm text-ink-muted">
               Interval isn&apos;t installed on any repository you can reach.
             </p>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm">
-              {connection.installations.map((i) => (
-                <li key={i.installationId}>
-                  <span className="text-ink-muted">
-                    {i.accountType === "User"
-                      ? "On your account"
-                      : `On ${i.accountLogin}`}
-                  </span>{" "}
-                  ·{" "}
-                  <a
-                    href={
-                      i.accountType === "User"
-                        ? `https://github.com/settings/installations/${i.installationId}`
-                        : `https://github.com/organizations/${i.accountLogin}/settings/installations/${i.installationId}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-select"
-                  >
-                    Choose repositories
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          ) : null}
           <Repositories connection={connection} />
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap gap-2.5">
+            {connection.installations.map((i) => (
+              <a
+                key={i.installationId}
+                href={
+                  i.accountType === "User"
+                    ? `https://github.com/settings/installations/${i.installationId}`
+                    : `https://github.com/organizations/${i.accountLogin}/settings/installations/${i.installationId}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 items-center rounded-full border-[1.5px] border-hairline-strong px-5 text-[15px] font-semibold"
+              >
+                Choose repositories
+                {connection.installations.length === 1
+                  ? null
+                  : i.accountType === "User"
+                    ? " on your account"
+                    : ` on ${i.accountLogin}`}
+              </a>
+            ))}
             <button
               type="button"
               popoverTarget={confirm}
-              className="cursor-pointer rounded-full border border-hairline px-4 py-2 text-sm font-semibold"
+              className="h-11 cursor-pointer rounded-full border-[1.5px] border-hairline px-5 text-[15px] font-semibold text-wrong"
             >
               Disconnect
             </button>
@@ -133,59 +122,92 @@ export function GitHubSection({
           </div>
         </>
       )}
-    </section>
+    </>
   );
 }
 
-// P2-W12-S02: what the worker last read from the user's repositories.
-function Repositories({ connection }: { connection: GitHubConnection }) {
-  if (connection.syncedMinutesAgo === null)
-    return (
-      <p role="status" className="text-sm text-ink-muted">
-        Reading your repositories…
-      </p>
-    );
-  const minutes = Math.max(1, connection.syncedMinutesAgo);
-  const ago =
-    minutes < 60
-      ? `${String(minutes)} min ago`
-      : minutes < 48 * 60
-        ? `${String(Math.round(minutes / 60))} h ago`
-        : `${String(Math.round(minutes / 1440))} days ago`;
+const ago = (minutes: number) =>
+  minutes < 60
+    ? `${String(minutes)} min ago`
+    : minutes < 48 * 60
+      ? `${String(Math.round(minutes / 60))} h ago`
+      : `${String(Math.round(minutes / 1440))} days ago`;
+
+// Who is connected, when the worker last read, and Refresh (P2-W12-S02).
+function Status({ connection }: { connection: GitHubConnection }) {
   return (
-    <div className="flex flex-col gap-2">
-      <h4 className="text-sm font-semibold">Your repositories</h4>
-      {connection.repositories.length === 0 ? (
-        <p className="text-sm text-ink-muted">No repositories to read yet.</p>
-      ) : (
-        <ul className="flex flex-col gap-1 text-sm">
-          {connection.repositories.map((r) => (
-            <li key={r.fullName}>
-              <span className="font-semibold">{r.fullName}</span>
-              <span className="text-ink-muted">
-                {" "}
-                · {r.languages.slice(0, 3).join(", ")}
-                {r.languages.length > 0 ? " · " : ""}
-                {r.dependencies} dependencies
-              </span>
-              {r.technologies.length === 0 ? null : (
-                <span className="block text-ink-muted">
-                  Uses {r.technologies.join(", ")}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <form action={refreshGitHubAction} className="flex items-center gap-3">
-        <span className="text-xs text-ink-muted">Read {ago}</span>
-        <button
-          type="submit"
-          className="cursor-pointer text-sm font-semibold text-select"
+    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+      <span className="flex items-center gap-1.5 rounded-full bg-go/15 px-3 py-1.5 text-sm font-semibold text-go-text">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          Refresh
-        </button>
-      </form>
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+        Connected as @{connection.login}
+      </span>
+      {connection.syncedMinutesAgo === null ? (
+        <span role="status" className="text-sm text-ink-muted">
+          Reading your repositories…
+        </span>
+      ) : (
+        <form
+          action={refreshGitHubAction}
+          className="flex items-center gap-3.5"
+        >
+          <span className="text-sm text-ink-muted">
+            Read {ago(Math.max(1, connection.syncedMinutesAgo))}
+          </span>
+          <button
+            type="submit"
+            className="h-11 cursor-pointer px-1 text-[15px] font-semibold text-select"
+          >
+            Refresh
+          </button>
+        </form>
+      )}
     </div>
+  );
+}
+
+// P2-W12-S02: what the worker last read from the user's repositories; P2-W12-S04: what
+// their dependencies map to.
+function Repositories({ connection }: { connection: GitHubConnection }) {
+  if (connection.syncedMinutesAgo === null) return null;
+  if (connection.repositories.length === 0)
+    return (
+      <p className="text-sm text-ink-muted">No repositories to read yet.</p>
+    );
+  return (
+    <ul
+      aria-label="Your repositories"
+      className="divide-y divide-hairline rounded-2xl border border-hairline"
+    >
+      {connection.repositories.map((r) => (
+        <li key={r.fullName} className="flex flex-col gap-1 px-4 py-3.5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="font-mono text-sm font-semibold break-all">
+              {r.fullName}
+            </span>
+            <span className="text-[13px] text-ink-muted tabular-nums">
+              {r.languages.slice(0, 3).join(", ")}
+              {r.languages.length > 0 ? " · " : ""}
+              {r.dependencies} dependencies
+            </span>
+          </div>
+          {r.technologies.length === 0 ? null : (
+            <span className="text-sm leading-[1.45] text-ink-soft">
+              Uses {r.technologies.join(", ")}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

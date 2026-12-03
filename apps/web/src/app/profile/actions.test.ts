@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type {
+  Accounts,
   AgentHook,
   Actor,
   Feedback,
@@ -13,7 +14,8 @@ import type {
   University,
 } from "../../server/ports";
 
-// §5A, PER-1, Q-P1-36, P1-W4-S08: the Profile page's three actions.
+// §5A, PER-1, Q-P1-36, P1-W4-S08: Profile's actions; since the redesign (owner,
+// 2026-12-03) the choices land on /profile/preferences, the rest on /profile/settings.
 const current = vi.fn<(headers: Headers) => Promise<Actor | null>>();
 const update = vi.fn<PreferencesStore["update"]>(() => Promise.resolve(true));
 const resetInferred = vi.fn<Feedback["resetInferred"]>(() => Promise.resolve());
@@ -32,7 +34,9 @@ vi.mock("next/cache", () => ({ revalidatePath }));
 const can = vi.fn<(userId: string, capability: string) => Promise<boolean>>(
   () => Promise.resolve(true),
 );
+const renameAccount = vi.fn<Accounts["rename"]>(() => Promise.resolve(true));
 vi.mock("../../server/container", () => ({
+  accounts: () => ({ rename: renameAccount }),
   entitlements: () => ({ can }),
   agentHook: () => ({ addDevice, revoke: revokeDevice }),
   sessionReader: () => ({ current }),
@@ -152,7 +156,7 @@ describe("editing the explicit choices", () => {
           ["breakLength", "8-15"],
         ]),
       ),
-    ).rejects.toThrow("redirect:/profile/settings?saved=choices");
+    ).rejects.toThrow("redirect:/profile/preferences?saved=choices");
     // ADR-0058: a break length an old form still posts is not kept.
     expect(update).toHaveBeenCalledExactlyOnceWith("g1", {
       goals: ["system-design-interviews"],
@@ -188,7 +192,9 @@ describe("editing the explicit choices", () => {
           ["level", "advanced"],
         ]),
       ),
-    ).rejects.toThrow("redirect:/profile/settings?missing=topic-unavailable");
+    ).rejects.toThrow(
+      "redirect:/profile/preferences?missing=topic-unavailable",
+    );
     expect(update).not.toHaveBeenCalled();
   });
 
@@ -196,16 +202,58 @@ describe("editing the explicit choices", () => {
     const { updatePreferencesAction } = await actions();
     await expect(
       updatePreferencesAction(form([["level", "advanced"]])),
-    ).rejects.toThrow("redirect:/profile/settings?missing=topic");
+    ).rejects.toThrow("redirect:/profile/preferences?missing=topic");
     expect(update).not.toHaveBeenCalled();
     expect(enqueue).not.toHaveBeenCalled();
+  });
+});
+
+// Owner, 2026-12-03: Save name in Settings, with sign-up's limits.
+describe("saving the display name", () => {
+  const named = (firstName: string) => {
+    const data = new FormData();
+    data.set("firstName", firstName);
+    return data;
+  };
+
+  test("a name is trimmed and saved", async () => {
+    const { saveNameAction } = await actions();
+    await expect(saveNameAction(named("  Grace "))).rejects.toThrow(
+      "redirect:/profile/settings?saved=name",
+    );
+    expect(renameAccount).toHaveBeenCalledExactlyOnceWith("g1", "Grace");
+  });
+
+  test.each([
+    ["empty", ""],
+    ["blank", "   "],
+    ["over 80 characters", "x".repeat(81)],
+  ])("a name %s is refused and nothing is saved", async (_why, name) => {
+    const { saveNameAction } = await actions();
+    await expect(saveNameAction(named(name))).rejects.toThrow(
+      "redirect:/profile/settings?name=invalid",
+    );
+    expect(renameAccount).not.toHaveBeenCalled();
+  });
+
+  test("no session goes to /join, a guest to /sign-up", async () => {
+    const { saveNameAction } = await actions();
+    current.mockResolvedValue(null);
+    await expect(saveNameAction(named("Grace"))).rejects.toThrow(
+      "redirect:/join",
+    );
+    current.mockResolvedValue(guest);
+    await expect(saveNameAction(named("Grace"))).rejects.toThrow(
+      "redirect:/sign-up",
+    );
+    expect(renameAccount).not.toHaveBeenCalled();
   });
 });
 
 test("reset clears the inferred layer and never the explicit choices", async () => {
   const { resetInferredAction } = await actions();
   await expect(resetInferredAction()).rejects.toThrow(
-    "redirect:/profile/settings?saved=reset",
+    "redirect:/profile/preferences?saved=reset",
   );
   expect(resetInferred).toHaveBeenCalledExactlyOnceWith("g1");
   expect(update).not.toHaveBeenCalled();
@@ -215,7 +263,7 @@ test("reset clears the inferred layer and never the explicit choices", async () 
 test("unhide restores one source on the next recompute", async () => {
   const { unhideSourceAction } = await actions();
   await expect(unhideSourceAction(form([["sourceId", "7"]]))).rejects.toThrow(
-    "redirect:/profile/settings?saved=unhidden",
+    "redirect:/profile/preferences?saved=unhidden",
   );
   expect(unhideSource).toHaveBeenCalledExactlyOnceWith("g1", "7");
   expect(enqueue).toHaveBeenCalledOnce();
@@ -226,7 +274,7 @@ test("a malformed source id is refused", async () => {
   const { unhideSourceAction } = await actions();
   await expect(
     unhideSourceAction(form([["sourceId", "7 or 1=1"]])),
-  ).rejects.toThrow(/^redirect:\/profile\/settings$/);
+  ).rejects.toThrow(/^redirect:\/profile\/preferences$/);
   expect(unhideSource).not.toHaveBeenCalled();
 });
 
@@ -584,7 +632,7 @@ describe("friends", () => {
   test("following a player found in search records it once", async () => {
     const { followAction } = await actions();
     await expect(followAction(fields({ userId: "b2" }))).rejects.toThrow(
-      "redirect:/profile?saved=followed#friends",
+      "redirect:/profile/settings?saved=followed#friends",
     );
     expect(usernameGet).toHaveBeenCalledWith("g1");
     expect(usernameGet).toHaveBeenCalledWith("b2");
@@ -597,7 +645,7 @@ describe("friends", () => {
     // Already followed: no event.
     follow.mockResolvedValueOnce(false);
     await expect(followAction(fields({ userId: "b2" }))).rejects.toThrow(
-      "redirect:/profile?saved=followed#friends",
+      "redirect:/profile/settings?saved=followed#friends",
     );
     expect(emit).toHaveBeenCalledOnce();
   });
@@ -605,7 +653,7 @@ describe("friends", () => {
   test("following by an exact username, typed in any case", async () => {
     const { followAction } = await actions();
     await expect(followAction(fields({ username: " Bob " }))).rejects.toThrow(
-      "redirect:/profile?saved=followed#friends",
+      "redirect:/profile/settings?saved=followed#friends",
     );
     expect(byName).toHaveBeenCalledExactlyOnceWith("bob");
     expect(follow).toHaveBeenCalledExactlyOnceWith("g1", "b2");
@@ -615,20 +663,20 @@ describe("friends", () => {
     const { followAction } = await actions();
     byName.mockResolvedValueOnce(null);
     await expect(followAction(fields({ username: "nobody" }))).rejects.toThrow(
-      "redirect:/profile?friend=nobody#friends",
+      "redirect:/profile/settings?friend=nobody#friends",
     );
     await expect(followAction(fields({ username: "a b" }))).rejects.toThrow(
-      "redirect:/profile?friend=nobody#friends",
+      "redirect:/profile/settings?friend=nobody#friends",
     );
     usernameGet
       .mockResolvedValueOnce({ username: "me", searchable: true })
       .mockResolvedValueOnce(null);
     await expect(followAction(fields({ userId: "x9" }))).rejects.toThrow(
-      "redirect:/profile?friend=nobody#friends",
+      "redirect:/profile/settings?friend=nobody#friends",
     );
     byName.mockResolvedValueOnce("g1");
     await expect(followAction(fields({ username: "mine" }))).rejects.toThrow(
-      "redirect:/profile?friend=self#friends",
+      "redirect:/profile/settings?friend=self#friends",
     );
     expect(follow).not.toHaveBeenCalled();
     expect(emit).not.toHaveBeenCalled();
@@ -637,7 +685,7 @@ describe("friends", () => {
   test("unfollowing records it only when there was a follow", async () => {
     const { unfollowAction } = await actions();
     await expect(unfollowAction(fields({ userId: "b2" }))).rejects.toThrow(
-      "redirect:/profile?saved=unfollowed#friends",
+      "redirect:/profile/settings?saved=unfollowed#friends",
     );
     expect(unfollow).toHaveBeenCalledExactlyOnceWith("g1", "b2");
     expect(emit).toHaveBeenCalledExactlyOnceWith(
@@ -647,7 +695,7 @@ describe("friends", () => {
     );
     unfollow.mockResolvedValueOnce(false);
     await expect(unfollowAction(fields({ userId: "b2" }))).rejects.toThrow(
-      "redirect:/profile?saved=unfollowed#friends",
+      "redirect:/profile/settings?saved=unfollowed#friends",
     );
     expect(emit).toHaveBeenCalledOnce();
   });
@@ -656,11 +704,11 @@ describe("friends", () => {
     const { searchableAction } = await actions();
     await expect(
       searchableAction(fields({ searchable: "off" })),
-    ).rejects.toThrow("redirect:/profile?saved=search-off#friends");
+    ).rejects.toThrow("redirect:/profile/settings?saved=search-off#friends");
     expect(setSearchable).toHaveBeenLastCalledWith("g1", false);
     await expect(
       searchableAction(fields({ searchable: "on" })),
-    ).rejects.toThrow("redirect:/profile?saved=search-on#friends");
+    ).rejects.toThrow("redirect:/profile/settings?saved=search-on#friends");
     expect(setSearchable).toHaveBeenLastCalledWith("g1", true);
   });
 
@@ -668,7 +716,7 @@ describe("friends", () => {
     const { followAction } = await actions();
     usernameGet.mockResolvedValueOnce(null);
     await expect(followAction(fields({ userId: "b2" }))).rejects.toThrow(
-      "redirect:/username?next=%2Fprofile",
+      "redirect:/username?next=%2Fprofile%2Fsettings",
     );
     expect(follow).not.toHaveBeenCalled();
   });

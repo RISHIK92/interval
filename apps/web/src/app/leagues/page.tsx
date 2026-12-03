@@ -372,7 +372,7 @@ function Friends({
   if (friends === null)
     return (
       <p className="text-ink-muted">
-        <Link href="/profile#friends" className="underline">
+        <Link href="/profile/settings#friends" className="underline">
           Follow people on Profile
         </Link>{" "}
         to see them here.

@@ -246,6 +246,14 @@ test("starting a review records it once and opens it; nothing due goes back", as
   await expect(startReviewAction()).rejects.toThrow("redirect:/library");
 });
 
+// ADR-0029: guests play, and only play; a review is of an account's concepts.
+test("a guest's Start review goes to sign-up, and no review starts", async () => {
+  const { startReviewAction } = await actions();
+  current.mockResolvedValue({ ...user, isGuest: true });
+  await expect(startReviewAction()).rejects.toThrow("redirect:/sign-up");
+  expect(startReview).not.toHaveBeenCalled();
+});
+
 // P2-W9-S07 (Q-2, Q-P2-18, Q-P2-20): flagging, recorded once.
 test("a flag is recorded once and goes back to the question's feedback", async () => {
   const { flagQuestionAction } = await actions();

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { requestReset, resetPassword, signIn, signUp } from "./accounts";
+import {
+  rename,
+  requestReset,
+  resetPassword,
+  signIn,
+  signUp,
+} from "./accounts";
 import type { Accounts, SignUpResult } from "./ports";
 
 // Account logic on a fake port (ADR-0012); Better Auth itself is tested in
@@ -36,6 +42,7 @@ function fake(
       Promise.resolve(opts.reset ?? true),
     ),
     setPassword: vi.fn<Accounts["setPassword"]>(() => Promise.resolve(true)),
+    rename: vi.fn<Accounts["rename"]>(() => Promise.resolve(true)),
   };
   return port satisfies Accounts;
 }
@@ -179,6 +186,32 @@ describe("password reset", () => {
       ok: false,
       message: "That reset link is invalid or has expired.",
     });
+  });
+});
+
+// Owner, 2026-12-03: Save name, with sign-up's limits (1 to 80 characters, trimmed).
+describe("rename", () => {
+  test("a name is trimmed and saved", async () => {
+    const port = fake();
+    expect(await rename(port, "a1", "  Grace Hopper ")).toBe(true);
+    expect(port.rename).toHaveBeenCalledExactlyOnceWith("a1", "Grace Hopper");
+  });
+
+  test.each([
+    ["empty", ""],
+    ["blank", "   "],
+    ["too long", "x".repeat(81)],
+  ])("a name %s is refused and nothing is saved", async (_why, raw) => {
+    const port = fake();
+    expect(await rename(port, "a1", raw)).toBe(false);
+    expect(port.rename).not.toHaveBeenCalled();
+  });
+
+  test("80 characters are allowed; the port's refusal is passed on", async () => {
+    const port = fake();
+    expect(await rename(port, "a1", "x".repeat(80))).toBe(true);
+    port.rename.mockResolvedValueOnce(false);
+    expect(await rename(port, "a1", "Ada")).toBe(false);
   });
 });
 

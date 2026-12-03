@@ -72,31 +72,21 @@ export function NotificationsCard(props: {
   }
 
   return (
-    <section aria-label="Notifications" className="flex flex-col gap-4">
-      <h3 className="text-section">Notifications</h3>
-      <p className="text-sm text-ink-muted">
-        At most one a day, at the hour you pick, never between 21:00 and 08:00.
-      </p>
+    <div className="flex flex-col">
       {/* No ranked-window push while ranked play is hidden (ADR-0063, PROPOSED); the
         saved choice is kept. */}
       {KINDS.filter(
         (kind) => LEAGUES_AND_RANKED_SHOWN || kind.key !== "battleWindow",
       ).map((kind) => (
-        <div key={kind.key} className="flex items-start gap-3">
-          <input
-            id={`push-${kind.key}`}
-            type="checkbox"
-            role="switch"
-            className="mt-1 size-5"
-            disabled={saving}
-            checked={saved[kind.key] ?? false}
-            aria-describedby={`push-${kind.key}-what`}
-            onChange={(e) => {
-              void change({ ...saved, [kind.key]: e.target.checked });
-            }}
-          />
-          <span>
-            <label htmlFor={`push-${kind.key}`} className="block font-semibold">
+        <div
+          key={kind.key}
+          className="flex items-center gap-4 border-b border-hairline py-3"
+        >
+          <span className="min-w-0 flex-1">
+            <label
+              htmlFor={`push-${kind.key}`}
+              className="block text-base font-semibold"
+            >
               {kind.name}
             </label>
             <span
@@ -106,12 +96,25 @@ export function NotificationsCard(props: {
               {kind.what}
             </span>
           </span>
+          {/* The design's switch: a checkbox drawn as a track and its knob. */}
+          <input
+            id={`push-${kind.key}`}
+            type="checkbox"
+            role="switch"
+            className="relative h-8 w-[52px] shrink-0 cursor-pointer appearance-none rounded-full bg-hairline-strong transition-colors before:absolute before:top-[3px] before:left-[3px] before:size-[26px] before:rounded-full before:bg-white before:shadow-card before:transition-transform checked:bg-go checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select disabled:cursor-wait"
+            disabled={saving}
+            checked={saved[kind.key] ?? false}
+            aria-describedby={`push-${kind.key}-what`}
+            onChange={(e) => {
+              void change({ ...saved, [kind.key]: e.target.checked });
+            }}
+          />
         </div>
       ))}
-      <label className="flex items-center justify-between gap-3">
-        <span className="font-semibold">Notification hour</span>
+      <label className="flex items-center justify-between gap-4 pt-3.5">
+        <span className="text-base font-semibold">Notification hour</span>
         <select
-          className="rounded-lg border border-hairline bg-page px-3 py-2"
+          className="h-11 rounded-xl border-[1.5px] border-hairline-strong bg-card px-3 text-base text-ink"
           disabled={saving}
           value={saved.hour}
           onChange={(e) => {
@@ -126,18 +129,18 @@ export function NotificationsCard(props: {
         </select>
       </label>
       {status === null ? null : (
-        <p role="alert" className="text-sm">
+        <p role="alert" className="pt-3 text-sm">
           {status}
         </p>
       )}
       {/* They go to the browsers and phones notifications are on for; this browser's
         subscription also carries the agent hook's nudge (P3-W17-S05b). */}
       {props.pushKey === null ? null : (
-        <div className="flex flex-col gap-2 border-t border-hairline pt-4">
+        <div className="mt-4 flex flex-col gap-2 border-t border-hairline pt-4">
           <span className="text-sm text-ink-muted">This browser</span>
           <NotifyHere pushKey={props.pushKey} />
         </div>
       )}
-    </section>
+    </div>
   );
 }

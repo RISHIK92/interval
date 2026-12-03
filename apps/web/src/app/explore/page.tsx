@@ -22,7 +22,7 @@ import {
 } from "../../server/ports";
 import { offeredTopics } from "../../server/preferences";
 import { visitId } from "../../server/visits";
-import { TOPIC_NAMES } from "../ChoicesFields";
+import { TOPIC_NAMES } from "../../server/choice-names";
 import { Page, PAGE_TITLE, RailCard } from "../ui/Page";
 import { TopicArt } from "../ui/TopicArt";
 import { dismissGapAction, followSpaceAction } from "./actions";

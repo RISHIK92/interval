@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type {
   Actor,
   ConceptsByTopic,
+  GitHubAccounts,
   Leagues,
   Person,
   Preferences,
@@ -10,14 +11,16 @@ import type {
 
 // Owner, 2026-12-03: the app's Profile, read as the web's Profile reads it.
 const current = vi.fn<(headers: Headers) => Promise<Actor | null>>();
-const prefs =
-  vi.fn<
-    (
-      userId: string,
-    ) => Promise<
-      (Preferences & { onboardedAt: Date; firstName: string | null }) | null
-    >
-  >();
+const prefs = vi.fn<
+  (userId: string) => Promise<
+    | (Preferences & {
+        onboardedAt: Date;
+        firstName: string | null;
+        name: string | null;
+      })
+    | null
+  >
+>();
 const usernameOf =
   vi.fn<
     (
@@ -31,7 +34,11 @@ const following = vi.fn<(userId: string) => Promise<Person[]>>();
 const followers = vi.fn<(userId: string) => Promise<Person[]>>();
 const can = vi.fn<(userId: string, capability: string) => Promise<boolean>>();
 const tier = vi.fn<Leagues["tier"]>();
+let githubOffered = true;
+const githubOf = vi.fn<GitHubAccounts["get"]>();
 vi.mock("../../../server/container", () => ({
+  githubApp: () => (githubOffered ? {} : null),
+  githubAccounts: () => ({ get: githubOf }),
   sessionReader: () => ({ current }),
   preferences: () => ({ get: prefs }),
   usernames: () => ({ get: usernameOf }),
@@ -50,12 +57,17 @@ vi.mock("../../competitive", () => ({
 }));
 
 const account: Actor = { userId: "u1", isGuest: false, betaGroup: "student" };
-const chosen: Preferences & { onboardedAt: Date; firstName: string | null } = {
+const chosen: Preferences & {
+  onboardedAt: Date;
+  firstName: string | null;
+  name: string | null;
+} = {
   goals: ["system-design-interviews"],
   topics: ["distributed-systems"],
   level: "intermediate",
   onboardedAt: new Date(),
   firstName: "Ada",
+  name: "Ada Lovelace",
 };
 const person = (username: string): Person => ({ userId: username, username });
 
@@ -88,9 +100,11 @@ beforeEach(() => {
   followers.mockResolvedValue([person("grace")]);
   can.mockResolvedValue(true);
   tier.mockResolvedValue("gold");
+  githubOf.mockResolvedValue(null);
 });
 afterEach(() => {
   competitive.shown = false;
+  githubOffered = true;
   vi.clearAllMocks();
 });
 
@@ -109,13 +123,19 @@ test("an account gets its profile, in the shape the app parses", async () => {
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(ProfileResponse.parse(await response.json())).toEqual({
     firstName: "Ada",
+    // Owner, 2026-12-03: the whole stored name, which Save name edits.
+    displayName: "Ada Lovelace",
     username: "ada",
     // Leagues are hidden (ADR-0063): no tier, and none asked for.
     league: null,
     country: { code: "DE", name: "Germany" },
     university: { name: "TU Berlin" },
     goals: [
-      { id: "system-design-interviews", text: "Pass system design interviews" },
+      {
+        id: "system-design-interviews",
+        text: "Pass system design interviews",
+        topic: "system-design",
+      },
     ],
     stats: { mastered: 1, practiced: 1, explored: 1, due: 2 },
     topics: [
@@ -147,6 +167,10 @@ test("an account gets its profile, in the shape the app parses", async () => {
     ],
     following: 2,
     followers: 1,
+    // The redesign (owner, 2026-12-03): the level and topics chosen, and GitHub.
+    level: "intermediate",
+    topicsChosen: [{ id: "distributed-systems", name: "Distributed systems" }],
+    github: null,
   });
   expect(concepts).toHaveBeenCalledWith("u1");
   expect(tier).not.toHaveBeenCalled();
@@ -170,6 +194,7 @@ test("no country, university, concepts or follows: empty, not missing", async ()
     goals: [],
     topics: [],
     firstName: null,
+    name: null,
   });
   countryOf.mockResolvedValue({ country: null, changeableFrom: null });
   universityOf.mockResolvedValue({ university: null, changeableFrom: null });
@@ -179,6 +204,7 @@ test("no country, university, concepts or follows: empty, not missing", async ()
   const body = ProfileResponse.parse(await (await get()).json());
   expect(body).toMatchObject({
     firstName: null,
+    displayName: null,
     country: null,
     university: null,
     goals: [],
@@ -211,4 +237,26 @@ test("refused: signed out or a guest; set up first: not onboarded, no username",
     setup: "username",
   });
   expect(concepts).not.toHaveBeenCalled();
+});
+
+// Owner, 2026-12-03 (§5H, ADR-0024): Progress's GitHub card: who and how many
+// repositories; nothing when GitHub isn't offered.
+test("GitHub connected: the login and how many repositories were read", async () => {
+  githubOf.mockResolvedValue({
+    login: "octo",
+    connectedAt: new Date(),
+    installations: [],
+    syncedMinutesAgo: 5,
+    repositories: [
+      { fullName: "octo/a", languages: [], dependencies: 0, technologies: [] },
+      { fullName: "octo/b", languages: [], dependencies: 3, technologies: [] },
+    ],
+  });
+  const body = ProfileResponse.parse(await (await get()).json());
+  expect(body.github).toEqual({ login: "octo", repositories: 2 });
+  expect(githubOf).toHaveBeenCalledWith("u1");
+  githubOffered = false;
+  githubOf.mockClear();
+  expect(ProfileResponse.parse(await (await get()).json()).github).toBeNull();
+  expect(githubOf).not.toHaveBeenCalled();
 });

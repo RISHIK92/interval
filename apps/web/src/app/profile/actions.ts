@@ -1,43 +1,46 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  accounts,
   agentHook,
   events,
-  feedback,
-  feedReader,
   githubAccounts,
   jobQueue,
   leaderboards,
   playerCountries,
   follows,
   playerUniversities,
-  preferences,
   sessionReader,
   usernames,
   entitlements,
 } from "../../server/container";
+import { rename } from "../../server/accounts";
 import { COUNTRY_CODES } from "../../server/countries";
-import { queueRecompute } from "../../server/recompute";
 import {
   type Actor,
   BIGINT_ID,
   type UniversityChange,
 } from "../../server/ports";
-import { offeredTopics, updatePreferences } from "../../server/preferences";
 import { log } from "../../server/log";
 import { visitId } from "../../server/visits";
 import { universityName } from "../../server/universities";
 import { usernameOf } from "../../server/usernames";
 import { textField } from "../form";
+import {
+  recomputeFeed,
+  resetInferred,
+  saveChoices,
+  showSourceAgain,
+} from "../../server/profile-choices";
 
-// Profile and its Settings (§5A, PER-1, Q-P1-36, P1-W4-S08): each change takes effect in
-// the feed on the recompute it queues (Q-P1-17). Settings' actions land back on
-// /profile/settings, the friends' on Profile's #friends (owner, 2026-12-03).
+// Profile's Preferences and Settings (§5A, PER-1, Q-P1-36, P1-W4-S08): each change takes
+// effect in the feed on the recompute it queues (Q-P1-17). The redesign (owner,
+// 2026-12-03): the choices, inferred interests and hidden sources land back on
+// /profile/preferences; the rest, friends (#friends) included, on /profile/settings.
 
 async function account(): Promise<Actor> {
   const found = await sessionReader().current(await headers());
@@ -55,31 +58,23 @@ async function context(found: Actor) {
   return { ...found, sessionId: visitId(await cookies()) };
 }
 
-async function recompute(userId: string): Promise<void> {
-  await queueRecompute(
-    jobQueue(),
-    userId,
-    `profile-${userId}-${randomUUID()}`,
-    "feed: recompute after a profile change not queued",
-  );
+export async function updatePreferencesAction(form: FormData): Promise<void> {
+  const saved = await saveChoices(await actor(), {
+    goals: form.getAll("goal").filter((v) => typeof v === "string"),
+    topics: form.getAll("topic").filter((v) => typeof v === "string"),
+    level: textField(form, "level"),
+  });
+  if (saved === "onboarding") redirect("/onboarding");
+  if (saved !== "saved") redirect(`/profile/preferences?missing=${saved}`);
+  redirect("/profile/preferences?saved=choices");
 }
 
-export async function updatePreferencesAction(form: FormData): Promise<void> {
-  const userId = await actor();
-  const result = await updatePreferences(
-    preferences(),
-    userId,
-    {
-      goals: form.getAll("goal").filter((v) => typeof v === "string"),
-      topics: form.getAll("topic").filter((v) => typeof v === "string"),
-      level: textField(form, "level"),
-    },
-    await offeredTopics(feedReader()),
-  );
-  if (!result.ok) redirect(`/profile/settings?missing=${result.field}`);
-  if (!result.updated) redirect("/onboarding");
-  await recompute(userId);
-  redirect("/profile/settings?saved=choices");
+// Owner, 2026-12-03: Save name, with sign-up's limits (server/accounts.ts), as the app's
+// PUT /api/profile/name.
+export async function saveNameAction(form: FormData): Promise<void> {
+  if (!(await rename(accounts(), await actor(), textField(form, "firstName"))))
+    redirect("/profile/settings?name=invalid");
+  redirect("/profile/settings?saved=name");
 }
 
 // P3-W14-S02 (§6.7, Q-P3-08; owner, 2026-11-02): the player's country, at most once
@@ -187,7 +182,7 @@ export async function followAction(form: FormData): Promise<void> {
   // Actions skip the page's gate: a follower without a username would be hidden from
   // the full followers list, so it picks one first.
   if ((await usernames().get(found.userId)) === null)
-    redirect("/username?next=%2Fprofile");
+    redirect("/username?next=%2Fprofile%2Fsettings");
   const typed = textField(form, "username");
   let target: string | null;
   if (typed === "") {
@@ -199,18 +194,19 @@ export async function followAction(form: FormData): Promise<void> {
     const username = usernameOf(typed);
     target = username === null ? null : await usernames().byName(username);
   }
-  if (target === null) redirect("/profile?friend=nobody#friends");
-  if (target === found.userId) redirect("/profile?friend=self#friends");
+  if (target === null) redirect("/profile/settings?friend=nobody#friends");
+  if (target === found.userId)
+    redirect("/profile/settings?friend=self#friends");
   if (await follows().follow(found.userId, target))
     events().emit("player_followed", {}, await context(found));
-  redirect("/profile?saved=followed#friends");
+  redirect("/profile/settings?saved=followed#friends");
 }
 
 export async function unfollowAction(form: FormData): Promise<void> {
   const found = await account();
   if (await follows().unfollow(found.userId, textField(form, "userId")))
     events().emit("player_unfollowed", {}, await context(found));
-  redirect("/profile?saved=unfollowed#friends");
+  redirect("/profile/settings?saved=unfollowed#friends");
 }
 
 // Found in people search unless turned off; following by exact username works anyway.
@@ -218,22 +214,23 @@ export async function searchableAction(form: FormData): Promise<void> {
   const userId = await actor();
   const on = textField(form, "searchable") === "on";
   await usernames().setSearchable(userId, on);
-  redirect(`/profile?saved=${on ? "search-on" : "search-off"}#friends`);
+  redirect(
+    `/profile/settings?saved=${on ? "search-on" : "search-off"}#friends`,
+  );
 }
 
 export async function resetInferredAction(): Promise<void> {
-  const userId = await actor();
-  await feedback().resetInferred(userId);
-  await recompute(userId);
-  redirect("/profile/settings?saved=reset");
+  await resetInferred(await actor());
+  redirect("/profile/preferences?saved=reset");
 }
 
 export async function unhideSourceAction(form: FormData): Promise<void> {
-  const userId = await actor();
-  const sourceId = textField(form, "sourceId");
-  if (!BIGINT_ID.test(sourceId)) redirect("/profile/settings");
-  if (await feedback().unhideSource(userId, sourceId)) await recompute(userId);
-  redirect("/profile/settings?saved=unhidden");
+  const shown = await showSourceAgain(
+    await actor(),
+    textField(form, "sourceId"),
+  );
+  if (shown === "malformed") redirect("/profile/preferences");
+  redirect("/profile/preferences?saved=unhidden");
 }
 
 // P2-W12-S02: the user's repositories read again, at most once a minute (the key).
@@ -269,7 +266,7 @@ export async function disconnectGitHubAction(): Promise<void> {
   if (!(await githubAccounts().disconnect(found.userId)))
     redirect("/profile/settings");
   // P2-W12-S04: the feed's project picks go with the data.
-  await recompute(found.userId);
+  await recomputeFeed(found.userId);
   events().emit(
     "github_disconnected",
     {},

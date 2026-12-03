@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "../../ui/Button";
-import { FIELD } from "../../ui/field";
+import { FIELD_OUTLINED } from "../../ui/field";
 import { addAgentDeviceAction, type DeviceState } from "../actions";
 
 // P3-W17-S04 (Q-P3-28): a device's token, shown this once with how to use it.
@@ -13,20 +13,27 @@ export function AddDevice() {
   );
   return (
     <div className="flex flex-col gap-3">
-      <form action={action} className="flex flex-wrap items-end gap-3">
-        <label className="flex-1 text-sm font-semibold">
+      <form action={action} className="flex flex-col gap-2.5">
+        <label htmlFor="device-name" className="text-sm font-semibold">
           Device name
+        </label>
+        <div className="flex flex-wrap gap-2.5">
           <input
+            id="device-name"
             name="name"
             required
             maxLength={40}
             placeholder="Work laptop"
-            className={FIELD}
+            className={`${FIELD_OUTLINED} flex-[1_1_220px]`}
           />
-        </label>
-        <Button type="submit" disabled={pending}>
-          Add a device
-        </Button>
+          <Button
+            type="submit"
+            disabled={pending}
+            className="h-12 px-[22px] text-[15px]"
+          >
+            Add device
+          </Button>
+        </div>
       </form>
       {state === null ? null : "message" in state ? (
         <p role="alert" className="text-sm">

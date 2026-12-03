@@ -292,6 +292,24 @@ export function quizResults(attempt: QuizAttempt): QuizResults {
   };
 }
 
+// P2-W9-S05 (Q-P2-17): a review session over the concepts that have come due, oldest
+// first, one session of at most 10 (REVIEW_SIZE in kysely-quizzes.ts); null when
+// nothing is due. The web's Start review and the app's (owner, 2026-12-03).
+export async function startReview(
+  context: EventContext,
+): Promise<{ attemptId: string } | null> {
+  await closeLeftOpen(context.userId, context);
+  const started = await quizzes().startReview(context.userId);
+  if (started === null) return null;
+  if (started.firstTime)
+    events().emit(
+      "quiz_started",
+      { attempt_id: started.attemptId, kind: "review", item_id: null },
+      context,
+    );
+  return { attemptId: started.attemptId };
+}
+
 // P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of an active path of the
 // user's (ADR-0066); null when it isn't ready (or was passed meanwhile).
 export async function startCheckpoint(

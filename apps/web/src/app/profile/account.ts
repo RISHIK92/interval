@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { preferences, sessionReader } from "../../server/container";
 import { requireUsername } from "../username/gate";
 
-// Profile and its Settings (owner, 2026-12-03) are for onboarded accounts with a
+// Profile's three tabs (owner, 2026-12-03) are for onboarded accounts with a
 // username; `back` is where choosing a username returns to.
-export async function profileAccount(back: "/profile" | "/profile/settings") {
+export async function profileAccount(
+  back: "/profile" | "/profile/preferences" | "/profile/settings",
+) {
   const actor = await sessionReader().current(await headers());
   if (actor === null) redirect("/join");
   // ADR-0029: guests play, and only play; the rest is for accounts.

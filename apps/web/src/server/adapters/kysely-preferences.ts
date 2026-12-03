@@ -33,6 +33,7 @@ export function kyselyPreferences(db: Kysely<DB>): PreferencesStore {
         firstName: row.is_anonymous
           ? null
           : row.name.trim().split(/\s+/)[0] || null,
+        name: row.is_anonymous ? null : row.name.trim() || null,
       };
     },
 

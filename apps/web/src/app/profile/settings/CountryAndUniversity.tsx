@@ -1,7 +1,7 @@
 import { countriesByName, countryName } from "../../../server/countries";
 import type { University } from "../../../server/ports";
 import { Button } from "../../ui/Button";
-import { FIELD } from "../../ui/field";
+import { FIELD_OUTLINED } from "../../ui/field";
 import {
   chooseUniversityAction,
   removeCountryAction,
@@ -23,49 +23,62 @@ export function CountrySection({
 }) {
   const locked = changeableFrom !== null;
   return (
-    <section aria-label="Country">
-      <h3 className="text-section">Country</h3>
-      <p className="mt-1 text-ink-muted">
-        Optional. It puts you on your country&apos;s boards on Play.
-      </p>
+    <section
+      id="country"
+      aria-label="Country"
+      className="flex scroll-mt-6 flex-col gap-2"
+    >
       {refused ? (
-        <p role="alert" className="mt-2 text-wrong">
+        <p role="alert" className="text-wrong">
           A country can be changed once a month.
         </p>
       ) : null}
-      <form action={setCountryAction} className="mt-3 flex flex-col gap-3">
-        <label className="sr-only" htmlFor="country">
-          Country
+      <form action={setCountryAction} className="flex flex-col gap-2">
+        <label htmlFor="country" className="text-sm font-semibold">
+          Country <span className="font-normal text-ink-muted">· optional</span>
         </label>
-        <select
-          id="country"
-          name="country"
-          defaultValue={country ?? ""}
-          disabled={locked}
-          required
-          aria-describedby={locked ? "country-opens" : undefined}
-          className={FIELD}
-        >
-          <option value="" disabled>
-            Not set
-          </option>
-          {countriesByName().map(({ code, name }) => (
-            <option key={code} value={code}>
-              {name}
+        <div className="flex flex-wrap gap-2.5">
+          <select
+            id="country"
+            name="country"
+            defaultValue={country ?? ""}
+            disabled={locked}
+            required
+            aria-describedby={locked ? "country-opens" : "country-what"}
+            className={`${FIELD_OUTLINED} max-w-[360px] flex-[1_1_220px]`}
+          >
+            <option value="" disabled>
+              Not set
             </option>
-          ))}
-        </select>
-        {locked ? (
-          <Opens id="country-opens" from={changeableFrom} />
-        ) : (
-          <Button type="submit">Save country</Button>
-        )}
+            {countriesByName().map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {locked ? null : (
+            <Button
+              type="submit"
+              variant="secondary"
+              className="h-12 px-5 text-[15px]"
+            >
+              Save country
+            </Button>
+          )}
+        </div>
+        <p id="country-what" className="text-[13px] text-ink-muted">
+          Puts you on your country&apos;s boards on Play.
+        </p>
+        {locked ? <Opens id="country-opens" from={changeableFrom} /> : null}
       </form>
       {country === null ? null : (
-        <form action={removeCountryAction} className="mt-3">
-          <Button type="submit" variant="secondary">
+        <form action={removeCountryAction}>
+          <button
+            type="submit"
+            className="cursor-pointer text-sm font-semibold text-select"
+          >
             Remove country
-          </Button>
+          </button>
         </form>
       )}
     </section>
@@ -74,7 +87,7 @@ export function CountrySection({
 
 function Opens({ id, from }: { id?: string; from: Date }) {
   return (
-    <p id={id} className="text-ink-muted">
+    <p id={id} className="text-sm text-ink-muted">
       You can change it again from{" "}
       {/* The first whole (UTC) day it's open: it opens at the hour it last changed. */}
       {new Date(from.getTime() + 86_400_000).toLocaleDateString("en-GB", {
@@ -122,32 +135,37 @@ export function UniversitySection({
   matches: University[] | null;
 }) {
   return (
-    <section id="university" aria-label="University" className="scroll-mt-6">
-      <h3 className="text-section">University</h3>
-      <p className="mt-1 text-ink-muted">
-        Optional. It puts you on your university&apos;s board on Play.
+    <section
+      id="university"
+      aria-label="University"
+      className="flex scroll-mt-6 flex-col gap-2"
+    >
+      <h3 className="text-sm font-semibold">
+        University{" "}
+        <span className="font-normal text-ink-muted">· optional</span>
+      </h3>
+      <p className="text-[13px] text-ink-muted">
+        Puts you on your university&apos;s board on Play.
       </p>
       {problem !== undefined && Object.hasOwn(UNIVERSITY_PROBLEMS, problem) ? (
-        <p role="alert" className="mt-2 text-wrong">
+        <p role="alert" className="text-wrong">
           {UNIVERSITY_PROBLEMS[problem]}
         </p>
       ) : null}
       {university === null ? null : (
-        <div className="mt-3 rounded-2xl bg-well px-4 py-3">
+        <div className="rounded-2xl bg-well px-4 py-3">
           <UniversityName university={university} />
         </div>
       )}
       {changeableFrom !== null ? (
-        <div className="mt-3">
-          <Opens from={changeableFrom} />
-        </div>
+        <Opens from={changeableFrom} />
       ) : (
         <>
           <form
             action="/profile/settings#university"
             method="get"
             role="search"
-            className="mt-3 flex gap-2"
+            className="flex flex-wrap gap-2.5"
           >
             <label className="sr-only" htmlFor="uq">
               Find your university
@@ -159,18 +177,22 @@ export function UniversitySection({
               defaultValue={query}
               placeholder="Find your university"
               minLength={2}
-              className={FIELD}
+              className={`${FIELD_OUTLINED} flex-[1_1_220px]`}
             />
-            <Button type="submit" variant="secondary">
+            <Button
+              type="submit"
+              variant="secondary"
+              className="h-12 px-5 text-[15px]"
+            >
               Search
             </Button>
           </form>
           {matches === null ? null : matches.length === 0 ? (
-            <p className="mt-3 text-ink-muted">
+            <p className="text-ink-muted">
               No university matches. You can type its name below.
             </p>
           ) : (
-            <ul className="mt-3 flex flex-col gap-2">
+            <ul className="flex flex-col gap-2">
               {matches.map((match) => (
                 <li
                   key={match.id}
@@ -193,30 +215,38 @@ export function UniversitySection({
               ))}
             </ul>
           )}
-          <form
-            action={typeUniversityAction}
-            className="mt-3 flex flex-col gap-3"
-          >
-            <label htmlFor="university-name" className="text-ink-muted">
+          <form action={typeUniversityAction} className="flex flex-col gap-2">
+            <label htmlFor="university-name" className="text-sm text-ink-muted">
               Not listed? Type its name
             </label>
-            <input
-              id="university-name"
-              name="name"
-              required
-              minLength={2}
-              maxLength={120}
-              className={FIELD}
-            />
-            <Button type="submit">Use this name</Button>
+            <div className="flex flex-wrap gap-2.5">
+              <input
+                id="university-name"
+                name="name"
+                required
+                minLength={2}
+                maxLength={120}
+                className={`${FIELD_OUTLINED} flex-[1_1_220px]`}
+              />
+              <Button
+                type="submit"
+                variant="secondary"
+                className="h-12 px-5 text-[15px]"
+              >
+                Use this name
+              </Button>
+            </div>
           </form>
         </>
       )}
       {university === null ? null : (
-        <form action={removeUniversityAction} className="mt-3">
-          <Button type="submit" variant="secondary">
+        <form action={removeUniversityAction}>
+          <button
+            type="submit"
+            className="cursor-pointer text-sm font-semibold text-select"
+          >
             Remove university
-          </Button>
+          </button>
         </form>
       )}
     </section>

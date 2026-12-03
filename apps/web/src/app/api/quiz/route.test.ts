@@ -1,3 +1,4 @@
+import { QuizStarted } from "@interval/api-client";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Actor } from "../../../server/ports";
 
@@ -7,6 +8,7 @@ const startGame = vi.fn();
 const startTest = vi.fn();
 const startCheckpoint = vi.fn();
 const startBookCheckpoint = vi.fn();
+const startReview = vi.fn();
 vi.mock("../../../server/container", () => ({
   sessionReader: () => ({ current }),
 }));
@@ -14,6 +16,7 @@ vi.mock("../../../server/quiz-flow", () => ({
   startBookCheckpoint,
   startCheckpoint,
   startGame,
+  startReview,
   startTest,
 }));
 vi.mock("../../../env", () => ({
@@ -100,4 +103,32 @@ test("a chapter's checkpoint; not ready or a guest: 404", async () => {
   current.mockResolvedValue({ ...account, isGuest: true });
   expect((await post({ chapterId: "8" })).status).toBe(404);
   expect(startBookCheckpoint).toHaveBeenCalledTimes(2);
+});
+
+// P2-W9-S05 (owner, 2026-12-03): Start review from the app's Progress, as the web's.
+test("a review of the concepts come due; nothing due: 404", async () => {
+  current.mockResolvedValue(account);
+  startReview.mockResolvedValueOnce({ attemptId: "52" });
+  const started = await post({ review: true });
+  expect(started.status).toBe(201);
+  expect(QuizStarted.parse(await started.json())).toEqual({ attemptId: "52" });
+  expect(startReview).toHaveBeenCalledWith(
+    expect.objectContaining({ userId: "u1", source: "ios", sessionId: null }),
+  );
+  startReview.mockResolvedValueOnce(null);
+  expect((await post({ review: true })).status).toBe(404);
+  expect((await post({ review: false })).status).toBe(400);
+});
+
+test("a review: no session, another site or a guest is refused, and none starts", async () => {
+  current.mockResolvedValue(null);
+  expect((await post({ review: true })).status).toBe(401);
+  // ADR-0029: guests play, and only play.
+  current.mockResolvedValue({ ...account, isGuest: true });
+  expect((await post({ review: true })).status).toBe(404);
+  current.mockResolvedValue(account);
+  expect(
+    (await post({ review: true }, { origin: "https://evil.example" })).status,
+  ).toBe(403);
+  expect(startReview).not.toHaveBeenCalled();
 });

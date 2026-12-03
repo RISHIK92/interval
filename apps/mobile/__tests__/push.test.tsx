@@ -27,10 +27,13 @@ afterEach(() => {
 });
 
 // This phone's registration calls: Settings' read of the push settings (P4-W24-S01)
-// left out.
+// and Profile's read of the profile (Settings is its tab, owner 2026-12-03) left out.
 const sent = () =>
   fetchMock.mock.calls
-    .filter(([url]) => !url.endsWith("/api/push/preferences"))
+    .filter(
+      ([url]) =>
+        !url.endsWith("/api/push/preferences") && !url.endsWith("/api/profile"),
+    )
     .map(([url, init]) => ({
       url,
       method: init.method,

@@ -2,7 +2,7 @@ import type { ReviewReason } from "@interval/db";
 import { adminQuestions } from "../../../server/container";
 import { Card } from "../../ui/Card";
 import { requireAdmin } from "../guard";
-import { LEVEL_NAMES } from "../../ChoicesFields";
+import { LEVEL_NAMES } from "../../../server/choice-names";
 import { LEVELS } from "../../../server/ports";
 import { ACT, ADMIN_MAIN, SECONDARY } from "../style";
 import { decideAction, writeEstimateAction } from "./actions";

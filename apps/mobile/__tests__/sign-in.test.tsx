@@ -49,8 +49,8 @@ test("signing in opens the tabs; Settings, from Profile, shows who, and Sign out
   await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByText(/Couldn't load your feed/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByLabelText("Profile"));
-  // Owner, 2026-12-03: Sign out is in Settings, behind Profile's gear.
-  await fireEvent.press(await screen.findByRole("link", { name: "Settings" }));
+  // Owner, 2026-12-03: Sign out is on Profile's Settings tab.
+  await fireEvent.press(await screen.findByRole("tab", { name: "Settings" }));
   expect(await screen.findByText("ada@example.test")).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
   expect(

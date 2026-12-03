@@ -429,6 +429,23 @@ test("setPassword sets a new password by email and signs out every session", asy
   expect(await sessions.current(elsewhere)).toBeNull();
 });
 
+// Owner, 2026-12-03: Save name in Settings renames the account; a guest keeps its name.
+test("rename sets an account's name, and never a guest's", async () => {
+  const account = await newAccount();
+  expect(await port.rename(account.userId, "Grace Hopper")).toBe(true);
+  const name = (userId: string) =>
+    db
+      .selectFrom("app_user")
+      .select("name")
+      .where("id", "=", userId)
+      .executeTakeFirstOrThrow();
+  expect(await name(account.userId)).toEqual({ name: "Grace Hopper" });
+  const guest = await newGuest();
+  expect(await port.rename(guest.userId, "Not a guest")).toBe(false);
+  expect(await name(guest.userId)).toEqual({ name: PREFIX });
+  expect(await port.rename("nobody", "Nobody")).toBe(false);
+});
+
 test("setPassword for an unknown email changes nothing", async () => {
   expect(
     await port.setPassword(

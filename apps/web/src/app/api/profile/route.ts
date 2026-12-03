@@ -1,45 +1,35 @@
-import type { FeedSetup, ProfileResponse } from "@interval/api-client";
+import type { ProfileResponse } from "@interval/api-client";
 import type { LearnerState } from "@interval/db";
+import { profileAppAccount } from "../../../server/app-account";
 import {
   entitlements,
   follows,
+  githubAccounts,
+  githubApp,
   leagues,
   playerCountries,
   playerUniversities,
-  preferences,
   progress,
-  sessionReader,
-  usernames,
 } from "../../../server/container";
 import { countryName } from "../../../server/countries";
 import { TIER_NAMES } from "../../../server/leagues";
-import { GOAL_TEXT, TOPIC_NAMES } from "../../ChoicesFields";
+import { GOAL_TEXT, TOPIC_NAMES } from "../../../server/choice-names";
 import { LEAGUES_AND_RANKED_SHOWN } from "../../competitive";
 
 export const dynamic = "force-dynamic";
 
 // Every answer depends on the session, so none is stored by a cache.
 const NO_STORE = { "Cache-Control": "no-store" };
-const setup = (due: FeedSetup["setup"]) =>
-  Response.json({ setup: due } satisfies FeedSetup, {
-    status: 409,
-    headers: NO_STORE,
-  });
 
 // Owner, 2026-12-03: the app's Profile, read from the same ports as the web's Profile
 // (app/profile/page.tsx). A read only: a browser sends no Origin on a same-origin GET,
 // and another site can't read the answer (no CORS), so the session alone decides.
+// Onboarding and the username are on the web for now; a 409 says which is due.
 export async function GET(request: Request): Promise<Response> {
-  const actor = await sessionReader().current(request.headers);
-  // ADR-0029: guests play, and only play; as the feed, a guest is refused like no one.
-  if (actor === null || actor.isGuest)
-    return new Response(null, { status: 401, headers: NO_STORE });
-  // Onboarding and the username are on the web for now; the app says which is due.
-  const chosen = await preferences().get(actor.userId);
-  if (chosen === null) return setup("onboarding");
-  const me = await usernames().get(actor.userId);
-  if (me === null) return setup("username");
-  const [concepts, country, university, following, followers, leagued] =
+  const account = await profileAppAccount(request, { changes: false });
+  if (account instanceof Response) return account;
+  const { actor, chosen, me } = account;
+  const [concepts, country, university, following, followers, leagued, github] =
     await Promise.all([
       progress().concepts(actor.userId),
       playerCountries().get(actor.userId),
@@ -51,6 +41,10 @@ export async function GET(request: Request): Promise<Response> {
       LEAGUES_AND_RANKED_SHOWN
         ? entitlements().can(actor.userId, "play.league")
         : Promise.resolve(false),
+      // P2-W12-S01 (§5H, ADR-0024): only where connecting GitHub is offered.
+      githubApp() === null
+        ? Promise.resolve(null)
+        : githubAccounts().get(actor.userId),
     ]);
   const tier = leagued ? await leagues().tier(actor.userId) : null;
   const all = concepts.flatMap((group) => group.concepts);
@@ -58,6 +52,7 @@ export async function GET(request: Request): Promise<Response> {
     all.filter((concept) => concept.state === state).length;
   const body: ProfileResponse = {
     firstName: chosen.firstName,
+    displayName: chosen.name,
     username: me.username,
     league: tier === null ? null : TIER_NAMES[tier],
     country:
@@ -68,7 +63,11 @@ export async function GET(request: Request): Promise<Response> {
       university.university === null
         ? null
         : { name: university.university.name },
-    goals: chosen.goals.map((goal) => ({ id: goal, text: GOAL_TEXT[goal][0] })),
+    goals: chosen.goals.map((goal) => ({
+      id: goal,
+      text: GOAL_TEXT[goal][0],
+      topic: GOAL_TEXT[goal][2],
+    })),
     stats: {
       mastered: counted("mastered"),
       practiced: counted("practiced"),
@@ -88,6 +87,12 @@ export async function GET(request: Request): Promise<Response> {
     })),
     following: following.length,
     followers: followers.length,
+    level: chosen.level,
+    topicsChosen: chosen.topics.map((id) => ({ id, name: TOPIC_NAMES[id] })),
+    github:
+      github === null
+        ? null
+        : { login: github.login, repositories: github.repositories.length },
   };
   return Response.json(body, { headers: NO_STORE });
 }

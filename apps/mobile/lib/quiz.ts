@@ -22,7 +22,10 @@ export const startQuiz = async (
     // P4-W21-S03: a path section's checkpoint.
     | { sectionId: string }
     // P4-W21-S04: a book chapter's checkpoint.
-    | { chapterId: string },
+    | { chapterId: string }
+    // Owner, 2026-12-03: Profile's Start review, the web's review session (a 404:
+    // nothing is due).
+    | { review: true },
 ) => got(await api("/api/quiz", { method: "POST", body }), QuizStarted, "quiz");
 
 // Why a game didn't start, as Play and the Reels caught-up card say it.

@@ -43,14 +43,14 @@ export default async function BoardsPage(props: {
     shown.kind === "unset" ? (
       shown.what === "follows" ? (
         <Empty>
-          <Link href="/profile#friends" className="underline">
+          <Link href="/profile/settings#friends" className="underline">
             Follow people on Profile
           </Link>{" "}
           to see them here.
         </Empty>
       ) : (
         <Empty>
-          <Link href="/profile/settings" className="underline">
+          <Link href={`/profile/settings#${shown.what}`} className="underline">
             Set your {shown.what} in Settings
           </Link>{" "}
           to see its board.
@@ -66,7 +66,7 @@ export default async function BoardsPage(props: {
         missing={
           shown.missing === null ? null : shown.missing === "set_university" ? (
             <>
-              <Link href="/profile/settings" className="underline">
+              <Link href="/profile/settings#university" className="underline">
                 Set your university in Settings
               </Link>{" "}
               to see where it stands.

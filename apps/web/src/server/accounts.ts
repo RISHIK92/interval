@@ -15,11 +15,13 @@ type FormResult = { ok: true } | { ok: false; message: string };
 const email = z.string().trim().toLowerCase().pipe(z.email());
 // Better Auth's limits, set in adapters/better-auth.ts (owner choice, 2026-10-25).
 const password = z.string().min(8).max(128);
-const name = z.string().trim().min(1).max(80);
+// An account's name: sign-up's, and Save name's in Settings (owner, 2026-12-03).
+export const NAME_MAX_LENGTH = 80;
+const name = z.string().trim().min(1).max(NAME_MAX_LENGTH);
 
 const BAD_EMAIL = "Enter a valid email address.";
 const BAD_PASSWORD = "Use a password of 8 to 128 characters.";
-const BAD_NAME = "Enter a name of up to 80 characters.";
+export const BAD_NAME = `Enter a name of up to ${String(NAME_MAX_LENGTH)} characters.`;
 const WRONG = "Email or password is incorrect.";
 const SIGN_UP_REFUSED = {
   email_taken: "An account with that email already exists. Sign in instead.",
@@ -204,4 +206,15 @@ export async function resetPassword(
   return (await accounts.resetPassword(token, newPassword))
     ? { ok: true }
     : refused(BAD_TOKEN);
+}
+
+// Owner, 2026-12-03: Save name in Settings, on the web and in the app, with sign-up's
+// limits. False for a name outside them, or an account the port wouldn't rename.
+export async function rename(
+  accounts: Pick<Accounts, "rename">,
+  userId: string,
+  raw: string,
+): Promise<boolean> {
+  const parsed = name.safeParse(raw);
+  return parsed.success && (await accounts.rename(userId, parsed.data));
 }
