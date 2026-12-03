@@ -91,6 +91,10 @@ test("saves list newest first, with title and source only", async () => {
         { user_id: userId, content_item_id: second },
       ])
       .execute();
+    await trx
+      .insertInto("content_item_section")
+      .values({ content_item_id: second, ordinal: 0, word_count: 461 })
+      .execute();
     const saves = await kyselyLibrary(trx).saves(userId, 10);
     expect(saves.map((s) => s.itemId)).toEqual([second, first]);
     expect(Object.keys(saves[0] ?? {}).sort()).toEqual([
@@ -98,11 +102,15 @@ test("saves list newest first, with title and source only", async () => {
       "frameable",
       "itemId",
       "linkBroken",
+      "minutes",
       "savedAt",
       "sourceName",
       "state",
     ]);
     expect(JSON.stringify(saves)).not.toContain("SUMMARY TEXT");
+    // Its reading time at 230 words a minute (Q-P1-06), or none without sections to
+    // count (owner, 2026-12-03).
+    expect(saves.map((s) => s.minutes)).toEqual([3, null]);
   });
 });
 

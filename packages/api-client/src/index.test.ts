@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { FeedResponse, ReaderResponse, sentenceAt } from "./index";
+import {
+  FeedResponse,
+  LibraryResponse,
+  ReaderResponse,
+  sentenceAt,
+} from "./index";
 
 // P4-W20-S01, ADR-0058: a feed answer of article cards, each with its state, parses;
 // a section card or a time chip no longer does.
@@ -91,4 +96,52 @@ describe("sentenceAt", () => {
     });
     expect(sentenceAt([], 1)).toEqual({ words: [], current: -1 });
   });
+});
+
+// Owner, 2026-12-03: the app's Library, one tab's rows at a time, each kind by its tag.
+test("a library answer parses each kind of row and refuses a bad one", () => {
+  const library = {
+    counts: { saved: 2, notes: 1, audio: 0, due: 3 },
+    reviewMinutes: 1,
+    items: [
+      {
+        kind: "saved",
+        itemId: "7",
+        title: "Raft",
+        sourceName: "A blog",
+        minutes: null,
+        state: "unread",
+        linkBroken: false,
+      },
+      {
+        kind: "note",
+        noteId: "42",
+        itemId: "7",
+        title: "Raft",
+        sourceName: "A blog",
+        note: "Terms are epochs",
+        updatedAt: "2026-12-03T10:00:00.000Z",
+        linkBroken: false,
+      },
+      {
+        kind: "history",
+        itemId: "8",
+        title: "Paxos",
+        sourceName: "A blog",
+        openedAt: "2026-12-02T09:00:00.000Z",
+        state: "completed",
+        linkBroken: true,
+      },
+    ],
+  };
+  expect(LibraryResponse.parse(library)).toEqual(library);
+  expect(
+    LibraryResponse.parse({ ...library, reviewMinutes: null, items: [] })
+      .reviewMinutes,
+  ).toBeNull();
+  const bad = (item: object) =>
+    LibraryResponse.safeParse({ ...library, items: [item] }).success;
+  expect(bad({ ...library.items[0], kind: "audio" })).toBe(false);
+  expect(bad({ ...library.items[0], state: "halfway" })).toBe(false);
+  expect(bad({ ...library.items[1], updatedAt: "yesterday" })).toBe(false);
 });

@@ -33,7 +33,7 @@ export function ContinueReading({ cards }: { cards: ContinueCard[] }) {
           </h2>
           {cards.length > 1 ? (
             <Link
-              href="/library#history"
+              href="/library?tab=history"
               className="text-[13px] font-semibold text-ink-soft underline underline-offset-2"
             >
               View all

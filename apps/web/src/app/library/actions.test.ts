@@ -11,6 +11,9 @@ vi.mock("../../server/container", () => ({
   feedback: () => ({ unsave }),
   jobQueue: () => ({ enqueue }),
 }));
+vi.mock("../../env", () => ({
+  env: () => ({ BETTER_AUTH_URL: "http://localhost:3100" }),
+}));
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers()),
 }));
@@ -27,9 +30,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function form(itemId: string): FormData {
+function form(itemId: string, back?: string): FormData {
   const data = new FormData();
   data.set("itemId", itemId);
+  if (back !== undefined) data.set("back", back);
   return data;
 }
 
@@ -67,4 +71,30 @@ test("a guest is sent to sign up before anything is written", async () => {
   await expect(all.libraryUnsaveAction(new FormData())).rejects.toThrow(
     "redirect:/sign-up",
   );
+});
+
+// Owner, 2026-12-03: back to the Saved tab's search it was unsaved from; the Library's
+// own pages only, never another site or another page.
+test("unsave comes back to the search it was made from, on the Library only", async () => {
+  const { libraryUnsaveAction } = await import("./actions");
+  current.mockResolvedValue(user);
+  await expect(
+    libraryUnsaveAction(form("7", "/library?q=raft+in")),
+  ).rejects.toThrow(/^redirect:\/library\?q=raft\+in$/);
+  for (const back of [
+    "https://evil.test/library",
+    "//evil.test/library",
+    "/settings",
+    "/library-not",
+  ]) {
+    await expect(libraryUnsaveAction(form("7", back))).rejects.toThrow(
+      /^redirect:\/library$/,
+    );
+  }
+  // A bad id still goes back there, unsaving nothing.
+  unsave.mockClear();
+  await expect(
+    libraryUnsaveAction(form("7x", "/library?q=raft")),
+  ).rejects.toThrow(/^redirect:\/library\?q=raft$/);
+  expect(unsave).not.toHaveBeenCalled();
 });

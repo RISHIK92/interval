@@ -275,6 +275,39 @@ test("a Library open counts nothing and comes back to the Library", async () => 
   expect(html).toContain('name="back" value="/read/5?from=library"');
 });
 
+// Owner, 2026-12-03: an article opened from a Library tab, with or without a search,
+// comes back to that tab and search; on the Library only, and only as a Library link.
+test("a Library open comes back to the tab and search it was opened from", async () => {
+  current.mockResolvedValue(user);
+  reader.mockResolvedValue(page);
+  const html = await render({ from: "library", tab: "history", q: "raft log" });
+  expect(html).toMatch(
+    /<a href="\/library\?tab=history&amp;q=raft\+log&amp;ask=5"[^>]*aria-label="Close reader"/,
+  );
+  expect(html).toContain(
+    'name="back" value="/library?tab=history&amp;q=raft+log"',
+  );
+  expect(html).toContain(
+    'name="back" value="/read/5?from=library&amp;tab=history&amp;q=raft+log"',
+  );
+  // Notes, without a search.
+  expect(await render({ from: "library", tab: "notes" })).toMatch(
+    /<a href="\/library\?tab=notes&amp;ask=5"[^>]*aria-label="Close reader"/,
+  );
+  // A tab the Library has no article in, or none at all, is Saved; a long search is cut.
+  for (const tab of ["audio", "nope", "saved"]) {
+    expect(await render({ from: "library", tab })).toMatch(
+      /<a href="\/library\?ask=5"[^>]*aria-label="Close reader"/,
+    );
+  }
+  const long = await render({ from: "library", q: "x".repeat(300) });
+  expect(long).toContain(`/library?q=${"x".repeat(200)}&amp;ask=5"`);
+  // Anywhere else, a tab or search is ignored.
+  expect(await render({ from: "reels", tab: "history", q: "raft" })).toMatch(
+    /<a href="\/reels\?ask=5"[^>]*aria-label="Close reader"/,
+  );
+});
+
 // Opened from the Reels feed's last card (owner, 2026-12-02): no feed event, and
 // closing or Done goes back to Reels.
 test("a Reels open counts nothing and comes back to Reels", async () => {

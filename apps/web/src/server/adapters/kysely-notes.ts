@@ -45,6 +45,7 @@ export function kyselyNotes(db: Kysely<DB>): Notes {
           "n.id",
           "n.content_item_id",
           "n.body",
+          "n.updated_at",
           "c.title",
           "c.frameable",
           "c.link_broken_at",
@@ -63,6 +64,7 @@ export function kyselyNotes(db: Kysely<DB>): Notes {
         body: r.body,
         frameable: r.frameable === true,
         linkBroken: r.link_broken_at !== null,
+        updatedAt: r.updated_at,
       }));
     },
     onItems: async (userId, itemIds) => {

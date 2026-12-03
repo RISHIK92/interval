@@ -249,7 +249,7 @@ afterEach(() => {
 
 test("Library lists the queue with Play and Remove; the mini-player sits on the tabs", async () => {
   serve({ queue: [explainer("7", 30)], upNext: null });
-  await renderRouter("./app", { initialUrl: "/library" });
+  await renderRouter("./app", { initialUrl: "/library?tab=audio" });
   expect(
     await screen.findByText("AI explainer · 1:35 · at 0:30"),
   ).toBeOnTheScreen();
@@ -274,7 +274,7 @@ test("Library lists the queue with Play and Remove; the mini-player sits on the 
 test("the full player: AI, not the author; Original for later; the sources", async () => {
   serve({ queue: [explainer("7")], upNext: null });
   const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-  await renderRouter("./app", { initialUrl: "/library" });
+  await renderRouter("./app", { initialUrl: "/library?tab=audio" });
   await fireEvent.press(
     await screen.findByRole("button", {
       name: /^Open the player\. Concept 7, AI explainer$/,
@@ -319,7 +319,7 @@ test("the full player draws an approved timeline from the site's /media", async 
       return Promise.resolve(Response.json({ queue: [drawn], upNext: null }));
     return Promise.resolve(new Response(null, { status: 204 }));
   });
-  await renderRouter("./app", { initialUrl: "/library" });
+  await renderRouter("./app", { initialUrl: "/library?tab=audio" });
   // The mini-player never draws it.
   expect(screen.queryByLabelText(/One node waits/)).toBeNull();
   await fireEvent.press(
@@ -390,7 +390,7 @@ test("the full player shows captions, the said word marked", async () => {
     ],
     upNext: null,
   });
-  await renderRouter("./app", { initialUrl: "/library" });
+  await renderRouter("./app", { initialUrl: "/library?tab=audio" });
   await fireEvent.press(
     await screen.findByRole("button", {
       name: /^Open the player\. Concept 7, AI explainer$/,

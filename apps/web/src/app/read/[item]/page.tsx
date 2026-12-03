@@ -10,7 +10,12 @@ import {
   sessionReader,
 } from "../../../server/container";
 import { attributed, countOpen } from "../../../server/opens";
-import { outHref, readHref } from "../../../server/outbound";
+import {
+  type LibraryPlace,
+  libraryHref,
+  outHref,
+  readHref,
+} from "../../../server/outbound";
 import { BIGINT_ID } from "../../../server/ports";
 import { visitId } from "../../../server/visits";
 import { feedbackAction } from "../../feedback/actions";
@@ -35,6 +40,14 @@ const Read = z.object({
   path: z.string().regex(BIGINT_ID).optional(),
   // P7-W46: a card a companion surface suggested, as /out's.
   via: z.literal("agent").optional(),
+  // Owner, 2026-12-03: a Library open's tab and search, to come back to. A tab with no
+  // articles, or an unknown one, is Saved; a long search is cut, as the Library's box.
+  tab: z.enum(["notes", "history"]).optional().catch(undefined),
+  q: z
+    .string()
+    .optional()
+    .catch(undefined)
+    .transform((q) => (q ?? "").slice(0, 200)),
 });
 
 const LISTEN = "M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z";
@@ -61,7 +74,7 @@ export default async function ReadPage({
   const { item } = await params;
   const parsed = Read.safeParse(await searchParams);
   if (!BIGINT_ID.test(item) || !parsed.success) redirect("/");
-  const { pos, from, path, via } = parsed.data;
+  const { pos, from, path, via, tab, q } = parsed.data;
   if ((from === undefined) === (pos === undefined)) redirect("/");
   // A path's reading names its path; nothing else does.
   if ((from === "path") !== (path !== undefined)) redirect("/");
@@ -103,10 +116,21 @@ export default async function ReadPage({
   const domain = new URL(publisher).hostname.replace(/^www\./, "");
   // Back to where it was opened, asking "Finished?" about it (C-22's prompt): the
   // feed, the Library, or the path.
-  const listBack = from === "library" || from === "reels" ? from : null;
+  // From the Library, its tab and search too (owner, 2026-12-03).
+  const library: LibraryPlace | null =
+    from === "library" ? { tab: tab ?? "saved", q } : null;
   const back =
-    path !== undefined ? `/paths/${path}` : listBack ? `/${listBack}` : null;
-  const closeHref = `${back ?? "/"}?ask=${item}`;
+    path !== undefined
+      ? `/paths/${path}`
+      : library !== null
+        ? libraryHref(library)
+        : from === "reels"
+          ? "/reels"
+          : null;
+  const closeHref =
+    back === null
+      ? `/?ask=${item}`
+      : `${back}${back.includes("?") ? "&" : "?"}ask=${item}`;
   const allNotes = await notes().onItems(actor.userId, [item]);
   const note = allNotes[0]?.body ?? null;
   // ADR-0058: Quiz me, the article's one quiz, once it has a live question; it stays
@@ -116,7 +140,14 @@ export default async function ReadPage({
   const voiced = (await listening().voiced(item)).length > 0;
   const here = readHref({
     itemId: item,
-    from: path !== undefined ? { path } : (listBack ?? "reader"),
+    from:
+      path !== undefined
+        ? { path }
+        : library !== null
+          ? { library }
+          : from === "reels"
+            ? "reels"
+            : "reader",
   });
   return (
     <main className="flex h-dvh flex-col">

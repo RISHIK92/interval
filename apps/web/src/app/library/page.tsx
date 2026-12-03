@@ -2,31 +2,52 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { LIBRARY_LIMIT } from "@interval/api-client";
+import type { Topic } from "@interval/db";
+import { preferences, sessionReader } from "../../server/container";
 import {
-  library,
-  listening,
-  notes,
-  preferences,
-  sessionReader,
-  quizzes,
-} from "../../server/container";
-import { outHref, readHref } from "../../server/outbound";
+  type LibraryPlace,
+  libraryHref,
+  outHref,
+  readHref,
+} from "../../server/outbound";
 import type { HistoryItem, NoteEntry, SavedItem } from "../../server/ports";
 import { parseReading } from "../../server/reading";
 import { AudioQueue } from "../listen/AudioQueue";
 import { stateLabel } from "../articleState";
 import { NoteBox } from "../NoteBox";
+import { Cube, topicVar } from "../profile/ProfileFrame";
 import { ReturnPrompt } from "../ReturnPrompt";
 import { TabBar } from "../TabBar";
-import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { startReviewAction } from "../quiz/actions";
-import { reviewMinutes } from "../reviewTime";
 import { libraryUnsaveAction } from "./actions";
+import { type LibraryView, libraryView } from "./view";
 
 export const dynamic = "force-dynamic";
 
-const LIMIT = 50;
+// Owner, 2026-12-03: one tab at a time, picked by ?tab= (a link each, so it works
+// without script). Each panel keeps the id old links into its section used.
+const TABS = [
+  { tab: "saved", name: "Saved", href: "/library", id: "saved" },
+  { tab: "notes", name: "Notes", href: "/library?tab=notes", id: "notes" },
+  {
+    tab: "audio",
+    name: "Audio",
+    href: "/library?tab=audio",
+    id: "audio-queue",
+  },
+  {
+    tab: "history",
+    name: "History",
+    href: "/library?tab=history",
+    id: "history",
+  },
+] as const;
+type Tab = (typeof TABS)[number];
+
+// The search box's words: a long paste is cut, never refused.
+const QUERY_MAX = 200;
 
 // The Library tab (§4.1, §5I, C-06, Q-P1-19, P1-W5-S05): what you saved and what you
 // read. Everything, hidden sources included: it is the reader's own record, not the
@@ -36,7 +57,10 @@ const LIMIT = 50;
 // Interval's reader when the page can be framed (ADR-0018), marked so Back asks; else
 // the browser. Unless the weekly check found the page gone (P1-W6-S03): the item stays
 // listed so the reader knows why it left the feed.
-function ReadLink(props: { item: SavedItem | HistoryItem }) {
+function ReadLink(props: {
+  item: SavedItem | HistoryItem;
+  place: LibraryPlace;
+}) {
   const { item } = props;
   const label =
     item.state === "completed"
@@ -51,26 +75,36 @@ function ReadLink(props: { item: SavedItem | HistoryItem }) {
       name={`${label}: ${item.articleTitle}`}
       frameable={item.frameable}
       linkBroken={item.linkBroken}
+      place={props.place}
     />
   );
 }
 
+const PILL =
+  "inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold";
+
 // A link out of the Library to the article on the publisher's page: the in-app reader
-// when it can frame it, else the browser through /out.
+// when it can frame it, else the browser through /out. The reader comes back to the
+// tab and search it was opened from (owner, 2026-12-03).
 function LibraryLink(props: {
   itemId: string;
   label: string;
   name: string;
   frameable: boolean;
   linkBroken: boolean;
+  place: LibraryPlace;
 }) {
   const { itemId, label, name } = props;
   if (props.linkBroken)
-    return <p className="text-sm text-ink-muted">Link broken</p>;
-  const className = "text-sm font-semibold text-select";
+    return (
+      <p className="rounded-full bg-well px-3 py-1 text-[13px] font-semibold text-ink-muted">
+        Link broken
+      </p>
+    );
+  const className = `${PILL} bg-ink text-page hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select`;
   return props.frameable ? (
     <a
-      href={readHref({ itemId, from: "library" })}
+      href={readHref({ itemId, from: { library: props.place } })}
       data-read-item={itemId}
       aria-label={name}
       className={className}
@@ -91,81 +125,71 @@ function LibraryLink(props: {
   );
 }
 
-const icon = (path: ReactNode, className = "size-6") => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {path}
-  </svg>
-);
+function Glyph({ path, className }: { path: string; className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={`shrink-0 ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
 
-// Wide screens (web design, 2026-11): the shelf is a row of count pills beside its
-// heading; the icons are for the phone's tiles.
-const TILE =
-  "flex flex-col gap-2 rounded-2xl bg-well p-4 lg:h-[38px] lg:flex-row lg:items-center lg:gap-[7px] lg:rounded-full lg:border-[1.5px] lg:border-hairline lg:bg-transparent lg:px-3.5 lg:py-0 lg:text-sm lg:[&>.text-numbers]:text-xs lg:[&>.text-numbers]:font-bold lg:[&>.text-numbers]:opacity-75";
-const TILE_ICON = "size-6 lg:hidden";
-
-// Highlights and audio come with later phases (owner, 2026-10-26): shown, dimmed, so the
-// shelf has its final shape. Notes came in P2-W7-S04.
-const LATER = [
-  {
-    label: "Highlights",
-    icon: icon(<path d="M4 20h6M14 4l6 6-9 9H5v-6z" />, TILE_ICON),
-  },
-];
-
-// The kinds of row, each with its mark on wide screens.
+// Each kind of row with its mark, in a topic family's colours (tokens.css).
 const MARKS = {
-  saved: icon(<path d="M6 3h12v18l-6-4-6 4z" />, "size-[19px]"),
-  note: icon(
-    <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h4" />,
-    "size-[19px]",
-  ),
-  read: icon(
-    <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />,
-    "size-[19px]",
-  ),
-};
+  saved: { family: "databases", path: "M6 3h12v18l-6-4-6 4z" },
+  note: {
+    family: "system-design",
+    path: "M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h4",
+  },
+  read: {
+    family: "distributed-systems",
+    path: "M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z",
+  },
+} satisfies Record<string, { family: Topic; path: string }>;
 
-// The lists drop their card on wide screens: hairline rows, as in the web design.
-const LIST_CARD =
-  "lg:rounded-none lg:border-x-0 lg:border-b-0 lg:bg-transparent lg:shadow-none";
+function Mark({ kind }: { kind: keyof typeof MARKS }) {
+  const { family, path } = MARKS[kind];
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 items-center justify-center rounded-[13px]"
+      style={{
+        background: topicVar(family, "tint"),
+        color: topicVar(family, "line"),
+      }}
+    >
+      <Glyph path={path} className="size-5" />
+    </span>
+  );
+}
 
+// A saved or read article: its mark, title and source, then what can be done with it
+// (beside it on wide screens).
 function Row(props: {
+  kind: "saved" | "read";
   title: string;
-  source: string;
-  mark: keyof typeof MARKS;
+  meta: string;
   children: ReactNode;
-  className?: string;
 }) {
   return (
-    <li
-      className={`flex flex-col gap-2 px-5 py-4 lg:min-h-16 lg:flex-row lg:items-start lg:gap-3.5 lg:px-1 lg:py-3 ${props.className ?? ""}`}
-    >
-      <span
-        aria-hidden="true"
-        className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-well text-ink-muted lg:flex"
-      >
-        {MARKS[props.mark]}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-1.5">
-        <p className="lg:flex lg:flex-col lg:gap-0.5">
-          <span className="font-semibold lg:text-[15px] lg:leading-[1.35]">
-            {props.title}
-          </span>
-          <span className="text-ink-muted lg:text-[13px]">
-            <span className="lg:hidden"> · </span>
-            {props.source}
-          </span>
-        </p>
-        {props.children}
+    <li className="flex gap-3.5 px-4 py-4 sm:px-5">
+      <Mark kind={props.kind} />
+      <div className="flex min-w-0 flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
+        <div className="min-w-0 flex-1">
+          <p className="text-base leading-snug font-semibold">{props.title}</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted">{props.meta}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 lg:shrink-0 lg:justify-end">
+          {props.children}
+        </div>
       </div>
     </li>
   );
@@ -174,12 +198,14 @@ function Row(props: {
 // ADR-0058: a completed article says so; Continue reading is its link's own words.
 function Completed(props: { item: SavedItem | HistoryItem }) {
   return props.item.state === "completed" ? (
-    <p className="text-sm text-go-text">{stateLabel(props.item.state)}</p>
+    <p className="rounded-full bg-go-soft/40 px-3 py-1 text-[13px] font-semibold text-go-text">
+      {stateLabel(props.item.state)}
+    </p>
   ) : null;
 }
 
 // A note goes back to its article on the publisher's page (§3.2).
-function NoteLink(props: { note: NoteEntry }) {
+function NoteLink(props: { note: NoteEntry; place: LibraryPlace }) {
   const { note } = props;
   return (
     <LibraryLink
@@ -188,51 +214,73 @@ function NoteLink(props: { note: NoteEntry }) {
       name={`Open article: ${note.articleTitle}`}
       frameable={note.frameable}
       linkBroken={note.linkBroken}
+      place={props.place}
     />
   );
 }
 
-// The review queue's picture band on wide screens (web design, 2026-11): two databases,
-// a lagging copy and a clock, in the Review family. Decorative.
-function ReviewArt() {
-  const c = (role: string) => `var(--review-${role})`;
+// An empty tab, or a search that found nothing: what it is and how it fills.
+function Empty(props: {
+  kind: keyof typeof MARKS;
+  title: string;
+  detail?: string;
+  action?: ReactNode;
+}) {
   return (
-    <div
-      aria-hidden="true"
-      className="hidden h-24 items-center justify-center bg-(--review-tint) lg:flex"
-    >
-      <svg viewBox="0 0 300 84" className="h-[84px] w-[300px]">
-        <path d="M96 22v34a22 7 0 0 0 44 0V22z" fill={c("left")} />
-        <ellipse cx="118" cy="22" rx="22" ry="7" fill={c("top")} />
-        <path
-          d="M144 40h28"
-          stroke={c("line")}
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray="2 7"
-        />
-        <path d="M178 30v30a18 6 0 0 0 36 0V30z" fill={c("left")} />
-        <ellipse cx="196" cy="30" rx="18" ry="6" fill={c("top")} />
-        <circle
-          cx="222"
-          cy="24"
-          r="12"
-          fill="var(--card)"
-          stroke={c("line")}
-          strokeWidth="2.5"
-        />
-        <path
-          d="M222 18v6l4 3"
-          fill="none"
-          stroke={c("line")}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+    <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <Mark kind={props.kind} />
+      <p className="text-[17px] font-semibold">{props.title}</p>
+      {props.detail === undefined ? null : (
+        <p className="max-w-sm text-[15px] text-ink-muted">{props.detail}</p>
+      )}
+      {props.action}
     </div>
   );
 }
+
+const SECONDARY = `${PILL} cursor-pointer border-[1.5px] border-hairline-strong hover:text-select`;
+
+// Owner, 2026-12-03: Saved, Notes and History search with a plain GET form, so it works
+// without script; Audio has nothing to search.
+function Search({ tab, query }: { tab: Tab; query: string }) {
+  return (
+    <form
+      method="get"
+      action="/library"
+      role="search"
+      className="flex items-center gap-3"
+    >
+      <input type="hidden" name="tab" value={tab.tab} />
+      <label className="relative min-w-0 flex-1">
+        <span className="sr-only">Search {tab.name.toLowerCase()}</span>
+        <Glyph
+          path="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
+          className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-ink-muted"
+        />
+        <input
+          type="search"
+          name="q"
+          defaultValue={query}
+          maxLength={QUERY_MAX}
+          placeholder={
+            tab.tab === "notes"
+              ? "Search your notes"
+              : "Search by title or source"
+          }
+          className="h-12 w-full rounded-full border-[1.5px] border-hairline bg-card pr-4 pl-11 text-[15px] placeholder:text-ink-muted focus:border-select focus:outline-none"
+        />
+      </label>
+      {query === "" ? null : (
+        <Link href={tab.href} className="shrink-0 text-sm font-semibold">
+          Clear search
+        </Link>
+      )}
+    </form>
+  );
+}
+
+const countOf = (n: number) =>
+  n === LIBRARY_LIMIT ? `${String(LIBRARY_LIMIT)}+` : String(n);
 
 export default async function LibraryPage({
   searchParams,
@@ -245,252 +293,317 @@ export default async function LibraryPage({
   if (actor.isGuest) redirect("/sign-up");
   const chosen = await preferences().get(actor.userId);
   if (chosen === null) redirect("/onboarding");
-  // Back from a reader opened here: ask about what it showed (ADR-0018).
   const params = await searchParams;
+  const tab = TABS.find((t) => t.tab === params["tab"]) ?? TABS[0];
+  const query =
+    typeof params["q"] === "string" ? params["q"].slice(0, QUERY_MAX) : "";
+  // Back from a reader opened here: ask about what it showed (ADR-0018).
   const askId = parseReading(
     typeof params["ask"] === "string" ? params["ask"] : undefined,
   );
   const ask = askId === null ? null : { itemId: askId };
-  const [saved, read, written, due, listen] = await Promise.all([
-    library().saves(actor.userId, LIMIT),
-    library().history(actor.userId, LIMIT),
-    notes().list(actor.userId, LIMIT),
-    quizzes().dueReviews(actor.userId),
-    listening().queue(actor.userId),
-  ]);
-  const minutes = reviewMinutes(due.length);
+  const view = await libraryView(actor.userId, query);
+  const { counts } = view;
   return (
-    // Wide screens (web design, 2026-11): a two-column grid beside the sidebar; the review
-    // queue and the audio queue share the top row, the rest runs full width below.
-    <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-5 lg:gap-y-[22px] lg:pt-7 lg:pr-8 lg:pb-12 lg:pl-[14.5rem]">
-      <div className="flex items-center justify-between lg:order-1 lg:col-span-2">
-        <h1 className="text-display lg:text-[34px] lg:leading-[1.1] lg:tracking-[-0.03em]">
-          Library
-        </h1>
-        <Link
-          href="/profile"
-          className="text-sm font-semibold text-ink-muted lg:hidden"
-        >
-          Profile
-        </Link>
-      </div>
+    <main className="px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pt-10 lg:pr-8 lg:pb-[72px] lg:pl-[14.5rem]">
       <TabBar current="library" firstName={chosen.firstName} />
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-6 lg:gap-7">
+        {/* Owner, 2026-12-03: the header counts what's kept. */}
+        <header className="flex items-center gap-4 lg:gap-5">
+          <span
+            aria-hidden="true"
+            className="flex size-16 shrink-0 items-center justify-center rounded-[20px] bg-(--databases-tint) text-(--databases-line) lg:size-20 lg:rounded-3xl"
+          >
+            <Glyph path="M5 4v16M9 4v16M13 5l4 15" className="size-8" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[32px] leading-[1.05] font-bold tracking-[-0.03em] lg:text-[40px]">
+              Library
+            </h1>
+            <p className="mt-1.5 text-base text-ink-muted tabular-nums">
+              {countOf(counts.saved)} saved · {countOf(counts.notes)}{" "}
+              {counts.notes === 1 ? "note" : "notes"} · {counts.audio} audio
+            </p>
+          </div>
+          {/* ADR-0064: on phones the Library is reached from Profile. */}
+          <Link
+            href="/profile"
+            className="flex h-10 shrink-0 items-center rounded-full border border-hairline px-4 text-sm font-semibold text-ink-soft lg:hidden"
+          >
+            Profile
+          </Link>
+        </header>
 
-      {/* P2-W9-S05 (Q-P2-17, wireframe 08): the review queue is the top card. */}
-      <section
-        id="review-queue"
-        aria-label="Review queue"
-        className="lg:relative lg:order-2 lg:pt-3.5"
-      >
-        <h2 className="mb-3 text-section lg:sr-only">Review queue</h2>
-        {/* The web design's deck: the cards waiting behind this one. */}
-        {due.length === 0 ? null : (
-          <>
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-7 top-0 hidden h-10 rounded-[22px] bg-(--review-top) opacity-55 lg:block"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-3.5 top-[7px] hidden h-10 rounded-[22px] bg-(--review-left) opacity-55 lg:block"
-            />
-          </>
+        {/* P2-W9-S05 (Q-P2-17, wireframe 08); owner, 2026-12-03: the review queue is a
+          banner over every tab, shown only when concepts are due. */}
+        {view.reviewMinutes === null ? null : (
+          <ReviewBanner due={view.due} minutes={view.reviewMinutes} />
         )}
-        <Card className="flex flex-col gap-3 p-5 lg:relative lg:gap-3 lg:overflow-hidden lg:p-0">
-          <ReviewArt />
-          {due.length === 0 ? (
-            <p className="text-ink-muted lg:px-[22px] lg:pb-5">
-              Nothing due for review. Concepts you test come back here when
-              it&apos;s time to recall them.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-3 lg:px-[22px] lg:pb-5">
-              <p className="font-semibold lg:text-[22px] lg:leading-tight lg:font-bold lg:tracking-[-0.015em]">
-                {due.length === 1
-                  ? "1 concept"
-                  : `${String(due.length)} concepts`}{" "}
-                due · about {minutes} min
-              </p>
-              <ul className="flex flex-wrap gap-2">
-                {due.map((concept) => (
-                  <li
-                    key={concept.conceptId}
-                    className="rounded-full bg-well px-3 py-1 text-sm"
-                  >
-                    {concept.name}
-                  </li>
-                ))}
-              </ul>
-              <form action={startReviewAction}>
-                <Button type="submit" className="lg:h-[50px] lg:w-full">
-                  Start review
-                </Button>
-              </form>
-            </div>
-          )}
-        </Card>
-      </section>
 
-      <section
-        aria-label="Everything you kept"
-        className="lg:order-4 lg:col-span-2 lg:flex lg:items-center lg:justify-between lg:gap-3"
-      >
-        <h2 className="mb-3 text-section lg:mb-0">Everything you kept</h2>
-        <div className="grid grid-cols-2 gap-3 lg:flex lg:flex-wrap lg:gap-1.5">
-          <div role="group" aria-label="Saved" className={TILE}>
-            {icon(<path d="M6 3h12v18l-6-4-6 4z" />, TILE_ICON)}
-            <span className="font-semibold">Saved</span>
-            {/* Only the newest LIMIT are read, so a full page is "at least". */}
-            <span className="text-numbers">
-              {saved.length === LIMIT ? `${String(LIMIT)}+` : saved.length}
-            </span>
-          </div>
-          <div role="group" aria-label="Notes" className={TILE}>
-            {icon(<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5" />, TILE_ICON)}
-            <span className="font-semibold">Notes</span>
-            <span className="text-numbers">
-              {written.length === LIMIT ? `${String(LIMIT)}+` : written.length}
-            </span>
-          </div>
-          <a href="#audio-queue" aria-label="Audio" className={TILE}>
-            {icon(
-              <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z" />,
-              TILE_ICON,
-            )}
-            <span className="font-semibold">Audio</span>
-            <span className="text-numbers">{listen.queue.length}</span>
-          </a>
-          {LATER.map((tile) => (
-            <div
-              key={tile.label}
-              role="group"
-              aria-label={tile.label}
-              aria-disabled="true"
-              className={`${TILE} opacity-50`}
+        <nav
+          aria-label="Library sections"
+          className="grid grid-cols-4 gap-1 rounded-[14px] bg-well p-1 sm:flex sm:self-start"
+        >
+          {TABS.map((t) => (
+            <Link
+              key={t.tab}
+              href={t.href}
+              aria-current={t.tab === tab.tab ? "page" : undefined}
+              className={`flex h-11 items-center justify-center rounded-[10px] px-2 text-[15px] sm:px-5 ${t.tab === tab.tab ? "bg-lift font-semibold text-ink shadow-card" : "font-medium text-ink-soft hover:text-ink"}`}
             >
-              {tile.icon}
-              <span className="font-semibold">{tile.label}</span>
-              <span className="text-sm text-ink-muted lg:text-xs">
-                Coming later
-              </span>
-            </div>
+              {t.name}
+            </Link>
           ))}
-        </div>
-      </section>
+        </nav>
 
-      {/* P4-W23-S01 (§5I): the audio queue, played by the global player. */}
-      <section
-        id="audio-queue"
-        aria-label="Audio queue"
-        className="lg:order-3 lg:pt-3.5"
+        <section
+          id={tab.id}
+          aria-labelledby={`${tab.id}-heading`}
+          className="flex scroll-mt-6 flex-col gap-4"
+        >
+          <h2 id={`${tab.id}-heading`} className="sr-only">
+            {tab.name === "Audio" ? "Audio queue" : tab.name}
+          </h2>
+          {tab.tab === "audio" ? null : <Search tab={tab} query={query} />}
+          <Panel tab={tab} view={view} query={query} />
+        </section>
+      </div>
+      {/* Answering comes back to this tab and search (owner, 2026-12-03). */}
+      <ReturnPrompt
+        initialAsk={ask}
+        back={
+          tab.tab === "audio"
+            ? tab.href
+            : libraryHref({ tab: tab.tab, q: query })
+        }
       >
-        <h2 className="mb-3 text-section lg:text-[17px]">Audio queue</h2>
-        <Card>
-          <AudioQueue initial={listen.queue} />
-        </Card>
-      </section>
-
-      <section aria-label="Saved" className="lg:order-5 lg:col-span-2">
-        <h2 className="mb-3 text-section lg:text-[17px]">Saved</h2>
-        <Card className={LIST_CARD}>
-          {saved.length === 0 ? (
-            <p className="px-5 py-4 text-ink-muted">Nothing saved yet.</p>
-          ) : (
-            <ul className="divide-y divide-hairline">
-              {saved.map((item) => (
-                <Row
-                  key={item.itemId}
-                  title={item.articleTitle}
-                  source={item.sourceName}
-                  mark="saved"
-                >
-                  <Completed item={item} />
-                  <div className="flex items-center justify-between gap-3">
-                    <ReadLink item={item} />
-                    <form action={libraryUnsaveAction}>
-                      <input type="hidden" name="itemId" value={item.itemId} />
-                      <Button
-                        type="submit"
-                        variant="secondary"
-                        className="px-4 py-1.5 text-sm"
-                        aria-label={`Unsave ${item.articleTitle}`}
-                      >
-                        Unsave
-                      </Button>
-                    </form>
-                  </div>
-                </Row>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </section>
-
-      {/* P2-W7-S04 (§5I, Q-P2-01): your notes, newest edit first; each edited by its
-        own id, so a note written on a section before ADR-0058 is still yours to edit. */}
-      <section className="lg:order-6 lg:col-span-2" aria-label="Notes">
-        <h2 className="mb-3 text-section lg:text-[17px]">Notes</h2>
-        <Card className={LIST_CARD}>
-          {written.length === 0 ? (
-            <p className="px-5 py-4 text-ink-muted">
-              No notes yet. Add one from the note icon while you read.
-            </p>
-          ) : (
-            <ul className="divide-y divide-hairline">
-              {written.map((note) => (
-                <Row
-                  key={note.noteId}
-                  title={note.articleTitle}
-                  source={note.sourceName}
-                  mark="note"
-                  className="relative pr-16"
-                >
-                  <p className="whitespace-pre-line">{note.body}</p>
-                  <NoteLink note={note} />
-                  <NoteBox
-                    on={{ noteId: note.noteId }}
-                    about={note.articleTitle}
-                    note={note.body}
-                    back="/library"
-                  />
-                </Row>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </section>
-
-      {/* "History", not "Finished" (owner, 2026-10-26): it lists what you've opened
-        or completed (ADR-0058). */}
-      <section
-        id="history"
-        aria-label="History"
-        className="lg:order-7 lg:col-span-2 scroll-mt-6"
-      >
-        <h2 className="mb-3 text-section lg:text-[17px]">History</h2>
-        <Card className={LIST_CARD}>
-          {read.length === 0 ? (
-            <p className="px-5 py-4 text-ink-muted">Nothing here yet.</p>
-          ) : (
-            <ul className="divide-y divide-hairline">
-              {read.map((item) => (
-                <Row
-                  key={item.itemId}
-                  title={item.articleTitle}
-                  source={item.sourceName}
-                  mark="read"
-                >
-                  <Completed item={item} />
-                  <ReadLink item={item} />
-                </Row>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </section>
-      <ReturnPrompt initialAsk={ask} back="/library">
         {null}
       </ReturnPrompt>
     </main>
+  );
+}
+
+function ReviewBanner({
+  due,
+  minutes,
+}: {
+  due: LibraryView["due"];
+  minutes: number;
+}) {
+  return (
+    <section
+      id="review-queue"
+      aria-labelledby="review-heading"
+      className="flex scroll-mt-6 flex-wrap items-center gap-x-5 gap-y-4 rounded-3xl bg-(--review-tint) px-5 py-5 lg:px-7 lg:py-6"
+    >
+      <Cube family="review" className="size-14 shrink-0" />
+      <div className="min-w-0 flex-[1_1_240px]">
+        <h2
+          id="review-heading"
+          className="text-[20px] leading-tight font-bold tracking-[-0.015em] lg:text-[22px]"
+        >
+          <span aria-hidden="true" className="text-(--review-line)">
+            ◆{" "}
+          </span>
+          {due.length === 1 ? "1 concept" : `${String(due.length)} concepts`}{" "}
+          due · about {minutes} min
+        </h2>
+        <ul
+          aria-label="Due for review"
+          className="mt-2.5 flex flex-wrap gap-1.5"
+        >
+          {due.map((concept) => (
+            <li
+              key={concept.conceptId}
+              className="rounded-full bg-page/70 px-3 py-1 text-[13px] font-medium text-ink-soft"
+            >
+              {concept.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <form action={startReviewAction} className="w-full sm:w-auto">
+        <button
+          type="submit"
+          className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-[26px] text-base font-semibold text-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select sm:w-auto"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5">
+            <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+          </svg>
+          Start review
+        </button>
+      </form>
+    </section>
+  );
+}
+
+// The open tab's list, or what it says when there's nothing in it.
+function Panel({
+  tab,
+  view,
+  query,
+}: {
+  tab: Tab;
+  view: LibraryView;
+  query: string;
+}) {
+  // Where what's done here comes back to: this tab, search and all.
+  const place: LibraryPlace | null =
+    tab.tab === "audio" ? null : { tab: tab.tab, q: query };
+  // P4-W23-S01 (§5I): the audio queue, played by the global player.
+  if (place === null)
+    return (
+      <Card>
+        <AudioQueue initial={view.audio} />
+      </Card>
+    );
+  const noMatch = (kind: keyof typeof MARKS) => (
+    <Card>
+      <Empty
+        kind={kind}
+        title={`Nothing matches “${query}”.`}
+        action={
+          <Link href={tab.href} className={SECONDARY}>
+            Clear search
+          </Link>
+        }
+      />
+    </Card>
+  );
+  const toFeed = (
+    <Link href="/" className={SECONDARY}>
+      Go to your feed
+    </Link>
+  );
+  if (tab.tab === "saved") {
+    if (view.saved.length === 0)
+      return query !== "" ? (
+        noMatch("saved")
+      ) : (
+        <Card>
+          <Empty
+            kind="saved"
+            title="Nothing saved yet."
+            detail="Save an article from its card and it waits here."
+            action={toFeed}
+          />
+        </Card>
+      );
+    return (
+      <Card>
+        <ul className="divide-y divide-hairline">
+          {view.saved.map((item) => (
+            <Row
+              key={item.itemId}
+              kind="saved"
+              title={item.articleTitle}
+              meta={
+                item.minutes === null
+                  ? item.sourceName
+                  : `${item.sourceName} · ${String(item.minutes)} min`
+              }
+            >
+              <Completed item={item} />
+              <ReadLink item={item} place={place} />
+              <form action={libraryUnsaveAction}>
+                <input type="hidden" name="itemId" value={item.itemId} />
+                <input type="hidden" name="back" value={libraryHref(place)} />
+                <button
+                  type="submit"
+                  aria-label={`Unsave ${item.articleTitle}`}
+                  className={SECONDARY}
+                >
+                  Unsave
+                </button>
+              </form>
+            </Row>
+          ))}
+        </ul>
+      </Card>
+    );
+  }
+  if (tab.tab === "notes") {
+    if (view.notes.length === 0)
+      return query !== "" ? (
+        noMatch("note")
+      ) : (
+        <Card>
+          <Empty
+            kind="note"
+            title="No notes yet. Add one from the note icon while you read."
+          />
+        </Card>
+      );
+    return (
+      // P2-W7-S04 (§5I, Q-P2-01): your notes, newest edit first; each edited by its own
+      // id, so a note written on a section before ADR-0058 is still yours to edit.
+      <Card>
+        <ul className="divide-y divide-hairline">
+          {view.notes.map((note) => (
+            <li
+              key={note.noteId}
+              className="relative flex gap-3.5 py-4 pr-16 pl-4 sm:pl-5"
+            >
+              <Mark kind="note" />
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div>
+                  <p className="text-base leading-snug font-semibold">
+                    {note.articleTitle}
+                  </p>
+                  <p className="mt-0.5 text-[13px] text-ink-muted">
+                    {note.sourceName}
+                  </p>
+                </div>
+                <p className="border-l-[3px] border-(--system-design-left) pl-3.5 text-[15px] leading-[1.5] whitespace-pre-line text-ink-soft">
+                  {note.body}
+                </p>
+                <div className="flex">
+                  <NoteLink note={note} place={place} />
+                </div>
+                <NoteBox
+                  on={{ noteId: note.noteId }}
+                  about={note.articleTitle}
+                  note={note.body}
+                  back={libraryHref(place)}
+                  at="top-4 right-4"
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    );
+  }
+  // "History", not "Finished" (owner, 2026-10-26): it lists what you've opened or
+  // completed (ADR-0058).
+  if (view.history.length === 0)
+    return query !== "" ? (
+      noMatch("read")
+    ) : (
+      <Card>
+        <Empty
+          kind="read"
+          title="Nothing here yet."
+          detail="Articles you open or complete are listed here, newest first."
+          action={toFeed}
+        />
+      </Card>
+    );
+  return (
+    <Card>
+      <ul className="divide-y divide-hairline">
+        {view.history.map((item) => (
+          <Row
+            key={item.itemId}
+            kind="read"
+            title={item.articleTitle}
+            meta={item.sourceName}
+          >
+            <Completed item={item} />
+            <ReadLink item={item} place={place} />
+          </Row>
+        ))}
+      </ul>
+    </Card>
   );
 }

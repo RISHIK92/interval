@@ -52,11 +52,13 @@ const BADGE = "flex size-10 shrink-0 items-center justify-center rounded-xl";
 const WEEK = 7;
 
 // The review queue's tile beside Continue reading (owner's design, 2026-11-29): what
-// ADR-0019's right-hand column showed, tinted while concepts are fading.
+// ADR-0019's right-hand column showed, tinted while concepts are fading. It opens the
+// Library's review banner, which is only there while something is due (owner,
+// 2026-12-03).
 export function ReviewTile({ due }: { due: number }) {
   return (
     <Link
-      href="/library#review-queue"
+      href={due === 0 ? "/library" : "/library#review-queue"}
       className={`flex items-center gap-3.5 rounded-[22px] px-5 py-[18px] ${due === 0 ? "border border-hairline" : "bg-(--review-tint)"}`}
     >
       <span

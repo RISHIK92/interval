@@ -34,10 +34,13 @@ test("/explore opens its own area", async () => {
   ).toBeOnTheScreen();
 });
 
-// P4-W23-S02: Library holds the audio queue (its tests: listen.test.tsx).
-test("/library opens the audio queue", async () => {
+// Owner, 2026-12-03: Library opens on Saved (its tests: library.test.tsx; its Audio
+// tab's: listen.test.tsx).
+test("/library opens on Saved", async () => {
   await renderRouter("./app", { initialUrl: "/library" });
-  expect(await screen.findByText("Audio queue")).toBeOnTheScreen();
+  expect(
+    await screen.findByRole("tab", { name: "Saved", selected: true }),
+  ).toBeOnTheScreen();
 });
 
 // ADR-0064: with its tab gone to Reels, Library opens from a row on Profile.
@@ -45,9 +48,9 @@ test("Profile opens Library", async () => {
   await renderRouter("./app", { initialUrl: "/profile" });
   await fireEvent.press(await screen.findByRole("link", { name: "Library" }));
   expect(
-    await screen.findByText("Couldn’t load your audio queue."),
+    await screen.findByText("Couldn't load your library."),
   ).toBeOnTheScreen();
-  expect(screen.getByRole("header", { name: "Audio queue" })).toBeOnTheScreen();
+  expect(screen.getByRole("tab", { name: "Saved" })).toBeSelected();
 });
 
 // P4-W21-S01: Play is filled (its tests: play.test.tsx); here, its tab opens it.

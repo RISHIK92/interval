@@ -356,7 +356,9 @@ test("no right rail: the path, review, challenge and battle are tiles under the 
   // No path: no "Your path" label (owner, 2026-11-29), only the link to the paths.
   expect(below).toMatch(/href="\/paths"[^]*?See the paths/);
   expect(html).not.toContain("Your path");
-  expect(below).toMatch(/href="\/library#review-queue"[^]*?Nothing due/);
+  // Nothing due: the Library itself, which has no review banner then (owner,
+  // 2026-12-03).
+  expect(below).toMatch(/href="\/library"[^]*?Nothing due/);
   expect(html.match(/Coming later/g)).toHaveLength(1);
   expect(html).not.toContain("Remind me");
 });
@@ -380,6 +382,10 @@ test("the tiles name the streak, its days this week, and how many concepts are f
   expect(below).toContain("5-day streak");
   expect(below).toContain("3 concepts are fading");
   expect(below).toContain("Review now · about 1 min");
+  // Due: the Library's review banner.
+  expect(html).toMatch(
+    /href="\/library#review-queue"[^]*?3 concepts are fading/,
+  );
   // A dot a day for the week, the streak's days filled.
   const week =
     /<span aria-hidden="true" data-week[^>]*>(.*?)<\/span><\/div>/.exec(html);
@@ -527,7 +533,9 @@ test("Continue reading shows one article under the row, then View all opens Hist
   const html = await render();
   expect(html).toContain("Consensus in practice");
   expect(html).not.toContain("Older open article");
-  expect(html).toMatch(/<a[^>]*href="\/library#history"[^>]*>View all<\/a>/);
+  expect(html).toMatch(
+    /<a[^>]*href="\/library\?tab=history"[^>]*>View all<\/a>/,
+  );
   expect(html.indexOf('aria-label="Your feed"')).toBeLessThan(
     html.indexOf("Continue reading: Consensus in practice"),
   );
@@ -814,8 +822,11 @@ test("the path's next reading is the first card, saying why, as a path open", as
   // The tiles under the row (owner's design, 2026-11-29) link the review queue, then
   // the path, both live.
   // Owner's deck design (2026-11-29): the tiles beside the deck, after it.
-  const review = html.slice(html.indexOf('href="/library#review-queue"'));
-  expect(review).toMatch(/^href="\/library#review-queue"[^]*?Nothing due/);
+  const review = html.slice(html.indexOf("Review queue"));
+  expect(html.slice(0, html.indexOf("Review queue"))).toMatch(
+    /href="\/library"[^>]*>(?:(?!<\/a>)[^])*$/,
+  );
+  expect(review).toMatch(/^Review queue[^]*?Nothing due/);
   const tiles = html.slice(html.indexOf('id="deck-hint"'));
   expect(tiles).toMatch(/href="\/paths\/6"[^]*?Your path[^]*?Replication/);
   expect(tiles).not.toMatch(/Your path<\/span><span[^>]*>Coming later/);

@@ -38,10 +38,11 @@ export function kyselyLibrary(db: Kysely<DB>): Library {
           article_title: string;
           source_name: string;
           saved_at: Date;
+          minutes: number | null;
         }
       >`
         select c.id as item_id, c.title as article_title, s.name as source_name,
-               us.saved_at, ${progress(userId)}
+               us.saved_at, item_minutes(c.id) as minutes, ${progress(userId)}
         from user_save us
         join content_item c on c.id = us.content_item_id
         join source s on s.id = c.source_id
@@ -54,6 +55,7 @@ export function kyselyLibrary(db: Kysely<DB>): Library {
         articleTitle: r.article_title,
         sourceName: r.source_name,
         savedAt: r.saved_at,
+        minutes: r.minutes,
         ...toProgress(r),
       }));
     },

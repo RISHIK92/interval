@@ -139,6 +139,8 @@ test("the Library lists a user's notes newest first, with their article", async 
       },
     ]);
     expect(listed[0]?.sourceName).toMatch(/^notes-/);
+    // The Library shows when each was last edited (owner, 2026-12-03).
+    expect(listed[0]?.updatedAt).toBeInstanceOf(Date);
     expect(await notes.list(userId, 1)).toHaveLength(1);
   });
 });

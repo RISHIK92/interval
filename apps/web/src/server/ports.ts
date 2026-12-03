@@ -188,6 +188,8 @@ export type SavedItem = LibraryProgress & {
   articleTitle: string;
   sourceName: string;
   savedAt: Date;
+  // Its reading time (Q-P1-06); null when there is no body text to count.
+  minutes: number | null;
 };
 export type HistoryItem = LibraryProgress & {
   itemId: string;
@@ -546,6 +548,7 @@ export type NoteEntry = NoteTarget & {
   body: string;
   frameable: boolean;
   linkBroken: boolean;
+  updatedAt: Date;
 };
 
 export interface DatabasePing {

@@ -70,7 +70,9 @@ export function ProfileProgress({
         >
           <View style={styles.grow}>
             <Text style={[styles.rowTitle, { color: c.ink }]}>Library</Text>
-            <Text style={{ color: c["ink-muted"] }}>Audio queue</Text>
+            <Text style={{ color: c["ink-muted"] }}>
+              Saved, notes, audio and history
+            </Text>
           </View>
           <Text style={[styles.chevron, { color: c["ink-muted"] }]}>›</Text>
         </Pressable>

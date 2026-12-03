@@ -691,3 +691,60 @@ export const ProfileNameBody = z.object({ firstName: z.string() });
 export type ProfileNameBody = z.infer<typeof ProfileNameBody>;
 export const ProfileNameProblem = z.object({ problem: z.literal("name") });
 export type ProfileNameProblem = z.infer<typeof ProfileNameProblem>;
+
+// Owner, 2026-12-03: the Library in the app, as the web's /library shows it: a header
+// of counts, the review queue when concepts are due, then one tab at a time. GET
+// /api/library?tab=saved|notes|history&q= (the app's Audio tab is its own queue,
+// /api/listen). A guest has no library (ADR-0029); an account not yet onboarded gets
+// 409 with FeedSetup.
+export const LIBRARY_TABS = ["saved", "notes", "history"] as const;
+// The newest of each that the Library lists; a count at the limit means "at least".
+export const LIBRARY_LIMIT = 50;
+export type LibraryTab = (typeof LIBRARY_TABS)[number];
+// ADR-0058: each is a deep link into the publisher's page (the app's reader opens it);
+// `linkBroken`: the weekly check found the page gone (P1-W6-S03), so there's no link
+// to follow, but the row stays.
+export const LibraryItem = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("saved"),
+    itemId: z.string(),
+    title: z.string(),
+    sourceName: z.string(),
+    minutes: z.number().int().positive().nullable(), // null: no body text to count
+    state: ArticleState,
+    linkBroken: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal("note"),
+    // P2-W7-S04: a note is edited by its own id (/api/notes takes the article's).
+    noteId: z.string(),
+    itemId: z.string(),
+    title: z.string(),
+    sourceName: z.string(),
+    note: z.string(),
+    updatedAt: z.iso.datetime(),
+    linkBroken: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal("history"),
+    itemId: z.string(),
+    title: z.string(),
+    sourceName: z.string(),
+    // The later of its last open and its completion (ADR-0058).
+    openedAt: z.iso.datetime(),
+    state: ArticleState,
+    linkBroken: z.boolean(),
+  }),
+]);
+export type LibraryItem = z.infer<typeof LibraryItem>;
+export const LibraryResponse = z.object({
+  // Of the newest LIBRARY_LIMIT of each that the Library lists (so the limit means
+  // "that many or more");
+  // `audio` is the listening queue's length and `due` the concepts due for review.
+  counts: z.object({ saved: Count, notes: Count, audio: Count, due: Count }),
+  // About how long the due review takes (wireframe 08); null when nothing is due.
+  reviewMinutes: z.number().int().positive().nullable(),
+  // The asked-for tab's rows, newest first, narrowed by `q` when one was sent.
+  items: z.array(LibraryItem),
+});
+export type LibraryResponse = z.infer<typeof LibraryResponse>;
