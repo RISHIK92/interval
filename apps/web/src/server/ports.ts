@@ -1306,6 +1306,9 @@ export type PathSummary = {
   // ADR-0066: on a path the user follows, the readings completed in their copy, as
   // the path page counts them (a skipped section set aside); null otherwise.
   progress: { completed: number; of: number } | null;
+  // ADR-0066 (owner, 2026-12-03): every section passed or skipped now; the Paths
+  // page lists it under Finished.
+  finished: boolean;
 };
 // ADR-0058: a reading is a whole article.
 export type PathReading = {
@@ -1374,9 +1377,9 @@ export interface Paths {
   // P2-W10-S05 (C-25, Q-P2-23): edits to the user's own copy of a live path they
   // follow; the approved path never changes. Each is false (or null) when refused.
   pause(userId: string, pathId: string): Promise<boolean>;
-  // On the active path last worked on (ADR-0066): the first unfinished reading of
-  // the first open section, else a checkpoint ready to take; null without an active
-  // path or with nothing left to do on that one.
+  // On the active path last worked on that still has a step (ADR-0066): the first
+  // unfinished reading of the first open section, else a checkpoint ready to take;
+  // null when no active path has one.
   next(userId: string): Promise<PathNext | null>;
   moveSection(
     userId: string,
@@ -1401,8 +1404,8 @@ export interface Paths {
     itemId: string,
   ): Promise<string | null>;
 }
-// P2-W10-S06 (REC-1, Q-P2-27): the next step of the active path last worked on
-// (ADR-0066), the feed's first card.
+// P2-W10-S06 (REC-1, Q-P2-27): the next step of the active path last worked on that
+// still has one (ADR-0066), the feed's first card.
 export type PathNext =
   | {
       kind: "reading";

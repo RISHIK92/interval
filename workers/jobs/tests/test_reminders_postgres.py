@@ -167,6 +167,42 @@ def test_with_several_active_paths_the_reminder_names_the_last_worked_on(
     assert due is not None and due.title == "Next on Caching"
 
 
+def test_a_finished_last_worked_on_path_leaves_the_reminder_to_another(
+    conn: psycopg.Connection,
+) -> None:
+    # ADR-0066 (owner, 2026-12-03): the latest active path that still has a step, as
+    # the feed's card picks it (user_path_has_step).
+    a_user(conn, "rm10")
+    source = _source(conn, "rmdone")
+    for name, idle, done in (("Raft", 3, True), ("Caching", 4, False)):
+        item = _article(conn, source, f"done-{name}")
+        path = conn.execute(
+            "insert into path (name, why, status, model, prompt_version) "
+            "values (%s, 'why', 'live', 'm', 1) returning id",
+            (name,),
+        ).fetchone()
+        assert path is not None
+        section = conn.execute(
+            "insert into path_section (path_id, ordinal) values (%s, 0) returning id",
+            (path[0],),
+        ).fetchone()
+        assert section is not None
+        conn.execute(
+            "insert into path_session (section_id, ordinal, content_item_id) "
+            "values (%s, 0, %s)",
+            (section[0], item),
+        )
+        conn.execute(
+            "insert into user_path (user_id, path_id, status, started_at, updated_at) "
+            "values ('rm10', %s, 'active', %s, %s)",
+            (path[0], NOW - timedelta(days=9), NOW - timedelta(days=idle)),
+        )
+        if done:
+            _finish(conn, "rm10", item, NOW - timedelta(days=idle))
+    due = PostgresReminders(conn).path_due("rm10", NOW)
+    assert due is not None and due.title == "Next on Caching"
+
+
 def test_the_digest_counts_what_isnt_opened_or_finished(
     conn: psycopg.Connection,
 ) -> None:

@@ -131,6 +131,9 @@ test("the timeline ticks finished readings, offers the next, and shows checkpoin
   expect(path).toHaveBeenCalledWith("u1", "6");
   expect(html).toContain("Replication");
   expect(html).toContain("Leader-follower replication");
+  // ADR-0066 (owner, 2026-12-03): one of several active paths, so "Active".
+  expect(html).toMatch(/>Active<\/p>/);
+  expect(html).not.toContain("Your path");
   // Completed (ADR-0058), in words as well as a mark.
   expect(html).toMatch(/Leaders[^]*?Completed/);
   // The next unfinished reading is the call to action; one the reader can't frame

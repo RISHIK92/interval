@@ -10,14 +10,17 @@ import { readPaths, setPath } from "../../lib/paths";
 type Path = PathsResponse["paths"][number];
 
 // P4-W21-S03 (§5F, Q-P2-27): the live topic paths. ADR-0066, as on the web: Your
-// paths (active, then paused, then retired) above Explore paths; Start adds one
-// beside the others, Pause stays the user's.
+// paths (active, then paused, then retired, each with its progress), the finished
+// ones apart under Finished, then Explore paths filtered by topic chips; Start adds
+// one beside the others, Pause stays the user's.
 export default function PathsScreen() {
   const c = useColors();
   const [list, setList] = useState<Path[] | "loading" | "setup" | "failed">(
     "loading",
   );
   const [said, setSaid] = useState<string | null>(null);
+  // Explore's topic chip (null: All), as the web's ?topic=.
+  const [topic, setTopic] = useState<string | null>(null);
   // P4-W21-S04 (§5F): the user's own PDF books, read here in sessions.
   const [books, setBooks] = useState<BooksResponse["books"]>([]);
 
@@ -78,9 +81,16 @@ export default function PathsScreen() {
       </View>
     );
   const yours = list
-    .filter((p) => p.mine !== null)
+    .filter((p) => p.mine !== null && !p.finished)
     .sort((a, b) => standing(a) - standing(b));
-  const explore = list.filter((p) => p.mine === null);
+  const finished = list.filter((p) => p.mine !== null && p.finished);
+  const unfollowed = list.filter((p) => p.mine === null);
+  const topics = [
+    ...new Set(unfollowed.flatMap((p) => (p.topic === null ? [] : [p.topic]))),
+  ];
+  const on = topic !== null && topics.includes(topic) ? topic : null;
+  const explore =
+    on === null ? unfollowed : unfollowed.filter((p) => p.topic === on);
   const card = (path: Path) => (
     <View key={path.pathId} style={[styles.card, { borderColor: c.hairline }]}>
       <Pressable
@@ -104,6 +114,29 @@ export default function PathsScreen() {
       <Text style={{ color: c["ink-muted"] }}>
         {`${String(path.sections)} sections · ${String(path.readings)} readings · ${String(Math.round(path.minutes))} min`}
       </Text>
+      {path.progress === null ? null : (
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={`${path.name}: ${String(path.progress.completed)} of ${String(path.progress.of)} readings completed`}
+          accessibilityValue={{
+            min: 0,
+            max: path.progress.of,
+            now: path.progress.completed,
+          }}
+          style={[styles.track, { backgroundColor: c.track }]}
+        >
+          <View
+            style={[
+              styles.fill,
+              {
+                backgroundColor: c.go,
+                width: `${String(path.progress.of === 0 ? 0 : (path.progress.completed / path.progress.of) * 100)}%`,
+              },
+            ]}
+          />
+        </View>
+      )}
       {path.retired ? null : (
         <Pressable
           accessibilityRole="button"
@@ -146,7 +179,27 @@ export default function PathsScreen() {
         </Text>
       )}
       {yours.map(card)}
-      {explore.length === 0 ? null : (
+      {finished.length === 0 ? null : (
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: c.ink }]}
+        >
+          Finished
+        </Text>
+      )}
+      {finished.map((path) => (
+        <Pressable
+          key={path.pathId}
+          accessibilityRole="link"
+          onPress={() => {
+            router.push(`/paths/${path.pathId}`);
+          }}
+          style={[styles.finished, { borderColor: c.hairline }]}
+        >
+          <Text style={{ color: c.ink }}>{`✓ ${path.name}`}</Text>
+        </Pressable>
+      ))}
+      {unfollowed.length === 0 ? null : (
         <Text
           accessibilityRole="header"
           style={[styles.title, { color: c.ink }]}
@@ -154,6 +207,28 @@ export default function PathsScreen() {
           Explore paths
         </Text>
       )}
+      {topics.length > 1 ? (
+        <View style={styles.chips}>
+          {[null, ...topics].map((t) => (
+            <Pressable
+              key={t ?? "all"}
+              accessibilityRole="button"
+              accessibilityState={{ selected: t === on }}
+              onPress={() => {
+                setTopic(t);
+              }}
+              style={[
+                styles.chip,
+                { borderColor: t === on ? c.ink : c.hairline },
+              ]}
+            >
+              <Text style={{ color: t === on ? c.ink : c["ink-muted"] }}>
+                {t === null ? "All" : `#${t}`}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {explore.map(card)}
       {books.length === 0 ? null : (
         <Text style={[styles.title, { color: c.ink }]}>Your books</Text>
@@ -199,6 +274,16 @@ const styles = StyleSheet.create({
   page: { padding: 16, gap: 12 },
   card: { borderWidth: 1, borderRadius: 20, padding: 16, gap: 8 },
   title: { fontSize: type.section.size, fontWeight: type.section.weight },
+  track: { height: 8, borderRadius: 999, overflow: "hidden" },
+  fill: { height: 8, borderRadius: 999 },
+  finished: { borderWidth: 1, borderRadius: 16, padding: 12 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
   pill: {
     alignSelf: "flex-start",
     borderRadius: 999,

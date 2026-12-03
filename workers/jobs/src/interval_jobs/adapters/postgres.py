@@ -4512,9 +4512,11 @@ class PostgresReminders:
             """
             select p.id, p.name, up.updated_at from user_path up
             join path p on p.id = up.path_id
-            -- ADR-0066: of several active paths, the one last worked on, as the
-            -- feed's path card (Paths.next) picks it.
+            -- ADR-0066: of several active paths, the one last worked on that still
+            -- has a step (owner, 2026-12-03), as the feed's path card (Paths.next)
+            -- picks it: user_path_has_step is the one rule for both (ARCH-2).
             where up.user_id = %s and up.status = 'active' and p.status = 'live'
+              and user_path_has_step(up.user_id, p.id)
             order by up.updated_at desc, p.id desc
             limit 1
             """,

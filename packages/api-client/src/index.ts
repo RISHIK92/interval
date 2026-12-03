@@ -254,6 +254,17 @@ export const PathsResponse = z.object({
       minutes: z.number().nonnegative(),
       mine: PathMine,
       retired: z.boolean(),
+      // ADR-0066 (owner, 2026-12-03): as the web's Paths page shows them: the
+      // topic (its chips), readings completed on a followed path (null otherwise),
+      // and finished (every section passed or skipped).
+      topic: z.string().nullable(),
+      progress: z
+        .object({
+          completed: z.number().int().nonnegative(),
+          of: z.number().int().nonnegative(),
+        })
+        .nullable(),
+      finished: z.boolean(),
     }),
   ),
 });

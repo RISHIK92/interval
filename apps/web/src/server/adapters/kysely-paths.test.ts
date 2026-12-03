@@ -638,6 +638,74 @@ test("next follows the active path last worked on", async () => {
   });
 });
 
+// ADR-0066 (owner, 2026-12-03): a last-worked-on path with nothing left to do no
+// longer hides the others: the card is the latest one that still has a next step.
+test("next falls back to the latest active path that still has a step", async () => {
+  await inRollback(async (trx, { userId, live, other, items }) => {
+    const paths = kyselyPaths(trx);
+    const [m1, , m3] = items;
+    if (!m1 || !m3) throw new Error("seed");
+    await paths.start(userId, live);
+    await paths.start(userId, other);
+    await trx
+      .updateTable("user_path")
+      .set({ updated_at: sql<Date>`now() - interval '2 hours'` })
+      .where("user_id", "=", userId)
+      .where("path_id", "=", other)
+      .execute();
+    expect(await paths.next(userId)).toMatchObject({ pathId: live });
+    // Replication's first section read, with no question to ask: nothing next on it
+    // (its second section waits for a checkpoint that can't be taken).
+    await trx
+      .insertInto("user_article_finished")
+      .values(
+        [m1, m3].map((content_item_id) => ({
+          user_id: userId,
+          content_item_id,
+          method: "mark_done" as const,
+        })),
+      )
+      .execute();
+    expect(await paths.next(userId)).toMatchObject({
+      pathId: other,
+      kind: "reading",
+    });
+    // Nothing next on either: no card.
+    await paths.pause(userId, other);
+    expect(await paths.next(userId)).toBeNull();
+  });
+});
+
+// ADR-0066 (owner, 2026-12-03): every section passed or skipped is a finished path.
+test("a path is finished once every section is passed or skipped", async () => {
+  await inRollback(async (trx, { userId, live }) => {
+    const paths = kyselyPaths(trx);
+    const finished = async () =>
+      (await paths.live(userId)).find((p) => p.pathId === live)?.finished;
+    expect(await finished()).toBe(false);
+    await paths.start(userId, live);
+    const [one, two] = await sectionsOf(trx, userId, live);
+    await paths.skipSection(userId, one);
+    expect(await finished()).toBe(false);
+    await trx
+      .insertInto("quiz_attempt")
+      .values({
+        user_id: userId,
+        path_section_id: two,
+        checkpoint_size: 1,
+        started_at: sql<Date>`now() - interval '2 minutes'`,
+        ends_at: sql<Date>`now() - interval '1 minute'`,
+        finished_at: sql<Date>`now() - interval '1 minute'`,
+        checkpoint_passed: true,
+      })
+      .execute();
+    expect(await finished()).toBe(true);
+    // An unskip brings the section back: not finished any more.
+    await paths.unskipSection(userId, one);
+    expect(await finished()).toBe(false);
+  });
+});
+
 // ADR-0066: "last worked on" moves on a start or resume, and on a finished reading of
 // the path (only the paths the article is in).
 test("a start and a finished reading mark the path as last worked on", async () => {

@@ -20,6 +20,9 @@ export async function GET(request: Request): Promise<Response> {
       minutes: p.minutes,
       mine: p.mine,
       retired: p.retired,
+      topic: p.topic,
+      progress: p.progress,
+      finished: p.finished,
     })),
   };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });

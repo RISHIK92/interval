@@ -73,10 +73,12 @@ export default async function PathsPage(props: {
     );
   }
   // ADR-0066: any number of paths at once. Yours first (active, then paused, then
-  // retired), and the rest of the live ones to explore.
+  // retired), the finished ones apart below them (owner, 2026-12-03), and the rest
+  // of the live ones to explore.
   const yours = all
-    .filter((p) => p.mine !== null)
+    .filter((p) => p.mine !== null && !p.finished)
     .sort((a, b) => standing(a) - standing(b));
+  const finished = all.filter((p) => p.mine !== null && p.finished);
   const unfollowed = all.filter((p) => p.mine === null);
   const { open, topic: asked } = await props.searchParams;
   const topic = asked !== undefined && isTopic(asked) ? asked : null;
@@ -143,6 +145,7 @@ export default async function PathsPage(props: {
                 </ul>
               </section>
             )}
+            {finished.length === 0 ? null : <Finished paths={finished} />}
             <YourBooks books={mine} outlines={outlines} picked={picked} />
             {all.length === 0 ? (
               <Card className="p-8 text-center text-ink-muted">
@@ -393,6 +396,43 @@ function YourPath({ path }: { path: PathSummary }) {
         </div>
       </div>
     </Card>
+  );
+}
+
+// ADR-0066 (owner, 2026-12-03): paths with every section passed or skipped, set
+// apart from Your paths, smaller, each with a check and its way back in.
+function Finished({ paths: list }: { paths: PathSummary[] }) {
+  return (
+    <section aria-label="Finished" className="flex flex-col gap-3">
+      <h2 className="text-section">Finished</h2>
+      <ul className="flex flex-col gap-2">
+        {list.map((p) => (
+          <li key={p.pathId}>
+            <Link
+              href={`/paths/${p.pathId}`}
+              className="flex items-center gap-3 rounded-2xl border border-hairline bg-card px-4 py-3 hover:bg-well"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-go-soft font-bold text-go-text"
+              >
+                ✓
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-semibold">{p.name}</span>
+                <span className="text-sm text-ink-muted">
+                  {p.sections} sections
+                  {p.topic === null ? "" : ` · #${p.topic}`}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-select">
+                See the path
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

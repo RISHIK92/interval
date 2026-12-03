@@ -115,7 +115,7 @@ export default async function PathPage(props: {
             <div className="flex flex-col gap-5 p-5 sm:p-6">
               <div className="flex flex-col gap-1.5">
                 {path.retired ? null : path.mine === "active" ? (
-                  <p className={`${CHIP} bg-go-soft text-go-text`}>Your path</p>
+                  <p className={`${CHIP} bg-go-soft text-go-text`}>Active</p>
                 ) : path.mine === "paused" ? (
                   <p className={`${CHIP} bg-well text-ink-muted`}>Paused</p>
                 ) : null}

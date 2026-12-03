@@ -21,7 +21,12 @@ const serve = (routes: Routes) => {
     );
   });
 };
-const summary = (pathId: string, name: string, mine: string | null) => ({
+const summary = (
+  pathId: string,
+  name: string,
+  mine: string | null,
+  more: { topic?: string; finished?: boolean; completed?: number } = {},
+) => ({
   pathId,
   name,
   why: `Why ${name}`,
@@ -30,6 +35,9 @@ const summary = (pathId: string, name: string, mine: string | null) => ({
   minutes: 120,
   mine,
   retired: false,
+  topic: more.topic ?? null,
+  progress: mine === null ? null : { completed: more.completed ?? 0, of: 18 },
+  finished: more.finished ?? false,
 });
 const timeline = {
   pathId: "3",
@@ -182,6 +190,42 @@ test("Paths lists your paths, then the ones to explore, and starts another", asy
     method: "POST",
     body: { action: "start" },
   });
+});
+
+// ADR-0066 (owner, 2026-12-03), as the web: each of Your paths with its progress, a
+// finished one apart under Finished, and Explore filtered by topic chips.
+test("Paths shows progress, sets finished paths apart, and filters Explore by topic", async () => {
+  serve({
+    "GET /api/paths": () =>
+      Response.json({
+        paths: [
+          summary("3", "Distributed systems", "active", { completed: 6 }),
+          summary("5", "Caching", "active", { finished: true, completed: 18 }),
+          summary("4", "Databases", null, { topic: "databases" }),
+          summary("6", "Consensus", null, { topic: "distributed-systems" }),
+        ],
+      }),
+  });
+  await renderRouter("./app", { initialUrl: "/paths" });
+  const bar = await screen.findByRole("progressbar", {
+    name: "Distributed systems: 6 of 18 readings completed",
+  });
+  expect(bar).toHaveAccessibilityValue({ min: 0, max: 18, now: 6 });
+  expect(screen.getByText("Finished")).toBeOnTheScreen();
+  expect(screen.getByText("✓ Caching")).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Pause Caching" })).toBeNull();
+  expect(screen.getByText("Why Databases")).toBeOnTheScreen();
+  expect(screen.getByText("Why Consensus")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "#databases" }));
+  expect(screen.getByText("Why Databases")).toBeOnTheScreen();
+  expect(screen.queryByText("Why Consensus")).toBeNull();
+  // Your paths aren't filtered.
+  expect(screen.getByText("Why Distributed systems")).toBeOnTheScreen();
+  expect(
+    screen.getByRole("button", { name: "#databases", selected: true }),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "All" }));
+  expect(screen.getByText("Why Consensus")).toBeOnTheScreen();
 });
 
 test("a path's reading opens the reader on its path; its checkpoint opens the quiz", async () => {

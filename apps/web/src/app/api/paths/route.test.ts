@@ -57,7 +57,9 @@ const act = async (action: string, id = "3") => {
   );
 };
 
-test("the live paths, the user's active one marked", async () => {
+// ADR-0066 (owner, 2026-12-03): the app shows progress, topic chips and Finished,
+// as the web does.
+test("the live paths, with the user's status, progress, topic and finish", async () => {
   current.mockResolvedValue(account);
   live.mockResolvedValue([
     {
@@ -69,13 +71,26 @@ test("the live paths, the user's active one marked", async () => {
       minutes: 120,
       mine: "active",
       retired: false,
-      topic: null,
+      topic: "distributed-systems",
       fitsGoal: true,
-      progress: { completed: 0, of: 18 },
+      progress: { completed: 4, of: 18 },
+      finished: false,
     },
   ]);
   const body = PathsResponse.parse(await (await list()).json());
-  expect(body.paths[0]).toMatchObject({ pathId: "3", mine: "active" });
+  expect(body.paths[0]).toEqual({
+    pathId: "3",
+    name: "Distributed systems",
+    why: "Consensus to caching",
+    sections: 6,
+    readings: 18,
+    minutes: 120,
+    mine: "active",
+    retired: false,
+    topic: "distributed-systems",
+    progress: { completed: 4, of: 18 },
+    finished: false,
+  });
 });
 
 test("a path's sections: readings, checkpoint state; not theirs or unknown is 404", async () => {

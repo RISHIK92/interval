@@ -64,6 +64,7 @@ const summary = {
   topic: null,
   fitsGoal: false,
   progress: null,
+  finished: false,
 };
 
 // ADR-0066: any number of paths at once. Your paths lists every one the user follows
@@ -203,6 +204,44 @@ test("following every live path, Explore says there's nothing else yet", async (
   expect(section(html, "Explore paths")).toContain(
     "You follow every path there is",
   );
+});
+
+// ADR-0066 (owner, 2026-12-03): a finished path (every section passed or skipped)
+// leaves Your paths for a smaller Finished group below it, with a check.
+test("a finished path moves from Your paths to Finished", async () => {
+  current.mockResolvedValue(user);
+  live.mockResolvedValueOnce([
+    {
+      ...summary,
+      pathId: "7",
+      name: "Replication",
+      mine: "active",
+      retired: false,
+      progress: { completed: 2, of: 9 },
+    },
+    {
+      ...summary,
+      pathId: "8",
+      name: "Indexes",
+      mine: "active",
+      retired: false,
+      progress: { completed: 9, of: 9 },
+      finished: true,
+    },
+  ]);
+  const html = await page();
+  const yours = section(html, "Your paths");
+  expect(yours).toContain("Replication");
+  expect(yours).not.toContain("Indexes");
+  const done = section(html, "Finished");
+  expect(html.indexOf('aria-label="Finished"')).toBeGreaterThan(
+    html.indexOf('aria-label="Your paths"'),
+  );
+  expect(done).toContain("Indexes");
+  expect(done).toContain('href="/paths/8"');
+  expect(done).toContain("✓");
+  expect(done).not.toContain("Replication");
+  expect(done).not.toContain("Continue");
 });
 
 // The markup of the section labelled `label`, up to the next labelled section.

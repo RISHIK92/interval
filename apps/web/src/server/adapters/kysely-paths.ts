@@ -78,6 +78,13 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
             join source so on so.id = ci.source_id
             where s.path_id = p.id and ${ALLOWED}
               and not ${skipped(userId, sql`s.id`)})`.as("progress"),
+          // ADR-0066 (owner, 2026-12-03): finished, every section passed or
+          // skipped now (as the path page marks them).
+          sql<boolean>`(exists (select 1 from path_section s where s.path_id = p.id)
+            and not exists (select 1 from path_section s
+              where s.path_id = p.id
+                and not ${sectionPassed(userId, sql`s.id`)}
+                and not ${skipped(userId, sql`s.id`)}))`.as("finished"),
           // Any of its concepts among the user's goal concepts (ADR-0015).
           sql<boolean>`exists (select 1 from path_section s
             join path_section_concept sc on sc.section_id = s.id
@@ -109,6 +116,7 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
         topic: r.topic !== null && isTopic(r.topic) ? r.topic : null,
         fitsGoal: r.fits_goal,
         progress: r.mine === null ? null : r.progress,
+        finished: r.finished,
       }));
     },
 
@@ -344,7 +352,10 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
         .where("up.user_id", "=", userId)
         .where("up.status", "=", "active")
         .where("p.status", "=", "live")
-        // ADR-0066: of several active paths, the one last worked on.
+        // ADR-0066: of several active paths, the one last worked on that still has
+        // a step (owner, 2026-12-03); the rule is user_path_has_step, shared with
+        // the worker's path reminder (ARCH-2).
+        .where(sql<boolean>`user_path_has_step(${userId}, p.id)`)
         .orderBy("up.updated_at", "desc")
         .orderBy("p.id", "desc")
         .limit(1)
