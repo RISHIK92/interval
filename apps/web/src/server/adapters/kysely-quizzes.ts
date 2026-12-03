@@ -311,6 +311,16 @@ async function settleCheckpoint(
     .set({ checkpoint_passed: passed })
     .where("id", "=", attemptId)
     .execute();
+  // ADR-0066: a checkpoint taken, passed or not, marks its path as the one last
+  // worked on, which the feed's path card follows. At its finish, never later: one
+  // left behind and closed days on mustn't overtake a path read since.
+  if (attempt.path_section_id !== null)
+    await sql`
+      update user_path up set updated_at = greatest(up.updated_at, ${now}::timestamptz)
+      from path_section s
+      where s.id = ${attempt.path_section_id} and up.path_id = s.path_id
+        and up.user_id = ${userId} and up.status = 'active'
+    `.execute(trx);
   if (passed)
     // In concept order, like the answers' mastery rows (PER-2).
     await sql`

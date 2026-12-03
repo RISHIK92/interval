@@ -292,8 +292,8 @@ export function quizResults(attempt: QuizAttempt): QuizResults {
   };
 }
 
-// P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of the user's active path; null
-// when it isn't ready (or was passed meanwhile).
+// P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of an active path of the
+// user's (ADR-0066); null when it isn't ready (or was passed meanwhile).
 export async function startCheckpoint(
   context: EventContext,
   sectionId: string,

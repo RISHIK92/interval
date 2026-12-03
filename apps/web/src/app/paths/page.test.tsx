@@ -63,9 +63,12 @@ const summary = {
   minutes: 31,
   topic: null,
   fitsGoal: false,
+  progress: null,
 };
 
-test("the active path comes first to continue; the others can be started or resumed", async () => {
+// ADR-0066: any number of paths at once. Your paths lists every one the user follows
+// with its progress; Explore paths is the catalog of the rest.
+test("Your paths lists every followed path with its progress; Explore lists the rest", async () => {
   current.mockResolvedValue(user);
   live.mockResolvedValueOnce([
     { ...summary, pathId: "6", name: "Caching", mine: null, retired: false },
@@ -75,6 +78,15 @@ test("the active path comes first to continue; the others can be started or resu
       name: "Replication",
       mine: "active",
       retired: false,
+      progress: { completed: 3, of: 9 },
+    },
+    {
+      ...summary,
+      pathId: "10",
+      name: "Consensus",
+      mine: "active",
+      retired: false,
+      progress: { completed: 0, of: 4 },
     },
     {
       ...summary,
@@ -82,6 +94,7 @@ test("the active path comes first to continue; the others can be started or resu
       name: "Indexes",
       mine: "paused",
       retired: false,
+      progress: { completed: 1, of: 9 },
     },
     {
       ...summary,
@@ -89,29 +102,91 @@ test("the active path comes first to continue; the others can be started or resu
       name: "Old path",
       mine: "paused",
       retired: true,
+      progress: { completed: 2, of: 9 },
     },
   ]);
   const html = await page();
   expect(live).toHaveBeenCalledWith("u1");
-  expect(html.indexOf("Replication")).toBeLessThan(html.indexOf("Caching"));
-  expect(html).toContain('href="/paths/7"');
-  expect(html).toContain("Continue");
-  expect(html).toContain("3 sections · 9 readings · about 31 min");
-  expect(html).toMatch(/name="pathId" value="6"[^]*?Start/);
-  expect(html).toMatch(/name="pathId" value="8"[^]*?Resume/);
+  const yours = section(html, "Your paths");
+  for (const name of ["Replication", "Consensus", "Indexes", "Old path"])
+    expect(yours).toContain(name);
+  expect(yours).not.toContain("Caching");
+  // Active ones first, each to continue; a paused one to resume.
+  expect(yours.indexOf("Replication")).toBeLessThan(yours.indexOf("Indexes"));
+  expect(yours.indexOf("Consensus")).toBeLessThan(yours.indexOf("Indexes"));
+  expect(yours).toMatch(/href="\/paths\/7"[^>]*>Continue</);
+  expect(yours).toMatch(/href="\/paths\/10"[^>]*>Continue</);
+  expect(yours).toMatch(/name="pathId" value="8"[^]*?Resume/);
+  expect(yours).toContain("3 of 9</span> readings completed");
+  expect(yours).toMatch(/role="progressbar"[^>]*aria-valuenow="3"/);
   // A retired path the user followed: marked, readable, never resumed.
-  const old = html.slice(html.indexOf("Old path"));
-  expect(old).toContain("Retired");
+  const old = yours.slice(yours.lastIndexOf("<li", yours.indexOf("Old path")));
+  expect(old).toMatch(/Retired<[^]*?Old path/);
   expect(old).not.toContain('name="pathId" value="9"');
   expect(old).toContain('href="/paths/9"');
+  const explore = section(html, "Explore paths");
+  expect(explore).toContain("Caching");
+  expect(explore).toMatch(/name="pathId" value="6"[^]*?Start/);
+  expect(explore).toContain('href="/paths/6"');
+  expect(explore).toContain("See the path");
+  for (const name of ["Replication", "Consensus", "Indexes", "Old path"])
+    expect(explore).not.toContain(name);
+  // Nothing says a start pauses another path.
+  expect(html).not.toMatch(/pauses|one at a time|Other paths/i);
   // Paths is the current tab.
   expect(html).toMatch(
     /<a(?=[^>]*href="\/paths")(?=[^>]*aria-current="page")[^>]*>/,
   );
 });
 
-// On a phone the list's heading stays even when the active path is the only one.
-test("only the active path: Other paths is still there, with nothing under it", async () => {
+test("Explore's topic chips filter the catalog, never Your paths", async () => {
+  current.mockResolvedValue(user);
+  const listed: PathSummary[] = [
+    {
+      ...summary,
+      pathId: "6",
+      name: "Caching",
+      mine: null,
+      retired: false,
+      topic: "system-design",
+    },
+    {
+      ...summary,
+      pathId: "8",
+      name: "Indexes",
+      mine: null,
+      retired: false,
+      topic: "databases",
+    },
+    {
+      ...summary,
+      pathId: "7",
+      name: "Replication",
+      mine: "active",
+      retired: false,
+      topic: "system-design",
+      progress: { completed: 0, of: 9 },
+    },
+  ];
+  live.mockResolvedValue(listed);
+  const all = section(await page(), "Explore paths");
+  expect(all).toContain('href="/paths?topic=system-design#explore"');
+  expect(all).toContain('href="/paths?topic=databases#explore"');
+  const databases = await page({ topic: "databases" });
+  expect(section(databases, "Explore paths")).toContain("Indexes");
+  expect(section(databases, "Explore paths")).not.toContain("Caching");
+  expect(section(databases, "Explore paths")).toMatch(
+    /aria-current="true"[^>]*>#databases</,
+  );
+  expect(section(databases, "Your paths")).toContain("Replication");
+  const unknown = section(await page({ topic: "cooking" }), "Explore paths");
+  expect(unknown).toContain("Caching");
+  expect(unknown).toContain("Indexes");
+  live.mockReset();
+  live.mockResolvedValue([]);
+});
+
+test("following every live path, Explore says there's nothing else yet", async () => {
   current.mockResolvedValue(user);
   live.mockResolvedValueOnce([
     {
@@ -120,12 +195,23 @@ test("only the active path: Other paths is still there, with nothing under it", 
       name: "Replication",
       mine: "active",
       retired: false,
+      progress: { completed: 0, of: 9 },
     },
   ]);
   const html = await page();
-  expect(html).toContain('aria-label="All paths"');
-  expect(html).toContain("Other paths");
+  expect(section(html, "Your paths")).toContain("Replication");
+  expect(section(html, "Explore paths")).toContain(
+    "You follow every path there is",
+  );
 });
+
+// The markup of the section labelled `label`, up to the next labelled section.
+function section(html: string, label: string): string {
+  const at = html.indexOf(`<section aria-label="${label}"`);
+  if (at === -1) throw new Error(`no section ${label}`);
+  const after = html.indexOf("<section aria-label=", at + 1);
+  return html.slice(at, after === -1 ? undefined : after);
+}
 
 test("with no live paths, it says so", async () => {
   current.mockResolvedValue(user);

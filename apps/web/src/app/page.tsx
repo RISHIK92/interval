@@ -171,8 +171,8 @@ export default async function HomePage({
   const yours = new Map(onCards.map((n) => [n.itemId, n.body]));
   // P2-W9-S06: due reviews are read when the feed is served; they change by the
   // minute.
-  // P2-W10-S06: so is the active path's next step (the first card), and (S05) the
-  // next session of the book read last.
+  // P2-W10-S06: so is the next step of the active path last worked on (the first
+  // card, ADR-0066), and (S05) the next session of the book read last.
   // P3-W13-S05 (§6.1): today's challenge while it's still to play, on plans with it.
   // P3-W17-S04 (§7, Q-P3-28): a running agent's elapsed time; the place its finish saved.
   const now = new Date();

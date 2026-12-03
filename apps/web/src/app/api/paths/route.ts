@@ -4,7 +4,8 @@ import { appAccount } from "../../../server/app-account";
 
 export const dynamic = "force-dynamic";
 
-// P4-W21-S03 (§5F): the live paths, the user's active one among them.
+// P4-W21-S03 (§5F): the live paths, with the user's status on each (several may be
+// active, ADR-0066).
 export async function GET(request: Request): Promise<Response> {
   const context = await appAccount(request);
   if (context instanceof Response) return context;

@@ -71,6 +71,7 @@ test("the live paths, the user's active one marked", async () => {
       retired: false,
       topic: null,
       fitsGoal: true,
+      progress: { completed: 0, of: 18 },
     },
   ]);
   const body = PathsResponse.parse(await (await list()).json());

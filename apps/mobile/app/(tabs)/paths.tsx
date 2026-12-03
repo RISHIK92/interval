@@ -9,8 +9,9 @@ import { readPaths, setPath } from "../../lib/paths";
 
 type Path = PathsResponse["paths"][number];
 
-// P4-W21-S03 (§5F, Q-P2-27): the live topic paths, the active one first; Start (or
-// Resume) makes one active and pauses any other, as on the web.
+// P4-W21-S03 (§5F, Q-P2-27): the live topic paths. ADR-0066, as on the web: Your
+// paths (active, then paused, then retired) above Explore paths; Start adds one
+// beside the others, Pause stays the user's.
 export default function PathsScreen() {
   const c = useColors();
   const [list, setList] = useState<Path[] | "loading" | "setup" | "failed">(
@@ -76,11 +77,53 @@ export default function PathsScreen() {
         </Text>
       </View>
     );
-  // As the web: the active path first, the rest in their own order.
-  const sorted = [
-    ...list.filter((p) => p.mine === "active"),
-    ...list.filter((p) => p.mine !== "active"),
-  ];
+  const yours = list
+    .filter((p) => p.mine !== null)
+    .sort((a, b) => standing(a) - standing(b));
+  const explore = list.filter((p) => p.mine === null);
+  const card = (path: Path) => (
+    <View key={path.pathId} style={[styles.card, { borderColor: c.hairline }]}>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => {
+          router.push(`/paths/${path.pathId}`);
+        }}
+      >
+        <Text style={[styles.title, { color: c.ink }]}>{path.name}</Text>
+      </Pressable>
+      {path.mine === null && !path.retired ? null : (
+        <Text style={{ color: c["ink-muted"] }}>
+          {path.retired
+            ? "Retired"
+            : path.mine === "active"
+              ? "Active"
+              : "Paused"}
+        </Text>
+      )}
+      <Text style={{ color: c.ink }}>{path.why}</Text>
+      <Text style={{ color: c["ink-muted"] }}>
+        {`${String(path.sections)} sections · ${String(path.readings)} readings · ${String(Math.round(path.minutes))} min`}
+      </Text>
+      {path.retired ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${path.mine === "active" ? "Pause" : path.mine === "paused" ? "Resume" : "Start"} ${path.name}`}
+          onPress={() => {
+            change(path, path.mine === "active" ? "pause" : "start");
+          }}
+          style={[styles.pill, { backgroundColor: c.ink }]}
+        >
+          <Text style={{ color: c.page }}>
+            {path.mine === "active"
+              ? "Pause"
+              : path.mine === "paused"
+                ? "Resume"
+                : "Start"}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
   return (
     <ScrollView
       style={{ backgroundColor: c.page }}
@@ -91,55 +134,27 @@ export default function PathsScreen() {
           {said}
         </Text>
       )}
-      {sorted.length === 0 ? (
+      {list.length === 0 ? (
         <Text style={{ color: c["ink-muted"] }}>No paths yet.</Text>
       ) : null}
-      {sorted.map((path) => (
-        <View
-          key={path.pathId}
-          style={[styles.card, { borderColor: c.hairline }]}
+      {yours.length === 0 ? null : (
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: c.ink }]}
         >
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => {
-              router.push(`/paths/${path.pathId}`);
-            }}
-          >
-            <Text style={[styles.title, { color: c.ink }]}>{path.name}</Text>
-          </Pressable>
-          {path.mine === null && !path.retired ? null : (
-            <Text style={{ color: c["ink-muted"] }}>
-              {path.retired
-                ? "Retired"
-                : path.mine === "active"
-                  ? "Your active path"
-                  : "Paused"}
-            </Text>
-          )}
-          <Text style={{ color: c.ink }}>{path.why}</Text>
-          <Text style={{ color: c["ink-muted"] }}>
-            {`${String(path.sections)} sections · ${String(path.readings)} readings · ${String(Math.round(path.minutes))} min`}
-          </Text>
-          {path.retired ? null : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${path.mine === "active" ? "Pause" : path.mine === "paused" ? "Resume" : "Start"} ${path.name}`}
-              onPress={() => {
-                change(path, path.mine === "active" ? "pause" : "start");
-              }}
-              style={[styles.pill, { backgroundColor: c.ink }]}
-            >
-              <Text style={{ color: c.page }}>
-                {path.mine === "active"
-                  ? "Pause"
-                  : path.mine === "paused"
-                    ? "Resume"
-                    : "Start"}
-              </Text>
-            </Pressable>
-          )}
-        </View>
-      ))}
+          Your paths
+        </Text>
+      )}
+      {yours.map(card)}
+      {explore.length === 0 ? null : (
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: c.ink }]}
+        >
+          Explore paths
+        </Text>
+      )}
+      {explore.map(card)}
       {books.length === 0 ? null : (
         <Text style={[styles.title, { color: c.ink }]}>Your books</Text>
       )}
@@ -175,6 +190,10 @@ export default function PathsScreen() {
     </ScrollView>
   );
 }
+
+// Your paths' order, as the web's: active, then paused, then retired.
+const standing = (p: Path): number =>
+  p.retired ? 2 : p.mine === "active" ? 0 : 1;
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 12 },

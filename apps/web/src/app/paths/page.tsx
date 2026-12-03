@@ -1,3 +1,4 @@
+import type { Topic } from "@interval/db";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -19,6 +20,7 @@ import {
 import { deleteBookAction } from "../books/actions";
 import { TabBar } from "../TabBar";
 import { Card } from "../ui/Card";
+import { buttonClass } from "../ui/Button";
 import { TopicArt } from "../ui/TopicArt";
 import { startPathAction } from "./actions";
 import { BookDetail, checkpointLabel, Glyph } from "./BookDetail";
@@ -26,8 +28,9 @@ import { FirstVisit } from "./FirstVisit";
 
 export const dynamic = "force-dynamic";
 
-// §4, §5F, Q-P2-27 (P2-W10-S03): the Paths tab. The owner's live topic paths; the
-// user's active one first, to continue. Start makes a path active (pausing another).
+// §4, §5F, Q-P2-27 (P2-W10-S03): the Paths tab. ADR-0066: Your paths (every path the
+// user follows, with its progress, to continue or resume), then Explore paths, the
+// other live ones by topic; Start adds a path beside the others.
 export default async function PathsPage(props: {
   searchParams: Promise<{ topic?: string; preview?: string; open?: string }>;
 }) {
@@ -69,13 +72,19 @@ export default async function PathsPage(props: {
       </main>
     );
   }
-  const active = all.filter((p) => p.mine === "active");
-  const rest = all.filter((p) => p.mine !== "active");
+  // ADR-0066: any number of paths at once. Yours first (active, then paused, then
+  // retired), and the rest of the live ones to explore.
+  const yours = all
+    .filter((p) => p.mine !== null)
+    .sort((a, b) => standing(a) - standing(b));
+  const unfollowed = all.filter((p) => p.mine === null);
+  const { open, topic: asked } = await props.searchParams;
+  const topic = asked !== undefined && isTopic(asked) ? asked : null;
   // Wide screens (design "Paths, web"): what the user follows in a list on the left,
   // the one picked (?open=, else the first) in the middle. A phone shows everything in
   // one column, as before, so the list and the wide-only views are hidden there.
   const items: Item[] = [
-    ...active.map((p): Item => ({
+    ...yours.map((p): Item => ({
       kind: "path",
       key: `path-${p.pathId}`,
       path: p,
@@ -87,7 +96,6 @@ export default async function PathsPage(props: {
       outline: outlines.find((o) => o.bookId === b.bookId),
     })),
   ];
-  const { open } = await props.searchParams;
   const pickedItem = items.find((i) => i.key === open) ?? items[0];
   const picked = pickedItem?.key;
   const pickedOutline =
@@ -108,9 +116,33 @@ export default async function PathsPage(props: {
         </header>
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-5">
           {items.length === 0 ? null : (
-            <YourPaths items={items} picked={picked} />
+            <Following items={items} picked={picked} />
           )}
-          <div className="flex min-w-0 flex-col gap-6 lg:col-start-2">
+          <div className="flex min-w-0 flex-col gap-8 lg:col-start-2">
+            {yours.length === 0 ? null : (
+              <section
+                aria-label="Your paths"
+                className={`flex flex-col gap-3 ${
+                  yours.some((p) => `path-${p.pathId}` === picked)
+                    ? ""
+                    : "lg:hidden"
+                }`}
+              >
+                <h2 className="text-section lg:hidden">Your paths</h2>
+                <ul className="flex flex-col gap-3">
+                  {yours.map((p) => (
+                    <li
+                      key={p.pathId}
+                      className={
+                        `path-${p.pathId}` === picked ? "" : "lg:hidden"
+                      }
+                    >
+                      <YourPath path={p} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <YourBooks books={mine} outlines={outlines} picked={picked} />
             {all.length === 0 ? (
               <Card className="p-8 text-center text-ink-muted">
@@ -119,85 +151,7 @@ export default async function PathsPage(props: {
                 </p>
               </Card>
             ) : (
-              <>
-                {active.map((p) => (
-                  <section
-                    key={p.pathId}
-                    aria-label="Your path"
-                    className={`path-${p.pathId}` === picked ? "" : "lg:hidden"}
-                  >
-                    <h2 className="mb-3 text-section lg:hidden">Your path</h2>
-                    <p className="hidden text-sm text-ink-muted lg:block">
-                      Your path
-                    </p>
-                    <h2 className="mt-0.5 mb-4 hidden text-2xl leading-tight font-bold tracking-tight lg:block">
-                      {p.name}
-                    </h2>
-                    <Card className="flex flex-col gap-3 p-5 lg:overflow-hidden lg:p-0">
-                      {p.topic === null ? null : (
-                        <TopicArt
-                          topic={p.topic}
-                          className="hidden h-[8.125rem] w-full lg:block"
-                        />
-                      )}
-                      <div className="flex flex-col gap-3 lg:px-5 lg:pt-4 lg:pb-5">
-                        <PathHead path={p} wide />
-                        <Link
-                          href={`/paths/${p.pathId}`}
-                          className="self-start rounded-full bg-ink px-5 py-2.5 font-semibold text-page lg:flex lg:h-12 lg:items-center lg:px-[1.375rem]"
-                        >
-                          Continue
-                        </Link>
-                      </div>
-                    </Card>
-                  </section>
-                ))}
-                {/* Wide screens drop it when empty; phones keep it, as before. */}
-                <section
-                  aria-label="All paths"
-                  className={`flex flex-col gap-3 ${rest.length === 0 ? "lg:hidden" : ""}`}
-                >
-                  <h2 className="text-section">
-                    {active.length > 0 ? "Other paths" : "Pick a path"}
-                  </h2>
-                  <ul className="flex flex-col gap-3">
-                    {rest.map((p) => (
-                      <li key={p.pathId}>
-                        <Card className="flex flex-col gap-3 p-5">
-                          <PathHead path={p} />
-                          <div className="flex items-center gap-3">
-                            {p.retired ? (
-                              <span className="text-sm font-semibold text-ink-muted">
-                                Retired
-                              </span>
-                            ) : (
-                              <form action={startPathAction}>
-                                <input
-                                  type="hidden"
-                                  name="pathId"
-                                  value={p.pathId}
-                                />
-                                <button
-                                  type="submit"
-                                  className="cursor-pointer rounded-full bg-ink px-5 py-2.5 font-semibold text-page"
-                                >
-                                  {p.mine === "paused" ? "Resume" : "Start"}
-                                </button>
-                              </form>
-                            )}
-                            <Link
-                              href={`/paths/${p.pathId}`}
-                              className="text-sm font-semibold text-select"
-                            >
-                              See the path
-                            </Link>
-                          </div>
-                        </Card>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </>
+              <Explore paths={unfollowed} topic={topic} />
             )}
           </div>
         </div>
@@ -206,6 +160,10 @@ export default async function PathsPage(props: {
     </main>
   );
 }
+
+// Your paths' order: active, then paused, then retired (read-only).
+const standing = (p: PathSummary): number =>
+  p.retired ? 2 : p.mine === "active" ? 0 : 1;
 
 type Item =
   | { kind: "path"; key: string; path: PathSummary }
@@ -220,9 +178,10 @@ const BOOK_ICON = "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7";
 const PATH_ICON =
   "M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16";
 
-// The left list on wide screens: each book and the active path, its progress, the
-// picked one marked. Chapters for a book (finished of all), as the design counts.
-function YourPaths({
+// The left list on wide screens: each book and each path the user follows, its
+// progress, the picked one marked. Chapters for a book (finished of all), as the
+// design counts; readings for a path (ADR-0066), as the path page counts.
+function Following({
   items,
   picked,
 }: {
@@ -230,15 +189,23 @@ function YourPaths({
   picked: string | undefined;
 }) {
   return (
-    <nav aria-label="Your paths" className="hidden flex-col gap-1.5 lg:flex">
+    <nav aria-label="Following" className="hidden flex-col gap-1.5 lg:flex">
       {items.map((item) => {
         const title = item.kind === "path" ? item.path.name : item.book.title;
         const topic = item.kind === "path" ? item.path.topic : null;
         const outline = item.kind === "book" ? item.outline : undefined;
         const chapters = outline?.chapters ?? [];
-        const finished = chapters.filter((c) =>
-          c.sessions.every((s) => s.finished),
-        ).length;
+        const progress =
+          item.kind === "path"
+            ? item.path.progress
+            : outline === undefined
+              ? null
+              : {
+                  completed: chapters.filter((c) =>
+                    c.sessions.every((s) => s.finished),
+                  ).length,
+                  of: chapters.length,
+                };
         return (
           <Link
             key={item.key}
@@ -262,18 +229,16 @@ function YourPaths({
               <span className="text-sm leading-tight font-semibold">
                 {title}
               </span>
-              {outline !== undefined ? (
+              {progress !== null ? (
                 <span className="flex items-center gap-1.5">
                   <span className="relative h-[0.3125rem] flex-1 overflow-hidden rounded-[3px] bg-track">
                     <span
                       className="absolute inset-y-0 left-0 rounded-[3px] bg-go"
-                      style={{
-                        width: `${String(chapters.length === 0 ? 0 : (100 * finished) / chapters.length)}%`,
-                      }}
+                      style={{ width: `${String(share(progress))}%` }}
                     />
                   </span>
                   <span className="text-xs font-semibold text-ink-muted tabular-nums">
-                    {finished}/{chapters.length}
+                    {progress.completed}/{progress.of}
                   </span>
                 </span>
               ) : (
@@ -326,19 +291,222 @@ function Rail({ outline }: { outline: BookOutline | undefined }) {
   );
 }
 
-// `wide`: the active path, whose name heads the card on wide screens already.
-function PathHead({ path, wide }: { path: PathSummary; wide?: boolean }) {
+const share = ({ completed, of }: { completed: number; of: number }) =>
+  of === 0 ? 0 : Math.round((100 * completed) / of);
+
+const STANDING_CHIP =
+  "self-start rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase";
+
+// One of Your paths (ADR-0066): where it stands, its progress, and the way back in:
+// Continue an active one, Resume a paused one; a retired one is only read.
+function YourPath({ path }: { path: PathSummary }) {
+  // live() gives progress on every followed path, and only those come here.
+  const progress = path.progress ?? { completed: 0, of: 0 };
   return (
-    <div className="flex flex-col gap-1">
-      <h3 className={wide === true ? "text-title lg:sr-only" : "text-title"}>
-        {path.name}
-      </h3>
-      <p className="text-ink-muted">{path.why}</p>
-      <p className="text-sm text-ink-muted">
-        {path.sections} sections · {path.readings} readings · about{" "}
-        {path.minutes} min
-      </p>
-    </div>
+    <Card className="overflow-hidden">
+      {path.topic === null ? null : (
+        <TopicArt
+          topic={path.topic}
+          className="block h-20 w-full lg:h-[8.125rem]"
+        />
+      )}
+      <div className="flex flex-col gap-4 p-5 lg:px-6 lg:pt-5 lg:pb-6">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {path.retired ? (
+              <span className={`${STANDING_CHIP} bg-well text-ink-muted`}>
+                Retired
+              </span>
+            ) : path.mine === "active" ? (
+              <span className={`${STANDING_CHIP} bg-go-soft text-go-text`}>
+                Active
+              </span>
+            ) : (
+              <span className={`${STANDING_CHIP} bg-well text-ink-muted`}>
+                Paused
+              </span>
+            )}
+            {path.topic === null ? null : (
+              <span className="text-xs font-semibold text-ink-muted">
+                #{path.topic}
+              </span>
+            )}
+          </div>
+          <h3 className="text-title lg:text-2xl lg:leading-tight lg:font-bold lg:tracking-tight">
+            {path.name}
+          </h3>
+          <p className="text-ink-muted">{path.why}</p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div
+            role="progressbar"
+            aria-label={`Readings completed in ${path.name}`}
+            aria-valuemin={0}
+            aria-valuenow={progress.completed}
+            aria-valuemax={progress.of}
+            className="h-2 overflow-hidden rounded-full bg-track"
+          >
+            <div
+              className="h-full rounded-full bg-go"
+              style={{ width: `${String(share(progress))}%` }}
+            />
+          </div>
+          <p className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-ink-muted">
+            <span>
+              <span className="font-semibold text-ink tabular-nums">
+                {progress.completed} of {progress.of}
+              </span>{" "}
+              {progress.of === 1 ? "reading" : "readings"} completed
+            </span>
+            <span>
+              {path.sections} sections · about {path.minutes} min
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {path.retired ? null : path.mine === "active" ? (
+            <Link
+              href={`/paths/${path.pathId}`}
+              className={`${buttonClass()} h-11`}
+            >
+              Continue
+            </Link>
+          ) : (
+            <form action={startPathAction}>
+              <input type="hidden" name="pathId" value={path.pathId} />
+              <button
+                type="submit"
+                className={`${buttonClass()} h-11 cursor-pointer`}
+              >
+                Resume
+              </button>
+            </form>
+          )}
+          {path.mine === "active" && !path.retired ? null : (
+            <Link
+              href={`/paths/${path.pathId}`}
+              className="text-sm font-semibold text-select"
+            >
+              See the path
+            </Link>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+// ADR-0066: the catalog of live paths the user doesn't follow, filtered by topic
+// (?topic=, chips as the first visit's); Start adds one beside the others.
+function Explore({
+  paths: list,
+  topic,
+}: {
+  paths: PathSummary[];
+  topic: Topic | null;
+}) {
+  const topics = [
+    ...new Set(list.flatMap((p) => (p.topic === null ? [] : [p.topic]))),
+  ];
+  // A topic none of these paths is on filters nothing.
+  const on = topic !== null && topics.includes(topic) ? topic : null;
+  const shown = on === null ? list : list.filter((p) => p.topic === on);
+  return (
+    <section
+      aria-label="Explore paths"
+      id="explore"
+      className="flex scroll-mt-6 flex-col gap-3 lg:gap-3.5"
+    >
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-section lg:text-xl lg:font-bold lg:tracking-tight">
+          Explore paths
+        </h2>
+        <p className="text-sm text-ink-muted">
+          Guided routes through a topic, in short readings with a 60-second
+          checkpoint after each section.
+        </p>
+      </div>
+      {list.length === 0 ? (
+        <Card className="p-6 text-center text-ink-muted">
+          <p>You follow every path there is. New ones arrive here.</p>
+        </Card>
+      ) : (
+        <>
+          {topics.length > 1 ? (
+            <nav aria-label="Filter by topic" className="flex flex-wrap gap-2">
+              {[null, ...topics].map((t) => (
+                <Link
+                  key={t ?? "all"}
+                  href={`${t === null ? "/paths" : `/paths?topic=${t}`}#explore`}
+                  aria-current={t === on ? "true" : undefined}
+                  className={`rounded-full border px-3 py-1.5 text-sm lg:flex lg:h-9 lg:items-center lg:border-[1.5px] lg:px-3.5 lg:py-0 ${
+                    t === on
+                      ? "border-ink font-semibold"
+                      : "border-hairline text-ink-muted lg:font-medium"
+                  }`}
+                >
+                  {t === null ? "All" : `#${t}`}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
+            {shown.map((p) => (
+              <li key={p.pathId}>
+                <Card className="flex h-full flex-col overflow-hidden">
+                  {p.topic === null ? null : (
+                    <TopicArt
+                      topic={p.topic}
+                      className="block h-24 w-full shrink-0"
+                    />
+                  )}
+                  <div className="flex flex-1 flex-col gap-1 p-4">
+                    {p.topic === null ? null : (
+                      <span className="text-xs font-semibold text-ink-muted">
+                        #{p.topic}
+                      </span>
+                    )}
+                    <h3 className="font-semibold leading-tight">{p.name}</h3>
+                    <p className="line-clamp-2 text-sm text-ink-muted">
+                      {p.why}
+                    </p>
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[0.8125rem] text-ink-muted">
+                      <span className="tabular-nums">
+                        {p.sections} sections · {p.readings} readings · about{" "}
+                        {p.minutes} min
+                      </span>
+                      {p.fitsGoal ? (
+                        <span className="rounded-full bg-well px-2 py-0.5 text-xs font-semibold">
+                          Fits your goal
+                        </span>
+                      ) : null}
+                    </p>
+                    <div className="mt-auto flex items-center gap-3 pt-3">
+                      <form action={startPathAction}>
+                        <input type="hidden" name="pathId" value={p.pathId} />
+                        <button
+                          type="submit"
+                          aria-label={`Start ${p.name}`}
+                          className={`${buttonClass()} h-10 cursor-pointer px-4 text-sm`}
+                        >
+                          Start
+                        </button>
+                      </form>
+                      <Link
+                        href={`/paths/${p.pathId}`}
+                        className="text-sm font-semibold text-select"
+                      >
+                        See the path
+                      </Link>
+                    </div>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 

@@ -65,7 +65,19 @@ export function kyselyProgress(db: Kysely<DB>): Progress {
           where id = ${itemId}
           on conflict do nothing
           returning content_item_id
-        ), credited as (${credit(userId, ARTICLE_CONCEPTS)})
+        ), credited as (${credit(userId, ARTICLE_CONCEPTS)}),
+        -- ADR-0066: a first finish of a reading on an active path marks that path
+        -- as the one last worked on, which the feed's path card follows.
+        worked_on as (
+          update user_path up set updated_at = now()
+          where up.user_id = ${userId} and up.status = 'active'
+            and exists (
+              select 1 from added a
+              join path_section s on s.path_id = up.path_id
+              cross join lateral user_path_articles(${userId}, s.id) pa
+              where pa.content_item_id = a.content_item_id
+            )
+        )
         select content_item_id from added
       `.execute(db);
       return added.rows.length > 0;

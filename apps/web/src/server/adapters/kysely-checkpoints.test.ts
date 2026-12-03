@@ -445,8 +445,21 @@ test("a checkpoint left behind closes at its clock and still counts", async () =
       })
       .where("id", "=", attemptId)
       .execute();
+    // ADR-0066: worked on since; closing it later doesn't make it the latest.
+    await trx
+      .updateTable("user_path")
+      .set({ updated_at: sql<Date>`now() - interval '30 seconds'` })
+      .where("user_id", "=", userId)
+      .execute();
     // Closed before the next start (and settled): passed, so nothing new starts.
     await quizzes.closeStale(userId);
+    expect(
+      await trx
+        .selectFrom("user_path")
+        .select(sql<boolean>`updated_at < now()`.as("before"))
+        .where("user_id", "=", userId)
+        .executeTakeFirstOrThrow(),
+    ).toEqual({ before: true });
     expect(await quizzes.startCheckpoint(userId, first)).toBeNull();
     expect(
       (await kyselyPaths(trx).path(userId, pathId))?.sections[0]?.checkpoint,
@@ -487,6 +500,48 @@ test("a pass stays when its answers go with their questions (a re-split, ING-2)"
         (s) => s.open,
       ),
     ).toEqual([true, true]);
+  });
+});
+
+// ADR-0066: a checkpoint on any active path the user follows, and taking one marks
+// its path as the one last worked on (the feed's path card follows it).
+test("a checkpoint runs beside another active path and marks its path last worked on", async () => {
+  await inRollback(async (trx, { userId, pathId, first, a1 }) => {
+    const another = await trx
+      .insertInto("path")
+      .values({
+        name: "Another",
+        why: "Another, why.",
+        model: "m",
+        prompt_version: 1,
+        status: "live",
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await trx
+      .insertInto("user_path")
+      .values({ user_id: userId, path_id: another.id, status: "active" })
+      .execute();
+    await trx
+      .updateTable("user_path")
+      .set({ updated_at: sql<Date>`now() - interval '1 day'` })
+      .where("user_id", "=", userId)
+      .execute();
+    await finish(trx, userId, a1);
+    const quizzes = kyselyQuizzes(trx);
+    const started = await quizzes.startCheckpoint(userId, first);
+    expect(started).toMatchObject({ pathId, firstTime: true });
+    const attemptId = started?.attemptId ?? "";
+    await take(trx, userId, attemptId, () => false);
+    await quizzes.finish(userId, attemptId);
+    const moved = await trx
+      .selectFrom("user_path")
+      .select("path_id")
+      .where("user_id", "=", userId)
+      .where(sql<boolean>`updated_at > now() - interval '1 hour'`)
+      .execute();
+    // Failed or passed, it was worked on.
+    expect(moved.map((r) => r.path_id)).toEqual([pathId]);
   });
 });
 

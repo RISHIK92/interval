@@ -4512,8 +4512,11 @@ class PostgresReminders:
             """
             select p.id, p.name, up.updated_at from user_path up
             join path p on p.id = up.path_id
-            -- One active path at most (user_path_one_active).
-            where up.user_id = %s and up.status = 'active'
+            -- ADR-0066: of several active paths, the one last worked on, as the
+            -- feed's path card (Paths.next) picks it.
+            where up.user_id = %s and up.status = 'active' and p.status = 'live'
+            order by up.updated_at desc, p.id desc
+            limit 1
             """,
             (user_id,),
         ).fetchone()

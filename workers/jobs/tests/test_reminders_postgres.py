@@ -134,6 +134,39 @@ def test_a_path_quiet_for_two_days_names_its_next_reading(
     assert store.path_due("rm4", later) is None
 
 
+def test_with_several_active_paths_the_reminder_names_the_last_worked_on(
+    conn: psycopg.Connection,
+) -> None:
+    # ADR-0066: several paths may be active; the reminder follows the feed's card.
+    a_user(conn, "rm9")
+    source = _source(conn, "rmmany")
+    for name, idle in (("Raft", 4), ("Caching", 3), ("Queues", 5)):
+        item = _article(conn, source, f"many-{name}")
+        path = conn.execute(
+            "insert into path (name, why, status, model, prompt_version) "
+            "values (%s, 'why', 'live', 'm', 1) returning id",
+            (name,),
+        ).fetchone()
+        assert path is not None
+        section = conn.execute(
+            "insert into path_section (path_id, ordinal) values (%s, 0) returning id",
+            (path[0],),
+        ).fetchone()
+        assert section is not None
+        conn.execute(
+            "insert into path_session (section_id, ordinal, content_item_id) "
+            "values (%s, 0, %s)",
+            (section[0], item),
+        )
+        conn.execute(
+            "insert into user_path (user_id, path_id, status, started_at, updated_at) "
+            "values ('rm9', %s, 'active', %s, %s)",
+            (path[0], NOW - timedelta(days=9), NOW - timedelta(days=idle)),
+        )
+    due = PostgresReminders(conn).path_due("rm9", NOW)
+    assert due is not None and due.title == "Next on Caching"
+
+
 def test_the_digest_counts_what_isnt_opened_or_finished(
     conn: psycopg.Connection,
 ) -> None:

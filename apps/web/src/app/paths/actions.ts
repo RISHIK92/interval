@@ -9,8 +9,8 @@ import { BIGINT_ID } from "../../server/ports";
 import { visitId } from "../../server/visits";
 import { sameSitePath, textField } from "../form";
 
-// §5F, Q-P2-27 (P2-W10-S03): Start (or Resume) makes a live path the user's active
-// one, pausing any other.
+// §5F, Q-P2-27 (P2-W10-S03): Start (or Resume) makes a live path one of the user's
+// active ones; ADR-0066: the others stay active.
 const Start = z.object({ pathId: z.string().regex(BIGINT_ID) });
 
 async function signedIn() {

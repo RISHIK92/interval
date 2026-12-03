@@ -100,7 +100,8 @@ export async function startReviewAction(): Promise<void> {
   redirect(`/quiz/${started.attemptId}`);
 }
 
-// P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of the user's active path.
+// P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of an active path of the
+// user's (any of several, ADR-0066).
 const Checkpoint = z.object({
   sectionId: z.string().regex(BIGINT_ID),
 });

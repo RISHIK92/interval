@@ -19,7 +19,7 @@ import {
 import { ALLOWED, articleTeaches } from "./path-rights";
 
 // Following topic paths (§5F, Q-P2-27, P2-W10-S03): live paths, a path's timeline with
-// what the user finished, and starting one (one active at a time).
+// what the user finished, and starting one (any number active at once, ADR-0066).
 // Kysely can't nest transactions: inside one (as the tests run), use it.
 const inTransaction = <T>(
   db: Kysely<DB>,
@@ -64,6 +64,20 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
             group by c.topic order by count(*) desc, c.topic limit 1)`.as(
             "topic",
           ),
+          // ADR-0066: progress for Your paths, over the user's copy as path() reads
+          // it, a skipped section set aside (as the path page counts it).
+          sql<{ completed: number; of: number }>`(
+            select json_build_object(
+              'completed', count(*) filter (where exists (
+                select 1 from user_article_finished f
+                where f.user_id = ${userId} and f.content_item_id = ci.id)),
+              'of', count(*))
+            from path_section s
+            cross join lateral (${sessions(userId, sql`s.id`)}) ps
+            join content_item ci on ci.id = ps.content_item_id
+            join source so on so.id = ci.source_id
+            where s.path_id = p.id and ${ALLOWED}
+              and not ${skipped(userId, sql`s.id`)})`.as("progress"),
           // Any of its concepts among the user's goal concepts (ADR-0015).
           sql<boolean>`exists (select 1 from path_section s
             join path_section_concept sc on sc.section_id = s.id
@@ -94,6 +108,7 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
         retired: r.status === "retired",
         topic: r.topic !== null && isTopic(r.topic) ? r.topic : null,
         fitsGoal: r.fits_goal,
+        progress: r.mine === null ? null : r.progress,
       }));
     },
 
@@ -286,9 +301,8 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
       };
     },
 
-    // In one transaction: the other active path paused first (the one-active index
-    // is checked row by row, so it can't happen in the same statement), then this one
-    // made active, only when it's live.
+    // Made active only when it's live. ADR-0066: other active paths stay active; a
+    // start or resume moves updated_at, which marks the path last worked on (next).
     start: (userId, pathId) =>
       inTransaction(db, async (trx) => {
         const live = await trx
@@ -304,18 +318,11 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
         );
         const mine = await trx
           .selectFrom("user_path")
-          .select(["path_id", "status"])
+          .select("status")
           .where("user_id", "=", userId)
-          .execute();
-        if (mine.some((r) => r.path_id === pathId && r.status === "active"))
-          return { firstTime: false, paused: null };
-        const paused = await trx
-          .updateTable("user_path")
-          .set({ status: "paused", updated_at: sql<Date>`now()` })
-          .where("user_id", "=", userId)
-          .where("status", "=", "active")
-          .returning("path_id")
+          .where("path_id", "=", pathId)
           .executeTakeFirst();
+        if (mine?.status === "active") return { firstTime: false };
         await trx
           .insertInto("user_path")
           .values({ user_id: userId, path_id: pathId, status: "active" })
@@ -325,7 +332,7 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
               .doUpdateSet({ status: "active", updated_at: sql<Date>`now()` }),
           )
           .execute();
-        return { firstTime: true, paused: paused?.path_id ?? null };
+        return { firstTime: true };
       }),
 
     // From the timeline, so it follows the user's own copy (P2-W10-S06).
@@ -337,6 +344,10 @@ export function kyselyPaths(db: Kysely<DB>): Paths {
         .where("up.user_id", "=", userId)
         .where("up.status", "=", "active")
         .where("p.status", "=", "live")
+        // ADR-0066: of several active paths, the one last worked on.
+        .orderBy("up.updated_at", "desc")
+        .orderBy("p.id", "desc")
+        .limit(1)
         .executeTakeFirst();
       if (active === undefined) return null;
       const timeline = await paths.path(userId, active.id);

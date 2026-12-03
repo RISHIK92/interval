@@ -4,6 +4,7 @@ import { sql, type Transaction } from "kysely";
 import { afterAll, expect, test } from "vitest";
 import { createDb } from "./kysely";
 import { kyselyPaths } from "./kysely-paths";
+import { kyselyProgress } from "./kysely-progress";
 
 // Following topic paths (§5F, Q-P2-27, P2-W10-S03).
 const connectionString = process.env["DATABASE_URL"];
@@ -216,33 +217,29 @@ test("live paths are listed with their size and the user's status", async () => 
       readings: 4,
       minutes: 3 + 3 + 4 + 4,
       mine: null,
+      progress: null,
     });
   });
 });
 
-test("starting a path makes it active and pauses the other", async () => {
+// ADR-0066: any number of paths are active at once; a start pauses none.
+test("starting a path makes it active and leaves the others active", async () => {
   await inRollback(async (trx, { userId, live, other, draft }) => {
     const paths = kyselyPaths(trx);
-    expect(await paths.start(userId, live)).toEqual({
-      firstTime: true,
-      paused: null,
-    });
-    expect(await paths.start(userId, live)).toEqual({
-      firstTime: false,
-      paused: null,
-    });
-    // It reports the path it paused (the continuity metric counts it, Q-P2-28).
-    expect(await paths.start(userId, other)).toEqual({
-      firstTime: true,
-      paused: live,
-    });
-    const mine = Object.fromEntries(
-      (await paths.live(userId)).map((p) => [p.pathId, p.mine]),
-    );
-    expect(mine[live]).toBe("paused");
-    expect(mine[other]).toBe("active");
-    // Resuming a paused path makes it active again.
-    expect(await paths.start(userId, live)).toMatchObject({ firstTime: true });
+    expect(await paths.start(userId, live)).toEqual({ firstTime: true });
+    expect(await paths.start(userId, live)).toEqual({ firstTime: false });
+    expect(await paths.start(userId, other)).toEqual({ firstTime: true });
+    const mine = () =>
+      paths
+        .live(userId)
+        .then((all) => Object.fromEntries(all.map((p) => [p.pathId, p.mine])));
+    expect(await mine()).toMatchObject({ [live]: "active", [other]: "active" });
+    // Pause stays the user's: one paused, the other still active, and a resume
+    // makes it active again.
+    await paths.pause(userId, live);
+    expect(await mine()).toMatchObject({ [live]: "paused", [other]: "active" });
+    expect(await paths.start(userId, live)).toEqual({ firstTime: true });
+    expect(await mine()).toMatchObject({ [live]: "active", [other]: "active" });
     expect(await paths.start(userId, draft)).toBeNull();
   });
 });
@@ -613,6 +610,86 @@ test("next is the first unfinished reading of the active path, then its checkpoi
     // A paused path has no next step in the feed.
     await paths.pause(userId, live);
     expect(await paths.next(userId)).toBeNull();
+  });
+});
+
+// ADR-0066: with several active paths, the feed's card is the one last worked on.
+test("next follows the active path last worked on", async () => {
+  await inRollback(async (trx, { userId, live, other }) => {
+    const paths = kyselyPaths(trx);
+    await paths.start(userId, live);
+    await paths.start(userId, other);
+    const workedOn = (pathId: string, ago: string) =>
+      trx
+        .updateTable("user_path")
+        .set({ updated_at: sql<Date>`now() - ${ago}::interval` })
+        .where("user_id", "=", userId)
+        .where("path_id", "=", pathId)
+        .execute();
+    await workedOn(live, "1 hour");
+    await workedOn(other, "2 hours");
+    expect(await paths.next(userId)).toMatchObject({ pathId: live });
+    await workedOn(live, "3 hours");
+    expect(await paths.next(userId)).toMatchObject({ pathId: other });
+    // A paused path is never the card, however recent.
+    await paths.pause(userId, other);
+    await workedOn(other, "0 seconds");
+    expect(await paths.next(userId)).toMatchObject({ pathId: live });
+  });
+});
+
+// ADR-0066: "last worked on" moves on a start or resume, and on a finished reading of
+// the path (only the paths the article is in).
+test("a start and a finished reading mark the path as last worked on", async () => {
+  await inRollback(async (trx, { userId, live, other, items }) => {
+    const paths = kyselyPaths(trx);
+    const [m1] = items;
+    if (!m1) throw new Error("seed");
+    await paths.start(userId, live);
+    await paths.start(userId, other);
+    await trx
+      .updateTable("user_path")
+      .set({ updated_at: sql<Date>`now() - interval '1 day'` })
+      .where("user_id", "=", userId)
+      .execute();
+    const recent = async () =>
+      (
+        await trx
+          .selectFrom("user_path")
+          .select("path_id")
+          .where("user_id", "=", userId)
+          .where(sql<boolean>`updated_at > now() - interval '1 hour'`)
+          .orderBy("path_id")
+          .execute()
+      ).map((r) => r.path_id);
+    expect(await recent()).toEqual([]);
+    // A1 is a reading of Replication only.
+    expect(
+      await kyselyProgress(trx).finishArticle(userId, m1, "mark_done"),
+    ).toBe(true);
+    expect(await recent()).toEqual([live]);
+    expect(await paths.next(userId)).toMatchObject({ pathId: live });
+    // ADR-0066: Your paths shows each one's progress over the user's copy.
+    const progress = Object.fromEntries(
+      (await paths.live(userId)).map((p) => [p.pathId, p.progress]),
+    );
+    expect(progress[live]).toEqual({ completed: 1, of: 4 });
+    expect(progress[other]).toEqual({ completed: 0, of: 2 });
+    // A skipped section is set aside, as the path page counts it.
+    const [firstOfOther] = await sectionsOf(trx, userId, other);
+    await paths.skipSection(userId, firstOfOther);
+    expect(
+      (await paths.live(userId)).find((p) => p.pathId === other)?.progress,
+    ).toEqual({ completed: 0, of: 1 });
+    // A resume moves it too.
+    await paths.pause(userId, other);
+    await trx
+      .updateTable("user_path")
+      .set({ updated_at: sql<Date>`now() - interval '1 day'` })
+      .where("user_id", "=", userId)
+      .execute();
+    await paths.start(userId, other);
+    expect(await recent()).toEqual([other]);
   });
 });
 

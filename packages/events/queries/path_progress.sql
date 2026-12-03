@@ -8,7 +8,8 @@
 -- at its clock records one too (owner, 2026-10-28). It counts for its path when that
 -- path was active.
 -- Known limit: nothing records a path being finished or retired, so a finished path
--- stays active (with 0 sections a week) until the user pauses it or starts another.
+-- stays active (with 0 sections a week) until the user pauses it; since ADR-0066 a
+-- start of another no longer ends it.
 with bounds as (
   select cast(current_date as timestamp) - interval '14' day as week_start,
          cast(current_date as timestamp) - interval '7' day as week_end

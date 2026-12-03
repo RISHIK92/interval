@@ -52,7 +52,7 @@ function form(fields: Record<string, string>): FormData {
 test("starting a path records it once and opens it", async () => {
   const { startPathAction } = await import("./actions");
   current.mockResolvedValue(user);
-  start.mockResolvedValue({ firstTime: true, paused: null });
+  start.mockResolvedValue({ firstTime: true });
   await expect(startPathAction(form({ pathId: "6" }))).rejects.toThrow(
     "redirect:/paths/6",
   );
@@ -60,7 +60,7 @@ test("starting a path records it once and opens it", async () => {
   expect(emit).toHaveBeenCalledTimes(1);
   expect(emit).toHaveBeenCalledWith("path_started", { path_id: "6" }, context);
   emit.mockClear();
-  start.mockResolvedValue({ firstTime: false, paused: null });
+  start.mockResolvedValue({ firstTime: false });
   await expect(startPathAction(form({ pathId: "6" }))).rejects.toThrow(
     "redirect:/paths/6",
   );
@@ -90,19 +90,21 @@ test("signed out goes to join", async () => {
   );
 });
 
-test("a start that pauses another path records that pause (Q-P2-28)", async () => {
+// ADR-0066: a start pauses no other path, so it never records a pause.
+test("a start beside other active paths records only the start", async () => {
   const { startPathAction } = await import("./actions");
   current.mockResolvedValue(user);
-  start.mockResolvedValue({ firstTime: true, paused: "4" });
+  start.mockResolvedValue({ firstTime: true });
   await expect(startPathAction(form({ pathId: "6" }))).rejects.toThrow(
     "redirect:/paths/6",
   );
-  expect(emit).toHaveBeenCalledWith(
-    "path_paused",
-    { path_id: "4", cause: "started_other" },
-    context,
-  );
+  expect(emit).toHaveBeenCalledTimes(1);
   expect(emit).toHaveBeenCalledWith("path_started", { path_id: "6" }, context);
+  expect(emit).not.toHaveBeenCalledWith(
+    "path_paused",
+    expect.anything(),
+    expect.anything(),
+  );
 });
 
 // P2-W10-S05 (C-25, Q-P2-23): edits to the user's copy, back to Edit mode.

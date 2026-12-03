@@ -160,12 +160,12 @@
     },
     "path_started": {
       "version": 1,
-      "description": "A user started (or resumed) a topic path, making it their active one (P2-W10-S03, Q-P2-27, Q-P2-28).",
+      "description": "A user started (or resumed) a topic path, making it one of their active ones (P2-W10-S03, Q-P2-27, Q-P2-28, ADR-0066).",
       "props": { "path_id": "id" }
     },
     "path_paused": {
       "version": 1,
-      "description": "A user's active path was paused: by them, or by their starting another (P2-W10-S05, Q-P2-23, Q-P2-28).",
+      "description": "A user's active path was paused: by them; started_other (a start pausing it) stays for events recorded before ADR-0066, which made paths run side by side (P2-W10-S05, Q-P2-23, Q-P2-28).",
       "props": { "path_id": "id", "cause": ["user", "started_other"] }
     },
     "path_section_skipped": {

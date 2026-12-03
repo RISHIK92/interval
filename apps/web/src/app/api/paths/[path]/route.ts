@@ -51,7 +51,8 @@ export async function GET(
 
 const Act = z.object({ action: z.enum(["start", "pause"]) });
 
-// Start (or Resume, pausing any other) and Pause, as the web's (server/path-flow.ts).
+// Start (or Resume; ADR-0066: others stay active) and Pause, as the web's
+// (server/path-flow.ts).
 export async function POST(
   request: Request,
   { params }: Params,

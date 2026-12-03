@@ -345,9 +345,10 @@ export interface Quizzes {
   // P3-W13-S06 (§6.3): a finished daily challenge's shared card, read by anyone with
   // its link. Never a question: only the day, points, streak and a dot per question.
   dailyShare(shareId: string): Promise<DailyShare | null>;
-  // P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of the user's active path,
-  // once it's open and its readings are finished, not yet passed, with a live
-  // question; the running one if there is one (LOAD-5); null otherwise.
+  // P2-W10-S04 (§5F, Q-P2-26): a checkpoint on a section of an active path the user
+  // follows (any of several, ADR-0066), once it's open and its readings are
+  // finished, not yet passed, with a live question; the running one if there is one
+  // (LOAD-5); null otherwise.
   startCheckpoint(
     userId: string,
     sectionId: string,
@@ -1302,6 +1303,9 @@ export type PathSummary = {
   // filter and "Fits your goal".
   topic: Topic | null;
   fitsGoal: boolean;
+  // ADR-0066: on a path the user follows, the readings completed in their copy, as
+  // the path page counts them (a skipped section set aside); null otherwise.
+  progress: { completed: number; of: number } | null;
 };
 // ADR-0058: a reading is a whole article.
 export type PathReading = {
@@ -1363,17 +1367,16 @@ export interface Paths {
   // A live path, or one the user follows that was retired since; readings its
   // rights no longer allow are left out (ING-2). Null otherwise.
   path(userId: string, pathId: string): Promise<PathTimeline | null>;
-  // Makes it the user's active path, pausing any other; firstTime false when it was
-  // already active; paused, the path its start paused; null when it isn't live.
-  start(
-    userId: string,
-    pathId: string,
-  ): Promise<{ firstTime: boolean; paused: string | null } | null>;
+  // Makes it one of the user's active paths (ADR-0066: others stay active) and the
+  // one last worked on; firstTime false when it was already active; null when it
+  // isn't live.
+  start(userId: string, pathId: string): Promise<{ firstTime: boolean } | null>;
   // P2-W10-S05 (C-25, Q-P2-23): edits to the user's own copy of a live path they
   // follow; the approved path never changes. Each is false (or null) when refused.
   pause(userId: string, pathId: string): Promise<boolean>;
-  // The first unfinished reading of the first open section, else a checkpoint ready
-  // to take; null without an active path or with nothing left to do.
+  // On the active path last worked on (ADR-0066): the first unfinished reading of
+  // the first open section, else a checkpoint ready to take; null without an active
+  // path or with nothing left to do on that one.
   next(userId: string): Promise<PathNext | null>;
   moveSection(
     userId: string,
@@ -1398,7 +1401,8 @@ export interface Paths {
     itemId: string,
   ): Promise<string | null>;
 }
-// P2-W10-S06 (REC-1, Q-P2-27): the active path's next step, the feed's first card.
+// P2-W10-S06 (REC-1, Q-P2-27): the next step of the active path last worked on
+// (ADR-0066), the feed's first card.
 export type PathNext =
   | {
       kind: "reading";

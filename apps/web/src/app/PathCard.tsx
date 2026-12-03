@@ -9,7 +9,8 @@ const BUTTON =
   "inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-page transition-transform motion-safe:active:scale-[0.98]";
 const META = "text-sm font-medium text-ink-muted";
 
-// P2-W10-S06 (REC-1, Q-P2-27): the active path's next step, the feed's first card.
+// P2-W10-S06 (REC-1, Q-P2-27): the next step of the active path last worked on
+// (ADR-0066), the feed's first card.
 // Like every card, it says why it's here (§5B). Owner (2026-11-29): centred in its
 // slot, on a stage showing the route: the section's readings as stops, this one lit,
 // and the checkpoint's flag at the end; taller and wider in the deck (owner, same day).

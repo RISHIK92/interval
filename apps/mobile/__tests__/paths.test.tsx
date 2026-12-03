@@ -125,13 +125,17 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-test("Paths lists the active path first and starts another", async () => {
+// ADR-0066: several paths at once. Your paths (active, then paused) above Explore
+// paths, the ones not followed; a start leaves the others active.
+test("Paths lists your paths, then the ones to explore, and starts another", async () => {
   serve({
     "GET /api/paths": () =>
       Response.json({
         paths: [
           summary("4", "Databases", null),
+          summary("5", "Caching", "paused"),
           summary("3", "Distributed systems", "active"),
+          summary("6", "Consensus", "active"),
         ],
       }),
     "POST /api/paths/4": () => new Response(null, { status: 204 }),
@@ -144,13 +148,31 @@ test("Paths lists the active path first and starts another", async () => {
       }),
   });
   await renderRouter("./app", { initialUrl: "/paths" });
-  expect(await screen.findByText("Your active path")).toBeOnTheScreen();
-  // The active path first.
-  const [first] = screen.getAllByText(/^Why /);
-  expect(first).toHaveTextContent("Why Distributed systems");
+  expect(await screen.findByText("Your paths")).toBeOnTheScreen();
+  expect(screen.getByText("Explore paths")).toBeOnTheScreen();
+  expect(screen.getAllByText("Active")).toHaveLength(2);
+  // Active ones first, then paused, then the ones to explore.
+  const order = screen.getAllByText(/^Why /);
+  [
+    "Why Distributed systems",
+    "Why Consensus",
+    "Why Caching",
+    "Why Databases",
+  ].forEach((why, i) => {
+    expect(order[i]).toHaveTextContent(why);
+  });
   expect(
     screen.getByRole("button", { name: "Pause Distributed systems" }),
   ).toBeOnTheScreen();
+  expect(
+    screen.getByRole("button", { name: "Pause Consensus" }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByRole("button", { name: "Resume Caching" }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByText(/pauses|one at a time|Your active path/),
+  ).toBeNull();
   await fireEvent.press(
     screen.getByRole("button", { name: "Start Databases" }),
   );

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 const Start = z.union([
   z.object({ game: z.enum(GAMES) }),
-  // P4-W21-S03 (§5F): a checkpoint on a section of the active path.
+  // P4-W21-S03 (§5F): a checkpoint on a section of an active path (ADR-0066).
   z.object({ sectionId: z.string().regex(BIGINT_ID) }),
   // P4-W21-S04 (Q-P2-35): a book chapter's checkpoint.
   z.object({ chapterId: z.string().regex(BIGINT_ID) }),
