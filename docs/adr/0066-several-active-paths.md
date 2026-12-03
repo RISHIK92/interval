@@ -61,6 +61,13 @@ Option A, as the owner answered. No decision ID limits paths: §5F and REC-1 are
 - **`/paths`** shows "Your paths" (active and paused, each with progress) and "Explore paths" (the other live paths, filterable by topic). The app's Paths tab follows.
 - **Q-P2-27's** "one at a time" no longer holds once this is accepted. docs/questions is history and stays as written.
 
+## Owner follow-ups (2026-12-03)
+
+- **Feed card when a path is finished:** the feed card and the reminder go to the most recently worked-on active path that still has a next step. One SQL function, `user_path_has_step`, decides "has a next step" for both, so they always agree.
+- **Finished group:** a finished path moves out of "Your paths" into a Finished group, on the web and in the app.
+- **App:** the app's Paths tab shows progress and topic filters, like the web.
+- **Path page label:** an active path's chip reads "Active" there too.
+
 ## Open questions
 
-- Should a finished path (every section passed or skipped) leave "Your paths" for a "Finished" group? It is kept as today until the owner says.
+- None.
