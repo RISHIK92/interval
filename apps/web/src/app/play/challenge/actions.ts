@@ -47,7 +47,9 @@ export async function createChallengeAction(form: FormData): Promise<void> {
   if (!(await mayPlay(actor.userId, mode.data))) redirect("/play");
   const token = await challenges().create(actor.userId, mode.data);
   await challenges().beat(actor.userId);
-  redirect(`/play/challenge?t=${encodeURIComponent(token)}`);
+  // The link takes the choice's place in history (owner, 2026-12-03): in the card over
+  // Play, closing it goes back to Play in one step, not to the game choice.
+  redirect(`/play/challenge?t=${encodeURIComponent(token)}`, "replace");
 }
 
 // The friend's "Play now": taken once, while its sender is online and both may play

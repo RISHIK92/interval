@@ -113,6 +113,16 @@ export function AcceptedBanner({
   accepted: { matchId: string; mode: GameMode } | null;
   onDone: () => void;
 }) {
+  // A route card (Challenge a friend, owner 2026-12-03) is a modal dialog, which makes
+  // this banner inert behind it; closing it (the router goes back) brings Join now in reach.
+  const arrived = accepted !== null;
+  useEffect(() => {
+    if (!arrived) return;
+    for (const card of document.querySelectorAll<HTMLDialogElement>(
+      "dialog[data-route-modal][open]",
+    ))
+      card.close();
+  }, [arrived]);
   if (accepted === null) return null;
   return (
     <div

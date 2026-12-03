@@ -34,8 +34,8 @@ vi.mock("next/headers", () => ({
 const requireUsername = vi.fn(() => Promise.resolve());
 vi.mock("../../username/gate", () => ({ requireUsername }));
 vi.mock("next/navigation", () => ({
-  redirect: (url: string) => {
-    throw new Error(`redirect:${url}`);
+  redirect: (url: string, type?: string) => {
+    throw new Error(`redirect:${url}${type === "replace" ? " (replace)" : ""}`);
   },
 }));
 
@@ -55,8 +55,10 @@ const form = (fields: Record<string, string>) => {
 test("a link is made for the chosen game, and its maker counts as online", async () => {
   current.mockResolvedValue(guest);
   const { createChallengeAction } = await import("./actions");
+  // Owner, 2026-12-03: the link replaces the choice, so closing the card over Play
+  // goes straight back to Play.
   await expect(createChallengeAction(form({ mode: "sprint" }))).rejects.toThrow(
-    "redirect:/play/challenge?t=tok",
+    "redirect:/play/challenge?t=tok (replace)",
   );
   expect(create).toHaveBeenCalledWith("g1", "sprint");
   expect(beat).toHaveBeenCalledWith("g1");

@@ -68,6 +68,24 @@
     }
   }
 
+  /* A modal card's entrance (owner, 2026-12-03): a sheet rising on phones, a card
+     settling in from sm up. Only with motion-safe. */
+  --animate-sheet-up: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-modal-in: modal-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
   /* The Play page's arcade motion (owner, 2026-12-03: "fun and crazy playable with
      animations"). Used only behind motion-safe, so reduced motion keeps it still. */
   --animate-play-bob: play-bob 6s ease-in-out infinite;
