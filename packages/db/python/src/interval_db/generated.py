@@ -80,9 +80,7 @@ type QuestionBatchKind = Literal["draft", "validate"]
 type QuestionKind = Literal["choice", "estimate"]
 type QuestionStatus = Literal["pending", "live", "rejected", "flagged", "retired"]
 type ReviewDecision = Literal["keep", "retire", "approve", "reject"]
-type ReviewReason = Literal[
-    "sample", "flagged", "anomaly", "daily", "community", "disliked"
-]
+type ReviewReason = Literal["sample", "flagged", "anomaly", "daily", "community"]
 type RightsProfile = Literal[
     "metadata_only", "excerpt", "full_text_internal", "full_text_display"
 ]

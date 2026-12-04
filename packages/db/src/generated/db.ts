@@ -77,7 +77,7 @@ export type QuestionStatus = "flagged" | "live" | "pending" | "rejected" | "reti
 
 export type ReviewDecision = "approve" | "keep" | "reject" | "retire";
 
-export type ReviewReason = "anomaly" | "community" | "daily" | "disliked" | "flagged" | "sample";
+export type ReviewReason = "anomaly" | "community" | "daily" | "flagged" | "sample";
 
 export type RightsProfile = "excerpt" | "full_text_display" | "full_text_internal" | "metadata_only";
 
