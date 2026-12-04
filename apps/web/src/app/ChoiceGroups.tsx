@@ -154,7 +154,7 @@ function Option({
       />
       {topic === undefined ? null : (
         <span
-          className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--art) group-has-checked:bg-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-hover:-rotate-6 motion-safe:group-has-checked:scale-110 motion-safe:group-has-checked:rotate-6 lg:size-[88px] lg:rounded-[26px]"
+          className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--art) group-has-checked:bg-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-hover:-translate-y-1 motion-safe:group-has-checked:-translate-y-1.5 lg:size-[88px] lg:rounded-[26px]"
           style={{ "--art": `var(--${topic}-tint)` } as CSSProperties}
         >
           {art === undefined ? (
