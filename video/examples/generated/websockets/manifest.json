@@ -1,6 +1,6 @@
 {
   "concept": "websockets",
-  "title": "",
+  "title": "websockets",
   "spec": "examples/generated/websockets/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -570,10 +570,125 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.045953,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 2,
+        "tokens_in": 15826,
+        "tokens_out": 80,
+        "cost_usd": 0.000316
+      },
+      "sources-sufficiency": {
+        "calls": 2,
+        "tokens_in": 3370,
+        "tokens_out": 4,
+        "cost_usd": 6.8e-05
+      },
+      "plan": {
+        "calls": 2,
+        "tokens_in": 10720,
+        "tokens_out": 62,
+        "cost_usd": 0.000214
+      },
+      "draft": {
+        "calls": 3,
+        "tokens_in": 40716,
+        "tokens_out": 7907,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 8,
+        "tokens_in": 129344,
+        "tokens_out": 18073,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 16680,
+        "tokens_out": 2738,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 5,
+        "tokens_in": 19744,
+        "tokens_out": 69,
+        "cost_usd": 0.000395
+      },
+      "claims-search": {
+        "calls": 2,
+        "tokens_in": 230,
+        "tokens_out": 202,
+        "cost_usd": 0.01043
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 33316,
+        "tokens_out": 6060,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 6,
+        "tokens_in": 45595,
+        "tokens_out": 168,
+        "cost_usd": 0.00091
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 16817,
+        "tokens_out": 2803,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 4,
+        "tokens_in": 67555,
+        "tokens_out": 12899,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 8017,
+        "tokens_out": 804,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1690,
+        "tokens_out": 84,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 4758,
+        "tokens_out": 562,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 9848,
+        "tokens_out": 482,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 37122,
+        "tokens_out": 5524,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 6716,
+        "tokens_out": 715,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1404,
+        "tokens_out": 308,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.046106,
     "render_compute": "not metered (local CPU)",
-    "total": 0.045953
+    "total": 0.058439
   },
   "repair_rounds": 1,
   "validation": {
@@ -606,27 +721,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1271,
-    "audio_seconds": 109.15,
-    "total_seconds": 115.6015,
-    "tts_cost_usd": 0.03813,
-    "stt_seconds": 109.15,
-    "stt_cost_usd": 0.007823,
-    "cost_usd": 0.045953,
-    "spent_now_usd": 0.045953,
+    "characters": 1301,
+    "audio_seconds": 98.74,
+    "total_seconds": 106.2354,
+    "tts_cost_usd": 0.03903,
+    "stt_seconds": 98.74,
+    "stt_cost_usd": 0.007076,
+    "cost_usd": 0.046106,
+    "spent_now_usd": 0.00595,
     "timing": "deepgram-stt",
-    "text_hash": "72ea643a1dd068f9ceecf354fb08adb54c652b758cab6de846ff1a599eb8ee9a",
+    "text_hash": "274d3cdd9d3ae36fdddedd31eb6f4d6471e178f402b748fb43bf02921d8b98d8",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/websockets/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/websockets/websockets.mp4",
-    "video_seconds": 115.6015,
-    "wall_seconds": 289.0,
-    "cpu_seconds": 151.5,
+    "video_seconds": 106.2354,
+    "wall_seconds": 148.1,
+    "cpu_seconds": 125.8,
     "has_audio": true,
-    "cpu_per_video_minute": 78.6,
-    "bytes": 8001947
+    "cpu_per_video_minute": 71.0,
+    "bytes": 7727250
   },
   "critic": null,
   "checks": {
@@ -636,7 +751,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 115.6015,
+  "video_seconds": 106.2354,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/websockets/5470feafc74d",

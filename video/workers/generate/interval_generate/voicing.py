@@ -19,7 +19,7 @@ from . import voice, worker
 from .gateway import env_cap
 
 # Mirror packages/video-core estimateTiming / timingFromWords.
-MIN_BEAT, BEAT_GAP, PREDICT_EXTRA = 3.0, 0.25, 4.0
+MIN_BEAT, BEAT_GAP, PREDICT_EXTRA, END_HOLD = 3.0, 0.25, 4.0, 1.5  # as estimateTiming (video-core timing.ts)
 
 
 def max_videos() -> int:
@@ -104,11 +104,12 @@ def beats_hash(beats: list[dict], provider: str, voice_id: str, language: str) -
 
 def build_timing(beats: list[dict], lines: list[voice.Line]) -> dict:
     """The core Timing shape: per-beat start/duration, per-word start/end in seconds from the video start.
-    A beat lasts its audio (at least MIN_BEAT; predict beats get PREDICT_EXTRA of think time), then BEAT_GAP."""
+    A beat lasts its audio (at least MIN_BEAT; predict beats get PREDICT_EXTRA of think time), then BEAT_GAP; the last
+    beat holds END_HOLD more, so its final item finishes wiping in before the video ends."""
     t, out = 0.0, []
     for i, (b, ln) in enumerate(zip(beats, lines)):
         last = max([ln.seconds, *(e for _, e in ln.times)])
-        dur = max(MIN_BEAT, last) + (PREDICT_EXTRA if b["kind"] == "predict" else 0.0)
+        dur = max(MIN_BEAT, last) + (PREDICT_EXTRA if b["kind"] == "predict" else 0.0) + (END_HOLD if i == len(beats) - 1 else 0.0)
         out.append({"id": b["id"], "start": round(t, 4), "duration": round(dur, 4), "words": [{"start": round(t + s, 4), "end": round(t + e, 4)} for s, e in ln.times]})
         t += dur + (BEAT_GAP if i < len(beats) - 1 else 0.0)
     return {"total": round(t, 4), "beats": out}

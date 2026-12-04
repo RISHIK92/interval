@@ -1,605 +1,608 @@
 {
-  "version": 2,
-  "concept": "tail-latency",
-  "title": "Tail latency",
-  "family": "system-design",
-  "slots": [
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
-      "id": "tracer",
-      "kind": "tech",
-      "default": "distributed tracing",
-      "options": [
-        "jaeger",
-        "zipkin",
-        "opentelemetry",
-        "datadog",
-        "honeycomb"
-      ]
-    },
-    {
-      "id": "balancer",
-      "kind": "tech",
-      "default": "load balancer",
-      "options": [
-        "nginx",
-        "haproxy",
-        "envoy",
-        "traefik",
-        "aws-alb"
-      ]
-    }
-  ],
-  "vars": {
-    "requests": 100000,
-    "median_ms": 80,
-    "spread": 0.4,
-    "slow_pct": 4,
-    "slow_mult": 6,
-    "slo_ms": 300
+ "version": 2,
+ "concept": "tail-latency",
+ "title": "Tail latency",
+ "family": "system-design",
+ "slots": [
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
   },
-  "derived": {
-    "slow_count": "requests*slow_pct/100",
-    "fast_count": "requests-slow_count",
-    "slow_ms": "median_ms*slow_mult",
-    "avg_ms": "(fast_count*median_ms+slow_count*slow_ms)/requests",
-    "bad_pct": "slow_pct/100",
-    "slo_share": "slow_pct/100"
+  {
+   "id": "tracer",
+   "kind": "tech",
+   "default": "distributed tracing",
+   "options": [
+    "jaeger",
+    "zipkin",
+    "opentelemetry",
+    "datadog",
+    "honeycomb"
+   ]
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "A busy web service",
-      "vars": {},
-      "words": {
-        "service": "web service"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Checkout page views",
-      "vars": {
-        "requests": 200000,
-        "median_ms": 60,
-        "slow_mult": 8
-      },
-      "words": {
-        "service": "checkout page"
-      }
-    },
-    {
-      "id": "gaming",
-      "domain": "gaming",
-      "label": "Matchmaking lookups",
-      "vars": {
-        "requests": 150000,
-        "median_ms": 40,
-        "slow_mult": 10,
-        "slo_ms": 200
-      },
-      "words": {
-        "service": "matchmaker"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Payment status checks",
-      "vars": {
-        "requests": 60000,
-        "median_ms": 50,
-        "slow_mult": 7,
-        "slo_ms": 250
-      },
-      "words": {
-        "service": "payment lookup"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Feed requests",
-      "vars": {
-        "requests": 300000,
-        "median_ms": 70,
-        "slow_mult": 9
-      },
-      "words": {
-        "service": "feed"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Video start requests",
-      "vars": {
-        "requests": 120000,
-        "median_ms": 90,
-        "slow_mult": 5,
-        "slo_ms": 400
-      },
-      "words": {
-        "service": "video start"
-      }
+  {
+   "id": "balancer",
+   "kind": "tech",
+   "default": "load balancer",
+   "options": [
+    "nginx",
+    "haproxy",
+    "envoy",
+    "traefik",
+    "aws-alb"
+   ]
+  }
+ ],
+ "vars": {
+  "requests": 100000,
+  "median_ms": 80,
+  "spread": 0.4,
+  "slow_pct": 4,
+  "slow_mult": 6,
+  "slo_ms": 300
+ },
+ "derived": {
+  "slow_count": "requests*slow_pct/100",
+  "fast_count": "requests-slow_count",
+  "slow_ms": "median_ms*slow_mult",
+  "avg_ms": "(fast_count*median_ms+slow_count*slow_ms)/requests",
+  "bad_pct": "slow_pct/100",
+  "slo_share": "slow_pct/100"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "A busy web service",
+   "vars": {},
+   "words": {
+    "service": "web service"
+   }
+  },
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Checkout page views",
+   "vars": {
+    "requests": 200000,
+    "median_ms": 60,
+    "slow_mult": 8
+   },
+   "words": {
+    "service": "checkout page"
+   }
+  },
+  {
+   "id": "gaming",
+   "domain": "gaming",
+   "label": "Matchmaking lookups",
+   "vars": {
+    "requests": 150000,
+    "median_ms": 40,
+    "slow_mult": 10,
+    "slo_ms": 200
+   },
+   "words": {
+    "service": "matchmaker"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Payment status checks",
+   "vars": {
+    "requests": 60000,
+    "median_ms": 50,
+    "slow_mult": 7,
+    "slo_ms": 250
+   },
+   "words": {
+    "service": "payment lookup"
+   }
+  },
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Feed requests",
+   "vars": {
+    "requests": 300000,
+    "median_ms": 70,
+    "slow_mult": 9
+   },
+   "words": {
+    "service": "feed"
+   }
+  },
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Video start requests",
+   "vars": {
+    "requests": 120000,
+    "median_ms": 90,
+    "slow_mult": 5,
+    "slo_ms": 400
+   },
+   "words": {
+    "service": "video start"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "The slow few"
+   },
+   "narration": "Every request to {project} feels fast, until it does not. A small slice of requests to the {w:service} takes far longer, and those are the ones users notice.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "Most requests: fast.",
+      "at": 0,
+      "size": "l"
+     },
+     {
+      "text": "A few: very slow.",
+      "at": 6,
+      "size": "xl",
+      "color": "data"
+     },
+     {
+      "text": "Users remember the slow ones.",
+      "at": 11,
+      "size": "m",
+      "color": "muted"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a small share of requests is much slower than the rest."
+  },
+  {
+   "id": "percentiles",
+   "priority": 1,
+   "teaches": "latency-and-throughput",
+   "recap": "Latency is how long one request takes; throughput is how many requests a system finishes per second.",
+   "header": {
+    "tag": "02 · the measure",
+    "title": "Not the average"
+   },
+   "narration": "Tail latency means the slowest responses, the 95th or 99th percentile, not the average. Here the median is {=median_ms|int} ms, but {=bad_pct|pct} of {=requests|k} requests take {=slow_ms|int} ms, {=slow_mult|int} times slower.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "median: {=median_ms|int} ms",
+      "at": 16,
+      "size": "l"
+     },
+     {
+      "text": "share: {=bad_pct|pct} of {=requests|k}",
+      "at": 21,
+      "size": "m",
+      "color": "muted"
+     },
+     {
+      "text": "slow requests: {=slow_ms|int} ms",
+      "at": 25,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "callout": {
+     "text": "tail = p95 and p99, not the average",
+     "at": 7,
+     "color": "family"
     }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "The slow few"
-      },
-      "narration": "Every request to {project} feels fast, until it does not. A small slice of requests to the {w:service} takes far longer, and those are the ones users notice.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "Most requests: fast.",
-            "at": 0,
-            "size": "l"
-          },
-          {
-            "text": "A few: very slow.",
-            "at": 6,
-            "size": "xl",
-            "color": "data"
-          },
-          {
-            "text": "Users remember the slow ones.",
-            "at": 11,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "circle": 1
-      },
-      "describe": "Hook: a small share of requests is much slower than the rest."
-    },
-    {
-      "id": "percentiles",
-      "priority": 1,
-      "teaches": "latency-and-throughput",
-      "recap": "Latency is how long one request takes; throughput is how many requests a system finishes per second.",
-      "header": {
-        "tag": "02 \u00b7 the measure",
-        "title": "Not the average"
-      },
-      "narration": "Tail latency means the high-percentile response times, usually the 95th or 99th percentile, not the average. Here {=bad_pct|pct} of {=requests|k} requests run {=slow_mult|int} times slower than the {=median_ms|int} ms median.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "median: {=median_ms|int} ms",
-            "at": 4,
-            "size": "l"
-          },
-          {
-            "text": "slow requests: {=slow_ms|int} ms",
-            "at": 14,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "share: {=bad_pct|pct} of {=requests|k}",
-            "at": 22,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "callout": {
-          "text": "tail = the high percentiles",
-          "at": 28,
-          "color": "family"
-        }
-      },
-      "describe": "Tail latency is measured at high percentiles, not at the average."
-    },
-    {
-      "id": "distribution",
-      "priority": 2,
-      "header": {
-        "tag": "03 \u00b7 the shape",
-        "title": "A long tail"
-      },
-      "narration": "Picture the spread of response times: most finish quickly, but a small group waits far longer. Here the slowest {=slo_share|pct} sit near {=slow_ms|int} milliseconds, and that handful changes how the whole {w:service} feels.",
-      "visual": {
-        "kind": "geometry",
-        "scene": "LatencyDistribution",
-        "params": {
-          "median_ms": "{=median_ms}",
-          "spread": "{=spread}",
-          "slow_pct": "{=slow_pct}",
-          "slow_mult": "{=slow_mult}"
-        }
-      },
-      "describe": "A latency distribution with a long right tail of slow requests."
-    },
-    {
-      "id": "why",
-      "priority": 2,
-      "header": {
-        "tag": "04 \u00b7 the cause",
-        "title": "Why tails happen"
-      },
-      "narration": "What drags a few requests out so far? Usually four things: contention over a shared resource, a link that slows down, a garbage collection pause, or a machine that is just weaker than its neighbours.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Contention",
-            "body": "Requests queue for the same busy resource.",
-            "color": "data",
-            "at": 0
-          },
-          {
-            "title": "Network variability",
-            "body": "Some links are slow or lossy.",
-            "color": "control",
-            "at": 5
-          },
-          {
-            "title": "GC pauses",
-            "body": "A collection stops work for a moment.",
-            "color": "muted",
-            "at": 9
-          },
-          {
-            "title": "Heterogeneous hardware",
-            "body": "Some machines are simply slower.",
-            "color": "muted",
-            "at": 14
-          }
-        ]
-      },
-      "describe": "Four common sources of tail latency.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "average-lies",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 the trap",
-        "title": "The average lies"
-      },
-      "narration": "Lowering average latency does not always make the worst case better. The average here is about {=avg_ms|int} milliseconds, yet about {=slo_share|pct} of requests are slower than the {=slo_ms|int} millisecond objective.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "average: {=avg_ms|int} ms",
-            "at": 5,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "slow requests: {=slow_ms|int} ms",
-            "at": 12,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "miss SLO ({=slo_ms|int} ms): {=slo_share|pct}",
-            "at": 18,
-            "size": "m",
-            "color": "ink"
-          }
-        ],
-        "callout": {
-          "text": "fixing the average can miss the tail",
-          "at": 24,
-          "color": "data"
-        }
-      },
-      "describe": "A good average can still hide requests that miss the SLO.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "predict-slo",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step, predict. If a team halves the median but does not touch the slowest {=slo_share|pct} of requests, which numbers improve most?",
-      "visual": {
-        "kind": "predict",
-        "question": "A team halves the median but ignores the slowest requests. What improves most?",
-        "options": [
-          "The average and the median",
-          "The 99th percentile",
-          "The SLO miss rate, to zero"
-        ],
-        "answer": 0,
-        "explain": "The median and the average improve, but the tail stays put, so the SLO on a high percentile is still missed.",
-        "concept": "tail-latency"
-      },
-      "describe": "Predict which metric improves when only the median changes."
-    },
-    {
-      "id": "mitigations",
-      "priority": 1,
-      "emphasisFor": [
-        "tail-latency"
-      ],
-      "extra": "Health checks and tracing tools such as {tracer} help find which component owns the slow slice.",
-      "header": {
-        "tag": "07 \u00b7 the fix",
-        "title": "Taming the tail"
-      },
-      "narration": "To lessen tail latency, teams use request hedging, replication, load balancing and adaptive timeouts. In search, finance and real-time services, SLOs are often set on high-percentile latencies, so this is the number that matters.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Replicas let a slow request be hedged",
-          "shapes": [
-            {
-              "id": "c",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 0,
-                "row": 6
-              }
-            },
-            {
-              "id": "lb",
-              "kind": "service",
-              "label": "{balancer}",
-              "at": {
-                "col": 6,
-                "row": 6
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "r",
-              "kind": "service",
-              "label": "replica {i}",
-              "at": {
-                "col": 14,
-                "row": 6
-              },
-              "size": {
-                "cols": 9,
-                "rows": 6
-              },
-              "repeat": {
-                "count": "3",
-                "max": 3,
-                "dir": "column",
-                "pool": "replicas \u00d7{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "c",
-              "to": "lb"
-            },
-            {
-              "from": "lb",
-              "to": "r-pool"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "c",
-              "lb",
-              "r",
-              "c->lb",
-              "lb->r-pool"
-            ],
-            "describe": "One client, a balancer, and a pool of replicas."
-          },
-          {
-            "at": 6,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "c",
-                  "lb",
-                  "r1"
-                ],
-                "from": [
-                  "c"
-                ],
-                "rate": "4"
-              }
-            ],
-            "describe": "A request goes to one replica."
-          },
-          {
-            "at": 12,
-            "state": [
-              {
-                "id": "r1",
-                "state": "hot"
-              }
-            ],
-            "label": [
-              {
-                "id": "r1",
-                "text": "slow",
-                "color": "data"
-              }
-            ],
-            "describe": "That replica is slow, so the request would wait."
-          },
-          {
-            "at": 16,
-            "flows": [
-              {
-                "id": "hedge",
-                "path": [
-                  "c",
-                  "lb",
-                  "r2"
-                ],
-                "from": [
-                  "c"
-                ],
-                "rate": "4"
-              }
-            ],
-            "pulse": [
-              {
-                "from": "lb",
-                "to": [
-                  "r2",
-                  "r3"
-                ],
-                "color": "control",
-                "every": 2
-              }
-            ],
-            "describe": "A hedged copy goes to another replica and gets there first."
-          }
-        ]
-      },
-      "describe": "Request hedging sends a second copy to a healthy replica.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "adaptive",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
-      ],
-      "header": {
-        "tag": "08 \u00b7 depth",
-        "title": "Adaptive timeouts"
-      },
-      "narration": "Adaptive timeouts are one of the techniques used to lessen tail latency, alongside request hedging, replication and load balancing. Teams reach for them when SLOs are set on high-percentile latencies.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Fixed timeout",
-            "body": "One number for every request.",
-            "color": "muted",
-            "at": 0
-          },
-          {
-            "title": "Adaptive timeout",
-            "body": "A technique used to lessen tail latency.",
-            "color": "muted",
-            "at": 16
-          }
-        ]
-      },
-      "describe": "Fixed versus adaptive timeouts."
-    },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "Tail latency"
-      },
-      "narration": "Recap: tail latency is the high percentiles, not the average. A good average can hide the worst requests. Hedging, replication, load balancing and adaptive timeouts are how teams fix it.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "Measure at p95, p99, p99.9",
-            "at": 4
-          },
-          {
-            "text": "The average can hide the tail",
-            "at": 12
-          },
-          {
-            "text": "Fix with hedging, replication, timeouts",
-            "at": 22
-          }
-        ]
-      },
-      "describe": "Three takeaways."
+   },
+   "describe": "Tail latency is measured at high percentiles, not at the average."
+  },
+  {
+   "id": "distribution",
+   "priority": 2,
+   "header": {
+    "tag": "03 · the shape",
+    "title": "A long tail"
+   },
+   "narration": "Picture the spread of response times: most cluster near the median, but a thin tail stretches far to the right. That handful of slow requests changes how the whole {w:service} feels.",
+   "visual": {
+    "kind": "geometry",
+    "scene": "LatencyDistribution",
+    "params": {
+     "median_ms": "{=median_ms}",
+     "spread": "{=spread}",
+     "slow_pct": "{=slow_pct}",
+     "slow_mult": "{=slow_mult}"
     }
-  ],
-  "sources": [
-    {
-      "title": "Wikipedia: Latency (engineering)",
-      "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29"
+   },
+   "describe": "A latency distribution with a long right tail of slow requests.",
+   "levels": [
+    "deep"
+   ]
+  },
+  {
+   "id": "why",
+   "priority": 2,
+   "header": {
+    "tag": "04 · the cause",
+    "title": "Why tails happen"
+   },
+   "narration": "What drags a few requests out so far? Usually four things: contention over a shared resource, a link that slows down, a garbage collection pause, or a machine that is just weaker than its neighbours.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Contention",
+      "body": "Requests queue for the same busy resource.",
+      "color": "data",
+      "at": 0
+     },
+     {
+      "title": "Network variability",
+      "body": "Some links are slow or lossy.",
+      "color": "control",
+      "at": 5
+     },
+     {
+      "title": "GC pauses",
+      "body": "A collection stops work for a moment.",
+      "color": "muted",
+      "at": 9
+     },
+     {
+      "title": "Heterogeneous hardware",
+      "body": "Some machines are simply slower.",
+      "color": "muted",
+      "at": 14
+     }
+    ]
+   },
+   "describe": "Four common sources of tail latency.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "average-lies",
+   "priority": 2,
+   "header": {
+    "tag": "05 · the trap",
+    "title": "The average lies"
+   },
+   "narration": "Lowering average latency does not always make the worst case better. The average here is about {=avg_ms|int} milliseconds, yet about {=slo_share|pct} of requests are slower than the {=slo_ms|int} millisecond p99 objective.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "average: {=avg_ms|int} ms",
+      "at": 5,
+      "size": "l",
+      "font": "mono"
+     },
+     {
+      "text": "slow requests: {=slow_ms|int} ms",
+      "at": 12,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "miss SLO ({=slo_ms|int} ms): {=slo_share|pct}",
+      "at": 18,
+      "size": "m",
+      "color": "ink"
+     }
+    ],
+    "callout": {
+     "text": "fixing the average can miss the tail",
+     "at": 24,
+     "color": "data"
     }
-  ],
-  "quiz": [
-    {
-      "stem": "Tail latency refers to which response times in a system?",
-      "options": [
-        "Median response times",
-        "Average response times",
-        "High-percentile response times",
-        "Low-percentile response times"
-      ],
-      "correct": 2,
-      "explain": "Tail latency is about the slowest requests, measured at high percentiles like the 95th or 99th, not the average.",
-      "beat": "percentiles",
-      "citation": "Tail latency means the high-percentile response times, usually the 95th or 99th percentile, not the average."
+   },
+   "describe": "A good average can still hide requests that miss the SLO.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "predict-slo",
+   "priority": 2,
+   "header": {
+    "tag": "06 · predict",
+    "title": "Your turn"
+   },
+   "narration": "Before the next step, predict. If a team halves the median but does not touch the slowest {=slo_share|pct} of requests, which numbers improve most?",
+   "visual": {
+    "kind": "predict",
+    "question": "A team halves the median but ignores the slowest requests. What improves most?",
+    "options": [
+     "The average and the median",
+     "The 99th percentile",
+     "The SLO miss rate, to zero"
+    ],
+    "answer": 0,
+    "explain": "The median and the average improve, but the tail stays put, so the SLO on a high percentile is still missed.",
+    "concept": "tail-latency"
+   },
+   "describe": "Predict which metric improves when only the median changes."
+  },
+  {
+   "id": "mitigations",
+   "priority": 1,
+   "emphasisFor": [
+    "tail-latency"
+   ],
+   "extra": "Health checks and tracing tools such as {tracer} help find which component owns the slow slice.",
+   "header": {
+    "tag": "07 · the fix",
+    "title": "Taming the tail"
+   },
+   "narration": "To lessen tail latency, teams use request hedging, replication, load balancing and adaptive timeouts. Search, finance and real-time services often set SLOs on high percentiles, so the tail, not the average, is what counts.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Replicas let a slow request be hedged",
+     "shapes": [
+      {
+       "id": "c",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 0,
+        "row": 6
+       }
+      },
+      {
+       "id": "lb",
+       "kind": "service",
+       "label": "{balancer}",
+       "at": {
+        "col": 6,
+        "row": 6
+       },
+       "size": {
+        "cols": 5,
+        "rows": 2
+       }
+      },
+      {
+       "id": "r",
+       "kind": "service",
+       "label": "replica {i}",
+       "at": {
+        "col": 14,
+        "row": 6
+       },
+       "size": {
+        "cols": 9,
+        "rows": 6
+       },
+       "repeat": {
+        "count": "3",
+        "max": 3,
+        "dir": "column",
+        "pool": "replicas ×{n}"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "c",
+       "to": "lb"
+      },
+      {
+       "from": "lb",
+       "to": "r-pool"
+      }
+     ]
     },
-    {
-      "stem": "Which is NOT a common cause of tail latency?",
-      "options": [
-        "Resource contention",
-        "Network variability",
-        "Even load distribution",
-        "Garbage collection pauses"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "c",
+       "lb",
+       "r",
+       "c->lb",
+       "lb->r-pool"
       ],
-      "correct": 2,
-      "explain": "Tail latency often comes from contention, network issues, GC pauses, or weak machines\u2014not from even load distribution.",
-      "beat": "why",
-      "citation": "Usually four things: contention over a shared resource, a link that slows down, a garbage collection pause, or a machine that is just weaker than its neighbours."
-    },
-    {
-      "stem": "A team wants to reduce tail latency in their {project}. Which technique is specifically mentioned for this?",
-      "options": [
-        "Increasing average latency",
-        "Caching static assets",
-        "Request hedging",
-        "Reducing server count"
+      "describe": "One client, a balancer, and a pool of replicas."
+     },
+     {
+      "at": 6,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "c",
+         "lb",
+         "r1"
+        ],
+        "from": [
+         "c"
+        ],
+        "rate": "4"
+       }
       ],
-      "correct": 2,
-      "explain": "Request hedging is one of the techniques used to lessen tail latency, along with replication, load balancing, and adaptive timeouts.",
-      "beat": "mitigations",
-      "citation": "To lessen tail latency, teams use request hedging, replication, load balancing and adaptive timeouts."
-    },
-    {
-      "stem": "A service's average latency looks good, yet users report slow requests. Why?",
-      "options": [
-        "Percentiles always equal the average",
-        "Average measures only peak load",
-        "Median includes every outlier",
-        "Average hides the slowest requests"
+      "describe": "A request goes to one replica."
+     },
+     {
+      "at": 12,
+      "state": [
+       {
+        "id": "r1",
+        "state": "hot"
+       }
       ],
-      "correct": 3,
-      "explain": "A good average can hide the worst requests; a small slow tail still ruins the experience.",
-      "beat": "average-lies",
-      "citation": "A good average can hide the worst requests."
-    }
-  ]
+      "label": [
+       {
+        "id": "r1",
+        "text": "slow",
+        "color": "data"
+       }
+      ],
+      "describe": "That replica is slow, so the request would wait."
+     },
+     {
+      "at": 16,
+      "flows": [
+       {
+        "id": "hedge",
+        "path": [
+         "c",
+         "lb",
+         "r2"
+        ],
+        "from": [
+         "c"
+        ],
+        "rate": "4"
+       }
+      ],
+      "pulse": [
+       {
+        "from": "lb",
+        "to": [
+         "r2",
+         "r3"
+        ],
+        "color": "control",
+        "every": 2
+       }
+      ],
+      "describe": "A hedged copy goes to another replica and gets there first."
+     }
+    ]
+   },
+   "describe": "Request hedging sends a second copy to a healthy replica.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "adaptive",
+   "priority": 2,
+   "levels": [
+    "core",
+    "deep"
+   ],
+   "header": {
+    "tag": "08 · depth",
+    "title": "Adaptive timeouts"
+   },
+   "narration": "A fixed timeout is one number for every request: too short and you retry healthy calls, too long and slow ones hang. An adaptive timeout tracks recent latency, say the 95th percentile, and retries or hedges right after it.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Fixed timeout",
+      "body": "Too short retries healthy calls; too long hangs.",
+      "color": "muted",
+      "at": 0
+     },
+     {
+      "title": "Adaptive timeout",
+      "body": "Set from recent p95; retry or hedge past it.",
+      "color": "muted",
+      "at": 22
+     }
+    ]
+   },
+   "describe": "Fixed versus adaptive timeouts."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "Tail latency"
+   },
+   "narration": "Recap: tail latency is the high percentiles, not the average. A good average can hide the worst requests. Hedging, replication, load balancing and adaptive timeouts are how teams fix it.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Measure at p95, p99, p99.9",
+      "at": 4
+     },
+     {
+      "text": "The average can hide the tail",
+      "at": 12
+     },
+     {
+      "text": "Fix with hedging, replication, timeouts",
+      "at": 22
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Latency (engineering)",
+   "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "Tail latency refers to which response times in a system?",
+   "options": [
+    "Median response times",
+    "Average response times",
+    "High-percentile response times",
+    "Lowest-percentile response times"
+   ],
+   "correct": 2,
+   "explain": "Tail latency is about the slowest requests, measured at high percentiles like the 95th or 99th, not the average.",
+   "beat": "percentiles",
+   "citation": "Tail latency means the slowest responses, the 95th or 99th percentile, not the average."
+  },
+  {
+   "stem": "Which is NOT a common cause of tail latency?",
+   "options": [
+    "Resource contention",
+    "Network variability",
+    "Garbage collection pauses",
+    "Even load distribution"
+   ],
+   "correct": 3,
+   "explain": "Tail latency often comes from contention, network issues, GC pauses, or weak machines—not from even load distribution.",
+   "beat": "why",
+   "citation": "Usually four things: contention over a shared resource, a link that slows down, a garbage collection pause, or a machine that is just weaker than its neighbours."
+  },
+  {
+   "stem": "A team wants to reduce tail latency. Which technique does the video name?",
+   "options": [
+    "Request hedging",
+    "Caching static assets",
+    "Increasing average latency",
+    "Reducing server count"
+   ],
+   "correct": 0,
+   "explain": "Request hedging is one of the techniques used to lessen tail latency, along with replication, load balancing, and adaptive timeouts.",
+   "beat": "mitigations",
+   "citation": "To lessen tail latency, teams use request hedging, replication, load balancing and adaptive timeouts."
+  },
+  {
+   "stem": "A service's average latency looks good, yet users report slow requests. Why?",
+   "options": [
+    "Percentiles always equal the average",
+    "Average hides the slowest requests",
+    "Median includes every outlier",
+    "Average measures only peak load"
+   ],
+   "correct": 1,
+   "explain": "A good average can hide the worst requests; a small slow tail still ruins the experience.",
+   "beat": "average-lies",
+   "citation": "A good average can hide the worst requests."
+  }
+ ]
 }

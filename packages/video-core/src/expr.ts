@@ -162,15 +162,41 @@ export type FillCtx = {
 };
 
 // Replace {slot}, {w:word} and {=expr|fmt} in text.
+// A slot or word lands mid-sentence or at its start; the drafted template can't know which
+// value it gets ("your app", "the database", "API gateway"), so the article in front of it
+// and the capital at a sentence start are fixed here. Only article-led values are capitalized:
+// a product name keeps its own case ("nginx").
+const LEADS_WITH_ARTICLE = /^(your|the|a|an|our|my|their|its|this) /i;
+const STARTS_WITH_VOWEL = /^[aeio]/i; // "u" is left out: "a user", "a unique key"
+
+function fitWord(value: string, before: string, after: string, article: string | undefined): string {
+  let out = article ?? "";
+  let v = value;
+  if (article !== undefined) {
+    const a = article.trim();
+    if (/^the$/i.test(a) && /^the /i.test(v)) {
+      v = v.slice(4);
+    } else if (/^an?$/i.test(a)) {
+      const an = STARTS_WITH_VOWEL.test(v) ? "an" : "a";
+      out = (a[0] === "A" ? an[0]!.toUpperCase() + an.slice(1) : an) + " ";
+    }
+  } else if (LEADS_WITH_ARTICLE.test(v) && after.trim() !== "" && (before.trim() === "" || /[.!?]\s*$/.test(before))) {
+    v = v[0]!.toUpperCase() + v.slice(1); // v is non-empty: it matched LEADS_WITH_ARTICLE
+  }
+  return out + v;
+}
+
 export function fill(text: string, ctx: FillCtx): string {
-  return text.replace(/\{([^{}]*)\}/g, (_m, inner: string) => {
+  return text.replace(/(\b(?:[Aa]n?|[Tt]he) )?\{([^{}]*)\}/g, (m: string, article: string | undefined, inner: string, offset: number) => {
+    const before = text.slice(0, offset);
+    const after = text.slice(offset + m.length);
     if (inner.startsWith("=")) {
       const body = inner.slice(1);
       const bar = body.lastIndexOf("|");
       const src = bar >= 0 ? body.slice(0, bar) : body;
       const fmt = bar >= 0 ? body.slice(bar + 1).trim() : "raw";
       try {
-        return format(evalExpr(src, ctx.vars ?? {}), fmt);
+        return (article ?? "") + format(evalExpr(src, ctx.vars ?? {}), fmt);
       } catch (e) {
         // Name the placeholder in the example, so the fix can be copied as is.
         throw new Error((e as Error).message.replace("{=x|int}", `{=${src.trim()}|int}`));
@@ -180,10 +206,10 @@ export function fill(text: string, ctx: FillCtx): string {
       const k = inner.slice(2);
       const v = ctx.words && Object.hasOwn(ctx.words, k) ? ctx.words[k] : undefined;
       if (v === undefined) throw new Error(`fill: unknown word '${k}' in "${text}"`);
-      return v;
+      return fitWord(v, before, after, article);
     }
     const v = ctx.slots && Object.hasOwn(ctx.slots, inner) ? ctx.slots[inner] : undefined;
     if (v === undefined) throw new Error(`fill: unknown slot '${inner}' in "${text}"`);
-    return v;
+    return fitWord(v, before, after, article);
   });
 }

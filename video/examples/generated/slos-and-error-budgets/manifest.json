@@ -1,6 +1,6 @@
 {
   "concept": "slos-and-error-budgets",
-  "title": "",
+  "title": "slos-and-error-budgets",
   "spec": "examples/generated/slos-and-error-budgets/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -568,20 +568,153 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.043272,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 2,
+        "tokens_in": 10478,
+        "tokens_out": 60,
+        "cost_usd": 0.00021
+      },
+      "sources-sufficiency": {
+        "calls": 2,
+        "tokens_in": 2336,
+        "tokens_out": 4,
+        "cost_usd": 4.6e-05
+      },
+      "sources-search": {
+        "calls": 2,
+        "tokens_in": 230,
+        "tokens_out": 911,
+        "cost_usd": 0.01115
+      },
+      "sources-gate-search": {
+        "calls": 2,
+        "tokens_in": 1284,
+        "tokens_out": 8,
+        "cost_usd": 2.5e-05
+      },
+      "plan": {
+        "calls": 2,
+        "tokens_in": 5516,
+        "tokens_out": 24,
+        "cost_usd": 0.00011
+      },
+      "draft": {
+        "calls": 3,
+        "tokens_in": 36029,
+        "tokens_out": 7333,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 4,
+        "tokens_in": 59894,
+        "tokens_out": 9749,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 8,
+        "tokens_in": 21611,
+        "tokens_out": 87,
+        "cost_usd": 0.000431
+      },
+      "claims-search": {
+        "calls": 6,
+        "tokens_in": 707,
+        "tokens_out": 770,
+        "cost_usd": 0.03149
+      },
+      "repair-claims": {
+        "calls": 3,
+        "tokens_in": 44294,
+        "tokens_out": 7492,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 8,
+        "tokens_in": 38165,
+        "tokens_out": 173,
+        "cost_usd": 0.000766
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 29397,
+        "tokens_out": 5132,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29730,
+        "tokens_out": 5240,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 5,
+        "tokens_in": 11437,
+        "tokens_out": 1529,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 1239,
+        "tokens_out": 10,
+        "cost_usd": 2.5e-05
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 5674,
+        "tokens_out": 604,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1254,
+        "tokens_out": 85,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 2164,
+        "tokens_out": 280,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14213,
+        "tokens_out": 2221,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 11386,
+        "tokens_out": 1127,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 6,
+        "tokens_in": 26187,
+        "tokens_out": 5262,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1699,
+        "tokens_out": 383,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.045876,
     "render_compute": "not metered (local CPU)",
-    "total": 0.043272
+    "total": 0.090129
   },
   "repair_rounds": 2,
   "validation": {
@@ -614,27 +747,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1222,
-    "audio_seconds": 92.26,
-    "total_seconds": 98.0055,
-    "tts_cost_usd": 0.03666,
-    "stt_seconds": 92.26,
-    "stt_cost_usd": 0.006612,
-    "cost_usd": 0.043272,
-    "spent_now_usd": 0.043272,
+    "characters": 1275,
+    "audio_seconds": 106.42,
+    "total_seconds": 113.6655,
+    "tts_cost_usd": 0.03825,
+    "stt_seconds": 106.42,
+    "stt_cost_usd": 0.007626,
+    "cost_usd": 0.045876,
+    "spent_now_usd": 0.007537,
     "timing": "deepgram-stt",
-    "text_hash": "6af975fdfbdf54f1919057b2ea2fcf5372caaea71ea625a78e7048e91fec92a8",
+    "text_hash": "00dc0d643a169b60707478c250d378cd910888171e41d5806ac23beefaf9d64c",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/slos-and-error-budgets/slos-and-error-budgets.mp4",
-    "video_seconds": 98.0055,
-    "wall_seconds": 436.4,
-    "cpu_seconds": 131.6,
+    "video_seconds": 113.6655,
+    "wall_seconds": 191.6,
+    "cpu_seconds": 136.2,
     "has_audio": true,
-    "cpu_per_video_minute": 80.6,
-    "bytes": 6832675
+    "cpu_per_video_minute": 71.9,
+    "bytes": 7603433
   },
   "critic": null,
   "checks": {
@@ -644,7 +777,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 98.0055,
+  "video_seconds": 113.6655,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/slos-and-error-budgets/7b222543cde1",

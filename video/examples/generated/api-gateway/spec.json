@@ -1,910 +1,905 @@
 {
-  "version": 2,
-  "concept": "api-gateway",
-  "title": "API gateways",
-  "family": "system-design",
-  "slots": [
-    {
-      "id": "gw",
-      "kind": "tech",
-      "default": "API gateway",
-      "options": [
-        "kong",
-        "nginx",
-        "envoy",
-        "apigee",
-        "aws-api-gateway",
-        "traefik"
-      ]
-    },
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    }
-  ],
-  "vars": {
-    "developers": 40,
+ "version": 2,
+ "concept": "api-gateway",
+ "title": "API gateways",
+ "family": "system-design",
+ "slots": [
+  {
+   "id": "gw",
+   "kind": "tech",
+   "default": "API gateway",
+   "options": [
+    "kong",
+    "nginx",
+    "envoy",
+    "apigee",
+    "aws-api-gateway",
+    "traefik"
+   ]
+  },
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
+  }
+ ],
+ "vars": {
+  "developers": 40,
+  "plans": 3,
+  "requests": 240000,
+  "unknownShare": 0.05,
+  "limitPerApp": 8000,
+  "apps": 30,
+  "spikeShare": 3,
+  "services": 3
+ },
+ "derived": {
+  "unknownReqs": "requests*unknownShare",
+  "knownReqs": "requests-unknownReqs",
+  "perApp": "knownReqs/apps",
+  "perAppSpike": "perApp*spikeShare",
+  "overLimit": "perAppSpike-limitPerApp"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Public partner APIs",
+   "vars": {},
+   "words": {
+    "thing": "partner APIs",
+    "event": "a partner launch"
+   }
+  },
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Marketplace APIs",
+   "vars": {
+    "developers": 60,
+    "plans": 4,
+    "requests": 400000,
+    "apps": 45
+   },
+   "words": {
+    "thing": "marketplace APIs",
+    "event": "Black Friday"
+   }
+  },
+  {
+   "id": "gaming",
+   "domain": "gaming",
+   "label": "Game backend APIs",
+   "vars": {
+    "developers": 25,
+    "plans": 2,
+    "requests": 900000,
+    "apps": 20,
+    "limitPerApp": 12000
+   },
+   "words": {
+    "thing": "game backend APIs",
+    "event": "launch day"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Open banking APIs",
+   "vars": {
+    "developers": 80,
+    "plans": 5,
+    "requests": 150000,
+    "apps": 60,
+    "limitPerApp": 3000
+   },
+   "words": {
+    "thing": "open banking APIs",
+    "event": "salary day"
+   }
+  },
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Social platform APIs",
+   "vars": {
+    "developers": 50,
     "plans": 3,
-    "requests": 240000,
-    "unknownShare": 0.05,
-    "limitPerApp": 8000,
-    "apps": 30,
-    "spikeShare": 3
+    "requests": 600000,
+    "apps": 35
+   },
+   "words": {
+    "thing": "social APIs",
+    "event": "a viral moment"
+   }
   },
-  "derived": {
-    "unknownReqs": "requests*unknownShare",
-    "knownReqs": "requests-unknownReqs",
-    "servedReqs": "apps*limitPerApp",
-    "cappedShare": "servedReqs/requests",
-    "perApp": "knownReqs/apps",
-    "perAppSpike": "perApp*spikeShare",
-    "overLimit": "perAppSpike-limitPerApp"
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Streaming catalogue APIs",
+   "vars": {
+    "developers": 30,
+    "plans": 3,
+    "requests": 300000,
+    "apps": 25
+   },
+   "words": {
+    "thing": "catalogue APIs",
+    "event": "a season premiere"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "Partner launch"
+   },
+   "narration": "{project} opens its {w:thing} to outsiders. During {w:event}, {=requests|k} requests a second arrive, from apps you did not write.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "{project} opens its {w:thing}.",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "{=requests|int}",
+      "at": 12,
+      "size": "xl",
+      "color": "data"
+     },
+     {
+      "text": "requests per second",
+      "at": 13,
+      "size": "m",
+      "color": "muted"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: partner apps flood the API after launch."
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "Public partner APIs",
-      "vars": {},
-      "words": {
-        "thing": "partner APIs",
-        "event": "a partner launch"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Marketplace APIs",
-      "vars": {
-        "developers": 60,
-        "plans": 4,
-        "requests": 400000,
-        "apps": 45
+  {
+   "id": "one-by-one",
+   "priority": 1,
+   "teaches": "http-request-lifecycle",
+   "recap": "The HTTP request lifecycle is the path of a request from client to server and back, as a response.",
+   "header": {
+    "tag": "02 · the problem",
+    "title": "Gateway and management server"
+   },
+   "narration": "Partner apps don't call your services directly. They go through an API gateway, configured by a management server, and that gateway is where rate limits and unknown users are handled.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Apps call the gateway; a management server configures it",
+     "shapes": [
+      {
+       "id": "a",
+       "kind": "client",
+       "label": "app {i}",
+       "at": {
+        "col": 0,
+        "row": 0
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "apps",
+        "max": 5,
+        "dir": "row",
+        "pool": "partner apps ×{n}"
+       }
       },
-      "words": {
-        "thing": "marketplace APIs",
-        "event": "Black Friday"
-      }
-    },
-    {
-      "id": "gaming",
-      "domain": "gaming",
-      "label": "Game backend APIs",
-      "vars": {
-        "developers": 25,
-        "plans": 2,
-        "requests": 900000,
-        "apps": 20,
-        "limitPerApp": 12000
+      {
+       "id": "mgmt",
+       "kind": "service",
+       "label": "mgmt server",
+       "at": {
+        "col": 1,
+        "row": 6
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
       },
-      "words": {
-        "thing": "game backend APIs",
-        "event": "launch day"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Open banking APIs",
-      "vars": {
-        "developers": 80,
-        "plans": 5,
-        "requests": 150000,
-        "apps": 60,
-        "limitPerApp": 3000
+      {
+       "id": "gw",
+       "kind": "service",
+       "label": "{gw}",
+       "at": {
+        "col": 15,
+        "row": 6
+       },
+       "size": {
+        "cols": 8,
+        "rows": 2
+       }
       },
-      "words": {
-        "thing": "open banking APIs",
-        "event": "salary day"
+      {
+       "id": "svc",
+       "kind": "service",
+       "label": "svc {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "services",
+        "max": 5,
+        "dir": "row",
+        "pool": "services ×{n}"
+       }
       }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Social platform APIs",
-      "vars": {
-        "developers": 50,
-        "plans": 3,
-        "requests": 600000,
-        "apps": 35
+     ],
+     "arrows": [
+      {
+       "from": "a-pool",
+       "to": "gw"
       },
-      "words": {
-        "thing": "social APIs",
-        "event": "a viral moment"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Streaming catalogue APIs",
-      "vars": {
-        "developers": 30,
-        "plans": 3,
-        "requests": 300000,
-        "apps": 25
+      {
+       "from": "mgmt",
+       "to": "gw",
+       "style": "dashed",
+       "label": "config"
       },
-      "words": {
-        "thing": "catalogue APIs",
-        "event": "a season premiere"
+      {
+       "from": "gw",
+       "to": "svc-pool"
       }
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "a",
+       "a-pool",
+       "mgmt",
+       "gw",
+       "svc",
+       "svc-pool",
+       "a-pool->gw",
+       "mgmt->gw",
+       "gw->svc-pool"
+      ],
+      "describe": "Partner apps call an API gateway, which a management server configures; the gateway forwards to services."
+     },
+     {
+      "at": 22,
+      "highlight": [
+       "gw"
+      ],
+      "label": [
+       {
+        "id": "gw",
+        "text": "limits + auth",
+        "color": "data"
+       }
+      ],
+      "describe": "The gateway is where rate limits and unknown users are handled."
+     }
+    ]
+   },
+   "describe": "An environment holds a management server and an API gateway; the gateway handles rate limits and unknown users and forwards to services."
+  },
+  {
+   "id": "the-math",
+   "priority": 1,
+   "teaches": "reverse-proxy",
+   "recap": "A reverse proxy sits in front of servers and forwards each incoming request to the right one.",
+   "header": {
+    "tag": "03 · the math",
+    "title": "Who gets through?"
+   },
+   "narration": "Of {=requests|k} requests a second, {=unknownShare|pct} come from unknown users, so {=unknownReqs|k} are refused. The other {=knownReqs|k} split across {=apps|int} registered apps is {=perApp|k} each, under a cap of {=limitPerApp|k}.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=requests|k} req/s in",
+      "at": 2,
+      "size": "l"
+     },
+     {
+      "text": "{=unknownShare|pct} unknown → {=unknownReqs|k} refused",
+      "at": 6,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "{=knownReqs|k} ÷ {=apps|int} = {=perApp|k} each",
+      "at": 16,
+      "size": "l"
+     },
+     {
+      "text": "under cap {=limitPerApp|k}: known apps served",
+      "at": 20,
+      "size": "l",
+      "color": "go"
+     }
+    ],
+    "callout": {
+     "text": "reject the unknown, cap the rest",
+     "at": 22,
+     "color": "family"
     }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "Partner launch"
+   },
+   "describe": "Worked math: unknown users are rejected, registered apps are capped by rate limits."
+  },
+  {
+   "id": "gateway",
+   "priority": 1,
+   "header": {
+    "tag": "04 · the fix",
+    "title": "One {gw}"
+   },
+   "narration": "One {gw} goes in front of the services. Every partner call now enters through it, so rate limits and unknown users are handled once, not in every service.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "One gateway in front of the services",
+     "shapes": [
+      {
+       "id": "a",
+       "kind": "client",
+       "label": "app {i}",
+       "at": {
+        "col": 0,
+        "row": 0
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "apps",
+        "max": 8,
+        "dir": "row",
+        "pool": "partner apps ×{n}"
+       }
       },
-      "narration": "{project} opens its {w:thing} to partners. During {w:event}, {=requests|k} requests a second arrive, from apps you did not write.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "{project} opens its {w:thing}.",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "{=requests|int}",
-            "at": 7,
-            "size": "xl",
-            "color": "data"
-          },
-          {
-            "text": "requests per second",
-            "at": 10,
-            "size": "m",
-            "color": "muted"
-          }
+      {
+       "id": "gw",
+       "kind": "service",
+       "label": "{gw}",
+       "at": {
+        "col": 8,
+        "row": 6
+       },
+       "size": {
+        "cols": 8,
+        "rows": 2
+       }
+      },
+      {
+       "id": "svc",
+       "kind": "service",
+       "label": "svc {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "services",
+        "max": 5,
+        "dir": "row",
+        "pool": "services ×{n}"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "a-pool",
+       "to": "gw"
+      },
+      {
+       "from": "gw",
+       "to": "svc-pool"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "a",
+       "gw",
+       "svc",
+       "a-pool",
+       "svc-pool",
+       "a-pool->gw",
+       "gw->svc-pool"
+      ],
+      "describe": "Every app now goes through the gateway, which forwards to the services."
+     },
+     {
+      "at": 9,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "a-pool",
+         "gw",
+         "svc1"
         ],
-        "circle": 1
-      },
-      "describe": "Hook: partner apps flood the API after launch."
-    },
-    {
-      "id": "one-by-one",
-      "priority": 1,
-      "teaches": "http-request-lifecycle",
-      "recap": "The HTTP request lifecycle is the path of a request from client to server and back, as a response.",
-      "header": {
-        "tag": "02 \u00b7 the problem",
-        "title": "Management server and gateway"
-      },
-      "narration": "An environment holds a management server and an API gateway. Plans published to the environment can be invoked on the gateway, which is where rate limits and unknown users are handled.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Environment: management server plus gateway",
-          "shapes": [
-            {
-              "id": "a",
-              "kind": "client",
-              "label": "app {i}",
-              "at": {
-                "col": 0,
-                "row": 0
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "apps",
-                "max": 5,
-                "dir": "row",
-                "pool": "partner apps \u00d7{n}"
-              }
-            },
-            {
-              "id": "mgmt",
-              "kind": "service",
-              "label": "mgmt server",
-              "at": {
-                "col": 2,
-                "row": 6
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            },
-            {
-              "id": "gw",
-              "kind": "service",
-              "label": "{gw}",
-              "at": {
-                "col": 14,
-                "row": 6
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            },
-            {
-              "id": "svc",
-              "kind": "service",
-              "label": "svc {i}",
-              "at": {
-                "col": 0,
-                "row": 12
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "plans",
-                "max": 5,
-                "dir": "row",
-                "pool": "services \u00d7{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "a-pool",
-              "to": "mgmt"
-            },
-            {
-              "from": "a-pool",
-              "to": "gw"
-            },
-            {
-              "from": "gw",
-              "to": "svc-pool"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "a",
-              "a-pool",
-              "mgmt",
-              "gw",
-              "svc",
-              "svc-pool",
-              "a-pool->mgmt",
-              "a-pool->gw",
-              "gw->svc-pool"
-            ],
-            "describe": "An environment: partner apps, a management server and an API gateway, with the gateway forwarding to services."
-          },
-          {
-            "at": 22,
-            "highlight": [
-              "gw"
-            ],
-            "label": [
-              {
-                "id": "gw",
-                "text": "limits, unknown users",
-                "color": "data"
-              }
-            ],
-            "describe": "The gateway is where rate limits and unknown users are handled."
-          }
-        ]
-      },
-      "describe": "An environment holds a management server and an API gateway; the gateway handles rate limits and unknown users and forwards to services."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "teaches": "reverse-proxy",
-      "recap": "A reverse proxy sits in front of servers and forwards each incoming request to the right one.",
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "Who gets through?"
-      },
-      "narration": "Of {=requests|k} requests a second, {=unknownShare|pct} come from unknown users, so {=unknownReqs|k} are refused. If {=apps|int} registered apps each get {=limitPerApp|k} a second, that is {=servedReqs|k} of {=requests|k} served.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=requests|k} req/s in",
-            "at": 2,
-            "size": "l"
-          },
-          {
-            "text": "{=unknownShare|pct} unknown \u2192 {=unknownReqs|k} refused",
-            "at": 6,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=apps|int} apps \u00d7 {=limitPerApp|k} = {=servedReqs|k}",
-            "at": 13,
-            "size": "l"
-          },
-          {
-            "text": "= {=cappedShare|pct} of traffic",
-            "at": 17,
-            "size": "l",
-            "color": "go"
-          }
+        "pick": "round-robin",
+        "targets": [
+         "svc"
         ],
-        "callout": {
-          "text": "reject the unknown, cap the rest",
-          "at": 19,
-          "color": "family"
-        }
+        "rate": "10"
+       }
+      ],
+      "describe": "Requests are routed through the gateway to the services."
+     }
+    ]
+   },
+   "describe": "A gateway becomes the single entry point and forwards to backend services."
+  },
+  {
+   "id": "reject-limit",
+   "priority": 2,
+   "header": {
+    "tag": "05 · the gate",
+    "title": "Refuse, then cap"
+   },
+   "narration": "The gateway rejects unknown users, so those {=unknownReqs|k} requests a second stop there. Known apps then get {=perApp|k} each against a cap of {=limitPerApp|k}.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Unknown users are rejected at the gate",
+     "shapes": [
+      {
+       "id": "a",
+       "kind": "client",
+       "label": "app {i}",
+       "at": {
+        "col": 0,
+        "row": 0
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "apps",
+        "max": 8,
+        "dir": "row",
+        "pool": "partner apps ×{n}"
+       }
       },
-      "describe": "Worked math: unknown users are rejected, registered apps are capped by rate limits."
+      {
+       "id": "gw",
+       "kind": "service",
+       "label": "{gw}",
+       "at": {
+        "col": 8,
+        "row": 6
+       },
+       "size": {
+        "cols": 8,
+        "rows": 2
+       }
+      },
+      {
+       "id": "svc",
+       "kind": "service",
+       "label": "svc {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "services",
+        "max": 5,
+        "dir": "row",
+        "pool": "services ×{n}"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "a-pool",
+       "to": "gw"
+      },
+      {
+       "from": "gw",
+       "to": "svc-pool"
+      }
+     ]
     },
-    {
-      "id": "gateway",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the fix",
-        "title": "One {gw}"
-      },
-      "narration": "Put a {gw} in front of the services. Plans published to the environment are invoked on the gateway, which takes responsibility for rate limits, rejecting unknown users and scalability.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "One gateway in front of the services",
-          "shapes": [
-            {
-              "id": "a",
-              "kind": "client",
-              "label": "app {i}",
-              "at": {
-                "col": 0,
-                "row": 0
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "apps",
-                "max": 12,
-                "dir": "row",
-                "pool": "partner apps \u00d7{n}"
-              }
-            },
-            {
-              "id": "gw",
-              "kind": "service",
-              "label": "{gw}",
-              "at": {
-                "col": 8,
-                "row": 6
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            },
-            {
-              "id": "svc",
-              "kind": "service",
-              "label": "svc {i}",
-              "at": {
-                "col": 0,
-                "row": 12
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "plans",
-                "max": 5,
-                "dir": "row",
-                "pool": "services \u00d7{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "a-pool",
-              "to": "gw"
-            },
-            {
-              "from": "gw",
-              "to": "svc-pool"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "a",
-              "gw",
-              "svc",
-              "a-pool",
-              "svc-pool",
-              "a-pool->gw",
-              "gw->svc-pool"
-            ],
-            "describe": "Every app now goes through the gateway, which forwards to the services."
-          },
-          {
-            "at": 9,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "a-pool",
-                  "gw",
-                  "svc1"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "svc"
-                ],
-                "rate": "10"
-              }
-            ],
-            "describe": "Requests are routed through the gateway to the services."
-          }
-        ]
-      },
-      "describe": "A gateway becomes the single entry point and forwards to backend services."
-    },
-    {
-      "id": "reject-limit",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 the gate",
-        "title": "Refuse, then cap"
-      },
-      "narration": "The gateway rejects unknown users, so those {=unknownReqs|k} requests a second stop there. Known apps then get {=perApp|k} each against a cap of {=limitPerApp|k}.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Unknown users are rejected at the gate",
-          "shapes": [
-            {
-              "id": "a",
-              "kind": "client",
-              "label": "app {i}",
-              "at": {
-                "col": 0,
-                "row": 0
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "apps",
-                "max": 12,
-                "dir": "row",
-                "pool": "partner apps \u00d7{n}"
-              }
-            },
-            {
-              "id": "gw",
-              "kind": "service",
-              "label": "{gw}",
-              "at": {
-                "col": 8,
-                "row": 6
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            },
-            {
-              "id": "svc",
-              "kind": "service",
-              "label": "svc {i}",
-              "at": {
-                "col": 0,
-                "row": 12
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "plans",
-                "max": 5,
-                "dir": "row",
-                "pool": "services \u00d7{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "a-pool",
-              "to": "gw"
-            },
-            {
-              "from": "gw",
-              "to": "svc-pool"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "a",
-              "gw",
-              "svc",
-              "a-pool",
-              "svc-pool",
-              "a-pool->gw",
-              "gw->svc-pool"
-            ],
-            "describe": "Apps, gateway and services on screen."
-          },
-          {
-            "at": 4,
-            "state": [
-              {
-                "id": "gw",
-                "state": "hot"
-              }
-            ],
-            "label": [
-              {
-                "id": "gw",
-                "text": "no key? refused",
-                "color": "data"
-              }
-            ],
-            "meter": [
-              {
-                "id": "gw",
-                "value": "unknownShare"
-              }
-            ],
-            "describe": "The gateway refuses requests from unknown users."
-          },
-          {
-            "at": 13,
-            "flows": [
-              {
-                "id": "known",
-                "path": [
-                  "a-pool",
-                  "gw",
-                  "svc2"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "svc"
-                ],
-                "rate": "10"
-              }
-            ],
-            "label": [
-              {
-                "id": "gw",
-                "text": "{=perApp|k} per app",
-                "color": "go"
-              }
-            ],
-            "meter": [
-              {
-                "id": "gw",
-                "value": "perApp/limitPerApp"
-              }
-            ],
-            "describe": "Remaining traffic is rate limited per app and forwarded."
-          }
-        ]
-      },
-      "describe": "The gateway rejects unknown users and enforces per-app rate limits before forwarding."
-    },
-    {
-      "id": "predict-spike",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step: one registered app triples its traffic. Where is the extra load stopped?",
-      "visual": {
-        "kind": "predict",
-        "question": "One registered app triples its traffic. Where is the extra stopped?",
-        "options": [
-          "In the first backend service it reaches",
-          "At the gateway, by its rate limit",
-          "Nowhere, all of it is served"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "a",
+       "gw",
+       "svc",
+       "a-pool",
+       "svc-pool",
+       "a-pool->gw",
+       "gw->svc-pool"
+      ],
+      "describe": "Apps, gateway and services on screen."
+     },
+     {
+      "at": 4,
+      "state": [
+       {
+        "id": "gw",
+        "state": "hot"
+       }
+      ],
+      "label": [
+       {
+        "id": "gw",
+        "text": "no key? refused",
+        "color": "data"
+       }
+      ],
+      "meter": [
+       {
+        "id": "gw",
+        "value": "unknownShare"
+       }
+      ],
+      "describe": "The gateway refuses requests from unknown users."
+     },
+     {
+      "at": 13,
+      "flows": [
+       {
+        "id": "known",
+        "path": [
+         "a-pool",
+         "gw",
+         "svc2"
         ],
-        "answer": 1,
-        "explain": "Plans on the gateway carry rate limits, so the gateway caps the app before any service sees the extra load.",
-        "concept": "rate-limiting"
-      },
-      "describe": "Predict where a traffic spike from one app is stopped."
-    },
-    {
-      "id": "spike",
-      "priority": 2,
-      "emphasisFor": [
-        "rate-limiting"
+        "pick": "round-robin",
+        "targets": [
+         "svc"
+        ],
+        "rate": "10"
+       }
       ],
-      "extra": "A plan is what a developer signs up to; its rate limit is enforced on the gateway.",
-      "header": {
-        "tag": "07 \u00b7 consequence",
-        "title": "A spike hits the cap"
-      },
-      "narration": "The spike pushes that app to {=perAppSpike|k} a second. The plan's limit is {=limitPerApp|k}, so {=overLimit|k} a second are refused at the gateway, and the services behind never see them.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "The spike is capped at the gateway",
-          "shapes": [
-            {
-              "id": "a",
-              "kind": "client",
-              "label": "app {i}",
-              "at": {
-                "col": 0,
-                "row": 0
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "apps",
-                "max": 12,
-                "dir": "row",
-                "pool": "partner apps \u00d7{n}"
-              }
-            },
-            {
-              "id": "gw",
-              "kind": "service",
-              "label": "{gw}",
-              "at": {
-                "col": 8,
-                "row": 6
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            },
-            {
-              "id": "svc",
-              "kind": "service",
-              "label": "svc {i}",
-              "at": {
-                "col": 0,
-                "row": 12
-              },
-              "size": {
-                "cols": 24,
-                "rows": 3
-              },
-              "repeat": {
-                "count": "plans",
-                "max": 5,
-                "dir": "row",
-                "pool": "services \u00d7{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "a-pool",
-              "to": "gw"
-            },
-            {
-              "from": "gw",
-              "to": "svc-pool"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "a",
-              "gw",
-              "svc",
-              "a-pool",
-              "svc-pool",
-              "a-pool->gw",
-              "gw->svc-pool"
-            ],
-            "describe": "Apps, gateway and services on screen."
-          },
-          {
-            "at": 4,
-            "state": [
-              {
-                "id": "gw",
-                "state": "hot"
-              }
-            ],
-            "highlight": [
-              "a2"
-            ],
-            "label": [
-              {
-                "id": "a2",
-                "text": "{=perAppSpike|k}/s",
-                "color": "data"
-              }
-            ],
-            "describe": "One app spikes well above its share."
-          },
-          {
-            "at": 12,
-            "label": [
-              {
-                "id": "gw",
-                "text": "cap {=limitPerApp|k}",
-                "color": "control"
-              }
-            ],
-            "meter": [
-              {
-                "id": "gw",
-                "value": "limitPerApp/perAppSpike"
-              }
-            ],
-            "flows": [
-              {
-                "id": "capped",
-                "path": [
-                  "a-pool",
-                  "gw",
-                  "svc1"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "svc"
-                ],
-                "rate": "8"
-              }
-            ],
-            "describe": "The gateway holds the app to its limit and forwards only that."
-          },
-          {
-            "at": 22,
-            "label": [
-              {
-                "id": "gw",
-                "text": "{=overLimit|k}/s refused",
-                "color": "data"
-              }
-            ],
-            "describe": "The excess is refused at the gateway."
-          }
-        ]
-      },
-      "describe": "A spiking app is capped at the gateway; only its allowed rate reaches the services."
-    },
-    {
-      "id": "observability",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
+      "label": [
+       {
+        "id": "gw",
+        "text": "{=perApp|k} per app",
+        "color": "go"
+       }
       ],
-      "header": {
-        "tag": "08 \u00b7 depth",
-        "title": "Plans and metrics"
-      },
-      "narration": "Plans are published to an environment and shown in a developer portal, where owners customise branding. The gateway collects metrics on usage, successes and failures.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Plans",
-            "body": "Published to an environment; developers sign up in the portal.",
-            "color": "data",
-            "at": 0
-          },
-          {
-            "title": "Developer portal",
-            "body": "Owners brand it to advertise and sell APIs.",
-            "color": "go",
-            "at": 13
-          },
-          {
-            "title": "Metrics",
-            "body": "Usage, successes and failures, collected by the gateway.",
-            "color": "control",
-            "at": 24
-          }
-        ]
-      },
-      "describe": "Plans, the developer portal and gateway metrics."
-    },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "API gateways"
-      },
-      "narration": "Recap: one gateway takes rate limits, rejects unknown users and handles scalability. Plans reach the portal, and the gateway collects the metrics.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "One entry point for every app",
-            "at": 1
-          },
-          {
-            "text": "Rate limits and unknown users handled there",
-            "at": 8
-          },
-          {
-            "text": "Plans in the portal, metrics from the gateway",
-            "at": 17
-          }
-        ]
-      },
-      "describe": "Three takeaways."
-    }
-  ],
-  "sources": [
-    {
-      "title": "Wikipedia: IBM API Management",
-      "url": "https://en.wikipedia.org/wiki/IBM_API_Management"
-    }
-  ],
-  "quiz": [
-    {
-      "stem": "What does an API gateway take over from the services behind it?",
-      "options": [
-        "Rate limits, unknown users, scalability",
-        "Frontend branding and styling",
-        "Database storage and backups",
-        "OAuth token generation only"
+      "meter": [
+       {
+        "id": "gw",
+        "value": "perApp/limitPerApp"
+       }
       ],
-      "correct": 0,
-      "explain": "The gateway handles rate limits, rejects unknown users, and provides scalability, so backend services are shielded.",
-      "beat": "gateway",
-      "citation": "Plans published to an environment can be invoked on the API gateway, delegating to the API gateway responsibility for rate limits, rejecting unknown users and scalability."
+      "describe": "Remaining traffic is rate limited per app and forwarded."
+     }
+    ]
+   },
+   "describe": "The gateway rejects unknown users and enforces per-app rate limits before forwarding."
+  },
+  {
+   "id": "predict-spike",
+   "priority": 2,
+   "header": {
+    "tag": "06 · predict",
+    "title": "Your turn"
+   },
+   "narration": "Before the next step: one registered app triples its traffic. Where is the extra load stopped?",
+   "visual": {
+    "kind": "predict",
+    "question": "One registered app triples its traffic. Where is the extra stopped?",
+    "options": [
+     "In the first backend service it reaches",
+     "At the gateway, by its rate limit",
+     "Nowhere, all of it is served"
+    ],
+    "answer": 1,
+    "explain": "Plans on the gateway carry rate limits, so the gateway caps the app before any service sees the extra load.",
+    "concept": "rate-limiting"
+   },
+   "describe": "Predict where a traffic spike from one app is stopped."
+  },
+  {
+   "id": "spike",
+   "priority": 2,
+   "emphasisFor": [
+    "rate-limiting"
+   ],
+   "extra": "A plan is what a developer signs up to; its rate limit is enforced on the gateway.",
+   "header": {
+    "tag": "07 · consequence",
+    "title": "A spike hits the cap"
+   },
+   "narration": "The spike pushes that app to {=perAppSpike|k} a second. The plan's limit is {=limitPerApp|k}, so {=overLimit|k} a second are refused at the gateway, and the services behind never see them.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "The spike is capped at the gateway",
+     "shapes": [
+      {
+       "id": "a",
+       "kind": "client",
+       "label": "app {i}",
+       "at": {
+        "col": 0,
+        "row": 0
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "apps",
+        "max": 8,
+        "dir": "row",
+        "pool": "partner apps ×{n}"
+       }
+      },
+      {
+       "id": "gw",
+       "kind": "service",
+       "label": "{gw}",
+       "at": {
+        "col": 8,
+        "row": 6
+       },
+       "size": {
+        "cols": 8,
+        "rows": 2
+       }
+      },
+      {
+       "id": "svc",
+       "kind": "service",
+       "label": "svc {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 3
+       },
+       "repeat": {
+        "count": "services",
+        "max": 5,
+        "dir": "row",
+        "pool": "services ×{n}"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "a-pool",
+       "to": "gw"
+      },
+      {
+       "from": "gw",
+       "to": "svc-pool"
+      }
+     ]
     },
-    {
-      "stem": "An app's plan caps it at 8k/s but it now sends 22.8k/s. Where are the extra 14.8k/s refused?",
-      "options": [
-        "At the gateway, before services",
-        "At the management server",
-        "At the developer portal",
-        "Inside the backend services"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "a",
+       "gw",
+       "svc",
+       "a-pool",
+       "svc-pool",
+       "a-pool->gw",
+       "gw->svc-pool"
       ],
-      "correct": 0,
-      "explain": "The gateway enforces the plan's rate limit, so over-limit requests are rejected there and never reach backend services.",
-      "beat": "spike",
-      "citation": "The plan's limit is 8k, so 14.8k a second are refused at the gateway, and the services behind never see them."
-    },
-    {
-      "stem": "A new service must shield its backends from traffic from unregistered clients. What enforces that?",
-      "options": [
-        "The developer portal signup flow",
-        "The management server's console",
-        "The API gateway's user checks",
-        "Each backend's own database"
+      "describe": "Apps, gateway and services on screen."
+     },
+     {
+      "at": 4,
+      "state": [
+       {
+        "id": "gw",
+        "state": "hot"
+       }
       ],
-      "correct": 2,
-      "explain": "The gateway rejects unknown users, so unregistered traffic is stopped before it reaches backend services.",
-      "beat": "reject-limit",
-      "citation": "The gateway rejects unknown users, so those 12k requests a second stop there."
-    },
-    {
-      "stem": "Where do API business owners customise branding to promote their plans?",
-      "options": [
-        "In the rate-limit plan file",
-        "In the developer portal",
-        "In the backend service",
-        "In the API gateway"
+      "highlight": [
+       "a2"
       ],
-      "correct": 1,
-      "explain": "Plans appear in the developer portal, where owners can customise branding to advertise and sell APIs.",
-      "beat": "observability",
-      "citation": "API business owners can customize their developer portal with their branding to advertise, market, socialize and sell APIs."
-    }
-  ]
+      "label": [
+       {
+        "id": "a2",
+        "text": "{=perAppSpike|k}/s",
+        "color": "data"
+       }
+      ],
+      "describe": "One app spikes well above its share."
+     },
+     {
+      "at": 12,
+      "label": [
+       {
+        "id": "gw",
+        "text": "cap {=limitPerApp|k}",
+        "color": "control"
+       }
+      ],
+      "flows": [
+       {
+        "id": "capped",
+        "path": [
+         "a2",
+         "gw",
+         "svc1"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "svc"
+        ],
+        "rate": "8"
+       }
+      ],
+      "describe": "The gateway holds the app to its limit and forwards only that."
+     },
+     {
+      "at": 22,
+      "label": [
+       {
+        "id": "gw",
+        "text": "{=overLimit|k}/s refused",
+        "color": "data"
+       }
+      ],
+      "describe": "The excess is refused at the gateway."
+     }
+    ]
+   },
+   "describe": "A spiking app is capped at the gateway; only its allowed rate reaches the services."
+  },
+  {
+   "id": "observability",
+   "priority": 2,
+   "levels": [
+    "core",
+    "deep"
+   ],
+   "header": {
+    "tag": "08 · depth",
+    "title": "Plans and metrics"
+   },
+   "narration": "Each plan sets an app's rate limit, and developers sign up for one in a developer portal. The gateway also records usage, successes and failures for every call.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Plans",
+      "body": "Each one sets an app's rate limit.",
+      "color": "data",
+      "at": 0
+     },
+     {
+      "title": "Developer portal",
+      "body": "Where developers find APIs and sign up for a plan.",
+      "color": "go",
+      "at": 13
+     },
+     {
+      "title": "Metrics",
+      "body": "Usage, successes and failures, recorded by the gateway.",
+      "color": "control",
+      "at": 18
+     }
+    ]
+   },
+   "describe": "Plans set rate limits, developers sign up in the portal, and the gateway records metrics."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "API gateways"
+   },
+   "narration": "Recap: one gateway enforces rate limits and rejects unknown users before any service sees them. Plans reach the portal, and the gateway collects the metrics.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "One entry point for every app",
+      "at": 1
+     },
+     {
+      "text": "Rate limits and unknown users handled there",
+      "at": 3
+     },
+     {
+      "text": "Plans in the portal, metrics from the gateway",
+      "at": 15
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: IBM API Management",
+   "url": "https://en.wikipedia.org/wiki/IBM_API_Management"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "What does an API gateway take over from the services behind it?",
+   "options": [
+    "Storing each service's data",
+    "Rate limits and unknown users",
+    "Rendering the apps' screens",
+    "Each service's business logic"
+   ],
+   "correct": 1,
+   "explain": "The gateway enforces rate limits and rejects unknown users, so each backend service doesn't have to.",
+   "beat": "gateway",
+   "citation": "Every partner call now enters through it, so rate limits and unknown users are handled once, not in every service."
+  },
+  {
+   "stem": "An app's plan caps it at 8k/s but it now sends 22.8k/s. Where are the extra 14.8k/s refused?",
+   "options": [
+    "At the gateway's rate limit",
+    "At the management server",
+    "At the developer portal",
+    "Inside the backend services"
+   ],
+   "correct": 0,
+   "explain": "The gateway enforces the plan's rate limit, so over-limit requests are rejected there and never reach backend services.",
+   "beat": "spike",
+   "citation": "The plan's limit is 8k, so 14.8k a second are refused at the gateway, and the services behind never see them."
+  },
+  {
+   "stem": "A new service must shield its backends from traffic from unregistered clients. What enforces that?",
+   "options": [
+    "The developer portal signup flow",
+    "The management server's console",
+    "The API gateway's user checks",
+    "Each backend's own database"
+   ],
+   "correct": 2,
+   "explain": "The gateway rejects unknown users, so unregistered traffic is stopped before it reaches backend services.",
+   "beat": "reject-limit",
+   "citation": "The gateway rejects unknown users, so those 12k requests a second stop there."
+  },
+  {
+   "stem": "Which component records usage, success and failure metrics for every partner call?",
+   "options": [
+    "The API gateway",
+    "The developer portal",
+    "The management server",
+    "Each partner app"
+   ],
+   "correct": 0,
+   "explain": "Every partner call passes through the gateway, so it is the one place that sees and records usage, successes and failures.",
+   "beat": "observability",
+   "citation": "The gateway also records usage, successes and failures for every call."
+  }
+ ]
 }

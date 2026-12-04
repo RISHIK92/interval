@@ -1,6 +1,6 @@
 {
   "concept": "idempotency-keys",
-  "title": "",
+  "title": "idempotency-keys",
   "spec": "examples/generated/idempotency-keys/spec.json",
   "status": "ready",
   "status_reasons": [
@@ -417,20 +417,117 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.043074,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 4,
+        "tokens_in": 15880,
+        "tokens_out": 136,
+        "cost_usd": 0.000316
+      },
+      "sources-sufficiency": {
+        "calls": 4,
+        "tokens_in": 1972,
+        "tokens_out": 8,
+        "cost_usd": 4e-05
+      },
+      "sources-search": {
+        "calls": 2,
+        "tokens_in": 222,
+        "tokens_out": 900,
+        "cost_usd": 0.01112
+      },
+      "sources-gate-search": {
+        "calls": 2,
+        "tokens_in": 967,
+        "tokens_out": 6,
+        "cost_usd": 2e-05
+      },
+      "plan": {
+        "calls": 3,
+        "tokens_in": 8138,
+        "tokens_out": 66,
+        "cost_usd": 0.000163
+      },
+      "draft": {
+        "calls": 3,
+        "tokens_in": 33661,
+        "tokens_out": 6991,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 41160,
+        "tokens_out": 6922,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 7,
+        "tokens_in": 17342,
+        "tokens_out": 116,
+        "cost_usd": 0.000347
+      },
+      "claims-search": {
+        "calls": 5,
+        "tokens_in": 576,
+        "tokens_out": 565,
+        "cost_usd": 0.02614
+      },
+      "repair-claims": {
+        "calls": 3,
+        "tokens_in": 41030,
+        "tokens_out": 6937,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 8,
+        "tokens_in": 40415,
+        "tokens_out": 176,
+        "cost_usd": 0.000809
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 13644,
+        "tokens_out": 2347,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 4528,
+        "tokens_out": 684,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 577,
+        "tokens_out": 85,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 3,
+        "tokens_in": 4195,
+        "tokens_out": 942,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 1297,
+        "tokens_out": 10,
+        "cost_usd": 2.6e-05
+      }
+    },
+    "voice": 0.048475,
     "render_compute": "not metered (local CPU)",
-    "total": 0.043074
+    "total": 0.087456
   },
   "repair_rounds": 0,
   "validation": {
@@ -473,27 +570,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1218,
-    "audio_seconds": 91.18,
-    "total_seconds": 98.8376,
-    "tts_cost_usd": 0.03654,
-    "stt_seconds": 91.18,
-    "stt_cost_usd": 0.006534,
-    "cost_usd": 0.043074,
-    "spent_now_usd": 0.043074,
+    "characters": 1374,
+    "audio_seconds": 101.23,
+    "total_seconds": 108.5136,
+    "tts_cost_usd": 0.04122,
+    "stt_seconds": 101.23,
+    "stt_cost_usd": 0.007255,
+    "cost_usd": 0.048475,
+    "spent_now_usd": 0.006714,
     "timing": "deepgram-stt",
-    "text_hash": "053c6146dfeba7b33929d2d968da2e69dac2008dfb2c9e162d5bbc0826f9a3e6",
+    "text_hash": "2d484806857deca72b915bae7d78fa915c59005bd2fbf16e8e89f631e4bd8b7a",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/idempotency-keys/idempotency-keys.mp4",
-    "video_seconds": 98.8376,
-    "wall_seconds": 134.3,
-    "cpu_seconds": 118.5,
+    "video_seconds": 108.5136,
+    "wall_seconds": 126.1,
+    "cpu_seconds": 122.1,
     "has_audio": true,
-    "cpu_per_video_minute": 71.9,
-    "bytes": 6686057
+    "cpu_per_video_minute": 67.5,
+    "bytes": 7219632
   },
   "critic": null,
   "checks": {
@@ -503,7 +600,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 98.8376,
+  "video_seconds": 108.5136,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/idempotency-keys/dd4ad277f11f",

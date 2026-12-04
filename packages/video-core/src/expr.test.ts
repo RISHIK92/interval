@@ -63,6 +63,19 @@ describe("fill", () => {
       "nginx serves cart for 50,000 users (74%, 50)",
     );
   });
+  it("fits a slot or word into its sentence: capital at a start, a/an, no doubled 'the'", () => {
+    // Review of all 26 videos (2026-12-04): "your app opens…" at a line start,
+    // "A order pipeline", "Put a API gateway", "The the database".
+    const c = { slots: { project: "your app", db: "the database", gw: "API gateway", tech: "nginx" }, words: { event: "order" } };
+    expect(fill("{project} opens. {project} grows", c)).toBe("Your app opens. Your app grows");
+    expect(fill("On {project}, {db} waits: {db} again", c)).toBe("On your app, the database waits: the database again");
+    expect(fill("A {w:event} pipeline and a {gw}", c)).toBe("An order pipeline and an API gateway");
+    expect(fill("The {db} and the {db}", c)).toBe("The database and the database");
+    expect(fill("{tech} serves", c)).toBe("nginx serves");
+    expect(fill("a {tech} box", c)).toBe("a nginx box");
+    // A label that is only the slot is a name, not a sentence: "A shared cache" read wrong.
+    expect(fill("{db}", c)).toBe("the database");
+  });
   it("throws on unknowns", () => {
     expect(() => fill("{nope}", ctx)).toThrow(/unknown slot/);
     expect(() => fill("{w:nope}", ctx)).toThrow(/unknown word/);

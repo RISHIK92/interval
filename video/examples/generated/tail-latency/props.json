@@ -11,7 +11,6 @@
   "audio": {
     "hook": "specs/generated/tail-latency.hook.mp3",
     "percentiles": "specs/generated/tail-latency.percentiles.mp3",
-    "distribution": "specs/generated/tail-latency.distribution.mp3",
     "why": "specs/generated/tail-latency.why.mp3",
     "average-lies": "specs/generated/tail-latency.average-lies.mp3",
     "predict-slo": "specs/generated/tail-latency.predict-slo.mp3",

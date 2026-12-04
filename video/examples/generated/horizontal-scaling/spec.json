@@ -1,513 +1,580 @@
 {
-  "version": 2,
-  "concept": "horizontal-scaling",
-  "title": "Horizontal scaling",
-  "family": "system-design",
-  "slots": [
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
-      "id": "store",
-      "kind": "tech",
-      "default": "Redis",
-      "options": [
-        "Redis"
-      ]
-    }
-  ],
-  "vars": {
-    "rps": 6000,
-    "per": 2000,
-    "nodes": 1,
-    "service_ms": 20,
-    "cap": 6
+ "version": 2,
+ "concept": "horizontal-scaling",
+ "title": "Horizontal scaling",
+ "family": "system-design",
+ "slots": [
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
   },
-  "derived": {
-    "need": "ceil(rps/per)",
-    "extra": "need-nodes",
-    "share": "rps/need",
-    "headroom": "need*per",
-    "session": "need*1",
-    "downstream": "need*100"
+  {
+   "id": "store",
+   "kind": "tech",
+   "default": "Redis",
+   "options": [
+    "Redis"
+   ]
+  }
+ ],
+ "vars": {
+  "rps": 6000,
+  "per": 2000,
+  "target": 0.7,
+  "nodes": 1,
+  "poolPerServer": 20,
+  "service_ms": 20,
+  "cap": 20
+ },
+ "derived": {
+  "need": "ceil(rps/(per*target))",
+  "extra": "need-nodes",
+  "share": "rps/need",
+  "headroom": "need*per",
+  "dbConns": "need*poolPerServer",
+  "usable": "per*target"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Web tier scale-out",
+   "vars": {},
+   "words": {
+    "thing": "sessions"
+   }
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "Web tier scale-out",
-      "vars": {},
-      "words": {
-        "thing": "sessions"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Checkout traffic",
-      "vars": {
-        "rps": 9000,
-        "per": 1500
-      },
-      "words": {
-        "thing": "shopping carts"
-      }
-    },
-    {
-      "id": "gaming",
-      "domain": "gaming",
-      "label": "Game backend",
-      "vars": {
-        "rps": 12000,
-        "per": 3000
-      },
-      "words": {
-        "thing": "match state"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Payments API",
-      "vars": {
-        "rps": 4500,
-        "per": 2500
-      },
-      "words": {
-        "thing": "account balances"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Social feed",
-      "vars": {
-        "rps": 15000,
-        "per": 2500
-      },
-      "words": {
-        "thing": "feed sessions"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Video API",
-      "vars": {
-        "rps": 8000,
-        "per": 2000
-      },
-      "words": {
-        "thing": "playback tokens"
-      }
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Checkout traffic",
+   "vars": {
+    "rps": 9000,
+    "per": 1500
+   },
+   "words": {
+    "thing": "shopping carts"
+   }
+  },
+  {
+   "id": "gaming",
+   "domain": "gaming",
+   "label": "Game backend",
+   "vars": {
+    "rps": 12000,
+    "per": 3000
+   },
+   "words": {
+    "thing": "match state"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Payments API",
+   "vars": {
+    "rps": 4500,
+    "per": 2500
+   },
+   "words": {
+    "thing": "account balances"
+   }
+  },
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Social feed",
+   "vars": {
+    "rps": 15000,
+    "per": 2500
+   },
+   "words": {
+    "thing": "feed sessions"
+   }
+  },
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Video API",
+   "vars": {
+    "rps": 8000,
+    "per": 2000
+   },
+   "words": {
+    "thing": "playback tokens"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "One web server"
+   },
+   "narration": "Right now, {project} runs on one web server. Traffic is climbing, and one box can only grow so big. What now?",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "One server.",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "Traffic keeps climbing.",
+      "at": 9,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a single web server carrying all the work."
+  },
+  {
+   "id": "the-math",
+   "priority": 1,
+   "teaches": "load-balancing",
+   "recap": "A load balancer sits in front of many servers and spreads requests across them.",
+   "header": {
+    "tag": "02 · the math",
+    "title": "How many servers?"
+   },
+   "narration": "The workload is {=rps|k} requests per second. One commodity server handles about {=per|k}, and we plan to run each at {=target|pct} busy. That is {=need|int} servers, up {=extra|int} from today.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=rps|k} requests per second",
+      "at": 3,
+      "size": "l"
+     },
+     {
+      "text": "{=per|k} per server at most",
+      "at": 12,
+      "size": "l"
+     },
+     {
+      "text": "at {=target|pct}: {=usable|k} per server",
+      "at": 20,
+      "size": "l"
+     },
+     {
+      "text": "{=rps|k} ÷ {=usable|k} → {=need|int} servers",
+      "at": 24,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "{=nodes|int} today → {=need|int} now",
+      "at": 26,
+      "size": "m",
+      "color": "go"
+     }
+    ],
+    "callout": {
+     "text": "add nodes, not a bigger box",
+     "at": 25,
+     "color": "family"
     }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "One web server"
+   },
+   "describe": "Divide total requests by what one server should carry at a safe target to get the server count."
+  },
+  {
+   "id": "scaling-out",
+   "priority": 1,
+   "header": {
+    "tag": "03 · mechanism",
+    "title": "Scale out"
+   },
+   "narration": "Scaling out means adding nodes: from one web server to {=need|int} of them. Each one handles about {=share|k} requests per second.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "From one node to many",
+     "shapes": [
+      {
+       "id": "lb",
+       "kind": "service",
+       "label": "load balancer",
+       "at": {
+        "col": 9,
+        "row": 4
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
       },
-      "narration": "{project} runs on a single web server. Scaling out means adding nodes: from one web server to several.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "One server.",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "Everything shares it.",
-            "at": 6,
-            "size": "l",
-            "color": "data"
-          }
-        ],
-        "circle": 7
-      },
-      "describe": "Hook: a single web server carrying all the work."
+      {
+       "id": "s",
+       "kind": "service",
+       "label": "server {i}",
+       "at": {
+        "col": 0,
+        "row": 12
+       },
+       "size": {
+        "cols": 24,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "need",
+        "max": 12,
+        "dir": "row",
+        "pool": "web servers"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "lb",
+       "to": "s-pool"
+      }
+     ]
     },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "teaches": "load-balancing",
-      "recap": "A load balancer sits in front of many servers and spreads requests across them.",
-      "header": {
-        "tag": "02 \u00b7 the math",
-        "title": "How many servers?"
-      },
-      "narration": "The workload is {=rps|k} requests per second. One commodity server handles about {=per|k}. Dividing, that is {=need|int} servers, up {=extra|int} from today.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=rps|k} requests per second",
-            "at": 3,
-            "size": "l"
-          },
-          {
-            "text": "\u00f7 {=per|k} per server",
-            "at": 7,
-            "size": "l"
-          },
-          {
-            "text": "= {=need|int} servers",
-            "at": 11,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=nodes|int} today \u2192 {=need|int} now",
-            "at": 16,
-            "size": "m",
-            "color": "go"
-          }
-        ],
-        "callout": {
-          "text": "add nodes, not a bigger box",
-          "at": 20,
-          "color": "family"
-        }
-      },
-      "describe": "Divide total requests by per-server capacity to get the server count."
-    },
-    {
-      "id": "scaling-out",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 mechanism",
-        "title": "Scale out"
-      },
-      "narration": "Scaling out means adding nodes: from one web server to {=need|int} of them. Each one handles about {=share|k} requests per second.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "From one node to many",
-          "shapes": [
-            {
-              "id": "lb",
-              "kind": "service",
-              "label": "load balancer",
-              "at": {
-                "col": 9,
-                "row": 4
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            },
-            {
-              "id": "s",
-              "kind": "service",
-              "label": "server {i}",
-              "at": {
-                "col": 0,
-                "row": 12
-              },
-              "size": {
-                "cols": 24,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "need",
-                "max": 12,
-                "dir": "row"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "lb",
-              "to": "s"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "lb",
-              "s",
-              "lb->s"
-            ],
-            "describe": "One load balancer appears above the server pool."
-          },
-          {
-            "at": 8,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "lb",
-                  "s1"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "s"
-                ],
-                "from": [
-                  "lb"
-                ],
-                "rate": "10"
-              }
-            ],
-            "describe": "Requests fan out across the servers in turn."
-          },
-          {
-            "at": 17,
-            "label": [
-              {
-                "id": "s1",
-                "text": "{=share|k} each",
-                "color": "go"
-              }
-            ],
-            "meter": [
-              {
-                "id": "s",
-                "value": "share/per"
-              }
-            ],
-            "describe": "Each server carries an equal share of the workload."
-          }
-        ]
-      },
-      "describe": "A load balancer spreads requests across repeated servers."
-    },
-    {
-      "id": "predict",
-      "priority": 2,
-      "header": {
-        "tag": "04 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Consider this. What happens to your cache and database as you add web servers?",
-      "visual": {
-        "kind": "predict",
-        "question": "You scale web servers out. What happens downstream?",
-        "options": [
-          "Nothing downstream changes",
-          "Caches and databases face more simultaneous connections",
-          "The load balancer disappears"
-        ],
-        "answer": 1,
-        "explain": "Scaling out clones servers, so downstream caches and databases must handle more simultaneous connections.",
-        "concept": "downstream-scaling"
-      },
-      "describe": "Predict the downstream effect of scaling out the web tier."
-    },
-    {
-      "id": "stateless",
-      "priority": 1,
-      "emphasisFor": [
-        "stateless-servers"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "lb",
+       "s",
+       "lb->s-pool"
       ],
-      "extra": "A centralized store such as {store} keeps sessions out of each server, so any server can serve any request.",
-      "header": {
-        "tag": "05 \u00b7 the catch",
-        "title": "Servers must be stateless"
-      },
-      "narration": "Every clone you spin up has to stay free of {w:thing}, so no user data lives on a single box. Put it in one shared place, like {store}, and expect your downstream systems to carry {=downstream|int} extra connections.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "State moves to a central store",
-          "shapes": [
-            {
-              "id": "s",
-              "kind": "service",
-              "label": "server {i}",
-              "at": {
-                "col": 0,
-                "row": 0
-              },
-              "size": {
-                "cols": 24,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "need",
-                "max": 12,
-                "dir": "row"
-              }
-            },
-            {
-              "id": "store",
-              "kind": "cache",
-              "label": "{store}",
-              "at": {
-                "col": 2,
-                "row": 6
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
-              }
-            },
-            {
-              "id": "db",
-              "kind": "database",
-              "label": "database",
-              "at": {
-                "col": 18,
-                "row": 6
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "s",
-              "to": "store"
-            },
-            {
-              "from": "s",
-              "to": "db"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "s",
-              "store",
-              "db",
-              "s->store",
-              "s->db"
-            ],
-            "describe": "Every web server reaches a shared cache and database."
-          },
-          {
-            "at": 6,
-            "state": [
-              {
-                "id": "s",
-                "state": "ok"
-              }
-            ],
-            "describe": "Servers hold no user data of their own."
-          },
-          {
-            "at": 15,
-            "label": [
-              {
-                "id": "store",
-                "text": "sessions",
-                "color": "data"
-              }
-            ],
-            "flows": [
-              {
-                "id": "read",
-                "path": [
-                  "s1",
-                  "store"
-                ],
-                "from": [
-                  "s"
-                ],
-                "rate": "8"
-              }
-            ],
-            "describe": "Sessions are read from the centralized store."
-          },
-          {
-            "at": 25,
-            "meter": [
-              {
-                "id": "db",
-                "value": "min(need/12*100/100,1)"
-              }
-            ],
-            "label": [
-              {
-                "id": "db",
-                "text": "more conns",
-                "color": "family"
-              }
-            ],
-            "describe": "The database takes more connections as upstream grows."
-          }
-        ]
-      },
-      "describe": "Web servers share state through a central cache and database as the pool grows.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "queueing",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
+      "describe": "One load balancer appears above the server pool."
+     },
+     {
+      "at": 8,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "lb",
+         "s1"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "s"
+        ],
+        "from": [
+         "lb"
+        ],
+        "rate": "10"
+       }
       ],
-      "header": {
-        "tag": "06 \u00b7 keeps up?",
-        "title": "Utilisation vs latency"
+      "describe": "Requests fan out across the servers in turn."
+     },
+     {
+      "at": 17,
+      "label": [
+       {
+        "id": "s1",
+        "text": "{=share|k} each",
+        "color": "go"
+       }
+      ],
+      "meter": [
+       {
+        "id": "s",
+        "value": "share/per"
+       }
+      ],
+      "describe": "Each server carries an equal share of the workload."
+     }
+    ]
+   },
+   "describe": "A load balancer spreads requests across repeated servers."
+  },
+  {
+   "id": "predict",
+   "priority": 2,
+   "header": {
+    "tag": "04 · predict",
+    "title": "Your turn"
+   },
+   "narration": "As you add web servers, what happens to your cache and database?",
+   "visual": {
+    "kind": "predict",
+    "question": "You scale web servers out. What happens downstream?",
+    "options": [
+     "Nothing downstream changes",
+     "Cache and DB see more load",
+     "The load balancer goes away"
+    ],
+    "answer": 1,
+    "explain": "Scaling out clones servers, so downstream caches and databases must handle more simultaneous connections.",
+    "concept": "downstream-scaling"
+   },
+   "describe": "Predict the downstream effect of scaling out the web tier."
+  },
+  {
+   "id": "stateless",
+   "priority": 1,
+   "emphasisFor": [
+    "stateless-servers"
+   ],
+   "extra": "A centralized store such as {store} keeps sessions out of each server, so any server can serve any request.",
+   "header": {
+    "tag": "05 · the catch",
+    "title": "Servers must be stateless"
+   },
+   "narration": "Every server must be stateless: keep no {w:thing} on the box, since the next request may hit another server. Keep {w:thing} in {store}. Each server opens a pool of {=poolPerServer|int}, so the database sees {=dbConns|int} connections.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "State moves to a central store",
+     "shapes": [
+      {
+       "id": "s",
+       "kind": "service",
+       "label": "server {i}",
+       "at": {
+        "col": 0,
+        "row": 1
+       },
+       "size": {
+        "cols": 24,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "need",
+        "max": 12,
+        "dir": "row",
+        "pool": "web servers"
+       }
       },
-      "narration": "More connections means more waiting. As utilisation climbs toward capacity, queueing delay grows sharply, so keep the pool ahead of demand.",
-      "visual": {
-        "kind": "geometry",
-        "scene": "QueueingCurve",
-        "params": {
-          "service_ms": "{=service_ms}",
-          "cap": "{=cap}"
-        }
+      {
+       "id": "store",
+       "kind": "cache",
+       "label": "{store}",
+       "at": {
+        "col": 2,
+        "row": 10
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
       },
-      "describe": "A queueing curve: latency climbs steeply as utilisation approaches capacity."
+      {
+       "id": "db",
+       "kind": "database",
+       "label": "database",
+       "at": {
+        "col": 15,
+        "row": 10
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "s-pool",
+       "to": "store"
+      },
+      {
+       "from": "s-pool",
+       "to": "db"
+      }
+     ]
     },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "Horizontal scaling"
-      },
-      "narration": "Recap: scale out by adding nodes. Cloned servers must be stateless. And downstream stores must handle the extra connections.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "Scale out: add more nodes",
-            "at": 2
-          },
-          {
-            "text": "Keep servers stateless",
-            "at": 6
-          },
-          {
-            "text": "Watch downstream connections",
-            "at": 10
-          }
-        ]
-      },
-      "describe": "Three takeaways."
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "s",
+       "store",
+       "db",
+       "s-pool->store",
+       "s-pool->db"
+      ],
+      "describe": "Every web server reaches a shared cache and database."
+     },
+     {
+      "at": 4,
+      "state": [
+       {
+        "id": "s",
+        "state": "ok"
+       }
+      ],
+      "describe": "Servers hold no user data of their own."
+     },
+     {
+      "at": 19,
+      "label": [
+       {
+        "id": "store",
+        "text": "sessions",
+        "color": "data"
+       }
+      ],
+      "flows": [
+       {
+        "id": "read",
+        "path": [
+         "s1",
+         "store"
+        ],
+        "from": [
+         "s"
+        ],
+        "rate": "8"
+       }
+      ],
+      "describe": "Sessions are read from the centralized store."
+     },
+     {
+      "at": 26,
+      "meter": [
+       {
+        "id": "db",
+        "value": "min(dbConns/200,1)"
+       }
+      ],
+      "label": [
+       {
+        "id": "db",
+        "text": "{=need|int} × {=poolPerServer|int} = {=dbConns|int}",
+        "color": "data"
+       }
+      ],
+      "describe": "Each server's connection pool adds up at the database."
+     }
+    ]
+   },
+   "describe": "Web servers share state through a central cache and database as the pool grows.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "queueing",
+   "priority": 2,
+   "levels": [
+    "core",
+    "deep"
+   ],
+   "header": {
+    "tag": "06 · keeps up?",
+    "title": "Utilisation vs latency"
+   },
+   "narration": "Why not run each server near its limit? As utilisation climbs toward full, queueing delay grows sharply. That is why we planned for {=target|pct} busy, not full.",
+   "visual": {
+    "kind": "geometry",
+    "scene": "QueueingCurve",
+    "params": {
+     "service_ms": "{=service_ms}",
+     "cap": "{=cap}"
     }
-  ],
-  "sources": [
-    {
-      "title": "Wikipedia: Scalability",
-      "url": "https://en.wikipedia.org/wiki/Scalability"
-    },
-    {
-      "title": "Wikipedia: Scalability testing",
-      "url": "https://en.wikipedia.org/wiki/Scalability_testing"
-    },
-    {
-      "title": "System Design Primer: Horizontal scaling",
-      "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling"
-    },
-    {
-      "title": "System Design Primer: Disadvantages of horizontal scaling",
-      "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling"
-    }
-  ]
+   },
+   "describe": "A queueing curve: latency climbs steeply as utilisation approaches capacity."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "Horizontal scaling"
+   },
+   "narration": "Recap: scale out by adding nodes. Every server must be stateless. And downstream stores must handle the extra connections.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Scale out: add more nodes",
+      "at": 2
+     },
+     {
+      "text": "Keep servers stateless",
+      "at": 8
+     },
+     {
+      "text": "Watch downstream connections",
+      "at": 14
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Scalability",
+   "url": "https://en.wikipedia.org/wiki/Scalability"
+  },
+  {
+   "title": "Wikipedia: Scalability testing",
+   "url": "https://en.wikipedia.org/wiki/Scalability_testing"
+  },
+  {
+   "title": "System Design Primer: Horizontal scaling",
+   "url": "https://github.com/donnemartin/system-design-primer#horizontal-scaling"
+  },
+  {
+   "title": "System Design Primer: Disadvantages of horizontal scaling",
+   "url": "https://github.com/donnemartin/system-design-primer#disadvantages-horizontal-scaling"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "6k requests per second, one server handles 2k, target 70% busy. How many servers?",
+   "options": [
+    "3 servers",
+    "4 servers",
+    "5 servers",
+    "6 servers"
+   ],
+   "correct": 2,
+   "explain": "Each server should carry 70% of 2k = 1.4k. 6k / 1.4k = 4.3, rounded up to 5.",
+   "beat": "the-math",
+   "citation": "One commodity server handles about 2k, and we plan to run each at 70% busy."
+  },
+  {
+   "stem": "Why must horizontally scaled web servers be stateless?",
+   "options": [
+    "Next request may hit another server",
+    "Load balancers need stateless hosts",
+    "Stateless servers use less memory",
+    "Stateless code always runs faster"
+   ],
+   "correct": 0,
+   "explain": "Requests are spread across servers, so a user's next request may land on a server that never saw their session. Shared state lives in a central store.",
+   "beat": "stateless",
+   "citation": "Every server must be stateless: keep no sessions on the box, since the next request may hit another server."
+  },
+  {
+   "stem": "You run 5 web servers, each with a 20-connection pool. How many connections hit the database?",
+   "options": [
+    "20 connections",
+    "100 connections",
+    "5 connections",
+    "25 connections"
+   ],
+   "correct": 1,
+   "explain": "Each server opens its own pool, so 5 × 20 = 100 connections reach the database.",
+   "beat": "stateless",
+   "citation": "Each server opens a pool of 20, so the database sees 100 connections."
+  },
+  {
+   "stem": "Why plan servers to run around 70% busy instead of 100%?",
+   "options": [
+    "Delay rises sharply near full",
+    "Servers crash above 70% CPU",
+    "Load balancers require idle nodes",
+    "Databases reject the extra load"
+   ],
+   "correct": 0,
+   "explain": "As utilisation approaches full, requests wait in queues and latency climbs steeply, so you keep headroom.",
+   "beat": "queueing",
+   "citation": "As utilisation climbs toward full, queueing delay grows sharply."
+  }
+ ]
 }

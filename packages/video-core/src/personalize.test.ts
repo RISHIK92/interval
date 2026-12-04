@@ -193,12 +193,12 @@ describe("budget", () => {
     expect(personalize(spec(bs), learner({ budgetSeconds: 600 })).beats).toHaveLength(5);
   });
   it("drops lowest priority first, latest first among equals, never priority 1", () => {
-    // 5 beats = 51s. 40s -> drop d3; 30s -> also c3; 25s -> b2 then a2 not needed? 3 beats=30.5, 2 beats=20.25
+    // 5 beats = 52.5s with the 1.5s end hold; 3 beats = 32s, 2 beats = 21.75s
     expect(personalize(spec(bs), learner({ budgetSeconds: 45 })).beats.map((b) => b.id)).toEqual(["p1", "a2", "b2", "c3"]);
-    expect(personalize(spec(bs), learner({ budgetSeconds: 31 })).beats.map((b) => b.id)).toEqual(["p1", "a2", "b2"]);
-    const r = personalize(spec(bs), learner({ budgetSeconds: 21 }));
+    expect(personalize(spec(bs), learner({ budgetSeconds: 32.5 })).beats.map((b) => b.id)).toEqual(["p1", "a2", "b2"]);
+    const r = personalize(spec(bs), learner({ budgetSeconds: 22 }));
     expect(r.beats.map((b) => b.id)).toEqual(["p1", "a2"]);
-    expect(estimateTiming(r).total).toBeLessThanOrEqual(21);
+    expect(estimateTiming(r).total).toBeLessThanOrEqual(22);
   });
   it("never drops priority 1 even if over budget", () => {
     const r = personalize(spec([beat("x", { narration: long }), beat("y", { narration: long })]), learner({ budgetSeconds: 15 }));

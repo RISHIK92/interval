@@ -1,6 +1,6 @@
 {
   "concept": "latency-and-throughput",
-  "title": "",
+  "title": "latency-and-throughput",
   "spec": "examples/generated/latency-and-throughput/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -249,10 +249,71 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.042665,
+    "by_stage": {
+      "plan": {
+        "calls": 7,
+        "tokens_in": 12863,
+        "tokens_out": 116,
+        "cost_usd": 0.000257
+      },
+      "draft": {
+        "calls": 7,
+        "tokens_in": 64090,
+        "tokens_out": 18867,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 16,
+        "tokens_in": 194758,
+        "tokens_out": 43945,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 7,
+        "tokens_in": 14912,
+        "tokens_out": 95,
+        "cost_usd": 0.000299
+      },
+      "review": {
+        "calls": 14,
+        "tokens_in": 24777,
+        "tokens_out": 178,
+        "cost_usd": 0.000498
+      },
+      "sources-gate": {
+        "calls": 9,
+        "tokens_in": 34934,
+        "tokens_out": 232,
+        "cost_usd": 0.000698
+      },
+      "sources-sufficiency": {
+        "calls": 9,
+        "tokens_in": 5888,
+        "tokens_out": 231,
+        "cost_usd": 0.000171
+      },
+      "sources-search": {
+        "calls": 7,
+        "tokens_in": 738,
+        "tokens_out": 2936,
+        "cost_usd": 0.03868
+      },
+      "sources-gate-search": {
+        "calls": 7,
+        "tokens_in": 3842,
+        "tokens_out": 28,
+        "cost_usd": 7.6e-05
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 24267,
+        "tokens_out": 5579,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.042403,
     "render_compute": "not metered (local CPU)",
-    "total": 0.042665
+    "total": 0.083082
   },
   "repair_rounds": 2,
   "validation": {
@@ -285,27 +346,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1220,
-    "audio_seconds": 84.62,
-    "total_seconds": 90.3735,
-    "tts_cost_usd": 0.0366,
-    "stt_seconds": 84.62,
-    "stt_cost_usd": 0.006065,
-    "cost_usd": 0.042665,
-    "spent_now_usd": 0.042665,
+    "characters": 1183,
+    "audio_seconds": 96.46,
+    "total_seconds": 103.7055,
+    "tts_cost_usd": 0.03549,
+    "stt_seconds": 96.46,
+    "stt_cost_usd": 0.006913,
+    "cost_usd": 0.042403,
+    "spent_now_usd": 0,
     "timing": "deepgram-stt",
-    "text_hash": "9b1baaa842c8e268945c5f285be6d8c484104941cd6d1702f0cac2914a57ed28",
+    "text_hash": "02840cc4be226f556544ca3870d85003ab6230a93c358d2cb2a0762d8fba88e3",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/latency-and-throughput/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/latency-and-throughput/latency-and-throughput.mp4",
-    "video_seconds": 90.3735,
-    "wall_seconds": 155.4,
-    "cpu_seconds": 110.5,
+    "video_seconds": 103.7055,
+    "wall_seconds": 166.9,
+    "cpu_seconds": 128.7,
     "has_audio": true,
-    "cpu_per_video_minute": 73.4,
-    "bytes": 6282627
+    "cpu_per_video_minute": 74.5,
+    "bytes": 6988453
   },
   "critic": null,
   "checks": {
@@ -318,7 +379,7 @@
     "two-questions",
     "consequence"
   ],
-  "video_seconds": 90.3735,
+  "video_seconds": 103.7055,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/latency-and-throughput/b6b85c0f8819",

@@ -1,852 +1,863 @@
 {
-  "version": 2,
-  "concept": "circuit-breakers",
-  "title": "Circuit breakers",
-  "family": "system-design",
-  "slots": [
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
-      "id": "breaker",
-      "kind": "tech",
-      "default": "circuit breaker",
-      "options": [
-        "hystrix",
-        "resilience4j",
-        "envoy",
-        "polly",
-        "sentinel"
-      ]
-    }
-  ],
-  "vars": {
-    "rps": 600,
-    "failStart": 0.05,
-    "failBad": 0.9,
-    "limit": 0.5,
-    "window": 20,
-    "openSecs": 30,
-    "retries": 5,
-    "clients": 6,
-    "baseMs": 100,
-    "tripped": 0.04,
-    "backends": 4,
-    "upBackends": 3
+ "version": 2,
+ "concept": "circuit-breakers",
+ "title": "Circuit breakers",
+ "family": "system-design",
+ "slots": [
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
   },
-  "derived": {
-    "badShare": "1-failStart",
-    "okShare": "1-failBad",
-    "failLimit": "failStart*limit",
-    "trippedPercent": "tripped*100",
-    "failedBefore": "rps*failStart",
-    "retryLoad": "rps*retries",
-    "allowed": "rps*limit",
-    "survivors": "backends-1",
-    "afterRps": "rps/backends",
-    "afterSurv": "rps/survivors"
+  {
+   "id": "breaker",
+   "kind": "tech",
+   "default": "circuit breaker",
+   "options": [
+    "resilience4j breaker",
+    "Polly breaker",
+    "Hystrix breaker",
+    "Sentinel breaker"
+   ]
+  }
+ ],
+ "vars": {
+  "rps": 600,
+  "failStart": 0.05,
+  "failBad": 0.9,
+  "limit": 0.5,
+  "window": 20,
+  "openSecs": 30,
+  "retries": 5,
+  "clients": 6,
+  "baseMs": 100,
+  "backends": 4,
+  "upBackends": 3
+ },
+ "derived": {
+  "badShare": "1-failStart",
+  "okShare": "1-failBad",
+  "failLimit": "failStart*limit",
+  "failedBefore": "rps*failStart",
+  "retryLoad": "rps*(1+retries)",
+  "allowed": "rps*limit",
+  "survivors": "backends-1",
+  "afterRps": "rps/backends",
+  "afterSurv": "rps/survivors"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "API calls failing",
+   "vars": {},
+   "words": {
+    "thing": "API call"
+   }
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "API calls failing",
-      "vars": {},
-      "words": {
-        "thing": "API call"
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Checkout calls a payment service",
+   "vars": {
+    "rps": 900,
+    "failBad": 0.85
+   },
+   "words": {
+    "thing": "payment call"
+   }
+  },
+  {
+   "id": "gaming",
+   "domain": "gaming",
+   "label": "Session service calls a matchmaker",
+   "vars": {
+    "rps": 1500,
+    "failBad": 0.95,
+    "openSecs": 20
+   },
+   "words": {
+    "thing": "matchmaking call"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Ledger calls a fraud check",
+   "vars": {
+    "rps": 400,
+    "failBad": 0.8,
+    "limit": 0.4
+   },
+   "words": {
+    "thing": "fraud check"
+   }
+  },
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Feed calls a ranking service",
+   "vars": {
+    "rps": 1200,
+    "failBad": 0.9
+   },
+   "words": {
+    "thing": "ranking call"
+   }
+  },
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Player calls a subtitle service",
+   "vars": {
+    "rps": 700,
+    "failBad": 0.75
+   },
+   "words": {
+    "thing": "subtitle call"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "A slow dependency"
+   },
+   "narration": "One {w:thing} from {project} to a slow downstream service now fails {=failBad|pct} of the time. Every caller keeps waiting and retrying, and the failure spreads upstream.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "One call fails {=failBad|pct}",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "callers keep retrying",
+      "at": 17,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "and the failure spreads",
+      "at": 23,
+      "size": "m",
+      "color": "muted"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a downstream dependency fails most calls, and callers that keep retrying spread the failure."
+  },
+  {
+   "id": "spread",
+   "priority": 1,
+   "teaches": "retries",
+   "recap": "Retrying every failed call multiplies the load on a service that is already struggling.",
+   "header": {
+    "tag": "02 · the problem",
+    "title": "Failure spreads"
+   },
+   "narration": "With no {breaker}, {=clients|int} clients retry every failed call up to {=retries|int} times, so {=rps|int} calls a second can become {=retryLoad|k}. One of {=backends|int} replicas falls over, and its calls are lost.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "No breaker: retries overload the replicas",
+     "shapes": [
+      {
+       "id": "cl",
+       "kind": "client",
+       "label": "client {i}",
+       "at": {
+        "col": 0,
+        "row": 1
+       },
+       "size": {
+        "cols": 24,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "clients",
+        "max": 8,
+        "dir": "row",
+        "pool": "clients ×{n}"
+       }
+      },
+      {
+       "id": "b",
+       "kind": "service",
+       "label": "replica {i}",
+       "at": {
+        "col": 0,
+        "row": 11
+       },
+       "size": {
+        "cols": 24,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "backends",
+        "max": 6,
+        "dir": "row",
+        "pool": "replicas ×{n}"
+       }
       }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Checkout calls a payment service",
-      "vars": {
-        "rps": 900,
-        "failBad": 0.85
-      },
-      "words": {
-        "thing": "payment call"
+     ],
+     "arrows": [
+      {
+       "from": "cl-pool",
+       "to": "b-pool"
       }
+     ]
     },
-    {
-      "id": "gaming",
-      "domain": "gaming",
-      "label": "Session service calls a matchmaker",
-      "vars": {
-        "rps": 1500,
-        "failBad": 0.95,
-        "openSecs": 20
-      },
-      "words": {
-        "thing": "matchmaking call"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Ledger calls a fraud check",
-      "vars": {
-        "rps": 400,
-        "failBad": 0.8,
-        "limit": 0.4
-      },
-      "words": {
-        "thing": "fraud check"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Feed calls a ranking service",
-      "vars": {
-        "rps": 1200,
-        "failBad": 0.9
-      },
-      "words": {
-        "thing": "ranking call"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Player calls a subtitle service",
-      "vars": {
-        "rps": 700,
-        "failBad": 0.75
-      },
-      "words": {
-        "thing": "subtitle call"
-      }
-    }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "A slow dependency"
-      },
-      "narration": "One {w:thing} to a downstream service fails {=badShare|pct} of the time in {project}. Congestion without control can lead to uncontrolled packet loss.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "One call fails {=badShare|pct}",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "uncontrolled calls",
-            "at": 7,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "let the failure spread",
-            "at": 10,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "circle": 1
-      },
-      "describe": "Hook: a downstream dependency fails often and uncontrolled calls can spread the failure."
-    },
-    {
-      "id": "spread",
-      "priority": 1,
-      "teaches": "timeouts",
-      "recap": "A timeout caps how long a caller waits, so a stuck request is abandoned instead of holding a thread forever.",
-      "header": {
-        "tag": "02 \u00b7 the problem",
-        "title": "Failure spreads"
-      },
-      "narration": "Congestion leads to packet loss. With no {breaker}, {=clients|int} clients each fire {=retries|int} retries, so {=retryLoad|k} calls a second hit three of {=backends|int} replicas. One is dead, and its calls are lost.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "No breaker: retries overload the replicas",
-          "shapes": [
-            {
-              "id": "cl",
-              "kind": "client",
-              "label": "client {i}",
-              "at": {
-                "col": 0,
-                "row": 1
-              },
-              "size": {
-                "cols": 24,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "clients",
-                "max": 8,
-                "dir": "row",
-                "pool": "clients \u00d7{n}"
-              }
-            },
-            {
-              "id": "b",
-              "kind": "service",
-              "label": "replica {i}",
-              "at": {
-                "col": 0,
-                "row": 11
-              },
-              "size": {
-                "cols": 24,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "backends",
-                "max": 6,
-                "dir": "row",
-                "pool": "replicas \u00d7{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "cl-pool",
-              "to": "b-pool"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "cl",
-              "b",
-              "cl-pool",
-              "b-pool",
-              "cl-pool->b-pool"
-            ],
-            "describe": "{=clients|int} clients send calls to a pool of {=backends|int} replicas, with no breaker in front."
-          },
-          {
-            "at": 8,
-            "flows": [
-              {
-                "id": "rty",
-                "path": [
-                  "cl-pool",
-                  "b-pool",
-                  "b1"
-                ],
-                "from": [
-                  "cl-pool"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "b"
-                ],
-                "rate": "10"
-              }
-            ],
-            "label": [
-              {
-                "id": "cl-pool",
-                "text": "{=clients|int} clients",
-                "color": "muted"
-              },
-              {
-                "id": "b-pool",
-                "text": "{=retryLoad|k} calls/s",
-                "color": "data"
-              }
-            ],
-            "describe": "Each client retries, so calls pile onto the replica pool."
-          },
-          {
-            "at": 16,
-            "state": [
-              {
-                "id": "b2",
-                "state": "dead"
-              }
-            ],
-            "describe": "One of the {=backends|int} replicas dies under the uncontrolled load."
-          },
-          {
-            "at": 20,
-            "cross": [
-              "b2"
-            ],
-            "label": [
-              {
-                "id": "b2",
-                "text": "calls lost",
-                "color": "data"
-              }
-            ],
-            "flows": [
-              {
-                "id": "rty2",
-                "path": [
-                  "cl-pool",
-                  "b-pool",
-                  "b1"
-                ],
-                "from": [
-                  "cl-pool"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "b"
-                ],
-                "rate": "8"
-              }
-            ],
-            "describe": "The dead replica is crossed out; retries keep going to the surviving replicas."
-          }
-        ]
-      },
-      "describe": "Without a breaker, clients retry and flood the replicas, and a dead replica loses calls."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "How many calls get in?"
-      },
-      "narration": "Before the breaker trips, the error rate is {=failStart|pct}. The limit is {=limit|pct}, so {=failStart|pct} is under it and calls still go through. Once tripped, the breaker allows only {=tripped|pct} of calls.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "error rate {=failStart|pct}",
-            "at": 4,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "limit {=limit|pct}",
-            "at": 7,
-            "size": "m",
-            "color": "muted"
-          },
-          {
-            "text": "{=failStart|pct} < {=limit|pct} \u2192 keep going",
-            "at": 11,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "calls let through: {=tripped|pct}",
-            "at": 16,
-            "size": "l",
-            "color": "go"
-          }
-        ],
-        "callout": {
-          "text": "{=failStart|pct} under the {=limit|pct} limit",
-          "at": 11,
-          "color": "family"
-        }
-      },
-      "describe": "Compare the error rate to the threshold to decide when to trip."
-    },
-    {
-      "id": "states",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 mechanism",
-        "title": "Detect a fault"
-      },
-      "narration": "The {breaker} must first detect a fault condition. A circuit breaker is rated by the maximum short-circuit current it can safely interrupt, its interrupting capacity.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "The breaker interrupts the circuit",
-          "shapes": [
-            {
-              "id": "api",
-              "kind": "service",
-              "label": "{project}",
-              "at": {
-                "col": 1,
-                "row": 2
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "cb",
-              "kind": "service",
-              "label": "{breaker}",
-              "at": {
-                "col": 9,
-                "row": 2
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "dep",
-              "kind": "service",
-              "label": "dep",
-              "at": {
-                "col": 17,
-                "row": 2
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
-              }
-            },
-            {
-              "id": "fast",
-              "kind": "note",
-              "label": "open",
-              "at": {
-                "col": 9,
-                "row": 10
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "api",
-              "to": "cb"
-            },
-            {
-              "from": "cb",
-              "to": "dep"
-            },
-            {
-              "from": "cb",
-              "to": "fast"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "api",
-              "cb",
-              "dep",
-              "api->cb",
-              "cb->dep"
-            ],
-            "state": [
-              {
-                "id": "cb",
-                "state": "ok"
-              }
-            ],
-            "describe": "Calls pass through the breaker to the dependency."
-          },
-          {
-            "at": 8,
-            "flows": [
-              {
-                "id": "call",
-                "path": [
-                  "api",
-                  "cb",
-                  "dep"
-                ],
-                "from": [
-                  "api"
-                ],
-                "rate": "10"
-              }
-            ],
-            "describe": "Calls flow through the breaker."
-          },
-          {
-            "at": 16,
-            "state": [
-              {
-                "id": "cb",
-                "state": "hot"
-              }
-            ],
-            "meter": [
-              {
-                "id": "cb",
-                "value": "failBad"
-              }
-            ],
-            "describe": "A fault condition is detected."
-          },
-          {
-            "at": 22,
-            "show": [
-              "fast",
-              "cb->fast"
-            ],
-            "stop": [
-              "call"
-            ],
-            "state": [
-              {
-                "id": "cb",
-                "state": "dead"
-              }
-            ],
-            "label": [
-              {
-                "id": "fast",
-                "text": "contacts open",
-                "color": "go"
-              }
-            ],
-            "describe": "The breaker opens its contacts and interrupts the circuit."
-          }
-        ]
-      },
-      "describe": "The breaker detects a fault and opens its contacts to interrupt the circuit."
-    },
-    {
-      "id": "predict",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "A small {breaker} has a manual control lever. What can that lever do to a tripped breaker?",
-      "visual": {
-        "kind": "predict",
-        "question": "After a reset, what happens?",
-        "options": [
-          "Calls are interrupted forever",
-          "The breaker can carry load current again",
-          "Every call is retried at once"
-        ],
-        "answer": 1,
-        "explain": "A manual control lever switches the circuit off or resets a tripped breaker.",
-        "concept": "resetting a breaker"
-      },
-      "describe": "Predict what a reset does to the circuit."
-    },
-    {
-      "id": "recovery",
-      "priority": 3,
-      "emphasisFor": [
-        "resetting a breaker"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "cl",
+       "b",
+       "cl-pool",
+       "b-pool",
+       "cl-pool->b-pool"
       ],
-      "extra": "A small breaker has a manual control lever to switch the circuit off or reset a tripped breaker.",
-      "header": {
-        "tag": "06 \u00b7 recovery",
-        "title": "Reset"
+      "describe": "{=clients|int} clients send calls to a pool of {=backends|int} replicas, with no breaker in front."
+     },
+     {
+      "at": 6,
+      "flows": [
+       {
+        "id": "rty",
+        "path": [
+         "cl-pool",
+         "b-pool",
+         "b1"
+        ],
+        "from": [
+         "cl-pool"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "b"
+        ],
+        "rate": "10"
+       }
+      ],
+      "label": [
+       {
+        "id": "cl-pool",
+        "text": "{=clients|int} clients",
+        "color": "muted"
+       },
+       {
+        "id": "b-pool",
+        "text": "{=retryLoad|k} calls/s",
+        "color": "data"
+       }
+      ],
+      "describe": "Each client retries, so calls pile onto the replica pool."
+     },
+     {
+      "at": 24,
+      "state": [
+       {
+        "id": "b2",
+        "state": "dead"
+       }
+      ],
+      "describe": "One of the {=backends|int} replicas dies under the uncontrolled load."
+     },
+     {
+      "at": 28,
+      "cross": [
+       "b2"
+      ],
+      "label": [
+       {
+        "id": "b2",
+        "text": "calls lost",
+        "color": "data"
+       }
+      ],
+      "flows": [
+       {
+        "id": "rty2",
+        "path": [
+         "cl-pool",
+         "b-pool",
+         "b1"
+        ],
+        "from": [
+         "cl-pool"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "b"
+        ],
+        "rate": "8"
+       }
+      ],
+      "describe": "The dead replica is crossed out; retries keep going to the surviving replicas."
+     }
+    ]
+   },
+   "describe": "Without a breaker, clients retry every failure and multiply the load until a replica dies."
+  },
+  {
+   "id": "the-math",
+   "priority": 1,
+   "header": {
+    "tag": "03 · the math",
+    "title": "When does it trip?"
+   },
+   "narration": "The {breaker} watches the last {=window|int} seconds. The error rate is {=failStart|pct}, under the {=limit|pct} limit, so calls go through. At {=failBad|pct} it trips open and fails calls fast for {=openSecs|int} seconds.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "error rate {=failStart|pct}",
+      "at": 9,
+      "size": "l",
+      "font": "mono"
+     },
+     {
+      "text": "limit {=limit|pct}",
+      "at": 15,
+      "size": "m",
+      "color": "muted"
+     },
+     {
+      "text": "{=failStart|pct} < {=limit|pct}: closed",
+      "at": 17,
+      "size": "l",
+      "color": "go"
+     },
+     {
+      "text": "{=failBad|pct} > {=limit|pct}: open",
+      "at": 22,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "callout": {
+     "text": "trip open for {=openSecs|int} s",
+     "at": 25,
+     "color": "family"
+    }
+   },
+   "describe": "Compare the error rate in the window to the limit to decide when the breaker trips open."
+  },
+  {
+   "id": "states",
+   "priority": 1,
+   "header": {
+    "tag": "04 · mechanism",
+    "title": "Closed, then open"
+   },
+   "narration": "The {breaker} sits in front of the dependency. While closed, calls pass through and it counts failures. Past the limit it opens: calls fail fast without touching the dependency.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "An open breaker fails fast",
+     "shapes": [
+      {
+       "id": "api",
+       "kind": "service",
+       "label": "{project}",
+       "at": {
+        "col": 0,
+        "row": 4
+       },
+       "size": {
+        "cols": 6,
+        "rows": 3
+       }
       },
-      "narration": "Most small {breaker} units carry a hand lever: pull it to cut the circuit, or to clear a trip. Bigger units trip by solenoid, then a motor recharges the springs.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Reset restores the circuit",
-          "shapes": [
-            {
-              "id": "api",
-              "kind": "service",
-              "label": "{project}",
-              "at": {
-                "col": 1,
-                "row": 2
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "cb",
-              "kind": "service",
-              "label": "{breaker}",
-              "at": {
-                "col": 9,
-                "row": 2
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "dep",
-              "kind": "service",
-              "label": "dep",
-              "at": {
-                "col": 17,
-                "row": 2
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "api",
-              "to": "cb"
-            },
-            {
-              "from": "cb",
-              "to": "dep"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "api",
-              "cb",
-              "dep",
-              "api->cb",
-              "cb->dep"
-            ],
-            "state": [
-              {
-                "id": "cb",
-                "state": "hot"
-              }
-            ],
-            "describe": "The breaker is tripped after the fault."
-          },
-          {
-            "at": 10,
-            "state": [
-              {
-                "id": "cb",
-                "state": "ok"
-              }
-            ],
-            "flows": [
-              {
-                "id": "probe",
-                "path": [
-                  "api",
-                  "cb",
-                  "dep"
-                ],
-                "from": [
-                  "api"
-                ],
-                "rate": "2"
-              }
-            ],
-            "label": [
-              {
-                "id": "cb",
-                "text": "reset",
-                "color": "data"
-              }
-            ],
-            "describe": "A manual lever or motor resets the tripped breaker."
-          },
-          {
-            "at": 26,
-            "flows": [
-              {
-                "id": "ok",
-                "path": [
-                  "api",
-                  "cb",
-                  "dep"
-                ],
-                "from": [
-                  "api"
-                ],
-                "rate": "10"
-              }
-            ],
-            "label": [
-              {
-                "id": "cb",
-                "text": "closed",
-                "color": "go"
-              }
-            ],
-            "meter": [
-              {
-                "id": "cb",
-                "value": "failStart"
-              }
-            ],
-            "describe": "The circuit carries current again."
-          }
-        ]
+      {
+       "id": "cb",
+       "kind": "service",
+       "label": "{breaker}",
+       "at": {
+        "col": 9,
+        "row": 4
+       },
+       "size": {
+        "cols": 6,
+        "rows": 3
+       }
       },
-      "describe": "The breaker is reset so the circuit carries current again.",
-      "levels": [
-        "deep"
+      {
+       "id": "dep",
+       "kind": "service",
+       "label": "dependency",
+       "at": {
+        "col": 18,
+        "row": 4
+       },
+       "size": {
+        "cols": 6,
+        "rows": 3
+       }
+      },
+      {
+       "id": "fast",
+       "kind": "note",
+       "label": "fast error",
+       "at": {
+        "col": 9,
+        "row": 11
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "api",
+       "to": "cb"
+      },
+      {
+       "from": "cb",
+       "to": "dep"
+      },
+      {
+       "from": "cb",
+       "to": "fast"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "api",
+       "cb",
+       "dep",
+       "api->cb",
+       "cb->dep"
+      ],
+      "state": [
+       {
+        "id": "cb",
+        "state": "ok"
+       }
+      ],
+      "describe": "Calls pass through the closed breaker to the dependency."
+     },
+     {
+      "at": 9,
+      "flows": [
+       {
+        "id": "call",
+        "path": [
+         "api",
+         "cb",
+         "dep"
+        ],
+        "from": [
+         "api"
+        ],
+        "rate": "10"
+       }
+      ],
+      "describe": "While closed, calls flow through and the breaker counts failures."
+     },
+     {
+      "at": 16,
+      "state": [
+       {
+        "id": "cb",
+        "state": "hot"
+       }
+      ],
+      "meter": [
+       {
+        "id": "cb",
+        "value": "failBad"
+       }
+      ],
+      "describe": "Failures pile up past the limit."
+     },
+     {
+      "at": 22,
+      "show": [
+       "fast",
+       "cb->fast"
+      ],
+      "stop": [
+       "call"
+      ],
+      "state": [
+       {
+        "id": "cb",
+        "state": "hot"
+       }
+      ],
+      "label": [
+       {
+        "id": "cb",
+        "text": "open",
+        "color": "data"
+       }
+      ],
+      "describe": "The breaker opens: calls stop reaching the dependency and fail fast.",
+      "flows": [
+       {
+        "id": "ff",
+        "path": [
+         "api",
+         "cb",
+         "fast"
+        ],
+        "from": [
+         "api"
+        ],
+        "rate": "6"
+       }
       ]
+     }
+    ]
+   },
+   "describe": "Closed passes calls and counts failures; past the limit the breaker opens and fails calls fast."
+  },
+  {
+   "id": "predict",
+   "priority": 2,
+   "header": {
+    "tag": "05 · predict",
+    "title": "Your turn"
+   },
+   "narration": "The breaker has been open for {=openSecs|int} seconds. What does it do next?",
+   "visual": {
+    "kind": "predict",
+    "question": "The open timeout ends. What happens next?",
+    "options": [
+     "It stays open until restarted",
+     "It lets a few trial calls through",
+     "It sends all traffic back at once"
+    ],
+    "answer": 1,
+    "explain": "It goes half-open: a few trial calls test the dependency. Success closes it; failure opens it again.",
+    "concept": "half-open state"
+   },
+   "describe": "Predict what the breaker does once the open timeout ends."
+  },
+  {
+   "id": "recovery",
+   "priority": 2,
+   "emphasisFor": [
+    "half-open state"
+   ],
+   "extra": "After the open timeout the breaker goes half-open and lets a limited number of trial calls through; success closes it, failure opens it again.",
+   "header": {
+    "tag": "06 · recovery",
+    "title": "Half-open"
+   },
+   "narration": "After {=openSecs|int} seconds the breaker goes half-open and lets a few trial calls through. If they succeed it closes and traffic returns. If they fail, it opens again.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Trial calls decide: close or reopen",
+     "shapes": [
+      {
+       "id": "api",
+       "kind": "service",
+       "label": "{project}",
+       "at": {
+        "col": 0,
+        "row": 5
+       },
+       "size": {
+        "cols": 6,
+        "rows": 3
+       }
+      },
+      {
+       "id": "cb",
+       "kind": "service",
+       "label": "{breaker}",
+       "at": {
+        "col": 9,
+        "row": 5
+       },
+       "size": {
+        "cols": 6,
+        "rows": 3
+       }
+      },
+      {
+       "id": "dep",
+       "kind": "service",
+       "label": "dependency",
+       "at": {
+        "col": 18,
+        "row": 5
+       },
+       "size": {
+        "cols": 6,
+        "rows": 3
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "api",
+       "to": "cb"
+      },
+      {
+       "from": "cb",
+       "to": "dep"
+      }
+     ]
     },
-    {
-      "id": "backoff",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "api",
+       "cb",
+       "dep",
+       "api->cb",
+       "cb->dep"
       ],
-      "header": {
-        "tag": "07 \u00b7 retries",
-        "title": "Retries still need space"
-      },
-      "narration": "A breaker is needed when traffic is not congestion controlled. {=clients|int} clients with {=retries|int} retries each can send {=retryLoad|k} calls to a network already under congestion.",
-      "visual": {
-        "kind": "geometry",
-        "scene": "BackoffJitter",
-        "params": {
-          "clients": "{=clients}",
-          "base_ms": "{=baseMs}",
-          "retries": "{=retries}",
-          "jitter": 0.5
-        }
-      },
-      "describe": "Clients retrying with exponential backoff and jitter spread their attempts out."
-    },
-    {
-      "id": "monitor",
-      "priority": 2,
-      "header": {
-        "tag": "08 \u00b7 watching",
-        "title": "Watch the ratio"
-      },
-      "narration": "Connect a monitoring system that polls the breaker status and the ratio of successful and unsuccessful calls, so you can see when it trips and when it recovers.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Status",
-            "body": "Closed, open or half-open.",
-            "color": "data",
-            "at": 8
-          },
-          {
-            "title": "Call ratio",
-            "body": "Successful versus unsuccessful calls.",
-            "color": "go",
-            "at": 16
-          }
-        ]
-      },
-      "describe": "Monitoring the breaker's status and success ratio.",
-      "levels": [
-        "core",
-        "deep"
+      "state": [
+       {
+        "id": "cb",
+        "state": "hot"
+       }
+      ],
+      "describe": "The breaker is open after the failures.",
+      "label": [
+       {
+        "id": "cb",
+        "text": "open",
+        "color": "data"
+       }
       ]
-    },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "Circuit breaker"
-      },
-      "narration": "Recap: a breaker detects a fault and interrupts the circuit. It is rated by the maximum current it can safely interrupt. Poll its status and call ratio to see it.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "Detect the fault first",
-            "at": 2
-          },
-          {
-            "text": "Interrupt the circuit",
-            "at": 7
-          },
-          {
-            "text": "Poll the call ratio",
-            "at": 13
-          }
-        ]
-      },
-      "describe": "Three takeaways."
+     },
+     {
+      "at": 5,
+      "state": [
+       {
+        "id": "cb",
+        "state": "ok"
+       }
+      ],
+      "flows": [
+       {
+        "id": "probe",
+        "path": [
+         "api",
+         "cb",
+         "dep"
+        ],
+        "from": [
+         "api"
+        ],
+        "rate": "2"
+       }
+      ],
+      "label": [
+       {
+        "id": "cb",
+        "text": "half-open",
+        "color": "data"
+       }
+      ],
+      "describe": "Half-open: only a few trial calls reach the dependency."
+     },
+     {
+      "at": 16,
+      "flows": [
+       {
+        "id": "ok",
+        "path": [
+         "api",
+         "cb",
+         "dep"
+        ],
+        "from": [
+         "api"
+        ],
+        "rate": "10"
+       }
+      ],
+      "label": [
+       {
+        "id": "cb",
+        "text": "closed",
+        "color": "go"
+       }
+      ],
+      "meter": [
+       {
+        "id": "cb",
+        "value": "failStart"
+       }
+      ],
+      "describe": "The trial calls succeed, so the breaker closes and traffic returns."
+     }
+    ]
+   },
+   "describe": "Half-open: trial calls test the dependency, then the breaker closes or reopens.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "backoff",
+   "priority": 2,
+   "levels": [
+    "core",
+    "deep"
+   ],
+   "header": {
+    "tag": "07 · retries",
+    "title": "Retries still need space"
+   },
+   "narration": "Breakers pair with retries. If {=clients|int} clients all retry at the same moment, they hit the recovering service together. Add backoff with jitter, and the retries spread out.",
+   "visual": {
+    "kind": "geometry",
+    "scene": "BackoffJitter",
+    "params": {
+     "clients": "{=clients}",
+     "base_ms": "{=baseMs}",
+     "retries": "{=retries}",
+     "jitter": 0.5
     }
-  ],
-  "sources": [
-    {
-      "title": "Wikipedia: Circuit breaker",
-      "url": "https://en.wikipedia.org/wiki/Circuit_breaker"
-    },
-    {
-      "title": "Wikipedia: Residual-current device",
-      "url": "https://en.wikipedia.org/wiki/Residual-current_device"
-    },
-    {
-      "title": "RFC 8084: Network Transport Circuit Breakers",
-      "url": "https://www.rfc-editor.org/rfc/rfc8084.html"
-    },
-    {
-      "title": "RFC 8083: Multimedia Congestion Control: Circuit Breakers for Unicast RTP Sessions",
-      "url": "https://www.rfc-editor.org/rfc/rfc8083.html"
-    },
-    {
-      "title": "Stack Exchange: Hystrix: Custom circuit breaker and recovery logic",
-      "url": "https://stackoverflow.com/a/27092332"
-    }
-  ],
-  "quiz": [
-    {
-      "stem": "Error rate is 5% and the breaker's threshold is 50%. What happens to calls?",
-      "options": [
-        "Only 4% are allowed",
-        "All calls are dropped",
-        "They still go through",
-        "Breaker trips immediately"
-      ],
-      "correct": 2,
-      "explain": "5% is below the 50% limit, so the breaker stays closed and calls continue to pass.",
-      "beat": "the-math",
-      "citation": "Before the breaker trips, the error rate is 5%. The limit is 50%, so 5% is under it and calls still go through."
-    },
-    {
-      "stem": "On a small breaker, what does the manual control lever let you do to a tripped breaker?",
-      "options": [
-        "Extinguish the internal arc",
-        "Raise its interrupting capacity",
-        "Reset it after tripping",
-        "Poll its call ratio"
-      ],
-      "correct": 2,
-      "explain": "A small breaker's manual lever switches the circuit off or resets a tripped breaker; it doesn't change ratings.",
-      "beat": "predict",
-      "citation": "A small circuit breaker typically has a manual control lever to switch the circuit off or reset a tripped breaker"
-    },
-    {
-      "stem": "When is a network transport circuit breaker needed?",
-      "options": [
-        "Congestion-uncontrolled traffic",
-        "Traffic below link capacity",
-        "Idle tunnels with no traffic",
-        "Fully congestion-controlled flows"
-      ],
-      "correct": 0,
-      "explain": "A breaker is needed when traffic is not congestion controlled, so excess load can be stopped before it overloads the network.",
-      "beat": "backoff",
-      "citation": "A breaker is needed when traffic is not congestion controlled. 6 clients with 5 retries each can send 3k calls to a network already under congestion."
-    },
-    {
-      "stem": "A breaker is rated by its interrupting capacity (AIC). What does that figure measure?",
-      "options": [
-        "Max short-circuit current it can interrupt",
-        "Normal load current it carries",
-        "Time to reset a tripped breaker",
-        "Voltage it can safely insulate"
-      ],
-      "correct": 0,
-      "explain": "The AIC is the maximum short-circuit current the breaker can safely interrupt, separate from its normal current rating.",
-      "beat": "states",
-      "citation": "Circuit breakers are rated both by the normal current that they are expected to carry, and the maximum short-circuit current that they can safely interrupt. This latter figure is the ampere interrupting capacity (AIC) of the breaker."
-    }
-  ]
+   },
+   "describe": "Clients retrying with exponential backoff and jitter spread their attempts out."
+  },
+  {
+   "id": "monitor",
+   "priority": 2,
+   "header": {
+    "tag": "08 · watching",
+    "title": "Watch the ratio"
+   },
+   "narration": "Connect a monitoring system that polls the breaker status and the ratio of successful and unsuccessful calls, so you can see when it trips and when it recovers.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Status",
+      "body": "Closed, open or half-open.",
+      "color": "data",
+      "at": 8
+     },
+     {
+      "title": "Call ratio",
+      "body": "Successful versus unsuccessful calls.",
+      "color": "go",
+      "at": 16
+     }
+    ]
+   },
+   "describe": "Monitoring the breaker's status and success ratio.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "Circuit breaker"
+   },
+   "narration": "Recap: a breaker counts failures, opens past the limit to fail fast, and after a pause lets trial calls test the dependency before closing again.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Count failures while closed",
+      "at": 3
+     },
+     {
+      "text": "Open past the limit, fail fast",
+      "at": 5
+     },
+     {
+      "text": "Half-open: trial calls, then close",
+      "at": 13
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Martin Fowler: CircuitBreaker",
+   "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
+  },
+  {
+   "title": "resilience4j: CircuitBreaker",
+   "url": "https://resilience4j.readme.io/docs/circuitbreaker"
+  },
+  {
+   "title": "Stack Exchange: Hystrix: Custom circuit breaker and recovery logic",
+   "url": "https://stackoverflow.com/a/27092332"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "Error rate is 5% and the breaker's limit is 50%. What happens to calls?",
+   "options": [
+    "Only trial calls go through",
+    "All calls are dropped",
+    "They still go through",
+    "The breaker trips open"
+   ],
+   "correct": 2,
+   "explain": "5% is below the 50% limit, so the breaker stays closed and calls keep passing.",
+   "beat": "the-math",
+   "citation": "The error rate is 5%, under the 50% limit, so calls go through."
+  },
+  {
+   "stem": "A breaker is open. What happens to a new call?",
+   "options": [
+    "It fails fast, no call made",
+    "It waits for the service",
+    "It retries on another replica",
+    "It is queued for later"
+   ],
+   "correct": 0,
+   "explain": "An open breaker rejects calls right away instead of sending them to the failing dependency.",
+   "beat": "states",
+   "citation": "Past the limit it opens: calls fail fast without touching the dependency."
+  },
+  {
+   "stem": "After the open timeout, a few trial calls are let through. What is this state called?",
+   "options": [
+    "Closed",
+    "Half-open",
+    "Fallback",
+    "Throttled"
+   ],
+   "correct": 1,
+   "explain": "Half-open lets a few trial calls test the dependency; success closes the breaker, failure reopens it.",
+   "beat": "recovery",
+   "citation": "After 30 seconds the breaker goes half-open and lets a few trial calls through."
+  },
+  {
+   "stem": "Why add jitter to client retries?",
+   "options": [
+    "To make each retry faster",
+    "To bypass the breaker",
+    "To spread retries out",
+    "To lower the error limit"
+   ],
+   "correct": 2,
+   "explain": "Jitter randomizes retry times so clients don't all hit the recovering service at the same moment.",
+   "beat": "backoff",
+   "citation": "Add backoff with jitter, and the retries spread out."
+  }
+ ]
 }

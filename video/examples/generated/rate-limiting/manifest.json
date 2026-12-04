@@ -1,6 +1,6 @@
 {
   "concept": "rate-limiting",
-  "title": "",
+  "title": "rate-limiting",
   "spec": "examples/generated/rate-limiting/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -474,10 +474,131 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.047499,
+    "by_stage": {
+      "draft": {
+        "calls": 5,
+        "tokens_in": 60120,
+        "tokens_out": 21224,
+        "cost_usd": 0.13223
+      },
+      "factcheck": {
+        "calls": 9,
+        "tokens_in": 21787,
+        "tokens_out": 2851,
+        "cost_usd": 0.001926
+      },
+      "plan": {
+        "calls": 4,
+        "tokens_in": 9063,
+        "tokens_out": 66,
+        "cost_usd": 0.00018
+      },
+      "review": {
+        "calls": 12,
+        "tokens_in": 50060,
+        "tokens_out": 232,
+        "cost_usd": 0.001
+      },
+      "sources-gate": {
+        "calls": 5,
+        "tokens_in": 25122,
+        "tokens_out": 165,
+        "cost_usd": 0.000501
+      },
+      "sources-sufficiency": {
+        "calls": 5,
+        "tokens_in": 5574,
+        "tokens_out": 10,
+        "cost_usd": 0.000113
+      },
+      "repair": {
+        "calls": 8,
+        "tokens_in": 118475,
+        "tokens_out": 21087,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 3,
+        "tokens_in": 46254,
+        "tokens_out": 7622,
+        "cost_usd": 0.0
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 106,
+        "tokens_out": 85,
+        "cost_usd": 0.00519
+      },
+      "repair-rights": {
+        "calls": 3,
+        "tokens_in": 44568,
+        "tokens_out": 8312,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29901,
+        "tokens_out": 5468,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 6448,
+        "tokens_out": 764,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1342,
+        "tokens_out": 84,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 2791,
+        "tokens_out": 414,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 6292,
+        "tokens_out": 642,
+        "cost_usd": 0.0
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 29926,
+        "tokens_out": 5309,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 10520,
+        "tokens_out": 1715,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 3,
+        "tokens_in": 6149,
+        "tokens_out": 1259,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1372,
+        "tokens_out": 308,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 1,
+        "tokens_in": 916,
+        "tokens_out": 8,
+        "cost_usd": 1.8e-05
+      }
+    },
+    "voice": 0.047454,
     "render_compute": "not metered (local CPU)",
-    "total": 0.047499
+    "total": 0.188612
   },
   "repair_rounds": 2,
   "validation": {
@@ -510,27 +631,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1335,
-    "audio_seconds": 103.94,
-    "total_seconds": 109.9484,
-    "tts_cost_usd": 0.04005,
-    "stt_seconds": 103.94,
-    "stt_cost_usd": 0.007449,
-    "cost_usd": 0.047499,
-    "spent_now_usd": 0.047499,
+    "characters": 1327,
+    "audio_seconds": 106.66,
+    "total_seconds": 114.1554,
+    "tts_cost_usd": 0.03981,
+    "stt_seconds": 106.66,
+    "stt_cost_usd": 0.007644,
+    "cost_usd": 0.047454,
+    "spent_now_usd": 0.011973,
     "timing": "deepgram-stt",
-    "text_hash": "9b6ce36aea1e0b1d16a36a1ea1faa3ecd2f0f6f54ee5885479d7856c70cd6c5c",
+    "text_hash": "40b092279690f1250f23ca0c11d8595090428a8ec49b1e74352052eba8e0c9c7",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/rate-limiting/rate-limiting.mp4",
-    "video_seconds": 109.9484,
-    "wall_seconds": 320.5,
-    "cpu_seconds": 134.2,
+    "video_seconds": 114.1554,
+    "wall_seconds": 147.4,
+    "cpu_seconds": 131.5,
     "has_audio": true,
-    "cpu_per_video_minute": 73.2,
-    "bytes": 7555816
+    "cpu_per_video_minute": 69.1,
+    "bytes": 7690225
   },
   "critic": null,
   "checks": {
@@ -542,7 +663,7 @@
   "rights_paraphrased": [
     "predict"
   ],
-  "video_seconds": 109.9484,
+  "video_seconds": 114.1554,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/rate-limiting/3921f04501b9",

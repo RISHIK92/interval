@@ -12,7 +12,6 @@
     "two-way": "specs/generated/websockets.two-way.mp3",
     "scale-math": "specs/generated/websockets.scale-math.mp3",
     "servers": "specs/generated/websockets.servers.mp3",
-    "strategies": "specs/generated/websockets.strategies.mp3",
     "predict-backpressure": "specs/generated/websockets.predict-backpressure.mp3",
     "buffer": "specs/generated/websockets.buffer.mp3",
     "recap": "specs/generated/websockets.recap.mp3"

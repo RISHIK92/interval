@@ -1,822 +1,876 @@
 {
-  "version": 2,
-  "concept": "dns-resolution",
-  "title": "DNS resolution",
-  "family": "backend",
-  "slots": [
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
-      "id": "resolver",
-      "kind": "tech",
-      "default": "recursive resolver",
-      "options": [
-        "unbound",
-        "bind",
-        "dnsmasq",
-        "powerdns",
-        "coredns"
-      ]
-    }
-  ],
-  "vars": {
-    "lookups": 1000,
-    "cachedPct": 0.85,
-    "ttl": 300,
-    "freshMs": 180,
-    "cachedMs": 5
+ "version": 2,
+ "concept": "dns-resolution",
+ "title": "DNS resolution",
+ "family": "backend",
+ "slots": [
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
   },
-  "derived": {
-    "cacheHits": "round(lookups*cachedPct)",
-    "misses": "lookups-cacheHits",
-    "timeCached": "cacheHits*cachedMs",
-    "timeFresh": "misses*freshMs",
-    "totalMs": "timeCached+timeFresh",
-    "avgMs": "totalMs/lookups"
+  {
+   "id": "resolver",
+   "kind": "tech",
+   "default": "recursive resolver",
+   "options": [
+    "unbound",
+    "bind",
+    "dnsmasq",
+    "powerdns",
+    "coredns"
+   ]
+  }
+ ],
+ "vars": {
+  "lookups": 1000,
+  "cachedPct": 0.85,
+  "ttl": 300,
+  "freshMs": 180,
+  "cachedMs": 5
+ },
+ "derived": {
+  "cacheHits": "round(lookups*cachedPct)",
+  "misses": "lookups-cacheHits",
+  "timeCached": "cacheHits*cachedMs",
+  "timeFresh": "misses*freshMs",
+  "totalMs": "timeCached+timeFresh",
+  "avgMs": "totalMs/lookups",
+  "freshPct": "1-cachedPct"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Everyday web browsing",
+   "vars": {},
+   "words": {
+    "site": "your site"
+   }
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "Everyday web browsing",
-      "vars": {},
-      "words": {
-        "site": "your site"
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Streaming a video page",
+   "vars": {
+    "lookups": 4000,
+    "cachedPct": 0.92,
+    "ttl": 120
+   },
+   "words": {
+    "site": "the video page"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "Names to addresses"
+   },
+   "narration": "Before a browser can request a page from {project}, it must translate the hostname into an IP address. That translation is DNS resolution.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "A name is not an address.",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "The browser needs an IP.",
+      "at": 6,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "DNS resolution",
+      "at": 12,
+      "size": "m",
+      "color": "muted"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a hostname must be translated to an IP address before the request can be made."
+  },
+  {
+   "id": "tree",
+   "priority": 1,
+   "teaches": "naming",
+   "recap": "Names are arranged in a hierarchy, read left to right with the root at the end.",
+   "header": {
+    "tag": "02 · the problem",
+    "title": "A tree of names"
+   },
+   "narration": "DNS has a tree-structured name space with resource records at its nodes. A query names the domain and the type of data wanted, such as address records for a host.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Records sit at nodes of a name tree",
+     "shapes": [
+      {
+       "id": "root",
+       "kind": "service",
+       "label": "root",
+       "at": {
+        "col": 1,
+        "row": 1
+       }
+      },
+      {
+       "id": "tld",
+       "kind": "service",
+       "label": "com",
+       "at": {
+        "col": 6,
+        "row": 4
+       }
+      },
+      {
+       "id": "zone",
+       "kind": "service",
+       "label": "example.com",
+       "at": {
+        "col": 10,
+        "row": 7
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      },
+      {
+       "id": "host",
+       "kind": "service",
+       "label": "www",
+       "at": {
+        "col": 18,
+        "row": 10
+       }
+      },
+      {
+       "id": "rr",
+       "kind": "database",
+       "label": "A record",
+       "at": {
+        "col": 12,
+        "row": 13
+       },
+       "size": {
+        "cols": 4,
+        "rows": 2
+       }
+      },
+      {
+       "id": "rr6",
+       "kind": "database",
+       "label": "AAAA rec",
+       "at": {
+        "col": 19,
+        "row": 13
+       },
+       "size": {
+        "cols": 4,
+        "rows": 2
+       }
       }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Streaming a video page",
-      "vars": {
-        "lookups": 4000,
-        "cachedPct": 0.92,
-        "ttl": 120
+     ],
+     "arrows": [
+      {
+       "from": "root",
+       "to": "tld"
       },
-      "words": {
-        "site": "the video page"
+      {
+       "from": "tld",
+       "to": "zone"
+      },
+      {
+       "from": "zone",
+       "to": "host"
+      },
+      {
+       "from": "host",
+       "to": "rr",
+       "label": "A"
+      },
+      {
+       "from": "host",
+       "to": "rr6",
+       "label": "AAAA"
       }
-    }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "Names to addresses"
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "root",
+       "tld",
+       "zone",
+       "host",
+       "root->tld",
+       "tld->zone",
+       "zone->host"
+      ],
+      "describe": "The name space is a tree: root, then com, then example.com, then the www node."
+     },
+     {
+      "at": 9,
+      "show": [
+       "rr",
+       "rr6",
+       "host->rr",
+       "host->rr6"
+      ],
+      "describe": "Each node names a set of information: records hang off the name."
+     },
+     {
+      "at": 14,
+      "highlight": [
+       "host"
+      ],
+      "label": [
+       {
+        "id": "host",
+        "text": "queried",
+        "color": "data"
+       }
+      ],
+      "describe": "A query names the domain of interest."
+     },
+     {
+      "at": 22,
+      "label": [
+       {
+        "id": "rr",
+        "text": "answer",
+        "color": "go"
+       }
+      ],
+      "highlight": [
+       "rr"
+      ],
+      "describe": "The query describes the type wanted, such as address records for a host."
+     }
+    ]
+   },
+   "describe": "A tree-structured name space: each node names a set of information, and a query picks the domain and the record type.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "resolvers",
+   "priority": 1,
+   "header": {
+    "tag": "03 · the parts",
+    "title": "Resolvers and name servers"
+   },
+   "narration": "Your device asks a resolver. The resolver does the legwork: it asks the root, then the dot-com servers, then example.com's own name server, each one pointing it to the next.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "The resolver walks down the tree",
+     "shapes": [
+      {
+       "id": "stub",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 2,
+        "row": 2
+       }
       },
-      "narration": "Before a browser can request a page from {project}, it must translate the hostname into an IP address. That translation is DNS resolution.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "A name is not an address.",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "{project} needs an IP.",
-            "at": 6,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "DNS resolution",
-            "at": 12,
-            "size": "m",
-            "color": "muted"
-          }
+      {
+       "id": "res",
+       "kind": "service",
+       "label": "{resolver}",
+       "at": {
+        "col": 1,
+        "row": 8
+       },
+       "size": {
+        "cols": 8,
+        "rows": 2
+       }
+      },
+      {
+       "id": "nsr",
+       "kind": "service",
+       "label": "root ns",
+       "at": {
+        "col": 16,
+        "row": 1
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      },
+      {
+       "id": "nst",
+       "kind": "service",
+       "label": ".com ns",
+       "at": {
+        "col": 16,
+        "row": 7
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      },
+      {
+       "id": "nse",
+       "kind": "service",
+       "label": "example.com ns",
+       "at": {
+        "col": 16,
+        "row": 13
+       },
+       "size": {
+        "cols": 7,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "stub",
+       "to": "res"
+      },
+      {
+       "from": "res",
+       "to": "nsr",
+       "label": "1"
+      },
+      {
+       "from": "res",
+       "to": "nst",
+       "label": "2"
+      },
+      {
+       "from": "res",
+       "to": "nse",
+       "label": "3"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "stub",
+       "res",
+       "stub->res"
+      ],
+      "describe": "The client hands its question to a resolver."
+     },
+     {
+      "at": 5,
+      "highlight": [
+       "res"
+      ],
+      "describe": "The resolver does the legwork for the client."
+     },
+     {
+      "at": 11,
+      "show": [
+       "nsr",
+       "res->nsr"
+      ],
+      "flows": [
+       {
+        "id": "q1",
+        "path": [
+         "res",
+         "nsr"
         ],
-        "circle": 1
-      },
-      "describe": "Hook: a hostname must be translated to an IP address before the request can be made."
-    },
-    {
-      "id": "tree",
-      "priority": 1,
-      "teaches": "naming",
-      "recap": "Names are arranged in a hierarchy, read left to right with the root at the end.",
-      "header": {
-        "tag": "02 \u00b7 the problem",
-        "title": "A tree of names"
-      },
-      "narration": "DNS has a tree-structured name space with resource records at its nodes. A query names the domain and the type of data wanted, such as address records for a host.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Records sit at nodes of a name tree",
-          "shapes": [
-            {
-              "id": "root",
-              "kind": "note",
-              "label": "root",
-              "at": {
-                "col": 0,
-                "row": 0
-              }
-            },
-            {
-              "id": "tld",
-              "kind": "note",
-              "label": "com",
-              "at": {
-                "col": 6,
-                "row": 1
-              }
-            },
-            {
-              "id": "zone",
-              "kind": "service",
-              "label": "example.com",
-              "at": {
-                "col": 12,
-                "row": 2
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            },
-            {
-              "id": "host",
-              "kind": "client",
-              "label": "www",
-              "at": {
-                "col": 18,
-                "row": 4
-              }
-            },
-            {
-              "id": "rr",
-              "kind": "database",
-              "label": "A record",
-              "at": {
-                "col": 12,
-                "row": 8
-              },
-              "size": {
-                "cols": 4,
-                "rows": 2
-              }
-            },
-            {
-              "id": "rr6",
-              "kind": "database",
-              "label": "AAAA rec",
-              "at": {
-                "col": 17,
-                "row": 8
-              },
-              "size": {
-                "cols": 4,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "root",
-              "to": "tld"
-            },
-            {
-              "from": "tld",
-              "to": "zone"
-            },
-            {
-              "from": "zone",
-              "to": "host",
-              "label": "child node"
-            },
-            {
-              "from": "host",
-              "to": "rr",
-              "label": "address?"
-            },
-            {
-              "from": "host",
-              "to": "rr6",
-              "label": "type?"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "root",
-              "tld",
-              "zone",
-              "host",
-              "root->tld",
-              "tld->zone",
-              "zone->host"
-            ],
-            "describe": "The name space is a tree: root, then com, then example.com, then the www node."
-          },
-          {
-            "at": 9,
-            "show": [
-              "rr",
-              "rr6",
-              "host->rr",
-              "host->rr6"
-            ],
-            "cross": [],
-            "describe": "Each node names a set of information: records hang off the name."
-          },
-          {
-            "at": 14,
-            "highlight": [
-              "host"
-            ],
-            "label": [
-              {
-                "id": "host",
-                "text": "QNAME www",
-                "color": "data"
-              }
-            ],
-            "describe": "A query names the domain of interest."
-          },
-          {
-            "at": 22,
-            "label": [
-              {
-                "id": "rr",
-                "text": "A record",
-                "color": "go"
-              }
-            ],
-            "highlight": [
-              "rr"
-            ],
-            "describe": "The query describes the type wanted, such as address records for a host."
-          }
-        ]
-      },
-      "describe": "A tree-structured name space: each node names a set of information, and a query picks the domain and the record type.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "resolvers",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the parts",
-        "title": "Resolvers and name servers"
-      },
-      "narration": "A resolver initiates and sequences the queries that lead to a full resolution. Name servers hold information about parts of the tree and can point to other name servers that lead further.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Resolver sequences queries to name servers",
-          "shapes": [
-            {
-              "id": "stub",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 1,
-                "row": 2
-              }
-            },
-            {
-              "id": "res",
-              "kind": "service",
-              "label": "{resolver}",
-              "at": {
-                "col": 1,
-                "row": 7
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            },
-            {
-              "id": "ns",
-              "kind": "service",
-              "label": "ns {i}",
-              "at": {
-                "col": 14,
-                "row": 0
-              },
-              "size": {
-                "cols": 9,
-                "rows": 14
-              },
-              "repeat": {
-                "count": "3",
-                "max": 4,
-                "dir": "column",
-                "pool": "name servers \u00d7{n}"
-              }
-            },
-            {
-              "id": "ptr",
-              "kind": "note",
-              "label": "pointer ns",
-              "at": {
-                "col": 1,
-                "row": 12
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "stub",
-              "to": "res"
-            },
-            {
-              "from": "res",
-              "to": "ns-pool"
-            },
-            {
-              "from": "ns-pool",
-              "to": "ptr"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "stub",
-              "res",
-              "stub->res"
-            ],
-            "describe": "The client's side has a resolver."
-          },
-          {
-            "at": 6,
-            "show": [
-              "ns",
-              "res->ns-pool"
-            ],
-            "flows": [
-              {
-                "id": "q",
-                "path": [
-                  "stub",
-                  "res",
-                  "ns1"
-                ],
-                "from": [
-                  "stub"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "ns"
-                ],
-                "rate": "2"
-              }
-            ],
-            "describe": "The resolver initiates and sequences queries that lead to a full resolution."
-          },
-          {
-            "at": 12,
-            "highlight": [
-              "ns"
-            ],
-            "label": [
-              {
-                "id": "ns",
-                "text": "their part",
-                "color": "go"
-              }
-            ],
-            "describe": "Each name server holds information about a part of the tree."
-          },
-          {
-            "at": 22,
-            "show": [
-              "ptr",
-              "ns-pool->ptr"
-            ],
-            "highlight": [
-              "ptr"
-            ],
-            "describe": "Name servers can point to other name servers that lead further."
-          }
-        ]
-      },
-      "describe": "A resolver that sequences queries, name servers holding parts of the tree, and a pointer to further servers.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the math",
-        "title": "What caching saves"
-      },
-      "narration": "Caching cuts both latency and load on authoritative servers. Say {=lookups|int} lookups a day, {=cachedPct|pct} answered from cache at {=cachedMs|int} ms, the rest fresh at {=freshMs|int} ms.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=lookups|int} lookups a day",
-            "at": 8,
-            "size": "l"
-          },
-          {
-            "text": "{=cachedPct|pct} cached at {=cachedMs|int} ms",
-            "at": 12,
-            "size": "l",
-            "color": "go"
-          },
-          {
-            "text": "{=misses|int} fresh at {=freshMs|int} ms",
-            "at": 17,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "average {=avgMs|1dp} ms",
-            "at": 24,
-            "size": "l",
-            "color": "family"
-          }
+        "rate": "2"
+       }
+      ],
+      "describe": "First it asks a root name server."
+     },
+     {
+      "at": 14,
+      "show": [
+       "nst",
+       "res->nst"
+      ],
+      "flows": [
+       {
+        "id": "q2",
+        "path": [
+         "res",
+         "nst"
         ],
-        "callout": {
-          "text": "cached answers are cheap",
-          "at": 26,
-          "color": "go"
-        }
-      },
-      "describe": "Worked math mixing cheap cached answers with slow fresh lookups."
-    },
-    {
-      "id": "caching",
-      "priority": 2,
-      "emphasisFor": [
-        "caching",
-        "ttl"
+        "rate": "2"
+       }
       ],
-      "extra": "A resolver may cache structure or set information about any part of the tree, not only the exact answer it was asked for.",
-      "header": {
-        "tag": "05 \u00b7 the fix",
-        "title": "Caching and TTL"
-      },
-      "narration": "Every query result carries a time to live, from seconds to weeks, set by the zone's administrator. Without caching, every resolution would start at the root.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Cached answers skip the root",
-          "shapes": [
-            {
-              "id": "cl",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 1,
-                "row": 2
-              }
-            },
-            {
-              "id": "cache",
-              "kind": "cache",
-              "label": "cache TTL {=ttl|int}s",
-              "at": {
-                "col": 5,
-                "row": 6
-              },
-              "size": {
-                "cols": 8,
-                "rows": 2
-              }
-            },
-            {
-              "id": "root",
-              "kind": "service",
-              "label": "root servers",
-              "at": {
-                "col": 16,
-                "row": 2
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            },
-            {
-              "id": "auth",
-              "kind": "service",
-              "label": "authority",
-              "at": {
-                "col": 16,
-                "row": 10
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "cl",
-              "to": "cache"
-            },
-            {
-              "from": "cache",
-              "to": "auth"
-            },
-            {
-              "from": "auth",
-              "to": "root"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "cl",
-              "cache",
-              "root",
-              "auth",
-              "cl->cache",
-              "cache->auth",
-              "auth->root"
-            ],
-            "describe": "A cached answer can be served without touching the root."
-          },
-          {
-            "at": 10,
-            "flows": [
-              {
-                "id": "hit",
-                "path": [
-                  "cl",
-                  "cache",
-                  "auth"
-                ],
-                "rate": "6"
-              },
-              {
-                "id": "miss",
-                "path": [
-                  "cache",
-                  "auth",
-                  "root"
-                ],
-                "rate": "1",
-                "color": "control"
-              }
-            ],
-            "meter": [
-              {
-                "id": "cache",
-                "value": "cachedPct"
-              }
-            ],
-            "describe": "Most queries end at the cache; only misses travel onward."
-          },
-          {
-            "at": 24,
-            "label": [
-              {
-                "id": "root",
-                "text": "rarely asked",
-                "color": "go"
-              }
-            ],
-            "highlight": [
-              "cache"
-            ],
-            "describe": "The root is involved in only a small fraction of requests."
-          }
-        ]
-      },
-      "describe": "A cache absorbs most lookups, so the root is rarely consulted.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "predict-ttl",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed. What happens if that value is shortened?",
-      "visual": {
-        "kind": "predict",
-        "question": "The TTL is shortened. What happens?",
-        "options": [
-          "Nothing at all",
-          "Cached answers expire sooner, so more fresh lookups",
-          "The root servers stop answering"
+      "stop": [
+       "q1"
+      ],
+      "describe": "Then the com name servers."
+     },
+     {
+      "at": 18,
+      "show": [
+       "nse",
+       "res->nse"
+      ],
+      "flows": [
+       {
+        "id": "q3",
+        "path": [
+         "res",
+         "nse"
         ],
-        "answer": 1,
-        "explain": "The TTL says how long the information remains valid before it is discarded or refreshed. Shorter means it is discarded sooner, so more queries go out fresh.",
-        "concept": "ttl"
-      },
-      "describe": "Predict the effect of a shorter TTL."
-    },
-    {
-      "id": "latency",
-      "priority": 2,
-      "header": {
-        "tag": "07 \u00b7 consequence",
-        "title": "It costs time"
-      },
-      "narration": "To fetch anything from another origin, the browser first turns that domain into an IP address. That step is DNS resolution, and it can add noticeable latency to the request.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Resolution first",
-            "body": "Cross-origin names resolve before the request is issued.",
-            "color": "data",
-            "at": 4
-          },
-          {
-            "title": "Extra latency",
-            "body": "Resolution can add significant latency to requests.",
-            "color": "ink",
-            "at": 18
-          },
-          {
-            "title": "Prefetch",
-            "body": "Browsers can resolve links and referenced URLs ahead of time, in parallel.",
-            "color": "go",
-            "at": 24
-          }
-        ]
-      },
-      "describe": "Resolution adds latency, and prefetching moves it off the critical path.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "negative",
-      "priority": 3,
-      "levels": [
-        "deep"
+        "rate": "2"
+       }
       ],
-      "header": {
-        "tag": "08 \u00b7 deeper",
-        "title": "Negative caching"
-      },
-      "narration": "Resolvers cache to cut latency for users and load on authoritative servers. Negative caching covers only the case where the resolver receives no useful information about the data.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Cached data",
-            "body": "A response contains the requested data.",
-            "color": "go",
-            "at": 0
-          },
-          {
-            "title": "Data absent",
-            "body": "A response says the data does not exist.",
-            "color": "data",
-            "at": 10
-          },
-          {
-            "title": "No response",
-            "body": "A resolution failure returns nothing useful; negative caching covers this.",
-            "color": "family",
-            "at": 19
-          }
-        ]
-      },
-      "describe": "Resolvers cache to cut latency and load; negative caching covers resolution failures."
-    },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "DNS resolution"
-      },
-      "narration": "Recap: resolvers sequence queries across a tree of name servers. Authority beats cache, but cache and TTL keep most work away from the root.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "Resolvers sequence the queries",
-            "at": 2
-          },
-          {
-            "text": "Zones have authoritative name servers",
-            "at": 8
-          },
-          {
-            "text": "Cache and TTL cut latency and load",
-            "at": 14
-          }
-        ]
-      },
-      "describe": "Three takeaways."
+      "stop": [
+       "q2"
+      ],
+      "describe": "Then example.com's own name server."
+     },
+     {
+      "at": 23,
+      "label": [
+       {
+        "id": "nsr",
+        "text": "ask .com",
+        "color": "muted"
+       },
+       {
+        "id": "nst",
+        "text": "ask example.com",
+        "color": "muted"
+       },
+       {
+        "id": "nse",
+        "text": "the answer",
+        "color": "go"
+       }
+      ],
+      "describe": "Each server points the resolver one step further down."
+     }
+    ]
+   },
+   "describe": "A resolver that sequences queries, name servers holding parts of the tree, and a pointer to further servers.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "the-math",
+   "priority": 1,
+   "header": {
+    "tag": "04 · the math",
+    "title": "What caching saves"
+   },
+   "narration": "Caching cuts both latency and load on authoritative servers. Say {=cachedPct|pct} of lookups are answered from cache in {=cachedMs|int} ms, and the rest take {=freshMs|int} ms. The average drops to about {=avgMs|int} ms.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=cachedPct|pct} cached at {=cachedMs|int} ms",
+      "at": 10,
+      "size": "l",
+      "color": "go"
+     },
+     {
+      "text": "{=freshPct|pct} fresh at {=freshMs|int} ms",
+      "at": 21,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "average {=avgMs|int} ms",
+      "at": 27,
+      "size": "l",
+      "color": "family"
+     }
+    ],
+    "callout": {
+     "text": "cached answers are cheap",
+     "at": 28,
+     "color": "go"
     }
-  ],
-  "sources": [
-    {
-      "title": "RFC 1034: Domain names, concepts",
-      "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+   },
+   "describe": "Worked math mixing cheap cached answers with slow fresh lookups."
+  },
+  {
+   "id": "caching",
+   "priority": 2,
+   "emphasisFor": [
+    "caching",
+    "ttl"
+   ],
+   "extra": "A resolver may cache structure or set information about any part of the tree, not only the exact answer it was asked for.",
+   "header": {
+    "tag": "05 · the fix",
+    "title": "Caching and TTL"
+   },
+   "narration": "Every query result carries a time to live, from seconds to weeks, set by the zone's administrator. Without caching, every resolution would start at the root.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Cached answers skip the root",
+     "shapes": [
+      {
+       "id": "cl",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 1,
+        "row": 2
+       }
+      },
+      {
+       "id": "cache",
+       "kind": "cache",
+       "label": "cache TTL {=ttl|int}s",
+       "at": {
+        "col": 1,
+        "row": 9
+       },
+       "size": {
+        "cols": 8,
+        "rows": 2
+       }
+      },
+      {
+       "id": "root",
+       "kind": "service",
+       "label": "root servers",
+       "at": {
+        "col": 16,
+        "row": 2
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      },
+      {
+       "id": "auth",
+       "kind": "service",
+       "label": "authority",
+       "at": {
+        "col": 16,
+        "row": 12
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "cl",
+       "to": "cache"
+      },
+      {
+       "from": "cache",
+       "to": "root",
+       "style": "dashed"
+      },
+      {
+       "from": "cache",
+       "to": "auth",
+       "style": "dashed"
+      }
+     ]
     },
-    {
-      "title": "Wikipedia: Domain Name System",
-      "url": "https://en.wikipedia.org/wiki/Domain_Name_System"
-    },
-    {
-      "title": "Wikipedia: Reverse DNS lookup",
-      "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup"
-    },
-    {
-      "title": "Wikipedia: DNS over HTTPS",
-      "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS"
-    },
-    {
-      "title": "MDN: Using dns-prefetch",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch"
-    },
-    {
-      "title": "MDN: X-DNS-Prefetch-Control header",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control"
-    },
-    {
-      "title": "RFC 9520: Negative Caching of DNS Resolution Failures",
-      "url": "https://www.rfc-editor.org/rfc/rfc9520.html"
-    },
-    {
-      "title": "Wikipedia: Comparison of DNS server software",
-      "url": "https://en.wikipedia.org/wiki/Comparison_of_DNS_server_software"
-    }
-  ],
-  "quiz": [
-    {
-      "stem": "A browser must resolve 'api.example.com' before making an HTTP request. What does DNS resolution return?",
-      "options": [
-        "An IP address",
-        "A domain name",
-        "A MAC address",
-        "An HTTP status code"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "cl",
+       "cache",
+       "root",
+       "auth",
+       "cl->cache",
+       "cache->root",
+       "cache->auth"
       ],
-      "correct": 0,
-      "explain": "DNS resolution translates a hostname like api.example.com into an IP address that the browser can connect to.",
-      "beat": "hook",
-      "citation": "Before a browser can request a page from your app, it must translate the hostname into an IP address. That translation is DNS resolution."
-    },
-    {
-      "stem": "How does the domain name space in DNS organize names?",
-      "options": [
-        "As a set of hashes",
-        "As a flat list of names",
-        "As a tree of nodes",
-        "As a ring of servers"
+      "describe": "A cached answer can be served without touching the root."
+     },
+     {
+      "at": 10,
+      "flows": [
+       {
+        "id": "hit",
+        "path": [
+         "cl",
+         "cache"
+        ],
+        "rate": "6"
+       },
+       {
+        "id": "miss",
+        "path": [
+         "cache",
+         "root"
+        ],
+        "rate": "1",
+        "color": "control"
+       },
+       {
+        "id": "miss2",
+        "path": [
+         "cache",
+         "auth"
+        ],
+        "rate": "1",
+        "color": "control"
+       }
       ],
-      "correct": 2,
-      "explain": "DNS uses a tree-structured name space, with resource records at nodes; a query specifies the domain and record type.",
-      "beat": "tree",
-      "citation": "DNS has a tree-structured name space with resource records at its nodes."
-    },
-    {
-      "stem": "If a DNS record's TTL is reduced, what happens to cached copies?",
-      "options": [
-        "They are shared globally",
-        "They are never cached",
-        "They are kept longer",
-        "They become invalid sooner"
+      "meter": [
+       {
+        "id": "cache",
+        "value": "cachedPct"
+       }
       ],
-      "correct": 3,
-      "explain": "A shorter TTL means cached data expires faster and must be refreshed or discarded sooner.",
-      "beat": "caching",
-      "citation": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed."
-    },
-    {
-      "stem": "In DNS, what is the role of a resolver?",
-      "options": [
-        "Sequencing queries toward a full resolution",
-        "Setting each record's TTL value",
-        "Storing zone data as an authority",
-        "Holding the root zone's pointers"
+      "describe": "Most queries end at the cache; only misses travel onward."
+     },
+     {
+      "at": 18,
+      "label": [
+       {
+        "id": "root",
+        "text": "rarely asked",
+        "color": "go"
+       }
       ],
-      "correct": 0,
-      "explain": "A resolver initiates and sequences queries across name servers; it does not itself serve authoritative zone data.",
-      "beat": "resolvers",
-      "citation": "A resolver is responsible for initiating and sequencing the queries that ultimately lead to a full resolution (translation) of the resource sought"
-    }
-  ]
+      "highlight": [
+       "cache"
+      ],
+      "describe": "The root is involved in only a small fraction of requests."
+     }
+    ]
+   },
+   "describe": "A cache absorbs most lookups, so the root is rarely consulted.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "predict-ttl",
+   "priority": 2,
+   "header": {
+    "tag": "06 · predict",
+    "title": "Your turn"
+   },
+   "narration": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed. What happens if that value is shortened?",
+   "visual": {
+    "kind": "predict",
+    "question": "The TTL is shortened. What happens?",
+    "options": [
+     "Nothing at all",
+     "Cached answers expire sooner, so more fresh lookups",
+     "The root servers stop answering"
+    ],
+    "answer": 1,
+    "explain": "The TTL says how long the information remains valid before it is discarded or refreshed. Shorter means it is discarded sooner, so more queries go out fresh.",
+    "concept": "ttl"
+   },
+   "describe": "Predict the effect of a shorter TTL."
+  },
+  {
+   "id": "latency",
+   "priority": 2,
+   "header": {
+    "tag": "07 · consequence",
+    "title": "It costs time"
+   },
+   "narration": "Before fetching from any new domain, the browser must resolve it first, which can add noticeable latency. Browsers hide some of it with DNS prefetch, resolving linked domains ahead of time.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Resolution first",
+      "body": "A new domain must resolve before the request goes out.",
+      "color": "data",
+      "at": 6
+     },
+     {
+      "title": "Extra latency",
+      "body": "Resolution can add significant latency to requests.",
+      "color": "ink",
+      "at": 13
+     },
+     {
+      "title": "Prefetch",
+      "body": "Browsers can resolve linked domains ahead of time, in parallel.",
+      "color": "go",
+      "at": 17
+     }
+    ]
+   },
+   "describe": "Resolution adds latency, and prefetching moves it off the critical path.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "negative",
+   "priority": 3,
+   "levels": [
+    "deep"
+   ],
+   "header": {
+    "tag": "08 · deeper",
+    "title": "Negative caching"
+   },
+   "narration": "Resolvers cache answers to cut latency and load. They also cache no such name answers, and briefly cache outright failures, so a broken server is not hammered with retries.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Cached data",
+      "body": "A response contains the requested data.",
+      "color": "go",
+      "at": 1
+     },
+     {
+      "title": "Data absent",
+      "body": "NXDOMAIN or no-data answers are cached too.",
+      "color": "data",
+      "at": 11
+     },
+     {
+      "title": "Failure",
+      "body": "Timeouts and server failures are cached briefly.",
+      "color": "family",
+      "at": 17
+     }
+    ]
+   },
+   "describe": "Resolvers cache answers, 'no such name' answers, and briefly cache resolution failures."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "DNS resolution"
+   },
+   "narration": "Recap: names form a tree. A resolver walks it, asking name servers that point it further down. Caches with a TTL keep most lookups short and away from the root.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Names form a tree",
+      "at": 1
+     },
+     {
+      "text": "A resolver walks it via name servers",
+      "at": 5
+     },
+     {
+      "text": "Cache and TTL cut latency and load",
+      "at": 17
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "RFC 1034: Domain names, concepts",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+  },
+  {
+   "title": "Wikipedia: Domain Name System",
+   "url": "https://en.wikipedia.org/wiki/Domain_Name_System"
+  },
+  {
+   "title": "Wikipedia: Reverse DNS lookup",
+   "url": "https://en.wikipedia.org/wiki/Reverse_DNS_lookup"
+  },
+  {
+   "title": "Wikipedia: DNS over HTTPS",
+   "url": "https://en.wikipedia.org/wiki/DNS_over_HTTPS"
+  },
+  {
+   "title": "MDN: Using dns-prefetch",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/dns-prefetch"
+  },
+  {
+   "title": "MDN: X-DNS-Prefetch-Control header",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control"
+  },
+  {
+   "title": "RFC 9520: Negative Caching of DNS Resolution Failures",
+   "url": "https://www.rfc-editor.org/rfc/rfc9520.html"
+  },
+  {
+   "title": "Wikipedia: Comparison of DNS server software",
+   "url": "https://en.wikipedia.org/wiki/Comparison_of_DNS_server_software"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "A browser must resolve 'api.example.com' before making an HTTP request. What does DNS resolution return?",
+   "options": [
+    "An IP address",
+    "A domain name",
+    "A MAC address",
+    "An HTTP status code"
+   ],
+   "correct": 0,
+   "explain": "DNS resolution translates a hostname like api.example.com into an IP address that the browser can connect to.",
+   "beat": "hook",
+   "citation": "Before a browser can request a page from your app, it must translate the hostname into an IP address. That translation is DNS resolution."
+  },
+  {
+   "stem": "How does the domain name space in DNS organize names?",
+   "options": [
+    "As a set of hashes",
+    "As a flat list of names",
+    "As a tree of nodes",
+    "As a ring of servers"
+   ],
+   "correct": 2,
+   "explain": "DNS uses a tree-structured name space, with resource records at nodes; a query specifies the domain and record type.",
+   "beat": "tree",
+   "citation": "DNS has a tree-structured name space with resource records at its nodes."
+  },
+  {
+   "stem": "If a DNS record's TTL is reduced, what happens to cached copies?",
+   "options": [
+    "They are shared globally",
+    "They are never cached",
+    "They are kept longer",
+    "They expire sooner"
+   ],
+   "correct": 3,
+   "explain": "A shorter TTL means cached data expires faster and must be refreshed or discarded sooner.",
+   "beat": "predict-ttl",
+   "citation": "A time to live indicates how long cached information remains valid before it must be discarded or refreshed."
+  },
+  {
+   "stem": "In DNS, what is the role of a resolver?",
+   "options": [
+    "Asking name servers for you",
+    "Setting each record's TTL value",
+    "Storing zone data as an authority",
+    "Holding the root zone's pointers"
+   ],
+   "correct": 0,
+   "explain": "A resolver does the legwork, querying name servers down the tree; it does not itself serve authoritative zone data.",
+   "beat": "resolvers",
+   "citation": "The resolver does the legwork: it asks the root, then the dot-com servers, then example.com's own name server, each one pointing it to the next."
+  }
+ ]
 }

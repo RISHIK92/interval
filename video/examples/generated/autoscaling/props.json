@@ -13,7 +13,7 @@
     "predict-idle": "specs/generated/autoscaling.predict-idle.mp3",
     "limits": "specs/generated/autoscaling.limits.mp3",
     "consequence": "specs/generated/autoscaling.consequence.mp3",
-    "recap": "specs/generated/autoscaling.recap.mp3",
-    "fixed-schedule": "specs/generated/autoscaling.fixed-schedule.mp3"
+    "fixed-schedule": "specs/generated/autoscaling.fixed-schedule.mp3",
+    "recap": "specs/generated/autoscaling.recap.mp3"
   }
 }

@@ -1,6 +1,6 @@
 {
   "concept": "tls-handshake",
-  "title": "",
+  "title": "tls-handshake",
   "spec": "examples/generated/tls-handshake/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -363,20 +363,153 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.045151,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 3,
+        "tokens_in": 25755,
+        "tokens_out": 120,
+        "cost_usd": 0.000516
+      },
+      "sources-sufficiency": {
+        "calls": 3,
+        "tokens_in": 5358,
+        "tokens_out": 6,
+        "cost_usd": 0.000108
+      },
+      "sources-search": {
+        "calls": 2,
+        "tokens_in": 210,
+        "tokens_out": 738,
+        "cost_usd": 0.01095
+      },
+      "sources-gate-search": {
+        "calls": 2,
+        "tokens_in": 884,
+        "tokens_out": 7,
+        "cost_usd": 1.7e-05
+      },
+      "plan": {
+        "calls": 3,
+        "tokens_in": 12175,
+        "tokens_out": 48,
+        "cost_usd": 0.000244
+      },
+      "draft": {
+        "calls": 4,
+        "tokens_in": 52963,
+        "tokens_out": 10732,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 9,
+        "tokens_in": 146260,
+        "tokens_out": 24468,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 8,
+        "tokens_in": 34849,
+        "tokens_out": 124,
+        "cost_usd": 0.000697
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 108,
+        "tokens_out": 111,
+        "cost_usd": 0.00522
+      },
+      "repair-claims": {
+        "calls": 8,
+        "tokens_in": 122479,
+        "tokens_out": 19980,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 10,
+        "tokens_in": 54431,
+        "tokens_out": 207,
+        "cost_usd": 0.001089
+      },
+      "repair-diagram": {
+        "calls": 6,
+        "tokens_in": 88644,
+        "tokens_out": 14215,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 7849,
+        "tokens_out": 804,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 816,
+        "tokens_out": 85,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 4273,
+        "tokens_out": 783,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 4,
+        "tokens_in": 59102,
+        "tokens_out": 10013,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 2413,
+        "tokens_out": 264,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 10584,
+        "tokens_out": 1750,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 7,
+        "tokens_in": 25987,
+        "tokens_out": 2511,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1150,
+        "tokens_out": 304,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 6,
+        "tokens_in": 2909,
+        "tokens_out": 24,
+        "cost_usd": 5.8e-05
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 17202,
+        "tokens_out": 3243,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.04893,
     "render_compute": "not metered (local CPU)",
-    "total": 0.045151
+    "total": 0.067829
   },
   "repair_rounds": 0,
   "validation": {
@@ -410,27 +543,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1282,
-    "audio_seconds": 93.36,
-    "total_seconds": 99.1095,
-    "tts_cost_usd": 0.03846,
-    "stt_seconds": 93.36,
-    "stt_cost_usd": 0.006691,
-    "cost_usd": 0.045151,
-    "spent_now_usd": 0.045151,
+    "characters": 1396,
+    "audio_seconds": 98.38,
+    "total_seconds": 105.6255,
+    "tts_cost_usd": 0.04188,
+    "stt_seconds": 98.38,
+    "stt_cost_usd": 0.00705,
+    "cost_usd": 0.04893,
+    "spent_now_usd": 0.011101,
     "timing": "deepgram-stt",
-    "text_hash": "de51a30ca3188923e5dbe2889a7bc2ac1bfc6ff005d4679b065c77fa5aa6d845",
+    "text_hash": "7ab249da8a5b947a5e2deebd46cefd99b1c47aad88ce8dfff96f7690fec87623",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tls-handshake/tls-handshake.mp4",
-    "video_seconds": 99.1095,
-    "wall_seconds": 434.6,
-    "cpu_seconds": 130.4,
+    "video_seconds": 105.6255,
+    "wall_seconds": 179.1,
+    "cpu_seconds": 131.2,
     "has_audio": true,
-    "cpu_per_video_minute": 79.0,
-    "bytes": 6716836
+    "cpu_per_video_minute": 74.5,
+    "bytes": 6986664
   },
   "critic": null,
   "checks": {
@@ -442,7 +575,7 @@
   "rights_paraphrased": [
     "cost"
   ],
-  "video_seconds": 99.1095,
+  "video_seconds": 105.6255,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/tls-handshake/2e049a277cdd",

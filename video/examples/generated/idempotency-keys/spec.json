@@ -1,590 +1,619 @@
 {
-  "version": 2,
-  "concept": "idempotency-keys",
-  "title": "Idempotency keys",
-  "family": "backend",
-  "slots": [
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    },
-    {
-      "id": "client",
-      "kind": "tech",
-      "default": "fetch",
-      "options": [
-        "fetch",
-        "axios",
-        "okhttp",
-        "requests",
-        "curl"
-      ]
-    }
-  ],
-  "vars": {
-    "orders": 60000,
-    "retries": 3,
-    "charged": 60000,
-    "doubleCharge": 120000,
-    "dupRate": 1,
+ "version": 2,
+ "concept": "idempotency-keys",
+ "title": "Idempotency keys",
+ "family": "backend",
+ "slots": [
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
+  },
+  {
+   "id": "client",
+   "kind": "tech",
+   "default": "fetch",
+   "options": [
+    "fetch",
+    "axios",
+    "okhttp",
+    "requests",
+    "curl"
+   ]
+  }
+ ],
+ "vars": {
+  "orders": 60000,
+  "retries": 3,
+  "charged": 60000,
+  "doubleCharge": 120000,
+  "dupRate": 1,
+  "window": 24
+ },
+ "derived": {
+  "attempts": "orders*retries",
+  "extraCharges": "orders*dupRate",
+  "overcharge": "attempts-orders",
+  "safeCharged": "attempts/retries"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Retried checkout",
+   "vars": {},
+   "words": {
+    "action": "order"
+   }
+  },
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Black Friday orders",
+   "vars": {
+    "orders": 90000,
+    "retries": 4,
+    "charged": 90000,
+    "doubleCharge": 360000,
+    "dupRate": 2,
     "window": 24
+   },
+   "words": {
+    "action": "order"
+   }
   },
-  "derived": {
-    "attempts": "orders*retries",
-    "extraCharges": "orders*dupRate",
-    "overcharge": "attempts-orders",
-    "safeCharged": "attempts/retries"
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Salary-day payments",
+   "vars": {
+    "orders": 40000,
+    "retries": 5,
+    "charged": 40000,
+    "doubleCharge": 200000,
+    "dupRate": 2,
+    "window": 72
+   },
+   "words": {
+    "action": "payment"
+   }
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "Retried checkout",
-      "vars": {},
-      "words": {
-        "action": "order"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Black Friday orders",
-      "vars": {
-        "orders": 90000,
-        "retries": 4,
-        "charged": 90000,
-        "doubleCharge": 360000,
-        "dupRate": 2,
-        "window": 24
-      },
-      "words": {
-        "action": "order"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Salary-day payments",
-      "vars": {
-        "orders": 40000,
-        "retries": 5,
-        "charged": 40000,
-        "doubleCharge": 200000,
-        "dupRate": 2,
-        "window": 72
-      },
-      "words": {
-        "action": "payment"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Post publishing",
-      "vars": {
-        "orders": 250000,
-        "retries": 3,
-        "charged": 250000,
-        "doubleCharge": 750000,
-        "dupRate": 1,
-        "window": 48
-      },
-      "words": {
-        "action": "post"
-      }
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Post publishing",
+   "vars": {
+    "orders": 250000,
+    "retries": 3,
+    "charged": 250000,
+    "doubleCharge": 750000,
+    "dupRate": 1,
+    "window": 48
+   },
+   "words": {
+    "action": "post"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "Sent twice"
+   },
+   "narration": "Your {w:action} request times out, so the client resends it. Without help, the server cannot tell the resend from a brand new {w:action}.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "The response got lost.",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "So the client resends.",
+      "at": 5,
+      "size": "l"
+     },
+     {
+      "text": "Same {w:action}? Or new?",
+      "at": 8,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "circle": 2
+   },
+   "describe": "Hook: a lost response leads to a resend the server cannot recognise."
+  },
+  {
+   "id": "what-idempotent",
+   "priority": 1,
+   "teaches": "idempotency",
+   "recap": "An operation is idempotent when repeating it has the same effect as doing it once.",
+   "header": {
+    "tag": "02 · the idea",
+    "title": "Idempotent means once"
+   },
+   "narration": "A request is idempotent when sending it again has the same effect as sending it once. POST and PATCH are not idempotent by default, so one lost response can repeat the work.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "once + once = once",
+      "at": 0,
+      "size": "l",
+      "font": "mono"
+     },
+     {
+      "text": "if the request is idempotent",
+      "at": 15,
+      "size": "m",
+      "color": "muted"
+     },
+     {
+      "text": "POST: once + once = twice",
+      "at": 16,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "callout": {
+     "text": "same effect, every resend",
+     "at": 9,
+     "color": "family"
     }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "Sent twice"
+   },
+   "describe": "What idempotent means and why plain POST repeats work."
+  },
+  {
+   "id": "the-key",
+   "priority": 1,
+   "header": {
+    "tag": "03 · the key",
+    "title": "One key per request"
+   },
+   "narration": "The fix is a header: the client gives each POST or PATCH a unique Idempotency-Key, and resends carry the same key. The server sees the key again and returns the stored result instead of acting twice.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "One key, one action",
+     "shapes": [
+      {
+       "id": "app",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 2,
+        "row": 2
+       }
       },
-      "narration": "A {w:action} request times out, so the client resends it. The server cannot know that it should only perform the action once.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "The response got lost.",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "So the client resends.",
-            "at": 5,
-            "size": "l"
-          },
-          {
-            "text": "Same {w:action}? Or new?",
-            "at": 8,
-            "size": "l",
-            "color": "data"
-          }
-        ],
-        "circle": 2
+      {
+       "id": "api",
+       "kind": "service",
+       "label": "server",
+       "at": {
+        "col": 11,
+        "row": 2
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
       },
-      "describe": "Hook: a lost response leads to a resend the server cannot recognise."
+      {
+       "id": "db",
+       "kind": "database",
+       "label": "keys",
+       "at": {
+        "col": 19,
+        "row": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "app",
+       "to": "api"
+      },
+      {
+       "from": "api",
+       "to": "db"
+      }
+     ]
     },
-    {
-      "id": "what-idempotent",
-      "priority": 1,
-      "teaches": "idempotency",
-      "recap": "An operation is idempotent when repeating it has the same effect as doing it once.",
-      "header": {
-        "tag": "02 \u00b7 the idea",
-        "title": "Idempotent means once"
-      },
-      "narration": "Idempotent means resending the same request performs the action only once. POST and PATCH are not idempotent by default, so one lost response can repeat the work.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "once + once = once",
-            "at": 0,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "if the request is idempotent",
-            "at": 5,
-            "size": "m",
-            "color": "muted"
-          },
-          {
-            "text": "no key: once + once = twice",
-            "at": 10,
-            "size": "l",
-            "color": "data"
-          }
-        ],
-        "callout": {
-          "text": "same effect, every resend",
-          "at": 5,
-          "color": "family"
-        }
-      },
-      "describe": "What idempotent means and why plain POST repeats work."
-    },
-    {
-      "id": "the-key",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the key",
-        "title": "One key per request"
-      },
-      "narration": "The fix is a header: the client gives each POST or PATCH a unique Idempotency-Key, and resends carry the same key. The server sees the key twice and performs the action once.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "One key, one action",
-          "shapes": [
-            {
-              "id": "app",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 2,
-                "row": 2
-              }
-            },
-            {
-              "id": "api",
-              "kind": "service",
-              "label": "server",
-              "at": {
-                "col": 11,
-                "row": 2
-              },
-              "size": {
-                "cols": 6,
-                "rows": 2
-              }
-            },
-            {
-              "id": "db",
-              "kind": "database",
-              "label": "keys",
-              "at": {
-                "col": 19,
-                "row": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "app",
-              "to": "api"
-            },
-            {
-              "from": "api",
-              "to": "db"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "app",
-              "api",
-              "db",
-              "app->api",
-              "api->db"
-            ],
-            "describe": "A client sends the request to the server, which can store keys in a database."
-          },
-          {
-            "at": 10,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "app",
-                  "api"
-                ],
-                "from": [
-                  "app"
-                ],
-                "rate": "2"
-              }
-            ],
-            "label": [
-              {
-                "id": "app",
-                "text": "key 7f3a",
-                "color": "data"
-              }
-            ],
-            "describe": "The request carries a unique key."
-          },
-          {
-            "at": 17,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "app",
-                  "api"
-                ],
-                "from": [
-                  "app"
-                ],
-                "rate": "2"
-              }
-            ],
-            "highlight": [
-              "api"
-            ],
-            "label": [
-              {
-                "id": "api",
-                "text": "seen key 7f3a",
-                "color": "go"
-              }
-            ],
-            "describe": "The retry carries the same key, so the server recognises it and acts once."
-          }
-        ]
-      },
-      "describe": "A unique key travels with the request; the server uses it to act only once."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the math",
-        "title": "Retries add up"
-      },
-      "narration": "Say {=orders|k} requests meet {=retries|int} attempts each: {=attempts|k} attempts. Applied blindly that is {=overcharge|k} extra actions. With keys, only {=orders|k} actions happen.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=orders|k} \u00d7 {=retries|int} = {=attempts|k} attempts",
-            "at": 3,
-            "size": "l",
-            "font": "mono"
-          },
-          {
-            "text": "without keys: {=overcharge|k} extra",
-            "at": 10,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "with keys: {=orders|k} actions",
-            "at": 16,
-            "size": "l",
-            "color": "go"
-          }
-        ],
-        "callout": {
-          "text": "one action per key",
-          "at": 18,
-          "color": "family"
-        }
-      },
-      "describe": "Retries multiply attempts; keys collapse them back to one action each."
-    },
-    {
-      "id": "predict-retry",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step: the client retries with the same key, but the request body has changed. What should the server do?",
-      "visual": {
-        "kind": "predict",
-        "question": "Same key, different body. What happens?",
-        "options": [
-          "Act on it again, the body is newer",
-          "Recognise the key, then detect the body differs",
-          "Ignore the key and treat it as new"
-        ],
-        "answer": 1,
-        "explain": "A server can store an idempotency fingerprint beside the key and compare the body, so a reused key cannot become a new request.",
-        "concept": "idempotency-fingerprint"
-      },
-      "describe": "Predict what happens when a key is reused with a different body."
-    },
-    {
-      "id": "fingerprint-expiry",
-      "priority": 2,
-      "emphasisFor": [
-        "idempotency-fingerprint",
-        "key-expiry"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "app",
+       "api",
+       "db",
+       "app->api",
+       "api->db"
       ],
-      "extra": "The server documents its key requirements, such as length, computation method and expiry, so clients can send conforming keys.",
-      "header": {
-        "tag": "06 \u00b7 reuse and expiry",
-        "title": "Fingerprint and expiry"
-      },
-      "narration": "The server may store an idempotency fingerprint, a hash of the request, beside the key, to catch a key reused for a new request. It may also expire keys after {=window|int} hours, and documents that.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Key plus fingerprint, then expiry",
-          "shapes": [
-            {
-              "id": "app",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 1,
-                "row": 2
-              }
-            },
-            {
-              "id": "api",
-              "kind": "service",
-              "label": "server",
-              "at": {
-                "col": 8,
-                "row": 2
-              },
-              "size": {
-                "cols": 7,
-                "rows": 2
-              }
-            },
-            {
-              "id": "store",
-              "kind": "cache",
-              "label": "key store",
-              "at": {
-                "col": 17,
-                "row": 2
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "app",
-              "to": "api"
-            },
-            {
-              "from": "api",
-              "to": "store"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "app",
-              "api",
-              "store",
-              "app->api",
-              "api->store"
-            ],
-            "describe": "The server keeps keys in a store."
-          },
-          {
-            "at": 9,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "app",
-                  "api",
-                  "store"
-                ],
-                "from": [
-                  "app"
-                ],
-                "rate": "2"
-              }
-            ],
-            "label": [
-              {
-                "id": "store",
-                "text": "key + hash",
-                "color": "data"
-              }
-            ],
-            "describe": "It stores the key with a fingerprint of the request body."
-          },
-          {
-            "at": 24,
-            "label": [
-              {
-                "id": "store",
-                "text": "expires in {=window|int}h",
-                "color": "muted"
-              }
-            ],
-            "describe": "Keys are expired after a documented window."
-          }
-        ]
-      },
-      "describe": "A fingerprint guards against key reuse, and keys expire on a documented schedule."
-    },
-    {
-      "id": "documented",
-      "priority": 2,
-      "levels": [
-        "core",
-        "deep"
+      "describe": "A client sends the request to the server, which can store keys in a database."
+     },
+     {
+      "at": 10,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "app",
+         "api"
+        ],
+        "from": [
+         "app"
+        ],
+        "rate": "2"
+       }
       ],
-      "header": {
-        "tag": "07 \u00b7 contract",
-        "title": "Both sides agree"
-      },
-      "narration": "Servers that support the header publish which endpoints need it and what a key must look like. Client code, such as {client}, then attaches the key where the server requires it.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Server publishes",
-            "body": "Endpoints that need the header, and key rules.",
-            "color": "data",
-            "at": 2
-          },
-          {
-            "title": "Client attaches",
-            "body": "{client} sends the header on those requests.",
-            "color": "go",
-            "at": 12
-          }
-        ]
-      },
-      "describe": "The server documents its support and the client sends conforming keys."
-    },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "Idempotency keys"
-      },
-      "narration": "Recap: one unique key per request makes a POST idempotent. A fingerprint blocks key reuse, keys expire, and both sides follow the documented rules.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "One unique key per request",
-            "at": 2
-          },
-          {
-            "text": "Fingerprint blocks key reuse",
-            "at": 8
-          },
-          {
-            "text": "Keys expire on a documented schedule",
-            "at": 14
-          }
-        ]
-      },
-      "describe": "Three takeaways."
+      "label": [
+       {
+        "id": "app",
+        "text": "key 7f3a",
+        "color": "data"
+       }
+      ],
+      "describe": "The request carries a unique key."
+     },
+     {
+      "at": 21,
+      "flows": [
+       {
+        "id": "lookup",
+        "path": [
+         "api",
+         "db"
+        ],
+        "from": [
+         "api"
+        ],
+        "rate": "2"
+       }
+      ],
+      "label": [
+       {
+        "id": "db",
+        "text": "key found",
+        "color": "data"
+       }
+      ],
+      "describe": "The server looks the key up and finds the stored result."
+     },
+     {
+      "at": 27,
+      "flows": [
+       {
+        "id": "replay",
+        "path": [
+         "api",
+         "app"
+        ],
+        "from": [
+         "api"
+        ],
+        "rate": "2",
+        "color": "go"
+       }
+      ],
+      "highlight": [
+       "api"
+      ],
+      "label": [
+       {
+        "id": "api",
+        "text": "replay result",
+        "color": "go"
+       }
+      ],
+      "describe": "The retry carries the same key, so the server returns the stored result instead of acting again."
+     }
+    ]
+   },
+   "describe": "A unique key travels with the request; the server uses it to act only once."
+  },
+  {
+   "id": "the-math",
+   "priority": 1,
+   "header": {
+    "tag": "04 · the math",
+    "title": "Retries add up"
+   },
+   "narration": "Say {=orders|k} requests are each sent {=retries|int} times: {=attempts|k} attempts. Without keys, that is {=overcharge|k} duplicate actions. With keys, only {=orders|k} actions happen.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=orders|k} × {=retries|int} = {=attempts|k} attempts",
+      "at": 8,
+      "size": "l",
+      "font": "mono"
+     },
+     {
+      "text": "without keys: {=overcharge|k} extra",
+      "at": 14,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "with keys: {=orders|k} actions",
+      "at": 17,
+      "size": "l",
+      "color": "go"
+     }
+    ],
+    "callout": {
+     "text": "worst case: every resend acts",
+     "at": 15,
+     "color": "family"
     }
-  ],
-  "sources": [
-    {
-      "title": "MDN: Idempotency-Key header",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key"
-    }
-  ],
-  "quiz": [
-    {
-      "stem": "A client POSTs an order, times out, and resends. Why can't the server just know to do it once?",
-      "options": [
-        "It cannot tell the requests are the same",
-        "It always logs duplicate requests",
-        "It assumes the client will handle duplicates",
-        "It has no way to store request bodies"
-      ],
-      "correct": 0,
-      "explain": "Without a shared identifier, the server cannot distinguish a retry from a new request, so it may perform the action twice.",
-      "beat": "hook",
-      "citation": "The server cannot know that it should only perform the action once."
+   },
+   "describe": "Retries multiply attempts; keys collapse them back to one action each."
+  },
+  {
+   "id": "predict-retry",
+   "priority": 2,
+   "header": {
+    "tag": "05 · predict",
+    "title": "Your turn"
+   },
+   "narration": "Before the next step: the client retries with the same key, but the request body has changed. What should the server do?",
+   "visual": {
+    "kind": "predict",
+    "question": "Same key, different body. What happens?",
+    "options": [
+     "Process it again as new",
+     "Reject it with an error",
+     "Return the first response"
+    ],
+    "answer": 1,
+    "explain": "The stored fingerprint no longer matches, so the server rejects it, for example with 422 Unprocessable Content.",
+    "concept": "idempotency-fingerprint"
+   },
+   "describe": "Predict what happens when a key is reused with a different body."
+  },
+  {
+   "id": "fingerprint-expiry",
+   "priority": 2,
+   "emphasisFor": [
+    "idempotency-fingerprint",
+    "key-expiry"
+   ],
+   "extra": "The server documents its key requirements, such as length, computation method and expiry, so clients can send conforming keys.",
+   "header": {
+    "tag": "06 · reuse and expiry",
+    "title": "Fingerprint and expiry"
+   },
+   "narration": "The server may store an idempotency fingerprint, a hash of the request, beside the key, to catch a key reused for a new request. Here, keys expire after {=window|int} hours, and the server should document that window.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Key plus fingerprint, then expiry",
+     "shapes": [
+      {
+       "id": "app",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 1,
+        "row": 2
+       }
+      },
+      {
+       "id": "api",
+       "kind": "service",
+       "label": "server",
+       "at": {
+        "col": 8,
+        "row": 2
+       },
+       "size": {
+        "cols": 7,
+        "rows": 2
+       }
+      },
+      {
+       "id": "store",
+       "kind": "cache",
+       "label": "key store",
+       "at": {
+        "col": 17,
+        "row": 2
+       },
+       "size": {
+        "cols": 5,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "app",
+       "to": "api"
+      },
+      {
+       "from": "api",
+       "to": "store"
+      }
+     ]
     },
-    {
-      "stem": "What does an Idempotency-Key header on a POST request accomplish?",
-      "options": [
-        "It automatically retries the request",
-        "It encrypts the request body",
-        "It makes the request perform only once.",
-        "It speeds up server processing"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "app",
+       "api",
+       "store",
+       "app->api",
+       "api->store"
       ],
-      "correct": 2,
-      "explain": "The key lets the server recognize repeated attempts as the same request and apply the action only once.",
-      "beat": "what-idempotent",
-      "citation": "The HTTP Idempotency-Key request header can be used to make POST and PATCH requests idempotent."
-    },
-    {
-      "stem": "A client retries a POST with the same idempotency key but a different request body. What should the server do?",
-      "options": [
-        "Reject it due to key mismatch",
-        "Merge the two request bodies",
-        "Ignore the idempotency key",
-        "Process it as a new request"
+      "describe": "The server keeps keys in a store."
+     },
+     {
+      "at": 9,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "app",
+         "api",
+         "store"
+        ],
+        "from": [
+         "app"
+        ],
+        "rate": "2"
+       }
       ],
-      "correct": 0,
-      "explain": "A fingerprint of the original request is stored with the key; if the body differs, the key is reused for a new request and should be rejected.",
-      "beat": "fingerprint-expiry",
-      "citation": "In order to protect against clients reusing keys for new requests, a server may create and store an \"idempotency fingerprint\" of the request along with the key."
-    },
-    {
-      "stem": "What must a server with Idempotency-Key support publish for clients?",
-      "options": [
-        "The average response time per endpoint",
-        "The exact hash function used for fingerprints",
-        "The server's private key generation algorithm",
-        "The required idempotency key format and endpoints"
+      "label": [
+       {
+        "id": "store",
+        "text": "key + hash",
+        "color": "data"
+       }
       ],
-      "correct": 3,
-      "explain": "Servers document which endpoints need the header and the rules for keys, so clients can send conforming requests.",
-      "beat": "documented",
-      "citation": "Servers that support the Idempotency-Key header are expected to document and publish their support, including the endpoints that require the header, and any requirements on the key"
-    }
-  ]
+      "describe": "It stores the key with a fingerprint of the request body."
+     },
+     {
+      "at": 24,
+      "label": [
+       {
+        "id": "store",
+        "text": "expires in {=window|int}h",
+        "color": "muted"
+       }
+      ],
+      "describe": "Keys are expired after a documented window."
+     }
+    ]
+   },
+   "describe": "A fingerprint guards against key reuse, and keys expire on a documented schedule."
+  },
+  {
+   "id": "documented",
+   "priority": 2,
+   "levels": [
+    "core",
+    "deep"
+   ],
+   "header": {
+    "tag": "07 · contract",
+    "title": "Both sides agree"
+   },
+   "narration": "Servers that support the header publish which endpoints need it and what a key must look like. Your client code, for example a {client} call, then sends the key wherever the server requires it.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Server publishes",
+      "body": "Endpoints that need the header, and key rules.",
+      "color": "data",
+      "at": 2
+     },
+     {
+      "title": "Client attaches",
+      "body": "Your {client} call sets the header on those requests.",
+      "color": "go",
+      "at": 17
+     }
+    ]
+   },
+   "describe": "The server documents its support and the client sends conforming keys."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "Idempotency keys"
+   },
+   "narration": "Recap: with one unique key per request, a POST becomes idempotent, and a retry gets the stored result. A fingerprint blocks key reuse, keys expire, and both sides follow the documented rules.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "One unique key per request",
+      "at": 3
+     },
+     {
+      "text": "A retry gets the stored result",
+      "at": 13
+     },
+     {
+      "text": "Fingerprint blocks key reuse",
+      "at": 19
+     },
+     {
+      "text": "Keys expire on a documented schedule",
+      "at": 23
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "MDN: Idempotency-Key header",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "A client POSTs an order, times out, and resends. Why can't the server just know to do it once?",
+   "options": [
+    "It cannot tell the requests are the same",
+    "It always logs duplicate requests",
+    "It assumes the client will handle duplicates",
+    "It has no way to store request bodies"
+   ],
+   "correct": 0,
+   "explain": "Without a shared identifier, the server cannot distinguish a retry from a new request, so it may perform the action twice.",
+   "beat": "hook",
+   "citation": "Without help, the server cannot tell the resend from a brand new order."
+  },
+  {
+   "stem": "What does an Idempotency-Key header on a POST request accomplish?",
+   "options": [
+    "It automatically retries the request",
+    "It encrypts the request body",
+    "Repeats of it take effect only once",
+    "It speeds up server processing"
+   ],
+   "correct": 2,
+   "explain": "The key lets the server recognize repeated attempts as the same request and apply the action only once.",
+   "beat": "the-key",
+   "citation": "The server sees the key again and returns the stored result instead of acting twice."
+  },
+  {
+   "stem": "A retry reuses an idempotency key with a different body. What should the server do?",
+   "options": [
+    "Reject the retry with an error",
+    "Merge the two request bodies",
+    "Ignore the key and process it",
+    "Process it as a brand new request"
+   ],
+   "correct": 0,
+   "explain": "A fingerprint of the original request is stored with the key; if the body differs, the key is reused for a new request and should be rejected.",
+   "beat": "fingerprint-expiry",
+   "citation": "The server may store an idempotency fingerprint, a hash of the request, beside the key, to catch a key reused for a new request."
+  },
+  {
+   "stem": "What must a server with Idempotency-Key support publish for clients?",
+   "options": [
+    "The average response time per endpoint",
+    "The exact hash function used for fingerprints",
+    "The server's private key generation algorithm",
+    "Its key rules and which endpoints need it"
+   ],
+   "correct": 3,
+   "explain": "Servers document which endpoints need the header and the rules for keys, so clients can send conforming requests.",
+   "beat": "documented",
+   "citation": "Servers that support the header publish which endpoints need it and what a key must look like."
+  }
+ ]
 }

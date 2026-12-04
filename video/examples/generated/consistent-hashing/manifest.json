@@ -1,6 +1,6 @@
 {
   "concept": "consistent-hashing",
-  "title": "",
+  "title": "consistent-hashing",
   "spec": "examples/generated/consistent-hashing/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -487,10 +487,137 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.04131,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 6,
+        "tokens_in": 24416,
+        "tokens_out": 152,
+        "cost_usd": 0.00049
+      },
+      "sources-sufficiency": {
+        "calls": 6,
+        "tokens_in": 7798,
+        "tokens_out": 83,
+        "cost_usd": 0.000178
+      },
+      "sources-search": {
+        "calls": 1,
+        "tokens_in": 110,
+        "tokens_out": 440,
+        "cost_usd": 0.00555
+      },
+      "sources-gate-search": {
+        "calls": 1,
+        "tokens_in": 563,
+        "tokens_out": 4,
+        "cost_usd": 1.1e-05
+      },
+      "plan": {
+        "calls": 3,
+        "tokens_in": 7434,
+        "tokens_out": 33,
+        "cost_usd": 0.00015
+      },
+      "draft": {
+        "calls": 4,
+        "tokens_in": 49088,
+        "tokens_out": 10028,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 7,
+        "tokens_in": 108776,
+        "tokens_out": 17108,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14501,
+        "tokens_out": 2293,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 5,
+        "tokens_in": 16039,
+        "tokens_out": 75,
+        "cost_usd": 0.000321
+      },
+      "claims-search": {
+        "calls": 1,
+        "tokens_in": 108,
+        "tokens_out": 121,
+        "cost_usd": 0.00523
+      },
+      "review": {
+        "calls": 6,
+        "tokens_in": 33756,
+        "tokens_out": 126,
+        "cost_usd": 0.000674
+      },
+      "repair-diagram": {
+        "calls": 5,
+        "tokens_in": 76897,
+        "tokens_out": 14074,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 5992,
+        "tokens_out": 704,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1666,
+        "tokens_out": 84,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 2816,
+        "tokens_out": 320,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 5808,
+        "tokens_out": 448,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 4,
+        "tokens_in": 26056,
+        "tokens_out": 3715,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 6,
+        "tokens_in": 15282,
+        "tokens_out": 1837,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1440,
+        "tokens_out": 308,
+        "cost_usd": 0.0
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 15376,
+        "tokens_out": 2767,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 1239,
+        "tokens_out": 10,
+        "cost_usd": 2.4e-05
+      }
+    },
+    "voice": 0.041245,
     "render_compute": "not metered (local CPU)",
-    "total": 0.04131
+    "total": 0.053873
   },
   "repair_rounds": 0,
   "validation": {
@@ -523,27 +650,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1164,
-    "audio_seconds": 89.16,
-    "total_seconds": 94.9095,
-    "tts_cost_usd": 0.03492,
-    "stt_seconds": 89.16,
-    "stt_cost_usd": 0.00639,
-    "cost_usd": 0.04131,
-    "spent_now_usd": 0.04131,
+    "characters": 1167,
+    "audio_seconds": 87.0,
+    "total_seconds": 94.2495,
+    "tts_cost_usd": 0.03501,
+    "stt_seconds": 87.0,
+    "stt_cost_usd": 0.006235,
+    "cost_usd": 0.041245,
+    "spent_now_usd": 0.010507,
     "timing": "deepgram-stt",
-    "text_hash": "46027f2fc3706758b1e8ca3d9ab9bb1bd01b1da92bbff9e9ba2faee7bb610370",
+    "text_hash": "b3b19b708962a6a0800ec2bf24036e4fb698319a9fd976e1bdf0476d5bd8cdc3",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/consistent-hashing/consistent-hashing.mp4",
-    "video_seconds": 94.9095,
-    "wall_seconds": 110.4,
-    "cpu_seconds": 108.6,
+    "video_seconds": 94.2495,
+    "wall_seconds": 178.8,
+    "cpu_seconds": 117.1,
     "has_audio": true,
-    "cpu_per_video_minute": 68.7,
-    "bytes": 6893651
+    "cpu_per_video_minute": 74.5,
+    "bytes": 6499777
   },
   "critic": null,
   "checks": {
@@ -553,7 +680,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 94.9095,
+  "video_seconds": 94.2495,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/consistent-hashing/63538552de71",

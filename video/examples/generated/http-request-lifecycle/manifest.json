@@ -1,6 +1,6 @@
 {
   "concept": "http-request-lifecycle",
-  "title": "",
+  "title": "http-request-lifecycle",
   "spec": "examples/generated/http-request-lifecycle/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -584,20 +584,123 @@
       "usd_per_mtok_in": null,
       "usd_per_mtok_out": null
     },
-    "perplexity/sonar": {
-      "usd_per_mtok_in": 1.0,
-      "usd_per_mtok_out": 1.0
-    },
     "perplexity/pplx-decider-v1.2": {
       "usd_per_mtok_in": 0.0,
       "usd_per_mtok_out": 0.0
+    },
+    "perplexity/sonar": {
+      "usd_per_mtok_in": 1.0,
+      "usd_per_mtok_out": 1.0
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.038387,
+    "by_stage": {
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 3630,
+        "tokens_out": 564,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 552,
+        "tokens_out": 85,
+        "cost_usd": 0.0
+      },
+      "sources-gate": {
+        "calls": 3,
+        "tokens_in": 9462,
+        "tokens_out": 84,
+        "cost_usd": 0.000189
+      },
+      "sources-sufficiency": {
+        "calls": 3,
+        "tokens_in": 2193,
+        "tokens_out": 6,
+        "cost_usd": 4.5e-05
+      },
+      "sources-search": {
+        "calls": 3,
+        "tokens_in": 321,
+        "tokens_out": 1136,
+        "cost_usd": 0.01646
+      },
+      "sources-gate-search": {
+        "calls": 3,
+        "tokens_in": 1589,
+        "tokens_out": 12,
+        "cost_usd": 3.2e-05
+      },
+      "plan": {
+        "calls": 3,
+        "tokens_in": 7966,
+        "tokens_out": 56,
+        "cost_usd": 0.00016
+      },
+      "draft": {
+        "calls": 3,
+        "tokens_in": 34622,
+        "tokens_out": 10827,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 5,
+        "tokens_in": 74499,
+        "tokens_out": 15542,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 8,
+        "tokens_in": 19880,
+        "tokens_out": 112,
+        "cost_usd": 0.000398
+      },
+      "claims-search": {
+        "calls": 7,
+        "tokens_in": 766,
+        "tokens_out": 834,
+        "cost_usd": 0.03661
+      },
+      "review": {
+        "calls": 8,
+        "tokens_in": 49038,
+        "tokens_out": 192,
+        "cost_usd": 0.000982
+      },
+      "repair-rights": {
+        "calls": 3,
+        "tokens_in": 44395,
+        "tokens_out": 9450,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14706,
+        "tokens_out": 3136,
+        "cost_usd": 0.0
+      },
+      "repair-claims": {
+        "calls": 3,
+        "tokens_in": 44804,
+        "tokens_out": 9713,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 6,
+        "tokens_in": 11678,
+        "tokens_out": 1683,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 5,
+        "tokens_in": 2121,
+        "tokens_out": 18,
+        "cost_usd": 4.3e-05
+      }
+    },
+    "voice": 0.042605,
     "render_compute": "not metered (local CPU)",
-    "total": 0.038387
+    "total": 0.097524
   },
   "repair_rounds": 1,
   "validation": {
@@ -630,27 +733,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1068,
-    "audio_seconds": 88.56,
-    "total_seconds": 96.3336,
-    "tts_cost_usd": 0.03204,
-    "stt_seconds": 88.56,
-    "stt_cost_usd": 0.006347,
-    "cost_usd": 0.038387,
-    "spent_now_usd": 0.038387,
+    "characters": 1196,
+    "audio_seconds": 93.84,
+    "total_seconds": 101.7536,
+    "tts_cost_usd": 0.03588,
+    "stt_seconds": 93.84,
+    "stt_cost_usd": 0.006725,
+    "cost_usd": 0.042605,
+    "spent_now_usd": 0.006669,
     "timing": "deepgram-stt",
-    "text_hash": "6299e9836d5806def769af8180e9edf97c2ac5ecd5c48e2441a09293ee3f6304",
+    "text_hash": "7c55fad3c68d6a03e821049228855d37354b3ebe18f94012bf125ea92b0758a7",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-request-lifecycle/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/http-request-lifecycle/http-request-lifecycle.mp4",
-    "video_seconds": 96.3336,
-    "wall_seconds": 134.0,
-    "cpu_seconds": 117.1,
+    "video_seconds": 101.7536,
+    "wall_seconds": 160.0,
+    "cpu_seconds": 124.0,
     "has_audio": true,
-    "cpu_per_video_minute": 72.9,
-    "bytes": 6672093
+    "cpu_per_video_minute": 73.1,
+    "bytes": 6891141
   },
   "critic": null,
   "checks": {
@@ -660,7 +763,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 96.3336,
+  "video_seconds": 101.7536,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/http-request-lifecycle/475ac15762d9",

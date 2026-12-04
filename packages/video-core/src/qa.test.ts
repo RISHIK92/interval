@@ -39,7 +39,7 @@ describe("qa.ts text collisions", () => {
   });
 
   it("resolve.ts --screen-facts lists group member counts, status labels and the example's numbers", () => {
-    const f = new URL("../../../video/examples/generated/autoscaling/spec.json", import.meta.url).pathname;
+    const f = new URL("./fixtures/autoscaling-screen-facts.spec.json", import.meta.url).pathname;
     const out = JSON.parse(execFileSync("npx", ["tsx", "scripts/resolve.ts", f, "--screen-facts"], { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" }).trim().split("\n").pop()!);
     expect(out.numbers.users).toBe(50000);
     const lines: string[] = out.facts.find((x: { beat: string }) => x.beat === "scaling").steps[0].lines;

@@ -152,6 +152,30 @@ def map_words(target: list[str], heard: list[Word], duration: float) -> list[tup
     return res
 
 
+# ---- spoken form ---------------------------------------------------------------------------------------------
+# What the voice is given, not what the screen shows: the engine's compact numbers ("50k", "800k ms") were read
+# as "fifty k" and "millimeters", and acronyms as words ("JWT" -> "jot"; review of all 26 videos, 2026-12-04).
+# Word times still map onto the displayed words: map_words interpolates the 1:n substitutions.
+_NUM = r"(\d+(?:\.\d+)?)"
+_SPOKEN: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"(\d[kM]?) ?ms\b"), r"\1 milliseconds"),
+    (re.compile(r"(\d[kM]?) ?(?:µs|μs)\b"), r"\1 microseconds"),
+    (re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d+)?[kM]?) ?s\b"), r"\1 seconds"),  # not "the 1990s"
+    (re.compile(_NUM + r"k\b"), r"\1 thousand"),
+    (re.compile(_NUM + r"M\b"), r"\1 million"),
+    (re.compile(r"\bbase64url\b"), "base64 URL"),
+    (re.compile(r"\b(JWT|JWS|JWE|JWK|DLQ)(s?)\b"), lambda m: " ".join(m.group(1)) + m.group(2)),
+    # a host name: "dashboard.example" was read as "dashboard. Example"
+    (re.compile(r"\b[a-z][a-z0-9-]+(?:\.[a-z][a-z0-9-]+)+\b"), lambda m: m.group(0).replace(".", " dot ")),
+]
+
+
+def spoken(text: str) -> str:
+    for pat, rep in _SPOKEN:
+        text = pat.sub(rep, text)
+    return text
+
+
 # ---- cache -------------------------------------------------------------------------------------------------
 def cache_key(provider: str, voice: str, language: str, text: str) -> str:
     return hashlib.sha256("\x00".join([provider, voice, language, text]).encode()).hexdigest()
@@ -179,6 +203,8 @@ class Line:
 
 
 def speak_line(tts: TtsProvider, aligner: Aligner | None, text: str, words: list[str], voice: str, language: str, cache_dir: Path) -> Line:
+    if language.split("-")[0] == "en":
+        text = spoken(text)
     key = cache_key(tts.name, voice, language, text)
     meta_p = cache_dir / f"{key}.json"
     if meta_p.exists():

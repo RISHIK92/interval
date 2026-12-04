@@ -16,7 +16,7 @@
     "frames": 486,
     "issues": []
   },
-  "video_seconds": 104.3156,
+  "video_seconds": 99.4556,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
@@ -417,44 +417,44 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1289,
-    "audio_seconds": 102.82,
-    "total_seconds": 104.3156,
-    "tts_cost_usd": 0.03867,
-    "stt_seconds": 102.82,
-    "stt_cost_usd": 0.007368,
-    "cost_usd": 0.046038,
-    "spent_now_usd": 0,
+    "characters": 1244,
+    "audio_seconds": 96.46,
+    "total_seconds": 99.4556,
+    "tts_cost_usd": 0.03732,
+    "stt_seconds": 96.46,
+    "stt_cost_usd": 0.006913,
+    "cost_usd": 0.044233,
+    "spent_now_usd": 0.007139,
     "timing": "deepgram-stt",
-    "text_hash": "47f052816a388353a8d19cfacc4f723ab599cb36ebc8aa686e3a3448e7fa1808",
+    "text_hash": "cf2501a944513bf309a1f4f41498e622e19b3fa301ed3bf428ab92dfd09652de",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/timing.json",
     "beats": [
       {
         "beat": "hook",
-        "key": "26e27b0b295dc52f64e26e27d7159b26a6298a78766226595ee3577dddff816e",
-        "chars": 146,
-        "seconds": 12.26,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/26e27b0b295dc52f64e26e27d7159b26a6298a78766226595ee3577dddff816e.mp3",
+        "key": "3f0ea84ca4d7734f79985b3975cf09e330e5dac1e72ea8b38c000e48ef020bef",
+        "chars": 116,
+        "seconds": 10.66,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/3f0ea84ca4d7734f79985b3975cf09e330e5dac1e72ea8b38c000e48ef020bef.mp3",
         "ext": "mp3",
         "cached": true
       },
       {
         "beat": "what-is-jwt",
-        "key": "4f27e1312a7834ac07884e6c405bb734a77a9e8dbdc16a20883c6f99a3f784f4",
-        "chars": 175,
-        "seconds": 16.7,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/4f27e1312a7834ac07884e6c405bb734a77a9e8dbdc16a20883c6f99a3f784f4.mp3",
+        "key": "73730afcec225163a435c9b1127c86db48d80174cac363ab9f288aaf48e00aa2",
+        "chars": 158,
+        "seconds": 13.37,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/73730afcec225163a435c9b1127c86db48d80174cac363ab9f288aaf48e00aa2.mp3",
         "ext": "mp3",
         "cached": true
       },
       {
         "beat": "the-math",
-        "key": "6708633ce53006e751946c443e889586c7dc57d6ba580816f042bcf876bb532c",
-        "chars": 198,
-        "seconds": 16.46,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/6708633ce53006e751946c443e889586c7dc57d6ba580816f042bcf876bb532c.mp3",
+        "key": "abefcad926d771f83412575bf522e9d047ecd2886a0558c3d88e716472b343f3",
+        "chars": 200,
+        "seconds": 15.89,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/abefcad926d771f83412575bf522e9d047ecd2886a0558c3d88e716472b343f3.mp3",
         "ext": "mp3",
-        "cached": true
+        "cached": false
       },
       {
         "beat": "verify-flow",
@@ -467,10 +467,10 @@
       },
       {
         "beat": "claims",
-        "key": "d3820de732c4868a2b77dc9a9f6f68c1f42bde3deae884dce396e2d2733166e3",
+        "key": "2549109174c52f860676882c7d2aadadec4f98b84ece03b20ce17517e29e27e1",
         "chars": 218,
-        "seconds": 17.78,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/d3820de732c4868a2b77dc9a9f6f68c1f42bde3deae884dce396e2d2733166e3.mp3",
+        "seconds": 16.94,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/2549109174c52f860676882c7d2aadadec4f98b84ece03b20ce17517e29e27e1.mp3",
         "ext": "mp3",
         "cached": true
       },
@@ -497,12 +497,12 @@
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/jwt/jwt.mp4",
-    "video_seconds": 104.3156,
-    "wall_seconds": 154.0,
-    "cpu_seconds": 128.4,
+    "video_seconds": 99.4556,
+    "wall_seconds": 175.4,
+    "cpu_seconds": 123.0,
     "has_audio": true,
-    "cpu_per_video_minute": 73.8,
-    "bytes": 7377808
+    "cpu_per_video_minute": 74.2,
+    "bytes": 6921537
   },
   "status": "ready",
   "status_reasons": []

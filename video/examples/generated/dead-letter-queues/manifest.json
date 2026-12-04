@@ -1,6 +1,6 @@
 {
   "concept": "dead-letter-queues",
-  "title": "",
+  "title": "dead-letter-queues",
   "spec": "examples/generated/dead-letter-queues/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -266,10 +266,89 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.038297,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 2,
+        "tokens_in": 5580,
+        "tokens_out": 54,
+        "cost_usd": 0.000112
+      },
+      "sources-sufficiency": {
+        "calls": 2,
+        "tokens_in": 1118,
+        "tokens_out": 4,
+        "cost_usd": 2.2e-05
+      },
+      "plan": {
+        "calls": 2,
+        "tokens_in": 2972,
+        "tokens_out": 28,
+        "cost_usd": 6e-05
+      },
+      "draft": {
+        "calls": 2,
+        "tokens_in": 20183,
+        "tokens_out": 5556,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 4,
+        "tokens_in": 52983,
+        "tokens_out": 11167,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 11712,
+        "tokens_out": 2661,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 7,
+        "tokens_in": 18303,
+        "tokens_out": 140,
+        "cost_usd": 0.000365
+      },
+      "claims-search": {
+        "calls": 5,
+        "tokens_in": 557,
+        "tokens_out": 597,
+        "cost_usd": 0.02616
+      },
+      "repair-claims": {
+        "calls": 1,
+        "tokens_in": 11787,
+        "tokens_out": 2661,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 10,
+        "tokens_in": 34763,
+        "tokens_out": 187,
+        "cost_usd": 0.000696
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 11854,
+        "tokens_out": 2716,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 8,
+        "tokens_in": 10876,
+        "tokens_out": 2331,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 7,
+        "tokens_in": 4135,
+        "tokens_out": 34,
+        "cost_usd": 8.3e-05
+      }
+    },
+    "voice": 0.038861,
     "render_compute": "not metered (local CPU)",
-    "total": 0.038297
+    "total": 0.066359
   },
   "repair_rounds": 0,
   "validation": {
@@ -303,27 +382,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1088,
-    "audio_seconds": 78.94,
-    "total_seconds": 84.4516,
-    "tts_cost_usd": 0.03264,
-    "stt_seconds": 78.94,
-    "stt_cost_usd": 0.005657,
-    "cost_usd": 0.038297,
-    "spent_now_usd": 0.038297,
+    "characters": 1117,
+    "audio_seconds": 74.66,
+    "total_seconds": 81.7196,
+    "tts_cost_usd": 0.03351,
+    "stt_seconds": 74.66,
+    "stt_cost_usd": 0.005351,
+    "cost_usd": 0.038861,
+    "spent_now_usd": 0.028468,
     "timing": "deepgram-stt",
-    "text_hash": "5eca0d71028c5eb1d51eedea161a02cdf8b02f27dd7784f7f947b2dfeb8408d4",
+    "text_hash": "e612dd8a3eadaddf49a5701a879f387cd4968d82f4f126d8ca119cea6497f48d",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/dead-letter-queues.mp4",
-    "video_seconds": 84.4516,
-    "wall_seconds": 98.4,
-    "cpu_seconds": 99.3,
+    "video_seconds": 81.7196,
+    "wall_seconds": 140.3,
+    "cpu_seconds": 104.0,
     "has_audio": true,
-    "cpu_per_video_minute": 70.6,
-    "bytes": 6027130
+    "cpu_per_video_minute": 76.3,
+    "bytes": 5707997
   },
   "critic": null,
   "checks": {
@@ -333,7 +412,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 84.4516,
+  "video_seconds": 81.7196,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/dead-letter-queues/b1fce9faeb1a",

@@ -125,9 +125,43 @@ def test_timing_has_the_core_shape_gap_and_predict_extra(tmp_path: Path) -> None
     t = voicing.build_timing(BEATS, lines)
     assert t["beats"][0]["start"] == 0 and t["beats"][0]["duration"] == 3.0  # 1.5s of speech, minimum 3
     assert t["beats"][1]["start"] == 3.25  # 0.25 gap, as estimateTiming
-    assert t["beats"][1]["duration"] == 7.0  # minimum 3 + 4 predict
+    assert t["beats"][1]["duration"] == 8.5  # minimum 3 + 4 predict + 1.5 end hold (last beat)
     assert t["beats"][1]["words"][0]["start"] == 3.25 and len(t["beats"][0]["words"]) == 3
-    assert t["total"] == 3.25 + 7.0
+    assert t["total"] == 3.25 + 8.5
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        ("On your app, 50k users hold a token.", "On your app, 50 thousand users hold a token."),
+        ("lookups cost 800k ms, a token 4k ms.", "lookups cost 800 thousand milliseconds, a token 4 thousand milliseconds."),
+        ("250k checks of 80 µs is 20k ms per run.", "250 thousand checks of 80 microseconds is 20 thousand milliseconds per run."),
+        ("p99 is 1.2s and 2.5M rows; 12 ms.", "p99 is 1.2 seconds and 2.5 million rows; 12 milliseconds."),
+        ("It travels as 3 base64url parts.", "It travels as 3 base64 URL parts."),
+        ("A JWT, or JWTs, is a JWS payload.", "A J W T, or J W Ts, is a J W S payload."),
+        ("the 5s timeout, 30 s later", "the 5 seconds timeout, 30 seconds later"),
+        ("keep mskeys, 5km and 3 kids", "keep mskeys, 5km and 3 kids"),
+        ("Bad messages go to a DLQ; DLQs fill.", "Bad messages go to a D L Q; D L Qs fill."),
+        ("send 3 us a note", "send 3 us a note"),
+        ("since the 1990s, 2.5s", "since the 1990s, 2.5 seconds"),
+        ("e.g. this, i.e. that. Next.", "e.g. this, i.e. that. Next."),
+        ("from dashboard.example to api.example.com.", "from dashboard dot example to api dot example dot com."),
+    ],
+)
+def test_narration_is_sent_to_tts_in_spoken_form(text: str, said: str) -> None:
+    assert voice.spoken(text) == said
+
+
+def test_the_tts_hears_the_spoken_form_and_the_cache_follows_it(tmp_path: Path) -> None:
+    heard: list[str] = []
+
+    class Rec(FakeTts):
+        def synthesize(self, text: str, voice_id: str, language: str) -> voice.Synth:
+            heard.append(text)
+            return super().synthesize(text, voice_id, language)
+
+    ln = voice.speak_line(Rec(words=True), None, "costs 4k ms", ["costs", "4k", "ms"], "v1", "en", tmp_path)
+    assert heard == ["costs 4 thousand milliseconds"] and len(ln.times) == 3
 
 
 @pytest.fixture

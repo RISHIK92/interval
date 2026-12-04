@@ -1,6 +1,6 @@
 {
   "concept": "horizontal-scaling",
-  "title": "",
+  "title": "horizontal-scaling",
   "spec": "examples/generated/horizontal-scaling/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -268,10 +268,71 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.03115,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 2,
+        "tokens_in": 3030,
+        "tokens_out": 24,
+        "cost_usd": 6e-05
+      },
+      "sources-sufficiency": {
+        "calls": 2,
+        "tokens_in": 1422,
+        "tokens_out": 4,
+        "cost_usd": 2.8e-05
+      },
+      "plan": {
+        "calls": 2,
+        "tokens_in": 3969,
+        "tokens_out": 46,
+        "cost_usd": 7.9e-05
+      },
+      "draft": {
+        "calls": 2,
+        "tokens_in": 19252,
+        "tokens_out": 4735,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 3,
+        "tokens_in": 36412,
+        "tokens_out": 7555,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 8,
+        "tokens_in": 15901,
+        "tokens_out": 96,
+        "cost_usd": 0.000317
+      },
+      "claims-search": {
+        "calls": 11,
+        "tokens_in": 1210,
+        "tokens_out": 1193,
+        "cost_usd": 0.0574
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 24663,
+        "tokens_out": 4813,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 8,
+        "tokens_in": 13787,
+        "tokens_out": 100,
+        "cost_usd": 0.000276
+      },
+      "repair-rights": {
+        "calls": 2,
+        "tokens_in": 24667,
+        "tokens_out": 4808,
+        "cost_usd": 0.0
+      }
+    },
+    "voice": 0.033161,
     "render_compute": "not metered (local CPU)",
-    "total": 0.03115
+    "total": 0.091321
   },
   "repair_rounds": 1,
   "validation": {
@@ -304,27 +365,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 877,
-    "audio_seconds": 67.54,
-    "total_seconds": 73.0356,
-    "tts_cost_usd": 0.02631,
-    "stt_seconds": 67.54,
-    "stt_cost_usd": 0.00484,
-    "cost_usd": 0.03115,
-    "spent_now_usd": 0,
+    "characters": 936,
+    "audio_seconds": 70.9,
+    "total_seconds": 77.8956,
+    "tts_cost_usd": 0.02808,
+    "stt_seconds": 70.9,
+    "stt_cost_usd": 0.005081,
+    "cost_usd": 0.033161,
+    "spent_now_usd": 0.007113,
     "timing": "deepgram-stt",
-    "text_hash": "ccc7a2d77bd42aa4e755850aed755a80829b02cb404e09470597f7b04c4fa0a2",
+    "text_hash": "a1ea6efefa8ea136e99daa001d476aeeeaddad7761dd97d4a9aff3aa96f33602",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/horizontal-scaling/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/horizontal-scaling/horizontal-scaling.mp4",
-    "video_seconds": 73.0356,
-    "wall_seconds": 144.7,
-    "cpu_seconds": 90.9,
+    "video_seconds": 77.8956,
+    "wall_seconds": 129.1,
+    "cpu_seconds": 100.1,
     "has_audio": true,
-    "cpu_per_video_minute": 74.7,
-    "bytes": 5602417
+    "cpu_per_video_minute": 77.1,
+    "bytes": 5732168
   },
   "critic": null,
   "checks": {
@@ -336,7 +397,7 @@
   "rights_paraphrased": [
     "stateless"
   ],
-  "video_seconds": 73.0356,
+  "video_seconds": 77.8956,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/horizontal-scaling/eb5dd4425d95",

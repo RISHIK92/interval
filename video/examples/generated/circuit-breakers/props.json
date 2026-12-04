@@ -14,6 +14,7 @@
     "the-math": "specs/generated/circuit-breakers.the-math.mp3",
     "states": "specs/generated/circuit-breakers.states.mp3",
     "predict": "specs/generated/circuit-breakers.predict.mp3",
+    "recovery": "specs/generated/circuit-breakers.recovery.mp3",
     "backoff": "specs/generated/circuit-breakers.backoff.mp3",
     "monitor": "specs/generated/circuit-breakers.monitor.mp3",
     "recap": "specs/generated/circuit-breakers.recap.mp3"

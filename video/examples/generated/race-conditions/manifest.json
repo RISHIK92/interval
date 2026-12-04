@@ -1,6 +1,6 @@
 {
   "concept": "race-conditions",
-  "title": "",
+  "title": "race-conditions",
   "spec": "examples/generated/race-conditions/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -339,10 +339,131 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.051236,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 3,
+        "tokens_in": 16600,
+        "tokens_out": 120,
+        "cost_usd": 0.000333
+      },
+      "sources-sufficiency": {
+        "calls": 3,
+        "tokens_in": 4476,
+        "tokens_out": 6,
+        "cost_usd": 9e-05
+      },
+      "plan": {
+        "calls": 3,
+        "tokens_in": 7260,
+        "tokens_out": 36,
+        "cost_usd": 0.000144
+      },
+      "draft": {
+        "calls": 4,
+        "tokens_in": 47659,
+        "tokens_out": 11677,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 8,
+        "tokens_in": 120616,
+        "tokens_out": 23439,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 7,
+        "tokens_in": 26924,
+        "tokens_out": 151,
+        "cost_usd": 0.000538
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 334,
+        "tokens_out": 350,
+        "cost_usd": 0.01568
+      },
+      "repair-claims": {
+        "calls": 9,
+        "tokens_in": 140810,
+        "tokens_out": 28582,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 10,
+        "tokens_in": 60498,
+        "tokens_out": 255,
+        "cost_usd": 0.001212
+      },
+      "repair-rights": {
+        "calls": 4,
+        "tokens_in": 59750,
+        "tokens_out": 11880,
+        "cost_usd": 0.0
+      },
+      "repair-diagram": {
+        "calls": 7,
+        "tokens_in": 106022,
+        "tokens_out": 20900,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 6148,
+        "tokens_out": 804,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1164,
+        "tokens_out": 84,
+        "cost_usd": 0.0
+      },
+      "plan (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 1823,
+        "tokens_out": 258,
+        "cost_usd": 0.0
+      },
+      "factcheck (decisions on azure)": {
+        "calls": 3,
+        "tokens_in": 8519,
+        "tokens_out": 858,
+        "cost_usd": 0.0
+      },
+      "review (decisions on azure)": {
+        "calls": 6,
+        "tokens_in": 38655,
+        "tokens_out": 5922,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 7,
+        "tokens_in": 16762,
+        "tokens_out": 3349,
+        "cost_usd": 0.0
+      },
+      "quiz-judge (decisions on azure)": {
+        "calls": 2,
+        "tokens_in": 1350,
+        "tokens_out": 308,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 9,
+        "tokens_in": 144618,
+        "tokens_out": 28700,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 5,
+        "tokens_in": 3024,
+        "tokens_out": 26,
+        "cost_usd": 6e-05
+      }
+    },
+    "voice": 0.051559,
     "render_compute": "not metered (local CPU)",
-    "total": 0.051236
+    "total": 0.069616
   },
   "repair_rounds": 0,
   "validation": {
@@ -376,27 +497,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1452,
-    "audio_seconds": 107.11,
-    "total_seconds": 113.1114,
-    "tts_cost_usd": 0.04356,
-    "stt_seconds": 107.11,
-    "stt_cost_usd": 0.007676,
-    "cost_usd": 0.051236,
-    "spent_now_usd": 0.051236,
+    "characters": 1472,
+    "audio_seconds": 103.25,
+    "total_seconds": 110.7474,
+    "tts_cost_usd": 0.04416,
+    "stt_seconds": 103.25,
+    "stt_cost_usd": 0.007399,
+    "cost_usd": 0.051559,
+    "spent_now_usd": 0.007981,
     "timing": "deepgram-stt",
-    "text_hash": "10eaec2e4429d672b85cfa46ed21dfbe994e8469ee0b31c2a770dd1554091536",
+    "text_hash": "543af876adb2cd8d3dc80c240a72628ffbab983b28044204c67c62e3310f41bf",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/race-conditions/race-conditions.mp4",
-    "video_seconds": 113.1114,
-    "wall_seconds": 177.7,
-    "cpu_seconds": 133.2,
+    "video_seconds": 110.7474,
+    "wall_seconds": 168.9,
+    "cpu_seconds": 134.2,
     "has_audio": true,
-    "cpu_per_video_minute": 70.7,
-    "bytes": 7462977
+    "cpu_per_video_minute": 72.7,
+    "bytes": 7338658
   },
   "critic": null,
   "checks": {
@@ -406,7 +527,7 @@
   },
   "provisional": null,
   "rights_paraphrased": null,
-  "video_seconds": 113.1114,
+  "video_seconds": 110.7474,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/race-conditions/4547254453ba",

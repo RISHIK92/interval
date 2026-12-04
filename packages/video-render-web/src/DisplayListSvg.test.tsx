@@ -44,6 +44,9 @@ describe("DisplayListSvg", () => {
     expect(svg([text()])).toContain("Outfit");
     expect(svg([text()])).not.toContain("clip-path");
   });
+  it("text: no kerning, so words land where the engine measured them (no gap after \"Your\")", () => {
+    expect(svg([text()])).toContain("font-kerning:none");
+  });
   it("text: reveal uses clipPath, hidden at 0", () => {
     const s = svg([text({ reveal: 0.5 })]);
     expect(s).toContain("<clipPath");

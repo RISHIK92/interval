@@ -1,6 +1,6 @@
 {
   "concept": "tail-latency",
-  "title": "",
+  "title": "tail-latency",
   "spec": "examples/generated/tail-latency/spec.json",
   "status": "ready",
   "status_reasons": [],
@@ -453,10 +453,119 @@
     }
   },
   "cost_usd": {
-    "by_stage": {},
-    "voice": 0.0582,
+    "by_stage": {
+      "sources-gate": {
+        "calls": 7,
+        "tokens_in": 40187,
+        "tokens_out": 273,
+        "cost_usd": 0.000805
+      },
+      "sources-sufficiency": {
+        "calls": 7,
+        "tokens_in": 2968,
+        "tokens_out": 14,
+        "cost_usd": 5.6e-05
+      },
+      "sources-search": {
+        "calls": 2,
+        "tokens_in": 206,
+        "tokens_out": 966,
+        "cost_usd": 0.01117
+      },
+      "sources-gate-search": {
+        "calls": 2,
+        "tokens_in": 1272,
+        "tokens_out": 8,
+        "cost_usd": 2.6e-05
+      },
+      "plan": {
+        "calls": 2,
+        "tokens_in": 3416,
+        "tokens_out": 28,
+        "cost_usd": 6.9e-05
+      },
+      "draft": {
+        "calls": 2,
+        "tokens_in": 22551,
+        "tokens_out": 3668,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 7,
+        "tokens_in": 101446,
+        "tokens_out": 19886,
+        "cost_usd": 0.0
+      },
+      "factcheck": {
+        "calls": 4,
+        "tokens_in": 13521,
+        "tokens_out": 108,
+        "cost_usd": 0.00027
+      },
+      "claims-search": {
+        "calls": 3,
+        "tokens_in": 326,
+        "tokens_out": 357,
+        "cost_usd": 0.01568
+      },
+      "repair-claims": {
+        "calls": 2,
+        "tokens_in": 29003,
+        "tokens_out": 5765,
+        "cost_usd": 0.0
+      },
+      "review": {
+        "calls": 6,
+        "tokens_in": 31058,
+        "tokens_out": 138,
+        "cost_usd": 0.000621
+      },
+      "repair-diagram": {
+        "calls": 2,
+        "tokens_in": 29818,
+        "tokens_out": 5972,
+        "cost_usd": 0.0
+      },
+      "sources-gate (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 6228,
+        "tokens_out": 784,
+        "cost_usd": 0.0
+      },
+      "sources-sufficiency (decisions on azure)": {
+        "calls": 1,
+        "tokens_in": 571,
+        "tokens_out": 84,
+        "cost_usd": 0.0
+      },
+      "repair-qa": {
+        "calls": 1,
+        "tokens_in": 14231,
+        "tokens_out": 2820,
+        "cost_usd": 0.0
+      },
+      "repair-rights": {
+        "calls": 1,
+        "tokens_in": 14305,
+        "tokens_out": 2909,
+        "cost_usd": 0.0
+      },
+      "quiz": {
+        "calls": 2,
+        "tokens_in": 2729,
+        "tokens_out": 630,
+        "cost_usd": 0.0
+      },
+      "quiz-judge": {
+        "calls": 2,
+        "tokens_in": 935,
+        "tokens_out": 8,
+        "cost_usd": 1.9e-05
+      }
+    },
+    "voice": 0.052803,
     "render_compute": "not metered (local CPU)",
-    "total": 0.0582
+    "total": 0.081519
   },
   "repair_rounds": 3,
   "validation": {
@@ -490,27 +599,27 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1660,
-    "audio_seconds": 117.22,
-    "total_seconds": 123.2154,
-    "tts_cost_usd": 0.0498,
-    "stt_seconds": 117.22,
-    "stt_cost_usd": 0.0084,
-    "cost_usd": 0.0582,
-    "spent_now_usd": 0.0582,
+    "characters": 1499,
+    "audio_seconds": 109.3,
+    "total_seconds": 116.6016,
+    "tts_cost_usd": 0.04497,
+    "stt_seconds": 109.3,
+    "stt_cost_usd": 0.007833,
+    "cost_usd": 0.052803,
+    "spent_now_usd": 0,
     "timing": "deepgram-stt",
-    "text_hash": "9a35e823834164f541e101ab787a4c1e94ca857fcdf8db51ea6693bd7b50c617",
+    "text_hash": "81c774c1614169354aeeb0e21b7180929f757ae6e73ec0621d42f4bf11c0d0c7",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tail-latency/timing.json"
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/tail-latency/tail-latency.mp4",
-    "video_seconds": 123.2154,
-    "wall_seconds": 234.1,
-    "cpu_seconds": 147.9,
+    "video_seconds": 116.6016,
+    "wall_seconds": 191.0,
+    "cpu_seconds": 142.9,
     "has_audio": true,
-    "cpu_per_video_minute": 72.0,
-    "bytes": 8497631
+    "cpu_per_video_minute": 73.5,
+    "bytes": 8070752
   },
   "critic": null,
   "checks": {
@@ -523,7 +632,7 @@
     "distribution",
     "why"
   ],
-  "video_seconds": 123.2154,
+  "video_seconds": 116.6016,
   "published": {
     "bucket": "interval-media",
     "prefix": "media/videos/tail-latency/abd5f0d04f23",

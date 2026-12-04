@@ -23,18 +23,18 @@ describe("estimateTiming", () => {
     const t = estimateTiming(res([mk("a", 27), mk("b", 2)]));
     expect(t.beats[0]!.duration).toBeCloseTo(10);
     expect(t.beats[1]!.start).toBeCloseTo(10.25);
-    expect(t.beats[1]!.duration).toBe(3);
-    expect(t.total).toBeCloseTo(13.25);
+    expect(t.beats[1]!.duration).toBe(3 + 1.5); // the last beat holds its final frame
+    expect(t.total).toBeCloseTo(14.75);
     expect(t.beats[0]!.words).toHaveLength(27);
     expect(t.beats[0]!.words[1]!.start).toBeCloseTo(10 / 27);
   });
   it("slow is x0.8 speed", () => {
     const t = estimateTiming(res([mk("a", 27, { slow: true })]));
-    expect(t.beats[0]!.duration).toBeCloseTo(27 / (2.7 * 0.8));
+    expect(t.beats[0]!.duration).toBeCloseTo(27 / (2.7 * 0.8) + 1.5);
   });
   it("predict beats get +4s", () => {
     const p = mk("p", 27, { visual: { kind: "predict", question: "q", options: ["a", "b"], answer: 0, explain: "e", concept: "c" } });
-    expect(estimateTiming(res([p])).beats[0]!.duration).toBeCloseTo(14);
+    expect(estimateTiming(res([p, mk("b", 2)])).beats[0]!.duration).toBeCloseTo(14);
   });
 });
 
@@ -46,9 +46,9 @@ describe("timingFromWords", () => {
     ]);
     expect(t.beats[0]!.duration).toBe(5);
     expect(t.beats[1]!.start).toBe(5.25);
-    expect(t.beats[1]!.duration).toBe(3);
+    expect(t.beats[1]!.duration).toBe(3 + 1.5);
     expect(t.beats[1]!.words[1]).toEqual({ start: 6.25, end: 6.75 });
-    expect(t.total).toBe(8.25);
+    expect(t.total).toBe(9.75);
   });
   it("pads missing timestamps", () => {
     const t = timingFromWords(res([mk("a", 3)]), [[{ start: 0, end: 4 }]]);

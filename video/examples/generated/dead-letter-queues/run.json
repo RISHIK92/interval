@@ -27,7 +27,7 @@
     "frames": 390,
     "issues": []
   },
-  "video_seconds": 84.4516,
+  "video_seconds": 81.7196,
   "factcheck": {
     "mode": "decisions",
     "model": "perplexity/pplx-decider-v1.2",
@@ -379,92 +379,92 @@
     "voice": "aura-2-orion-en",
     "language": "en",
     "variant": "general/core",
-    "characters": 1088,
-    "audio_seconds": 78.94,
-    "total_seconds": 84.4516,
-    "tts_cost_usd": 0.03264,
-    "stt_seconds": 78.94,
-    "stt_cost_usd": 0.005657,
-    "cost_usd": 0.038297,
-    "spent_now_usd": 0,
+    "characters": 1117,
+    "audio_seconds": 74.66,
+    "total_seconds": 81.7196,
+    "tts_cost_usd": 0.03351,
+    "stt_seconds": 74.66,
+    "stt_cost_usd": 0.005351,
+    "cost_usd": 0.038861,
+    "spent_now_usd": 0.028468,
     "timing": "deepgram-stt",
-    "text_hash": "5eca0d71028c5eb1d51eedea161a02cdf8b02f27dd7784f7f947b2dfeb8408d4",
+    "text_hash": "e612dd8a3eadaddf49a5701a879f387cd4968d82f4f126d8ca119cea6497f48d",
     "timing_path": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/timing.json",
     "beats": [
       {
         "beat": "hook",
-        "key": "6912eb328be383db1c02b996379c509c087ed61eabacc416dcbf3a916caaf764",
-        "chars": 136,
-        "seconds": 8.42,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/6912eb328be383db1c02b996379c509c087ed61eabacc416dcbf3a916caaf764.mp3",
+        "key": "23530f528cec38bba13b9b701d2f110ca0c130712ec898939cd4edde2affa447",
+        "chars": 145,
+        "seconds": 8.9,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/23530f528cec38bba13b9b701d2f110ca0c130712ec898939cd4edde2affa447.mp3",
         "ext": "mp3",
         "cached": true
       },
       {
         "beat": "problem",
-        "key": "e289870ea07251e44535bb3de01bb9254fa69b7d4af4e6432d0ebe3cde13b811",
-        "chars": 138,
-        "seconds": 10.42,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/e289870ea07251e44535bb3de01bb9254fa69b7d4af4e6432d0ebe3cde13b811.mp3",
+        "key": "1f72728727a0d8be8a61701417691e91f4ea682edc9ed76a9bc11e72d032df10",
+        "chars": 154,
+        "seconds": 10.94,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/1f72728727a0d8be8a61701417691e91f4ea682edc9ed76a9bc11e72d032df10.mp3",
         "ext": "mp3",
         "cached": true
       },
       {
         "beat": "dlq",
-        "key": "a567923d46fb362f56553702dc07c225feb500b22a9e203a03cb3b08733b7198",
-        "chars": 178,
-        "seconds": 11.06,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/a567923d46fb362f56553702dc07c225feb500b22a9e203a03cb3b08733b7198.mp3",
+        "key": "11f103d8a524cda23b517a433283149d2d6f138d3f0bed3ab79cc654f985eae7",
+        "chars": 175,
+        "seconds": 10.7,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/11f103d8a524cda23b517a433283149d2d6f138d3f0bed3ab79cc654f985eae7.mp3",
         "ext": "mp3",
-        "cached": true
+        "cached": false
       },
       {
         "beat": "predict",
-        "key": "f79464b5f9618654a3e5376db7be1d8ae2c003d026f019a1a85be5946782f195",
-        "chars": 93,
-        "seconds": 7.34,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/f79464b5f9618654a3e5376db7be1d8ae2c003d026f019a1a85be5946782f195.mp3",
+        "key": "cc213108a09f0638219e223b18b2f43fe5ff1abf24ec260802f92517d234bd78",
+        "chars": 103,
+        "seconds": 6.58,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/cc213108a09f0638219e223b18b2f43fe5ff1abf24ec260802f92517d234bd78.mp3",
         "ext": "mp3",
-        "cached": true
+        "cached": false
       },
       {
         "beat": "analyse",
-        "key": "2e05065bbaae09a960a25a377546ce6f2678c18581f7c02b6e23185bc6a2f378",
-        "chars": 220,
-        "seconds": 15.77,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/2e05065bbaae09a960a25a377546ce6f2678c18581f7c02b6e23185bc6a2f378.mp3",
+        "key": "4bf4931794c176ba4fc13d583bbaa8fb8700e89c5d895dc1bcc310c17c8cad15",
+        "chars": 224,
+        "seconds": 14.14,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/4bf4931794c176ba4fc13d583bbaa8fb8700e89c5d895dc1bcc310c17c8cad15.mp3",
         "ext": "mp3",
-        "cached": true
+        "cached": false
       },
       {
         "beat": "handler",
-        "key": "8102b2803da15578859c039edd5957e5f91d6bbe4e22624a9c6566c88da42da1",
-        "chars": 154,
-        "seconds": 10.9,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/8102b2803da15578859c039edd5957e5f91d6bbe4e22624a9c6566c88da42da1.mp3",
+        "key": "c5530c264ff5872e01ea149521ead68a4eb5bcb5489207702a0ac1260e924070",
+        "chars": 140,
+        "seconds": 10.66,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/c5530c264ff5872e01ea149521ead68a4eb5bcb5489207702a0ac1260e924070.mp3",
         "ext": "mp3",
-        "cached": true
+        "cached": false
       },
       {
         "beat": "recap",
-        "key": "91485f7974864702e538c0eced90773d039feeb0681b6bde6976931baaa393d9",
-        "chars": 169,
-        "seconds": 15.02,
-        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/91485f7974864702e538c0eced90773d039feeb0681b6bde6976931baaa393d9.mp3",
+        "key": "4307a6eebbd7dbef79457df0d738a6ccfa201dc04b01513fcd122a34e6083645",
+        "chars": 176,
+        "seconds": 12.74,
+        "audio": "/Users/rishikchowdarykaruturi/interval/video/workers/generate/state/tts-cache/4307a6eebbd7dbef79457df0d738a6ccfa201dc04b01513fcd122a34e6083645.mp3",
         "ext": "mp3",
-        "cached": true
+        "cached": false
       }
     ]
   },
   "render": {
     "status": "ok",
     "mp4": "/Users/rishikchowdarykaruturi/interval/video/examples/generated/dead-letter-queues/dead-letter-queues.mp4",
-    "video_seconds": 84.4516,
-    "wall_seconds": 98.4,
-    "cpu_seconds": 99.3,
+    "video_seconds": 81.7196,
+    "wall_seconds": 140.3,
+    "cpu_seconds": 104.0,
     "has_audio": true,
-    "cpu_per_video_minute": 70.6,
-    "bytes": 6027130
+    "cpu_per_video_minute": 76.3,
+    "bytes": 5707997
   },
   "status": "ready",
   "status_reasons": []

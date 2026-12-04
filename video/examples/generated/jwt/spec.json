@@ -1,24 +1,54 @@
 {
-  "version": 2,
-  "concept": "jwt",
-  "title": "JSON Web Tokens",
-  "family": "backend",
-  "slots": [
-    {
-      "id": "jwtlib",
-      "kind": "tech",
-      "default": "JWT libraries",
-      "options": [
-        "JWT libraries"
-      ]
-    },
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    }
-  ],
-  "vars": {
+ "version": 2,
+ "concept": "jwt",
+ "title": "JSON Web Tokens",
+ "family": "backend",
+ "slots": [
+  {
+   "id": "jwtlib",
+   "kind": "tech",
+   "default": "JWT libraries",
+   "options": [
+    "JWT libraries"
+   ]
+  },
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
+  }
+ ],
+ "vars": {
+  "users": 50000,
+  "claims": 6,
+  "dbQueries": 2,
+  "dbMs": 8,
+  "sessionMs": 25,
+  "verifies": 250000,
+  "verifyUs": 80,
+  "revoked": 1,
+  "bits": 64,
+  "hmacBits": 256
+ },
+ "derived": {
+  "dbCostMs": "users*dbQueries*dbMs",
+  "jwtCostMs": "users*verifyUs/1000",
+  "verifyMs": "verifies*verifyUs/1000",
+  "savedMs": "dbCostMs-jwtCostMs",
+  "savedMin": "savedMs/60000",
+  "revokeShare": "revoked/users",
+  "parts": "3",
+  "dbCostS": "users*dbQueries*dbMs/1000",
+  "jwtCostS": "users*verifyUs/1000000",
+  "savedS": "dbCostS-jwtCostS",
+  "verifyS": "verifies*verifyUs/1000000"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Login on a growing API",
+   "vars": {
     "users": 50000,
     "claims": 6,
     "dbQueries": 2,
@@ -26,733 +56,695 @@
     "sessionMs": 25,
     "verifies": 250000,
     "verifyUs": 80,
-    "revoked": 1,
-    "bits": 64,
-    "hmacBits": 256
+    "revoked": 1
+   },
+   "words": {
+    "thing": "request"
+   }
   },
-  "derived": {
-    "dbCostMs": "users*dbQueries*dbMs",
-    "jwtCostMs": "users*verifyUs/1000",
-    "verifyMs": "verifies*verifyUs/1000",
-    "savedMs": "dbCostMs-jwtCostMs",
-    "savedMin": "savedMs/60000",
-    "revokeShare": "revoked/users",
-    "parts": "3"
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Storefront sign-in",
+   "vars": {
+    "users": 120000,
+    "claims": 8,
+    "dbQueries": 2,
+    "dbMs": 10,
+    "sessionMs": 25,
+    "verifies": 600000,
+    "verifyUs": 80,
+    "revoked": 2
+   },
+   "words": {
+    "thing": "order"
+   }
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "Login on a growing API",
-      "vars": {
-        "users": 50000,
-        "claims": 6,
-        "dbQueries": 2,
-        "dbMs": 8,
-        "sessionMs": 25,
-        "verifies": 250000,
-        "verifyUs": 80,
-        "revoked": 1
-      },
-      "words": {
-        "thing": "request"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Storefront sign-in",
-      "vars": {
-        "users": 120000,
-        "claims": 8,
-        "dbQueries": 2,
-        "dbMs": 10,
-        "sessionMs": 25,
-        "verifies": 600000,
-        "verifyUs": 80,
-        "revoked": 2
-      },
-      "words": {
-        "thing": "order"
-      }
-    },
-    {
-      "id": "gaming",
-      "domain": "gaming",
-      "label": "Game session tokens",
-      "vars": {
-        "users": 200000,
-        "claims": 5,
-        "dbQueries": 3,
-        "dbMs": 6,
-        "sessionMs": 20,
-        "verifies": 900000,
-        "verifyUs": 70,
-        "revoked": 3
-      },
-      "words": {
-        "thing": "match"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Payments API",
-      "vars": {
-        "users": 40000,
-        "claims": 9,
-        "dbQueries": 2,
-        "dbMs": 12,
-        "sessionMs": 30,
-        "verifies": 300000,
-        "verifyUs": 90,
-        "revoked": 1
-      },
-      "words": {
-        "thing": "payment"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Social feed sign-in",
-      "vars": {
-        "users": 150000,
-        "claims": 7,
-        "dbQueries": 2,
-        "dbMs": 9,
-        "sessionMs": 25,
-        "verifies": 700000,
-        "verifyUs": 80,
-        "revoked": 2
-      },
-      "words": {
-        "thing": "post"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Streaming app",
-      "vars": {
-        "users": 90000,
-        "claims": 6,
-        "dbQueries": 2,
-        "dbMs": 8,
-        "sessionMs": 22,
-        "verifies": 450000,
-        "verifyUs": 75,
-        "revoked": 1
-      },
-      "words": {
-        "thing": "stream"
-      }
+  {
+   "id": "gaming",
+   "domain": "gaming",
+   "label": "Game session tokens",
+   "vars": {
+    "users": 200000,
+    "claims": 5,
+    "dbQueries": 3,
+    "dbMs": 6,
+    "sessionMs": 20,
+    "verifies": 900000,
+    "verifyUs": 70,
+    "revoked": 3
+   },
+   "words": {
+    "thing": "match"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Payments API",
+   "vars": {
+    "users": 40000,
+    "claims": 9,
+    "dbQueries": 2,
+    "dbMs": 12,
+    "sessionMs": 30,
+    "verifies": 300000,
+    "verifyUs": 90,
+    "revoked": 1
+   },
+   "words": {
+    "thing": "payment"
+   }
+  },
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Social feed sign-in",
+   "vars": {
+    "users": 150000,
+    "claims": 7,
+    "dbQueries": 2,
+    "dbMs": 9,
+    "sessionMs": 25,
+    "verifies": 700000,
+    "verifyUs": 80,
+    "revoked": 2
+   },
+   "words": {
+    "thing": "post"
+   }
+  },
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Streaming app",
+   "vars": {
+    "users": 90000,
+    "claims": 6,
+    "dbQueries": 2,
+    "dbMs": 8,
+    "sessionMs": 22,
+    "verifies": 450000,
+    "verifyUs": 75,
+    "revoked": 1
+   },
+   "words": {
+    "thing": "stream"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "One string, many checks"
+   },
+   "narration": "On {project}, {=users|k} users each hold a token. A JWT is one compact, signed string that fits in an HTTP header.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "Every {w:thing} carries a token",
+      "at": 2,
+      "size": "xl"
+     },
+     {
+      "text": "{=users|k} users",
+      "at": 3,
+      "size": "xl",
+      "color": "data"
+     },
+     {
+      "text": "one compact, signed string",
+      "at": 13,
+      "size": "m",
+      "color": "muted"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a compact claims format for space constrained places like HTTP headers, held by many users."
+  },
+  {
+   "id": "what-is-jwt",
+   "priority": 1,
+   "teaches": "authentication-vs-authorization",
+   "recap": "Authentication checks who you are; authorization checks what you are allowed to do.",
+   "header": {
+    "tag": "02 · the format",
+    "title": "Three parts"
+   },
+   "narration": "A JWT is a set of claims in a JSON object, signed so any change is detected. It travels as {=parts|int} base64url parts separated by dots: header, payload, signature.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Header",
+      "body": "Names the cryptographic operations applied to the claims.",
+      "color": "data",
+      "at": 4
+     },
+     {
+      "title": "Payload",
+      "body": "The JWT claims set, a JSON object of claim names and values.",
+      "color": "go",
+      "at": 9
+     },
+     {
+      "title": "Signature",
+      "body": "Signs header and payload, e.g. RS256 with the server's private key.",
+      "color": "family",
+      "at": 11
+     }
+    ],
+    "footer": [
+     {
+      "text": "part1 . part2 . part3",
+      "at": 20,
+      "size": "m",
+      "color": "muted",
+      "font": "mono"
+     }
+    ]
+   },
+   "describe": "A JWT is a header, a claims payload and a signature, joined by dots."
+  },
+  {
+   "id": "the-math",
+   "priority": 1,
+   "header": {
+    "tag": "03 · the math",
+    "title": "Stateless checks"
+   },
+   "narration": "A JWT is self-contained, so the server checks its signature, not the database. For {=users|k} users, lookups cost {=dbCostS|int} seconds; token checks cost {=jwtCostS|int} seconds. That saves {=savedMin|1dp} minutes of database time.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=users|k} logins × {=dbQueries|int} queries",
+      "at": 14,
+      "size": "l"
+     },
+     {
+      "text": "× {=dbMs|int} ms = {=dbCostS|int} s",
+      "at": 17,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "{=users|k} × {=verifyUs|int} µs = {=jwtCostS|int} s",
+      "at": 20,
+      "size": "l",
+      "color": "go"
+     },
+     {
+      "text": "saved: {=savedS|int} s",
+      "at": 25,
+      "size": "l",
+      "color": "live"
+     }
+    ],
+    "callout": {
+     "text": "{=savedMin|1dp} min of database time saved",
+     "at": 27,
+     "color": "family"
     }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "One string, many checks"
+   },
+   "describe": "Worked math comparing database queries with signed-token checks."
+  },
+  {
+   "id": "verify-flow",
+   "priority": 1,
+   "header": {
+    "tag": "04 · the flow",
+    "title": "Issue, then verify"
+   },
+   "narration": "On login the server signs a token with its private key. Each later {w:thing} sends the token, and any party holding the public key can verify whether it is legitimate, without asking the server.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Signed once, verified anywhere",
+     "shapes": [
+      {
+       "id": "c",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 1,
+        "row": 1
+       }
       },
-      "narration": "On {project}, {=users|k} users hold a token. A JWT is a compact claims representation format for space constrained places like HTTP Authorization headers.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "Every {w:thing} carries a token",
-            "at": 2,
-            "size": "xl"
-          },
-          {
-            "text": "{=users|k} users",
-            "at": 8,
-            "size": "xl",
-            "color": "data"
-          },
-          {
-            "text": "a compact claims format",
-            "at": 14,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "circle": 1
+      {
+       "id": "idp",
+       "kind": "service",
+       "label": "identity server",
+       "at": {
+        "col": 1,
+        "row": 7
+       },
+       "size": {
+        "cols": 5,
+        "rows": 2
+       }
       },
-      "describe": "Hook: a compact claims format for space constrained places like HTTP headers, held by many users."
+      {
+       "id": "api",
+       "kind": "service",
+       "label": "api {i}",
+       "at": {
+        "col": 5,
+        "row": 13
+       },
+       "size": {
+        "cols": 18,
+        "rows": 2
+       },
+       "repeat": {
+        "count": "6",
+        "max": 6,
+        "dir": "row",
+        "pool": "api x{n}"
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "c",
+       "to": "idp",
+       "label": "login"
+      },
+      {
+       "from": "c",
+       "to": "api-pool",
+       "label": "bearer token"
+      }
+     ]
     },
-    {
-      "id": "what-is-jwt",
-      "priority": 1,
-      "teaches": "authentication-vs-authorization",
-      "recap": "Authentication checks who you are; authorization checks what you are allowed to do.",
-      "header": {
-        "tag": "02 \u00b7 the format",
-        "title": "Three parts"
-      },
-      "narration": "A JWT is a set of claims encoded as a JSON object, signed or MACed so it is integrity protected. It travels as {=parts|int} base64url parts separated by dots: header, payload, signature.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Header",
-            "body": "Names the cryptographic operations applied to the claims.",
-            "color": "data",
-            "at": 4
-          },
-          {
-            "title": "Payload",
-            "body": "The JWT claims set, a JSON object of claim names and values.",
-            "color": "go",
-            "at": 14
-          },
-          {
-            "title": "Signature",
-            "body": "A MAC over header and payload, using HMAC SHA-{=hmacBits|int}.",
-            "color": "family",
-            "at": 24
-          }
-        ],
-        "footer": [
-          {
-            "text": "part1 . part2 . part3",
-            "at": 33,
-            "size": "m",
-            "color": "muted",
-            "font": "mono"
-          }
-        ]
-      },
-      "describe": "A JWT is a header, a claims payload and a signature, joined by dots."
-    },
-    {
-      "id": "the-math",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the math",
-        "title": "Stateless checks"
-      },
-      "narration": "As JWTs are self-contained, the server verifies the signature instead of querying the database each time. Look at {=users|k} users: database lookups cost {=dbCostMs|k} ms, while checking a signed token costs {=jwtCostMs|k} ms.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=users|k} logins \u00d7 {=dbQueries|int} queries",
-            "at": 12,
-            "size": "l"
-          },
-          {
-            "text": "\u00d7 {=dbMs|int} ms = {=dbCostMs|k} ms",
-            "at": 18,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "{=users|k} \u00d7 {=verifyUs|int} \u00b5s = {=jwtCostMs|k} ms",
-            "at": 24,
-            "size": "l",
-            "color": "go"
-          },
-          {
-            "text": "saved: {=savedMs|k} ms",
-            "at": 30,
-            "size": "l",
-            "color": "live"
-          }
-        ],
-        "callout": {
-          "text": "{=savedMin|1dp} minutes fewer per run",
-          "at": 31,
-          "color": "family"
-        }
-      },
-      "describe": "Worked math comparing database queries with signed-token checks."
-    },
-    {
-      "id": "verify-flow",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 the flow",
-        "title": "Issue, then verify"
-      },
-      "narration": "On login the server signs a token with its private key. Each later {w:thing} sends the token, and any party holding the public key can verify whether it is legitimate, without asking the server.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Signed once, verified anywhere",
-          "shapes": [
-            {
-              "id": "c",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 1,
-                "row": 1
-              }
-            },
-            {
-              "id": "idp",
-              "kind": "service",
-              "label": "identity server",
-              "at": {
-                "col": 1,
-                "row": 7
-              },
-              "size": {
-                "cols": 5,
-                "rows": 2
-              }
-            },
-            {
-              "id": "api",
-              "kind": "service",
-              "label": "api {i}",
-              "at": {
-                "col": 5,
-                "row": 13
-              },
-              "size": {
-                "cols": 18,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "claims",
-                "max": 6,
-                "dir": "row",
-                "pool": "api x{n}"
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "c",
-              "to": "idp",
-              "label": "login"
-            },
-            {
-              "from": "c",
-              "to": "api-pool",
-              "label": "bearer token"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "c",
-              "idp",
-              "c->idp"
-            ],
-            "flows": [
-              {
-                "id": "login",
-                "path": [
-                  "c",
-                  "idp"
-                ],
-                "rate": "4"
-              }
-            ],
-            "describe": "The client logs in and the identity server signs a token."
-          },
-          {
-            "at": 11,
-            "show": [
-              "api",
-              "c->api-pool"
-            ],
-            "describe": "The client holds the signed token and can reach the API pool."
-          },
-          {
-            "at": 16,
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "c",
-                  "api-pool"
-                ],
-                "from": [
-                  "c"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "api"
-                ],
-                "rate": "9"
-              }
-            ],
-            "highlight": [
-              "idp"
-            ],
-            "describe": "Each request carries the token; the API verifies it without calling the identity server."
-          },
-          {
-            "at": 28,
-            "label": [
-              {
-                "id": "idp",
-                "text": "not asked",
-                "color": "muted"
-              }
-            ],
-            "describe": "The identity server is not consulted on every call."
-          }
-        ]
-      },
-      "describe": "The identity server signs a token once; every API replica verifies it independently."
-    },
-    {
-      "id": "predict-head",
-      "priority": 2,
-      "header": {
-        "tag": "05 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "A JWT is the payload of a JWS structure. Guess what sits right after the first dot, once decoded.",
-      "visual": {
-        "kind": "predict",
-        "question": "What comes right after the first dot?",
-        "options": [
-          "The claims payload, as JSON",
-          "The signature bytes",
-          "The private key used to sign",
-          "Another copy of the header"
-        ],
-        "answer": 0,
-        "explain": "The payload is the JWT claims set, a JSON object of claim names and values, base64url encoded.",
-        "concept": "jwt-structure"
-      },
-      "describe": "Predict what the middle part of a JWT holds.",
-      "levels": [
-        "deep"
-      ]
-    },
-    {
-      "id": "claims",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 claims",
-        "title": "Claims in the token"
-      },
-      "narration": "Inside the payload sit the claims. The RFC registers seven names, such as iss, sub, exp and iat, all short because a core goal is compactness. Verification checks the audience and the expiry with leeway for clock skew.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "iss",
-            "body": "Who issued the token.",
-            "color": "data",
-            "at": 6
-          },
-          {
-            "title": "sub",
-            "body": "Who the claims are about.",
-            "color": "go",
-            "at": 8
-          },
-          {
-            "title": "exp",
-            "body": "A NumericDate; after it the token must not be accepted.",
-            "color": "family",
-            "at": 14
-          },
-          {
-            "title": "jti",
-            "body": "A unique id, usable to prevent replay.",
-            "color": "control",
-            "at": 24
-          }
-        ]
-      },
-      "describe": "Registered claim names inside the payload and what each one means.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "stateful-cost",
-      "priority": 2,
-      "emphasisFor": [
-        "revocation"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "c",
+       "idp",
+       "c->idp"
       ],
-      "extra": "Once services must check a data store to confirm a session is not revoked, the token is no longer stateless, which undermines the main advantage.",
-      "header": {
-        "tag": "07 \u00b7 the catch",
-        "title": "Revoking costs"
-      },
-      "narration": "The catch: to invalidate a session before expiry, services must check the token against a data store. That renders the tokens no longer stateless, undermining their primary advantage.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Revocation needs a data store",
-          "shapes": [
-            {
-              "id": "cl",
-              "kind": "client",
-              "label": "client",
-              "at": {
-                "col": 1,
-                "row": 1
-              }
-            },
-            {
-              "id": "gate",
-              "kind": "service",
-              "label": "api {i}",
-              "at": {
-                "col": 1,
-                "row": 7
-              },
-              "size": {
-                "cols": 7,
-                "rows": 2
-              },
-              "repeat": {
-                "count": "claims",
-                "max": 4,
-                "dir": "column",
-                "pool": "api x{n}"
-              }
-            },
-            {
-              "id": "db",
-              "kind": "database",
-              "label": "revocations",
-              "at": {
-                "col": 14,
-                "row": 7
-              },
-              "size": {
-                "cols": 3,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "cl",
-              "to": "gate-pool"
-            },
-            {
-              "from": "gate-pool",
-              "to": "db",
-              "label": "check revoked"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "cl",
-              "gate",
-              "cl->gate-pool"
-            ],
-            "flows": [
-              {
-                "id": "req",
-                "path": [
-                  "cl",
-                  "gate-pool"
-                ],
-                "pick": "round-robin",
-                "targets": [
-                  "gate"
-                ],
-                "rate": "6"
-              }
-            ],
-            "describe": "Clients send tokens straight to the API replicas."
-          },
-          {
-            "at": 8,
-            "show": [
-              "db",
-              "gate-pool->db"
-            ],
-            "flows": [
-              {
-                "id": "lookup",
-                "path": [
-                  "gate-pool",
-                  "db"
-                ],
-                "from": [
-                  "gate"
-                ],
-                "rate": "3"
-              }
-            ],
-            "describe": "To catch revoked sessions, each replica consults a data store."
-          },
-          {
-            "at": 18,
-            "label": [
-              {
-                "id": "db",
-                "text": "revoked: {=revoked|int}",
-                "color": "data"
-              }
-            ],
-            "describe": "The store holds the revoked sessions, so each check hits it."
-          }
-        ]
-      },
-      "describe": "Checking for revocation adds a data-store lookup to every request.",
-      "levels": [
-        "core",
-        "deep"
-      ]
-    },
-    {
-      "id": "verify-cost",
-      "priority": 3,
-      "levels": [
-        "deep"
-      ],
-      "header": {
-        "tag": "08 \u00b7 verifying",
-        "title": "Verify the signature"
-      },
-      "narration": "The JWT format allows for tokens that don't contain a signature. So verify the signature: {=verifies|k} checks of {=verifyUs|int} \u00b5s is {=verifyMs|k} ms per run.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=verifies|k} checks",
-            "at": 20,
-            "size": "l"
-          },
-          {
-            "text": "\u00d7 {=verifyUs|int} \u00b5s = {=verifyMs|k} ms",
-            "at": 24,
-            "size": "l",
-            "color": "data"
-          }
+      "flows": [
+       {
+        "id": "login",
+        "path": [
+         "c",
+         "idp"
         ],
-        "callout": {
-          "text": "an unsigned JWT must be rejected",
-          "at": 24,
-          "color": "family"
-        }
+        "rate": "4"
+       }
+      ],
+      "describe": "The client logs in and the identity server signs a token."
+     },
+     {
+      "at": 11,
+      "show": [
+       "api",
+       "c->api-pool"
+      ],
+      "describe": "The client holds the signed token and can reach the API pool."
+     },
+     {
+      "at": 16,
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "c",
+         "api-pool"
+        ],
+        "from": [
+         "c"
+        ],
+        "pick": "round-robin",
+        "targets": [
+         "api"
+        ],
+        "rate": "9"
+       }
+      ],
+      "highlight": [
+       "idp"
+      ],
+      "describe": "Each request carries the token; the API verifies it without calling the identity server."
+     },
+     {
+      "at": 28,
+      "label": [
+       {
+        "id": "idp",
+        "text": "not asked",
+        "color": "muted"
+       }
+      ],
+      "describe": "The identity server is not consulted on every call."
+     }
+    ]
+   },
+   "describe": "The identity server signs a token once; every API replica verifies it independently."
+  },
+  {
+   "id": "predict-head",
+   "priority": 2,
+   "header": {
+    "tag": "05 · predict",
+    "title": "Your turn"
+   },
+   "narration": "A JWT is the payload of a JWS structure. Guess what sits right after the first dot, once decoded.",
+   "visual": {
+    "kind": "predict",
+    "question": "What comes right after the first dot?",
+    "options": [
+     "The claims payload, as JSON",
+     "The signature bytes",
+     "The private key used to sign",
+     "Another copy of the header"
+    ],
+    "answer": 0,
+    "explain": "The payload is the JWT claims set, a JSON object of claim names and values, base64url encoded.",
+    "concept": "jwt-structure"
+   },
+   "describe": "Predict what the middle part of a JWT holds.",
+   "levels": [
+    "deep"
+   ]
+  },
+  {
+   "id": "claims",
+   "priority": 2,
+   "header": {
+    "tag": "06 · claims",
+    "title": "Claims in the token"
+   },
+   "narration": "Inside the payload sit the claims. The RFC registers seven names, such as iss, sub, exp and jti, all short because a core goal is compactness. Verification checks the audience and the expiry with leeway for clock skew.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "iss",
+      "body": "Who issued the token.",
+      "color": "data",
+      "at": 13
+     },
+     {
+      "title": "sub",
+      "body": "Who the claims are about.",
+      "color": "go",
+      "at": 14
+     },
+     {
+      "title": "exp",
+      "body": "A NumericDate; after it the token must not be accepted.",
+      "color": "family",
+      "at": 15
+     },
+     {
+      "title": "jti",
+      "body": "A unique id, usable to prevent replay.",
+      "color": "control",
+      "at": 17
+     }
+    ]
+   },
+   "describe": "Registered claim names inside the payload and what each one means.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "stateful-cost",
+   "priority": 2,
+   "emphasisFor": [
+    "revocation"
+   ],
+   "extra": "Once services must check a data store to confirm a session is not revoked, the token is no longer stateless, which undermines the main advantage.",
+   "header": {
+    "tag": "07 · the catch",
+    "title": "Revoking costs"
+   },
+   "narration": "The catch: to invalidate a session before expiry, services must check the token against a data store. That renders the tokens no longer stateless, undermining their primary advantage.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Revocation needs a data store",
+     "shapes": [
+      {
+       "id": "cl",
+       "kind": "client",
+       "label": "client",
+       "at": {
+        "col": 1,
+        "row": 1
+       }
       },
-      "describe": "Verify the signature on every token; show the aggregate verification cost."
+      {
+       "id": "gate",
+       "kind": "service",
+       "label": "api servers",
+       "at": {
+        "col": 1,
+        "row": 7
+       },
+       "size": {
+        "cols": 6,
+        "rows": 2
+       }
+      },
+      {
+       "id": "db",
+       "kind": "database",
+       "label": "revocations",
+       "at": {
+        "col": 14,
+        "row": 7
+       },
+       "size": {
+        "cols": 3,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "cl",
+       "to": "gate"
+      },
+      {
+       "from": "gate",
+       "to": "db",
+       "label": "check revoked"
+      }
+     ]
     },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "JSON Web Tokens"
-      },
-      "narration": "Recap: claims in a signed, compact string, verified without a database call. Send it in an HTTP-only cookie, not browser storage. And revocation brings the stateful lookup back.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "Claims, signed and compact",
-            "at": 2
-          },
-          {
-            "text": "Verified without asking the server",
-            "at": 7
-          },
-          {
-            "text": "Send it in an HTTP-only cookie",
-            "at": 15
-          },
-          {
-            "text": "Revocation means a data store again",
-            "at": 25
-          }
-        ]
-      },
-      "describe": "Four takeaways on JWTs."
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "cl",
+       "gate",
+       "cl->gate"
+      ],
+      "flows": [
+       {
+        "id": "req",
+        "path": [
+         "cl",
+         "gate"
+        ],
+        "rate": "6"
+       }
+      ],
+      "describe": "Clients send tokens straight to the API replicas."
+     },
+     {
+      "at": 8,
+      "show": [
+       "db",
+       "gate->db"
+      ],
+      "flows": [
+       {
+        "id": "lookup",
+        "path": [
+         "gate",
+         "db"
+        ],
+        "rate": "3"
+       }
+      ],
+      "describe": "To catch revoked sessions, each replica consults a data store."
+     },
+     {
+      "at": 18,
+      "label": [
+       {
+        "id": "db",
+        "text": "revoked: {=revoked|int}",
+        "color": "data"
+       }
+      ],
+      "describe": "The store holds the revoked sessions, so each check hits it.",
+      "show": []
+     }
+    ]
+   },
+   "describe": "Checking for revocation adds a data-store lookup to every request.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "verify-cost",
+   "priority": 3,
+   "levels": [
+    "deep"
+   ],
+   "header": {
+    "tag": "08 · verifying",
+    "title": "Verify the signature"
+   },
+   "narration": "The JWT format allows tokens with no signature, so a server must reject those and verify every signature. {=verifies|k} checks at {=verifyUs|int} µs each cost about {=verifyS|int} seconds of CPU.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=verifies|k} checks",
+      "at": 18,
+      "size": "l"
+     },
+     {
+      "text": "× {=verifyUs|int} µs = {=verifyS|int} s",
+      "at": 24,
+      "size": "l",
+      "color": "data"
+     }
+    ],
+    "callout": {
+     "text": "an unsigned JWT must be rejected",
+     "at": 12,
+     "color": "family"
     }
-  ],
-  "sources": [
-    {
-      "title": "RFC 7519: JSON Web Token",
-      "url": "https://www.rfc-editor.org/rfc/rfc7519.html"
-    },
-    {
-      "title": "Wikipedia: JSON Web Token",
-      "url": "https://en.wikipedia.org/wiki/JSON_Web_Token"
-    },
-    {
-      "title": "MDN: Session management",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management"
-    },
-    {
-      "title": "RFC 9901: Selective Disclosure for JSON Web Tokens",
-      "url": "https://www.rfc-editor.org/rfc/rfc9901.html"
-    },
-    {
-      "title": "RFC 9068: JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens",
-      "url": "https://www.rfc-editor.org/rfc/rfc9068.html"
-    },
-    {
-      "title": "Stack Exchange: JWT (JSON Web Token) automatic prolongation of expiration",
-      "url": "https://stackoverflow.com/a/26834685"
-    }
-  ],
-  "quiz": [
-    {
-      "stem": "A JWT travels as how many base64url parts separated by dots?",
-      "options": [
-        "Four parts",
-        "Three parts",
-        "One part",
-        "Two parts"
-      ],
-      "correct": 1,
-      "explain": "A JWT is header, payload and signature joined by dots \u2014 three base64url parts.",
-      "beat": "what-is-jwt",
-      "citation": "It travels as 3 base64url parts separated by dots: header, payload, signature."
-    },
-    {
-      "stem": "Why can a JWT be verified without querying the database each request?",
-      "options": [
-        "The claims are encrypted server-side",
-        "The token is cached in memory",
-        "The database is replicated",
-        "The signature proves the claims"
-      ],
-      "correct": 3,
-      "explain": "Because JWTs are self-contained, the server just checks the signature instead of looking up session state.",
-      "beat": "the-math",
-      "citation": "As JWTs are self-contained, the server verifies the signature instead of querying the database each time."
-    },
-    {
-      "stem": "When a user logs in and receives a JWT in a browser app, where should it be stored?",
-      "options": [
-        "In browser local storage",
-        "In the URL query",
-        "In an HTTP-only cookie",
-        "In the signature field"
-      ],
-      "correct": 2,
-      "explain": "An HTTP-only cookie keeps the token away from client-side JavaScript, unlike browser storage.",
-      "beat": "recap",
-      "citation": "This token should be sent to the client using a secure mechanism like an HTTP-only cookie. Storing the JWT locally in browser storage mechanisms like local or session storage is discouraged."
-    },
-    {
-      "stem": "A service must invalidate a user's JWT session before the token expires. What is the cost?",
-      "options": [
-        "It can shorten claim names to compensate",
-        "Its signature alone still proves validity",
-        "It keeps expiry checks fully offline",
-        "It must check the token against a data store"
-      ],
-      "correct": 3,
-      "explain": "Checking revocation requires a data store lookup, so the token is no longer stateless and loses its main advantage.",
-      "beat": "stateful-cost",
-      "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store. This renders the tokens no longer stateless, undermining the primary advantage of JWTs."
-    }
-  ]
+   },
+   "describe": "Verify the signature on every token; show the aggregate verification cost."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "JSON Web Tokens"
+   },
+   "narration": "Recap: claims in a signed, compact string, verified without a database call. Send it in an HTTP-only cookie, not browser storage. And revocation brings the stateful lookup back.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Claims, signed and compact",
+      "at": 2
+     },
+     {
+      "text": "Verified without asking the server",
+      "at": 7
+     },
+     {
+      "text": "Send it in an HTTP-only cookie",
+      "at": 15
+     },
+     {
+      "text": "Revocation means a data store again",
+      "at": 25
+     }
+    ]
+   },
+   "describe": "Four takeaways on JWTs."
+  }
+ ],
+ "sources": [
+  {
+   "title": "RFC 7519: JSON Web Token",
+   "url": "https://www.rfc-editor.org/rfc/rfc7519.html"
+  },
+  {
+   "title": "Wikipedia: JSON Web Token",
+   "url": "https://en.wikipedia.org/wiki/JSON_Web_Token"
+  },
+  {
+   "title": "MDN: Session management",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management"
+  },
+  {
+   "title": "RFC 9901: Selective Disclosure for JSON Web Tokens",
+   "url": "https://www.rfc-editor.org/rfc/rfc9901.html"
+  },
+  {
+   "title": "RFC 9068: JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens",
+   "url": "https://www.rfc-editor.org/rfc/rfc9068.html"
+  },
+  {
+   "title": "Stack Exchange: JWT (JSON Web Token) automatic prolongation of expiration",
+   "url": "https://stackoverflow.com/a/26834685"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "A JWT travels as how many base64url parts separated by dots?",
+   "options": [
+    "Four parts",
+    "Three parts",
+    "One part",
+    "Two parts"
+   ],
+   "correct": 1,
+   "explain": "A JWT is header, payload and signature joined by dots — three base64url parts.",
+   "beat": "what-is-jwt",
+   "citation": "It travels as 3 base64url parts separated by dots: header, payload, signature."
+  },
+  {
+   "stem": "Why can a JWT be verified without querying the database each request?",
+   "options": [
+    "The claims are encrypted server-side",
+    "The token is cached in memory",
+    "The database is replicated",
+    "The signature proves the claims"
+   ],
+   "correct": 3,
+   "explain": "Because JWTs are self-contained, the server just checks the signature instead of looking up session state.",
+   "beat": "the-math",
+   "citation": "A JWT is self-contained, so the server checks its signature, not the database."
+  },
+  {
+   "stem": "When a user logs in and receives a JWT in a browser app, where should it be stored?",
+   "options": [
+    "In browser local storage",
+    "In the URL query",
+    "In an HTTP-only cookie",
+    "In the signature field"
+   ],
+   "correct": 2,
+   "explain": "An HTTP-only cookie keeps the token away from client-side JavaScript, unlike browser storage.",
+   "beat": "recap",
+   "citation": "This token should be sent to the client using a secure mechanism like an HTTP-only cookie. Storing the JWT locally in browser storage mechanisms like local or session storage is discouraged."
+  },
+  {
+   "stem": "A service must invalidate a user's JWT session before the token expires. What is the cost?",
+   "options": [
+    "It can shorten claim names to compensate",
+    "Its signature alone still proves validity",
+    "It keeps expiry checks fully offline",
+    "It must check the token against a data store"
+   ],
+   "correct": 3,
+   "explain": "Checking revocation requires a data store lookup, so the token is no longer stateless and loses its main advantage.",
+   "beat": "stateful-cost",
+   "citation": "To validate that the session stored in the token is not revoked, token assertions must be checked against a data store. This renders the tokens no longer stateless, undermining the primary advantage of JWTs."
+  }
+ ]
 }

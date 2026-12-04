@@ -1,657 +1,664 @@
 {
-  "version": 2,
-  "concept": "dead-letter-queues",
-  "title": "Dead-letter queues",
-  "family": "backend",
-  "slots": [
-    {
-      "id": "broker",
-      "kind": "tech",
-      "default": "message broker",
-      "options": [
-        "RabbitMQ",
-        "ActiveMQ",
-        "Amazon SQS",
-        "Azure Service Bus",
-        "Kafka",
-        "Google Cloud Pub/Sub"
-      ]
-    },
-    {
-      "id": "project",
-      "kind": "project",
-      "default": "your app"
-    }
-  ],
-  "vars": {
-    "msgs": 1000000,
-    "failRate": 0.001,
-    "retries": 3,
-    "poison": 40,
-    "fixRate": 0.8
+ "version": 2,
+ "concept": "dead-letter-queues",
+ "title": "Dead-letter queues",
+ "family": "backend",
+ "slots": [
+  {
+   "id": "broker",
+   "kind": "tech",
+   "default": "message broker",
+   "options": [
+    "RabbitMQ",
+    "ActiveMQ",
+    "Amazon SQS",
+    "Azure Service Bus",
+    "Kafka",
+    "Google Cloud Pub/Sub"
+   ]
   },
-  "derived": {
-    "failed": "round(msgs*failRate)",
-    "retried": "failed*retries",
-    "poisonTotal": "round(msgs*failRate*retries)",
-    "stuck": "min(poisonTotal,poison)",
-    "repaired": "round(failed*fixRate)",
-    "still": "failed-repaired"
+  {
+   "id": "project",
+   "kind": "project",
+   "default": "your app"
+  }
+ ],
+ "vars": {
+  "msgs": 1000000,
+  "failRate": 0.001,
+  "retries": 3,
+  "poison": 40,
+  "fixRate": 0.8
+ },
+ "derived": {
+  "failed": "round(msgs*failRate)",
+  "retried": "failed*retries",
+  "poisonTotal": "round(msgs*failRate*retries)",
+  "stuck": "min(poisonTotal,poison)",
+  "repaired": "round(failed*fixRate)",
+  "still": "failed-repaired"
+ },
+ "scenarios": [
+  {
+   "id": "general",
+   "domain": "general",
+   "label": "Order pipeline",
+   "vars": {},
+   "words": {
+    "event": "order pipeline",
+    "unit": "orders"
+   }
   },
-  "scenarios": [
-    {
-      "id": "general",
-      "domain": "general",
-      "label": "Order pipeline",
-      "vars": {},
-      "words": {
-        "event": "order pipeline",
-        "unit": "orders"
-      }
-    },
-    {
-      "id": "ecommerce",
-      "domain": "ecommerce",
-      "label": "Checkout orders",
-      "vars": {
-        "msgs": 2000000,
-        "failRate": 0.002,
-        "poison": 60,
-        "fixRate": 0.75
-      },
-      "words": {
-        "event": "checkout surge",
-        "unit": "orders"
-      }
-    },
-    {
-      "id": "fintech",
-      "domain": "fintech",
-      "label": "Payment events",
-      "vars": {
-        "msgs": 500000,
-        "failRate": 0.004,
-        "poison": 30,
-        "fixRate": 0.9
-      },
-      "words": {
-        "event": "payment batch",
-        "unit": "payments"
-      }
-    },
-    {
-      "id": "social",
-      "domain": "social",
-      "label": "Feed fan-out",
-      "vars": {
-        "msgs": 5000000,
-        "failRate": 0.0005,
-        "poison": 80,
-        "fixRate": 0.7
-      },
-      "words": {
-        "event": "feed fan-out",
-        "unit": "posts"
-      }
-    },
-    {
-      "id": "media",
-      "domain": "media",
-      "label": "Upload processing",
-      "vars": {
-        "msgs": 800000,
-        "failRate": 0.003,
-        "poison": 50,
-        "fixRate": 0.85
-      },
-      "words": {
-        "event": "upload spike",
-        "unit": "uploads"
-      }
+  {
+   "id": "ecommerce",
+   "domain": "ecommerce",
+   "label": "Checkout orders",
+   "vars": {
+    "msgs": 2000000,
+    "failRate": 0.002,
+    "poison": 60,
+    "fixRate": 0.75
+   },
+   "words": {
+    "event": "checkout surge",
+    "unit": "orders"
+   }
+  },
+  {
+   "id": "fintech",
+   "domain": "fintech",
+   "label": "Payment events",
+   "vars": {
+    "msgs": 500000,
+    "failRate": 0.004,
+    "poison": 30,
+    "fixRate": 0.9
+   },
+   "words": {
+    "event": "payment batch",
+    "unit": "payments"
+   }
+  },
+  {
+   "id": "social",
+   "domain": "social",
+   "label": "Feed fan-out",
+   "vars": {
+    "msgs": 5000000,
+    "failRate": 0.0005,
+    "poison": 80,
+    "fixRate": 0.7
+   },
+   "words": {
+    "event": "feed fan-out",
+    "unit": "posts"
+   }
+  },
+  {
+   "id": "media",
+   "domain": "media",
+   "label": "Upload processing",
+   "vars": {
+    "msgs": 800000,
+    "failRate": 0.003,
+    "poison": 50,
+    "fixRate": 0.85
+   },
+   "words": {
+    "event": "upload spike",
+    "unit": "uploads"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "priority": 1,
+   "header": {
+    "tag": "01 · hook",
+    "title": "One bad message"
+   },
+   "narration": "The {w:event} pushes {=msgs|k} {w:unit} through {project}. One message keeps failing, and it is retried forever, blocking everything behind it.",
+   "visual": {
+    "kind": "hook",
+    "lines": [
+     {
+      "text": "{=msgs|k} {w:unit}",
+      "at": 0,
+      "size": "xl"
+     },
+     {
+      "text": "one keeps failing",
+      "at": 9,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "and blocks the rest",
+      "at": 16,
+      "size": "m",
+      "color": "muted"
+     }
+    ],
+    "circle": 1
+   },
+   "describe": "Hook: a batch of messages where one fails and blocks the queue."
+  },
+  {
+   "id": "problem",
+   "priority": 2,
+   "teaches": "message-queues",
+   "recap": "A message queue lets a producer hand work to a consumer without waiting, buffering messages until a worker picks them up.",
+   "header": {
+    "tag": "02 · the problem",
+    "title": "Retries pile up"
+   },
+   "narration": "A worker fails on bad input, so the broker redelivers it. Even at {=retries|int} tries each, {=failed|k} bad messages make {=poisonTotal|k} deliveries that can never succeed.",
+   "visual": {
+    "kind": "math",
+    "lines": [
+     {
+      "text": "{=msgs|k} messages",
+      "at": 1,
+      "size": "l"
+     },
+     {
+      "text": "× {=failRate|pct} fail",
+      "at": 3,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "= {=failed|k} bad messages",
+      "at": 16,
+      "size": "l",
+      "color": "data"
+     },
+     {
+      "text": "× {=retries|int} tries = {=poisonTotal|k} deliveries",
+      "at": 19,
+      "size": "l",
+      "color": "family"
+     }
+    ],
+    "callout": {
+     "text": "repeats crowd the queue",
+     "at": 21,
+     "color": "data"
     }
-  ],
-  "beats": [
-    {
-      "id": "hook",
-      "priority": 1,
-      "header": {
-        "tag": "01 \u00b7 hook",
-        "title": "One bad message"
+   },
+   "describe": "Worked math: the share of failing messages times retries gives the extra redeliveries."
+  },
+  {
+   "id": "dlq",
+   "priority": 1,
+   "header": {
+    "tag": "03 · the fix",
+    "title": "A dead letter queue"
+   },
+   "narration": "A dead letter queue stores messages the system cannot or should not deliver. After {=retries|int} failed attempts the {broker} moves the message there instead of retrying it forever.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Failed messages move aside to a DLQ",
+     "shapes": [
+      {
+       "id": "p",
+       "kind": "service",
+       "label": "producer",
+       "at": {
+        "col": 0,
+        "row": 4
+       }
       },
-      "narration": "A {w:event} pushes {=msgs|k} {w:unit} through {project}. One message keeps failing, and it is retried forever, blocking everything behind it.",
-      "visual": {
-        "kind": "hook",
-        "lines": [
-          {
-            "text": "{=msgs|k} {w:unit}",
-            "at": 0,
-            "size": "xl"
-          },
-          {
-            "text": "one keeps failing",
-            "at": 3,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "and blocks the rest",
-            "at": 6,
-            "size": "m",
-            "color": "muted"
-          }
-        ],
-        "circle": 1
+      {
+       "id": "q",
+       "kind": "queue",
+       "label": "main queue",
+       "at": {
+        "col": 8,
+        "row": 4
+       }
       },
-      "describe": "Hook: a batch of messages where one fails and blocks the queue."
+      {
+       "id": "w",
+       "kind": "service",
+       "label": "worker",
+       "at": {
+        "col": 16,
+        "row": 4
+       }
+      },
+      {
+       "id": "d",
+       "kind": "queue",
+       "label": "DLQ",
+       "at": {
+        "col": 16,
+        "row": 11
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "p",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "d",
+       "label": "after retries"
+      }
+     ]
     },
-    {
-      "id": "problem",
-      "priority": 2,
-      "teaches": "message-queues",
-      "recap": "A message queue lets a producer hand work to a consumer without waiting, buffering messages until a worker picks them up.",
-      "header": {
-        "tag": "02 \u00b7 the problem",
-        "title": "Retries pile up"
-      },
-      "narration": "A worker fails on bad input. The broker redelivers the message, up to {=retries|int} times. A few such messages become {=poisonTotal|k} retries, all of them repeats.",
-      "visual": {
-        "kind": "math",
-        "lines": [
-          {
-            "text": "{=msgs|k} messages",
-            "at": 1,
-            "size": "l"
-          },
-          {
-            "text": "\u00d7 {=failRate|pct} fail",
-            "at": 3,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "= {=failed|k} bad messages",
-            "at": 6,
-            "size": "l",
-            "color": "data"
-          },
-          {
-            "text": "\u00d7 {=retries|int} retries = {=poisonTotal|k}",
-            "at": 9,
-            "size": "l",
-            "color": "family"
-          }
-        ],
-        "callout": {
-          "text": "repeats crowd the queue",
-          "at": 12,
-          "color": "data"
-        }
-      },
-      "describe": "Worked math: the share of failing messages times retries gives the extra redeliveries."
-    },
-    {
-      "id": "dlq",
-      "priority": 1,
-      "header": {
-        "tag": "03 \u00b7 the fix",
-        "title": "A dead letter queue"
-      },
-      "narration": "A dead letter queue stores messages the system cannot or should not deliver. After {=retries|int} failed attempts the {broker} moves the message there, and the main queue keeps flowing.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Failed messages move aside to a DLQ",
-          "shapes": [
-            {
-              "id": "p",
-              "kind": "service",
-              "label": "producer",
-              "at": {
-                "col": 1,
-                "row": 6
-              }
-            },
-            {
-              "id": "q",
-              "kind": "queue",
-              "label": "main queue",
-              "at": {
-                "col": 7,
-                "row": 3
-              }
-            },
-            {
-              "id": "w",
-              "kind": "service",
-              "label": "worker",
-              "at": {
-                "col": 13,
-                "row": 3
-              }
-            },
-            {
-              "id": "d",
-              "kind": "queue",
-              "label": "DLQ",
-              "at": {
-                "col": 13,
-                "row": 11
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "p",
-              "to": "q"
-            },
-            {
-              "from": "q",
-              "to": "w"
-            },
-            {
-              "from": "w",
-              "to": "d",
-              "label": "after retries"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "p",
-              "q",
-              "w",
-              "p->q",
-              "q->w"
-            ],
-            "describe": "Producer to the main queue, then a worker."
-          },
-          {
-            "at": 6,
-            "flows": [
-              {
-                "id": "ok",
-                "path": [
-                  "p",
-                  "q",
-                  "w"
-                ],
-                "rate": "6"
-              }
-            ],
-            "describe": "Healthy messages move through in a steady stream."
-          },
-          {
-            "at": 15,
-            "show": [
-              "d",
-              "w->d"
-            ],
-            "describe": "A dead letter queue appears off the worker."
-          },
-          {
-            "at": 21,
-            "label": [
-              {
-                "id": "w",
-                "text": "fails {=retries|int}\u00d7",
-                "color": "data"
-              }
-            ],
-            "state": [
-              {
-                "id": "w",
-                "state": "hot"
-              }
-            ],
-            "describe": "When the worker keeps failing, the message is routed aside instead of looped."
-          }
-        ]
-      },
-      "describe": "A producer feeds a main queue; failed messages are routed after retries to a dead letter queue."
-    },
-    {
-      "id": "predict",
-      "priority": 1,
-      "header": {
-        "tag": "04 \u00b7 predict",
-        "title": "Your turn"
-      },
-      "narration": "Before the next step, predict. The DLQ holds {=failed|k} messages. What happens to the main queue now?",
-      "visual": {
-        "kind": "predict",
-        "question": "Failed messages go to the DLQ. What happens to the main queue?",
-        "options": [
-          "It stalls on the same messages again",
-          "It keeps flowing, since bad messages are set aside",
-          "It grows without bound"
-        ],
-        "answer": 1,
-        "explain": "Moving bad messages out lets healthy ones keep being delivered, while the bad ones wait for analysis.",
-        "concept": "dead-letter-queue"
-      },
-      "describe": "Predict the effect of moving poison messages off the main queue."
-    },
-    {
-      "id": "analyse",
-      "priority": 2,
-      "emphasisFor": [
-        "monitoring"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "p",
+       "q",
+       "w",
+       "p->q",
+       "q->w"
       ],
-      "extra": "Routing messages to a dead letter queue enables analysis of common fault patterns and potential software problems.",
-      "header": {
-        "tag": "05 \u00b7 consequence",
-        "title": "Analyse and redrive"
-      },
-      "narration": "A DLQ enables analysis of common fault patterns. A bad message can go to an invalid message channel, keeping application faults apart from delivery failures. Then redrive moves repaired messages back to the source queue.",
-      "visual": {
-        "kind": "diagram",
-        "diagram": {
-          "title": "Analyse, repair, redrive",
-          "shapes": [
-            {
-              "id": "m",
-              "kind": "queue",
-              "label": "main queue",
-              "at": {
-                "col": 1,
-                "row": 3
-              }
-            },
-            {
-              "id": "w",
-              "kind": "service",
-              "label": "worker",
-              "at": {
-                "col": 8,
-                "row": 3
-              }
-            },
-            {
-              "id": "d",
-              "kind": "queue",
-              "label": "DLQ",
-              "at": {
-                "col": 8,
-                "row": 11
-              }
-            },
-            {
-              "id": "h",
-              "kind": "service",
-              "label": "handler",
-              "at": {
-                "col": 16,
-                "row": 11
-              }
-            },
-            {
-              "id": "i",
-              "kind": "queue",
-              "label": "invalid channel",
-              "at": {
-                "col": 15,
-                "row": 3
-              },
-              "size": {
-                "cols": 4,
-                "rows": 2
-              }
-            }
-          ],
-          "arrows": [
-            {
-              "from": "m",
-              "to": "w"
-            },
-            {
-              "from": "w",
-              "to": "d",
-              "label": "after retries"
-            },
-            {
-              "from": "d",
-              "to": "h",
-              "label": "repair"
-            },
-            {
-              "from": "h",
-              "to": "m",
-              "label": "redrive"
-            },
-            {
-              "from": "h",
-              "to": "i"
-            }
-          ]
-        },
-        "steps": [
-          {
-            "at": 0,
-            "show": [
-              "m",
-              "w",
-              "d",
-              "h",
-              "m->w",
-              "w->d",
-              "d->h"
-            ],
-            "flows": [
-              {
-                "id": "f",
-                "path": [
-                  "m",
-                  "w",
-                  "d"
-                ],
-                "rate": "5"
-              }
-            ],
-            "describe": "Failed messages gather in the DLQ, where a handler picks them up."
-          },
-          {
-            "at": 14,
-            "show": [
-              "i",
-              "h->i"
-            ],
-            "describe": "Messages the consumer considers invalid go to an invalid message channel."
-          },
-          {
-            "at": 21,
-            "show": [
-              "h->m"
-            ],
-            "label": [
-              {
-                "id": "m",
-                "text": "source queue",
-                "color": "muted"
-              }
-            ],
-            "flows": [
-              {
-                "id": "r",
-                "path": [
-                  "h",
-                  "m"
-                ],
-                "rate": "4"
-              }
-            ],
-            "describe": "Repaired messages are redriven from the DLQ back to the source queue."
-          }
-        ]
-      },
-      "describe": "A handler analyses DLQ messages, sends invalid ones to an invalid channel, and redrives fixed ones.",
-      "levels": [
-        "core",
-        "deep"
+      "describe": "Producer to the main queue, then a worker."
+     },
+     {
+      "at": 6,
+      "flows": [
+       {
+        "id": "ok",
+        "path": [
+         "p",
+         "q",
+         "w"
+        ],
+        "rate": "6"
+       }
+      ],
+      "describe": "Healthy messages move through in a steady stream."
+     },
+     {
+      "at": 15,
+      "show": [
+       "d",
+       "w->d"
+      ],
+      "describe": "A dead letter queue appears off the worker."
+     },
+     {
+      "at": 21,
+      "label": [
+       {
+        "id": "w",
+        "text": "fails {=retries|int}×",
+        "color": "data"
+       }
+      ],
+      "state": [
+       {
+        "id": "w",
+        "state": "hot"
+       }
+      ],
+      "describe": "When the worker keeps failing, the message is routed aside instead of looped.",
+      "flows": [
+       {
+        "id": "bad",
+        "path": [
+         "w",
+         "d"
+        ],
+        "rate": "1"
+       }
       ]
-    },
-    {
-      "id": "handler",
-      "priority": 2,
-      "header": {
-        "tag": "06 \u00b7 operating",
-        "title": "Watch and handle"
+     }
+    ]
+   },
+   "describe": "A producer feeds a main queue; failed messages are routed after retries to a dead letter queue."
+  },
+  {
+   "id": "predict",
+   "priority": 1,
+   "header": {
+    "tag": "04 · predict",
+    "title": "Your turn"
+   },
+   "narration": "Before the next step, predict. The DLQ holds {=failed|k} messages. What happens to the main queue now?",
+   "visual": {
+    "kind": "predict",
+    "question": "Failed messages go to the DLQ. What happens to the main queue?",
+    "options": [
+     "It stalls on the same messages",
+     "It keeps flowing",
+     "It grows without bound"
+    ],
+    "answer": 1,
+    "explain": "Moving bad messages out lets healthy ones keep being delivered, while the bad ones wait for analysis.",
+    "concept": "dead-letter-queue"
+   },
+   "describe": "Predict the effect of moving poison messages off the main queue."
+  },
+  {
+   "id": "analyse",
+   "priority": 2,
+   "emphasisFor": [
+    "monitoring"
+   ],
+   "extra": "A consumer that receives a message it considers invalid can forward it to an Invalid Message Channel, separating application faults from delivery failures.",
+   "header": {
+    "tag": "05 · consequence",
+    "title": "Analyse and redrive"
+   },
+   "narration": "With failures parked in the DLQ, you can look for common fault patterns. Messages the worker rejects as invalid can go to a separate invalid message channel instead. Once fixed, redrive sends them back to the source queue.",
+   "visual": {
+    "kind": "diagram",
+    "diagram": {
+     "title": "Analyse, repair, redrive",
+     "shapes": [
+      {
+       "id": "m",
+       "kind": "queue",
+       "label": "source queue",
+       "at": {
+        "col": 0,
+        "row": 4
+       },
+       "size": {
+        "cols": 5,
+        "rows": 2
+       }
       },
-      "narration": "Management of DLQs typically involves monitoring and alert systems. Specialized handlers may do automated remediation, or people process messages by hand.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Monitor",
-            "body": "Alert when the DLQ grows.",
-            "color": "data",
-            "at": 2
-          },
-          {
-            "title": "Auto-handle",
-            "body": "A specialized handler repairs what it can.",
-            "color": "go",
-            "at": 8
-          },
-          {
-            "title": "Manual",
-            "body": "People process the rest.",
-            "color": "muted",
-            "at": 13
-          }
-        ]
+      {
+       "id": "w",
+       "kind": "service",
+       "label": "worker",
+       "at": {
+        "col": 9,
+        "row": 4
+       }
       },
-      "describe": "Operating a DLQ: monitoring and alerts, automated handlers, manual processing.",
-      "levels": [
-        "core",
-        "deep"
-      ]
+      {
+       "id": "d",
+       "kind": "queue",
+       "label": "DLQ",
+       "at": {
+        "col": 9,
+        "row": 11
+       }
+      },
+      {
+       "id": "h",
+       "kind": "service",
+       "label": "handler",
+       "at": {
+        "col": 0,
+        "row": 11
+       }
+      },
+      {
+       "id": "i",
+       "kind": "queue",
+       "label": "invalid channel",
+       "at": {
+        "col": 18,
+        "row": 4
+       },
+       "size": {
+        "cols": 4,
+        "rows": 2
+       }
+      }
+     ],
+     "arrows": [
+      {
+       "from": "m",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "d",
+       "label": "after retries"
+      },
+      {
+       "from": "d",
+       "to": "h",
+       "label": "repair"
+      },
+      {
+       "from": "h",
+       "to": "m",
+       "label": "redrive"
+      },
+      {
+       "from": "w",
+       "to": "i"
+      }
+     ]
     },
-    {
-      "id": "clone",
-      "priority": 3,
-      "levels": [
-        "deep"
+    "steps": [
+     {
+      "at": 0,
+      "show": [
+       "m",
+       "w",
+       "d",
+       "h",
+       "m->w",
+       "w->d",
+       "d->h"
       ],
-      "header": {
-        "tag": "07 \u00b7 depth",
-        "title": "Repair makes a clone"
-      },
-      "narration": "Some tools create a clone of the original message when repairing and resubmitting it. Resubmitting that copy can put it back in the DLQ again, so investigate the original failure.",
-      "visual": {
-        "kind": "cards",
-        "cards": [
-          {
-            "title": "Clone",
-            "body": "Resubmit works on a copy of the message.",
-            "color": "control",
-            "at": 3
-          },
-          {
-            "title": "Same fault",
-            "body": "The copy hits the original fault and can return to the DLQ.",
-            "color": "data",
-            "at": 12
-          }
-        ]
-      },
-      "describe": "Repair tools clone a message on resubmit, so the original fault can repeat."
-    },
-    {
-      "id": "recap",
-      "priority": 2,
-      "header": {
-        "tag": "recap",
-        "title": "Dead-letter queues"
-      },
-      "narration": "Recap: a DLQ stores messages that cannot or should not be delivered. It enables analysis of fault patterns. And redrive moves repaired messages back to the source queue.",
-      "visual": {
-        "kind": "checklist",
-        "items": [
-          {
-            "text": "Set bad messages aside after retries",
-            "at": 3
-          },
-          {
-            "text": "Analyse common fault patterns",
-            "at": 9
-          },
-          {
-            "text": "Redrive repaired messages to the source",
-            "at": 15
-          }
-        ]
-      },
-      "describe": "Three takeaways."
-    }
-  ],
-  "sources": [
-    {
-      "title": "Wikipedia: Dead letter queue",
-      "url": "https://en.wikipedia.org/wiki/Dead_letter_queue"
-    },
-    {
-      "title": "Stack Exchange: How can I automatically move messages off DLQ in Amazon SQS?",
-      "url": "https://stackoverflow.com/a/70207838"
-    },
-    {
-      "title": "Stack Exchange: Resubmitting a message from dead letter queue - Azure Service Bus",
-      "url": "https://stackoverflow.com/a/41801286"
-    }
-  ],
-  "quiz": [
-    {
-      "stem": "Why does a message broker move a failing message to a dead-letter queue after several retries?",
-      "options": [
-        "To speed up consumer processing",
-        "To keep the main queue flowing",
-        "To archive every delivered message",
-        "To increase the retry count"
+      "flows": [
+       {
+        "id": "f",
+        "path": [
+         "m",
+         "w",
+         "d"
+        ],
+        "rate": "5"
+       }
       ],
-      "correct": 1,
-      "explain": "Retrying a bad message forever blocks the queue; moving it to the DLQ lets the main queue keep flowing.",
-      "beat": "dlq",
-      "citation": "After 3 failed attempts the message broker moves the message there, and the main queue keeps flowing."
-    },
-    {
-      "stem": "A DLQ holds 1k stuck messages. What happens to the main queue now?",
-      "options": [
-        "It stops until the DLQ is empty",
-        "It redelivers them 3 more times",
-        "It keeps processing new messages",
-        "It merges with the DLQ"
+      "describe": "Failed messages gather in the DLQ, where a handler picks them up."
+     },
+     {
+      "at": 18,
+      "show": [
+       "i",
+       "w->i"
       ],
-      "correct": 2,
-      "explain": "Once failures are parked in the DLQ, they no longer block the main queue, which keeps processing.",
-      "beat": "predict",
-      "citation": "After 3 failed attempts the message broker moves the message there, and the main queue keeps flowing."
-    },
-    {
-      "stem": "A consumer finds a message invalid. Where should it forward it to keep faults separated?",
-      "options": [
-        "The source queue",
-        "A retry counter",
-        "An invalid message channel",
-        "The monitoring system"
+      "describe": "Messages the worker considers invalid go to a separate invalid message channel."
+     },
+     {
+      "at": 30,
+      "show": [
+       "h->m"
       ],
-      "correct": 2,
-      "explain": "An invalid message channel separates application-level faults from delivery failures.",
-      "beat": "analyse",
-      "citation": "If a message consumer receives a message that it considers invalid, it can instead forward it an Invalid Message Channel, allowing a separation between application-level faults and delivery failures."
-    },
-    {
-      "stem": "After repairing messages in a DLQ, what operation moves them back to the source queue?",
-      "options": [
-        "Redrive",
-        "Repair",
-        "Monitoring",
-        "Remediation"
+      "flows": [
+       {
+        "id": "r",
+        "path": [
+         "h",
+         "m"
+        ],
+        "rate": "4"
+       }
       ],
-      "correct": 0,
-      "explain": "Redrive moves repaired messages from the DLQ back to the source queue.",
-      "beat": "recap",
-      "citation": "And redrive moves repaired messages back to the source queue."
-    }
-  ]
+      "describe": "Repaired messages are redriven from the DLQ back to the source queue."
+     }
+    ]
+   },
+   "describe": "A handler analyses DLQ messages, sends invalid ones to an invalid channel, and redrives fixed ones.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "handler",
+   "priority": 2,
+   "header": {
+    "tag": "06 · operating",
+    "title": "Watch and handle"
+   },
+   "narration": "Put an alert on DLQ depth so failures don't pile up unseen. A handler can fix some messages automatically; people handle the rest by hand.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Monitor",
+      "body": "Alert when the DLQ grows.",
+      "color": "data",
+      "at": 2
+     },
+     {
+      "title": "Auto-handle",
+      "body": "A specialized handler repairs what it can.",
+      "color": "go",
+      "at": 12
+     },
+     {
+      "title": "Manual",
+      "body": "People process the rest.",
+      "color": "muted",
+      "at": 19
+     }
+    ]
+   },
+   "describe": "Operating a DLQ: monitoring and alerts, automated handlers, manual processing.",
+   "levels": [
+    "core",
+    "deep"
+   ]
+  },
+  {
+   "id": "clone",
+   "priority": 3,
+   "levels": [
+    "deep"
+   ],
+   "header": {
+    "tag": "07 · depth",
+    "title": "Repair makes a clone"
+   },
+   "narration": "Some tools create a clone of the original message when repairing and resubmitting it. Resubmitting that copy can put it back in the DLQ again, so investigate the original failure.",
+   "visual": {
+    "kind": "cards",
+    "cards": [
+     {
+      "title": "Clone",
+      "body": "Resubmit works on a copy of the message.",
+      "color": "control",
+      "at": 3
+     },
+     {
+      "title": "Same fault",
+      "body": "The copy hits the original fault and can return to the DLQ.",
+      "color": "data",
+      "at": 12
+     }
+    ]
+   },
+   "describe": "Repair tools clone a message on resubmit, so the original fault can repeat."
+  },
+  {
+   "id": "recap",
+   "priority": 2,
+   "header": {
+    "tag": "recap",
+    "title": "Dead-letter queues"
+   },
+   "narration": "Recap: after a few failed retries, bad messages move to a DLQ so the main queue keeps flowing. Look there for fault patterns, then redrive fixed messages to the source queue.",
+   "visual": {
+    "kind": "checklist",
+    "items": [
+     {
+      "text": "Set bad messages aside after retries",
+      "at": 1
+     },
+     {
+      "text": "Analyse common fault patterns",
+      "at": 18
+     },
+     {
+      "text": "Redrive repaired messages to the source queue",
+      "at": 23
+     }
+    ]
+   },
+   "describe": "Three takeaways."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Dead letter queue",
+   "url": "https://en.wikipedia.org/wiki/Dead_letter_queue"
+  },
+  {
+   "title": "Stack Exchange: How can I automatically move messages off DLQ in Amazon SQS?",
+   "url": "https://stackoverflow.com/a/70207838"
+  },
+  {
+   "title": "Stack Exchange: Resubmitting a message from dead letter queue - Azure Service Bus",
+   "url": "https://stackoverflow.com/a/41801286"
+  }
+ ],
+ "quiz": [
+  {
+   "stem": "Why does a message broker move a failing message to a dead-letter queue after several retries?",
+   "options": [
+    "To speed up consumer processing",
+    "To keep the main queue flowing",
+    "To archive every delivered message",
+    "To increase the retry count"
+   ],
+   "correct": 1,
+   "explain": "Retrying a bad message forever blocks the queue; moving it to the DLQ lets the main queue keep flowing.",
+   "beat": "recap",
+   "citation": "Recap: after a few failed retries, bad messages move to a DLQ so the main queue keeps flowing."
+  },
+  {
+   "stem": "Why put an alert on the DLQ's depth?",
+   "options": [
+    "To retry failed messages faster",
+    "To shrink the main queue",
+    "So failures don't go unseen",
+    "To skip the invalid channel"
+   ],
+   "correct": 2,
+   "explain": "Messages parked in the DLQ need attention; an alert on its depth tells you when failures start to pile up.",
+   "beat": "handler",
+   "citation": "Put an alert on DLQ depth so failures don't pile up unseen."
+  },
+  {
+   "stem": "The worker finds a message invalid. Where can it send it instead of the DLQ?",
+   "options": [
+    "The source queue",
+    "A retry counter",
+    "An invalid message channel",
+    "The monitoring system"
+   ],
+   "correct": 2,
+   "explain": "Invalid messages go to their own invalid message channel, so bad data stays apart from delivery failures.",
+   "beat": "analyse",
+   "citation": "Messages the worker rejects as invalid can go to a separate invalid message channel instead."
+  },
+  {
+   "stem": "After fixing messages in a DLQ, what operation moves them back to the source queue?",
+   "options": [
+    "Redrive",
+    "Repair",
+    "Monitoring",
+    "Remediation"
+   ],
+   "correct": 0,
+   "explain": "Redrive moves repaired messages from the DLQ back to the source queue.",
+   "beat": "recap",
+   "citation": "Look there for fault patterns, then redrive fixed messages to the source queue."
+  }
+ ]
 }

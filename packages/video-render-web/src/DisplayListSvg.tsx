@@ -79,6 +79,10 @@ function Item({ n, id, bg, onChoose }: { n: Node; id: string; bg: string; onChoo
           textAnchor={n.anchor}
           opacity={n.opacity}
           letterSpacing={n.letterSpacing ? `${n.letterSpacing}em` : undefined}
+          // The engine places text (each caption word, each wrapped line) by summed advance
+          // widths; kerning pairs like "Yo" drew narrower than placed, leaving a gap after
+          // "Your" (review of all 26 videos, 2026-12-04).
+          style={{ fontKerning: "none" }}
           clipPath={reveal < 1 ? `url(#${id})` : undefined}
         >
           {n.text}
