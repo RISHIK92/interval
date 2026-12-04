@@ -22,6 +22,9 @@ export type Step = {
   fields: ReactNode;
 };
 
+// The tray shows this many picks, then a count of the rest.
+const TRAY = 5;
+
 // One pick, as the tray shows it.
 type Pick = { label: string; tone: Topic | null };
 
@@ -68,7 +71,8 @@ export function OnboardingSteps({
             `[data-step="${String(i)}"] input:checked`,
           ),
         ].map((input) => ({
-          label: input.dataset["label"] ?? input.value,
+          label:
+            input.dataset["short"] ?? input.dataset["label"] ?? input.value,
           tone: TOPICS.find((t) => t === input.dataset["tone"]) ?? null,
         })),
       ),
@@ -183,7 +187,7 @@ export function OnboardingSteps({
             {/* The tray: every pick so far, as stickers in its topic's colours. */}
             <div
               aria-hidden="true"
-              className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 py-1 lg:flex"
+              className="hidden min-w-0 flex-1 items-center gap-2 overflow-hidden py-1.5 lg:flex"
             >
               <span className="shrink-0 text-[13px] font-bold tracking-[0.08em] text-ink-muted uppercase">
                 Your picks
@@ -193,25 +197,40 @@ export function OnboardingSteps({
                   Nothing yet, pick one above
                 </span>
               ) : (
-                all.map((pick, i) => (
-                  <span
-                    key={pick.label}
-                    style={{
-                      background: `var(--${pick.tone ?? "distributed-systems"}-tint)`,
-                      rotate: `${String(i % 2 === 0 ? -2 : 2)}deg`,
-                    }}
-                    className="flex shrink-0 items-center gap-1.5 rounded-xl py-1.5 pr-3 pl-2 text-sm font-bold whitespace-nowrap text-ink motion-safe:animate-play-pop"
-                  >
-                    {/* The family's colour as a mark; the name stays in ink (4.5:1). */}
+                // One line: past five picks, a count of the rest.
+                all
+                  .slice(0, TRAY)
+                  .map((pick, i) => (
                     <span
-                      className="size-2.5 rounded-[3px]"
+                      key={pick.label}
                       style={{
-                        background: `var(--${pick.tone ?? "distributed-systems"}-left)`,
+                        background: `var(--${pick.tone ?? "distributed-systems"}-tint)`,
+                        rotate: `${String(i % 2 === 0 ? -2 : 2)}deg`,
                       }}
-                    />
-                    {pick.label}
-                  </span>
-                ))
+                      className="flex shrink-0 items-center gap-1.5 rounded-xl py-1.5 pr-3 pl-2 text-sm font-bold whitespace-nowrap text-ink motion-safe:animate-play-pop"
+                    >
+                      {/* The family's colour as a mark; the name stays in ink (4.5:1). */}
+                      <span
+                        className="size-2.5 rounded-[3px]"
+                        style={{
+                          background: `var(--${pick.tone ?? "distributed-systems"}-left)`,
+                        }}
+                      />
+                      {pick.label}
+                    </span>
+                  ))
+                  .concat(
+                    all.length > TRAY ? (
+                      <span
+                        key="more"
+                        className="shrink-0 rounded-xl bg-well px-3 py-1.5 text-sm font-bold text-ink-soft"
+                      >
+                        +{all.length - TRAY}
+                      </span>
+                    ) : (
+                      []
+                    ),
+                  )
               )}
             </div>
             <div className="flex items-center gap-2.5">

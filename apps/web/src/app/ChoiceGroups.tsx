@@ -105,6 +105,7 @@ function Option({
   art,
   note,
   rank,
+  short,
 }: {
   input: InputHTMLAttributes<HTMLInputElement> & {
     type: "checkbox" | "radio";
@@ -119,6 +120,8 @@ function Option({
   note?: string | undefined;
   // A level's place, drawn as that many of three bars.
   rank?: number;
+  // The name in onboarding's tray, when the title is too long for it.
+  short?: string;
 }) {
   // The pick's colours, solid (owner, 2026-12-04: no gradients): its topic family's, or
   // distributed systems' blues for a level. The edge and tick take the line tone (3:1 on the page,
@@ -140,6 +143,7 @@ function Option({
       <input
         {...input}
         data-label={title}
+        data-short={short}
         data-tone={topic}
         className="sr-only"
       />
@@ -213,6 +217,14 @@ function Option({
 }
 
 // The centred stage (owner, 2026-12-04): wide screens set the choices in one row.
+// The goals as onboarding's tray names them, so four fit on one line (owner, 2026-12-04).
+const GOAL_SHORT: Record<Goal, string> = {
+  "system-design-interviews": "Interviews",
+  "stack-i-use": "My stack",
+  "finish-that-book": "That book",
+  "stay-sharp": "Stay sharp",
+};
+
 const OPTIONS = "flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5";
 const TILES =
   "flex flex-col gap-3 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-5";
@@ -236,6 +248,7 @@ export function GoalChoices() {
             detail={detail}
             topic={topic}
             art={<GoalArt goal={goal} topic={topic} />}
+            short={GOAL_SHORT[goal]}
             note={live ? undefined : "Coming soon"}
           />
         );
