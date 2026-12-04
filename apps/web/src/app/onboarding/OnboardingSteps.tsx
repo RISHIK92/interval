@@ -1,19 +1,29 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Topic } from "@interval/db";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { TOPICS } from "../../server/ports";
 import { Button } from "../ui/Button";
 
-// plan: the step's name in the wide screens' "Your plan so far" list.
-// accent: the title's closing words, drawn in the gradient.
+// plan: the step's name in the header's steps. accent: the title's closing words, set
+// on a sticker in the step's topic colours.
 export type Step = {
   title: string;
   accent?: string;
+  tone: Topic;
   subtitle?: string;
   plan: string;
   fields: ReactNode;
 };
+
+// One pick, as the tray shows it.
+type Pick = { label: string; tone: Topic | null };
 
 const tick = (className: string) => (
   <svg
@@ -31,9 +41,10 @@ const tick = (className: string) => (
 );
 
 // One step at a time (wireframe screen 1), inside the one onboarding form: hidden steps
-// keep their inputs in the DOM so every choice posts together at the end. Wide screens
-// (web design, 2026-11) add a header with the wordmark, a footer with Back, and the plan
-// so far beside the step, filled in from the answers as they are picked.
+// keep their inputs in the DOM so every choice posts together at the end. The centred
+// stage (owner, 2026-12-04: "fun and crazy", solid brand colours, no gradients): the
+// question large in the middle, the choices as colour-block cards, and every pick so
+// far collected as stickers in a tray beside Continue.
 export function OnboardingSteps({
   steps,
   start,
@@ -44,51 +55,41 @@ export function OnboardingSteps({
   alert: string | null;
 }) {
   const [step, setStep] = useState(start);
-  // Each step's picked options, by their visible names.
-  const [picked, setPicked] = useState<string[][]>(() => steps.map(() => []));
-  // The topic families of every pick, in order, for the backdrop's colours.
-  const [tones, setTones] = useState<Topic[]>([]);
+  // Each step's picks, by their visible names.
+  const [picked, setPicked] = useState<Pick[][]>(() => steps.map(() => []));
   const root = useRef<HTMLDivElement>(null);
   const sync = () => {
     const el = root.current;
     if (el === null) return;
-    setTones([
-      ...new Set(
-        [...el.querySelectorAll<HTMLInputElement>("input:checked")].flatMap(
-          (input) => TOPICS.find((t) => t === input.dataset["tone"]) ?? [],
-        ),
-      ),
-    ]);
     setPicked(
       steps.map((_, i) =>
         [
           ...el.querySelectorAll<HTMLInputElement>(
             `[data-step="${String(i)}"] input:checked`,
           ),
-        ].map((input) => input.dataset["label"] ?? input.value),
+        ].map((input) => ({
+          label: input.dataset["label"] ?? input.value,
+          tone: TOPICS.find((t) => t === input.dataset["tone"]) ?? null,
+        })),
       ),
     );
   };
   // The browser may restore checked inputs (back button) without a change event.
   useEffect(sync, [steps]);
-  const answered = picked.map((names) => names.length > 0);
+  const answered = picked.map((picks) => picks.length > 0);
   const last = step === steps.length - 1;
   const back = () => {
     setStep(step - 1);
   };
-  // The account plus each answered step, of the plan's rows.
-  const ready = Math.round(
-    ((1 + answered.filter(Boolean).length) / (steps.length + 1)) * 100,
-  );
-  const glow = [...tones, ...DEFAULT_TONES].slice(0, 3);
+  const all = picked.flat();
   return (
     <div
       ref={root}
       onChange={sync}
       className="relative isolate flex min-h-dvh flex-col"
     >
-      <Aurora tones={glow} lit={tones.length > 0} />
-      <div className="flex items-center gap-3 lg:gap-5 lg:border-b lg:border-hairline lg:px-7 lg:py-[18px]">
+      <Floaters />
+      <div className="flex items-center gap-3 lg:gap-5 lg:px-8 lg:py-5">
         <span className="hidden flex-1 items-center gap-2.5 text-[22px] font-bold tracking-[-0.03em] lg:flex">
           <span
             aria-hidden="true"
@@ -116,78 +117,108 @@ export function OnboardingSteps({
             />
           </svg>
         </button>
-        <div className="flex flex-1 items-center gap-3 lg:max-w-[420px] lg:basis-[420px]">
-          <div className="flex flex-1 gap-1.5 lg:gap-1">
-            {/* Wide screens count the account as the plan's first step, as the list does. */}
-            <span className="hidden h-2 flex-1 rounded bg-go lg:block" />
-            {steps.map((s, i) => (
-              <span
-                key={s.title}
-                className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track lg:h-2 lg:rounded"
-              >
-                <span
-                  className={`absolute inset-y-0 left-0 rounded-[inherit] bg-go shadow-[0_0_12px_var(--go)] motion-safe:transition-[width] motion-safe:duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${i <= step ? "w-full" : "w-0"}`}
-                />
-              </span>
-            ))}
-          </div>
-          <span className="text-numbers text-ink-muted lg:text-[13px] lg:font-semibold">
-            <span className="lg:hidden">
-              {Math.round(((step + 1) / steps.length) * 100)}%
-            </span>
-            <span className="hidden lg:inline">
-              {Math.round(((step + 2) / (steps.length + 1)) * 100)}%
-            </span>
-          </span>
+        {/* Phones: a bar per step. Wide screens: the account and each step as a pill. */}
+        <div className="flex flex-1 items-center gap-1.5 lg:hidden">
+          {steps.map((s, i) => (
+            <span
+              key={s.title}
+              className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-go" : "bg-track"}`}
+            />
+          ))}
         </div>
+        <span className="text-numbers text-ink-muted lg:hidden">
+          {Math.round(((step + 1) / steps.length) * 100)}%
+        </span>
+        <ol className="hidden items-center gap-2 lg:flex">
+          <StepPill state="done" name="Account" />
+          {steps.map((s, i) => (
+            <StepPill
+              key={s.title}
+              state={i < step ? "done" : i === step ? "current" : "later"}
+              number={i + 1}
+              name={s.plan}
+            />
+          ))}
+        </ol>
         <span aria-hidden="true" className="hidden flex-1 lg:block" />
       </div>
-      <div className="flex flex-1 flex-col lg:flex-row">
-        <div className="flex flex-1 flex-col lg:px-12 lg:py-10">
-          <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[640px]">
-            {step === 0 ? (
-              <p className="mt-6 self-start rounded-full bg-go/15 px-3 py-1 text-sm font-semibold text-go-text lg:mt-0 lg:flex lg:h-7 lg:items-center lg:gap-1.5 lg:pl-2.5 lg:text-[13px]">
-                {/* Phones keep the text tick; wide screens draw it. */}
-                <span className="lg:hidden">✓ </span>
-                {tick("hidden size-3.5 lg:block")}
-                Account created
-              </p>
-            ) : null}
-            {steps.map((s, i) => (
-              <fieldset
-                key={s.title}
-                data-step={i}
-                hidden={i !== step}
-                aria-labelledby={`step-${String(i)}`}
-                className="mt-4 motion-safe:animate-step-in lg:mb-6"
+      <div className="flex flex-1 flex-col lg:px-10 lg:pt-8">
+        <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[1080px]">
+          {step === 0 ? (
+            <p className="mt-6 self-start rounded-full bg-go/15 px-3 py-1 text-sm font-semibold text-go-text lg:mt-0 lg:flex lg:h-8 lg:items-center lg:gap-1.5 lg:self-center lg:pl-2.5 lg:text-[13px]">
+              {/* Phones keep the text tick; wide screens draw it. */}
+              <span className="lg:hidden">✓ </span>
+              {tick("hidden size-3.5 lg:block")}
+              Account created
+            </p>
+          ) : null}
+          {steps.map((s, i) => (
+            <fieldset
+              key={s.title}
+              data-step={i}
+              hidden={i !== step}
+              aria-labelledby={`step-${String(i)}`}
+              className="mt-4 motion-safe:animate-step-in lg:mt-5 lg:mb-8"
+            >
+              <h1
+                id={`step-${String(i)}`}
+                className="text-display lg:mx-auto lg:max-w-[820px] lg:text-center lg:text-[64px] lg:leading-[1.04] lg:font-extrabold lg:tracking-[-0.045em]"
               >
-                <p className="text-[13px] font-semibold tracking-[0.14em] text-ink-muted uppercase">
-                  Question {i + 1} of {steps.length}
+                <Title title={s.title} accent={s.accent} tone={s.tone} />
+              </h1>
+              {s.subtitle === undefined ? null : (
+                <p className="mt-2 text-ink-muted lg:mt-4 lg:text-center lg:text-lg lg:text-ink-soft">
+                  {s.subtitle}
                 </p>
-                <h1
-                  id={`step-${String(i)}`}
-                  className="mt-2 text-display lg:text-[56px] lg:leading-[1.02] lg:font-extrabold lg:tracking-[-0.045em]"
-                >
-                  <Title title={s.title} accent={s.accent} />
-                </h1>
-                {s.subtitle === undefined ? null : (
-                  <p className="mt-2 text-ink-muted lg:text-[17px] lg:text-ink-soft">
-                    {s.subtitle}
-                  </p>
-                )}
-                {alert !== null && i === start ? (
-                  <p role="alert" className="mt-3 text-wrong">
-                    {alert}
-                  </p>
-                ) : null}
-                <div className="mt-6">{s.fields}</div>
-              </fieldset>
-            ))}
-            <div className="sticky bottom-0 mt-auto bg-page/80 pt-4 pb-6 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none lg:static lg:flex lg:items-center lg:gap-2.5 lg:border-t lg:border-hairline lg:pt-5 lg:pb-0">
+              )}
+              {alert !== null && i === start ? (
+                <p role="alert" className="mt-3 text-wrong lg:text-center">
+                  {alert}
+                </p>
+              ) : null}
+              <div className="mt-6 lg:mt-12">{s.fields}</div>
+            </fieldset>
+          ))}
+          <div className="sticky bottom-0 mt-auto bg-page pt-4 pb-6 lg:mb-8 lg:flex lg:items-center lg:gap-4 lg:rounded-[28px] lg:border-2 lg:border-hairline lg:bg-card lg:p-3 lg:pl-5">
+            {/* The tray: every pick so far, as stickers in its topic's colours. */}
+            <div
+              aria-hidden="true"
+              className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 py-1 lg:flex"
+            >
+              <span className="shrink-0 text-[13px] font-bold tracking-[0.08em] text-ink-muted uppercase">
+                Your picks
+              </span>
+              {all.length === 0 ? (
+                <span className="text-sm text-ink-muted">
+                  Nothing yet, pick one above
+                </span>
+              ) : (
+                all.map((pick, i) => (
+                  <span
+                    key={pick.label}
+                    style={{
+                      background: `var(--${pick.tone ?? "distributed-systems"}-tint)`,
+                      rotate: `${String(i % 2 === 0 ? -2 : 2)}deg`,
+                    }}
+                    className="flex shrink-0 items-center gap-1.5 rounded-xl py-1.5 pr-3 pl-2 text-sm font-bold whitespace-nowrap text-ink motion-safe:animate-play-pop"
+                  >
+                    {/* The family's colour as a mark; the name stays in ink (4.5:1). */}
+                    <span
+                      className="size-2.5 rounded-[3px]"
+                      style={{
+                        background: `var(--${pick.tone ?? "distributed-systems"}-left)`,
+                      }}
+                    />
+                    {pick.label}
+                  </span>
+                ))
+              )}
+            </div>
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={back}
-                className={`hidden h-12 items-center gap-2 rounded-full border-[1.5px] border-hairline-strong px-[18px] text-[15px] font-semibold lg:flex ${step === 0 ? "invisible" : ""}`}
+                className={`hidden h-12 items-center gap-2 rounded-full border-2 border-hairline px-[18px] text-[15px] font-semibold hover:border-hairline-strong ${step === 0 ? "" : "lg:flex"}`}
               >
                 <svg
                   aria-hidden="true"
@@ -203,7 +234,6 @@ export function OnboardingSteps({
                 </svg>
                 Back
               </button>
-              <span className="hidden flex-1 lg:block" />
               <Button
                 // Continue never submits, so a step can't be skipped with Enter either.
                 type={last ? "submit" : "button"}
@@ -218,13 +248,13 @@ export function OnboardingSteps({
                         setStep(step + 1);
                       }
                 }
-                className="group/go w-full gap-2 transition duration-300 enabled:shadow-[0_10px_34px_-8px_var(--select)] motion-safe:enabled:hover:scale-[1.03] lg:h-[56px] lg:w-auto lg:px-8 lg:text-[17px]"
+                className="group/go w-full gap-2 lg:h-[52px] lg:w-auto lg:px-7 lg:text-[16px] motion-safe:enabled:active:translate-y-0.5"
               >
                 {last ? "Show my feed" : "Continue"}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
-                  className="size-4 transition-transform motion-safe:group-enabled/go:group-hover/go:translate-x-1"
+                  className="size-4 motion-safe:transition-transform motion-safe:group-enabled/go:group-hover/go:translate-x-1"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.4"
@@ -237,171 +267,105 @@ export function OnboardingSteps({
             </div>
           </div>
         </div>
-        <aside
-          aria-label="Your plan so far"
-          className="hidden px-8 py-10 lg:flex lg:w-[360px] lg:shrink-0 lg:border-l lg:border-hairline lg:bg-well/40 lg:backdrop-blur-xl"
-        >
-          {/* The living plan (owner, 2026-12-04): a card that builds itself from the
-              answers, its edge in the picked colours. */}
-          <div
-            className="sticky top-10 w-full self-start rounded-[28px] p-px shadow-card"
-            style={{
-              background: `linear-gradient(140deg, ${glow.map(toneColor).join(", ")})`,
-            }}
-          >
-            <div className="flex flex-col gap-[18px] rounded-[27px] bg-page/90 p-6 backdrop-blur-xl">
-              <div>
-                <p className="text-[13px] font-semibold text-ink-muted">
-                  Your plan so far
-                </p>
-                <p className="mt-0.5 text-xl font-bold tracking-[-0.015em]">
-                  It fills in as you answer
-                </p>
-              </div>
-              <ol className="flex flex-col">
-                <PlanRow state="done" number={1} name="Account created" />
-                {steps.map((s, i) => (
-                  <PlanRow
-                    key={s.title}
-                    state={i < step ? "done" : i === step ? "current" : "later"}
-                    number={i + 2}
-                    name={s.plan}
-                    answers={picked[i] ?? []}
-                  />
-                ))}
-              </ol>
-              <div className="border-t border-hairline pt-4">
-                <div className="flex items-baseline justify-between text-[13px] font-semibold">
-                  <span className="text-ink-muted">
-                    {ready === 100
-                      ? "Ready: your first feed is next"
-                      : "Your feed"}
-                  </span>
-                  <span className="text-numbers">{ready}%</span>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-track">
-                  <div
-                    className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{
-                      width: `${String(ready)}%`,
-                      background: `linear-gradient(90deg, ${glow.map(toneColor).join(", ")})`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
       </div>
     </div>
   );
 }
 
-function PlanRow({
+function StepPill({
   state,
   number,
   name,
-  answers = [],
 }: {
   state: "done" | "current" | "later";
-  number: number;
+  number?: number;
   name: string;
-  answers?: string[];
 }) {
-  const dot =
+  const look =
     state === "done"
-      ? "bg-go text-page"
+      ? "bg-go/15 text-go-text"
       : state === "current"
-        ? "border-2 border-select bg-select/10 text-ink shadow-[0_0_0_6px_color-mix(in_oklab,var(--select)_14%,transparent)] motion-safe:animate-glow"
-        : "border-[1.5px] border-hairline-strong text-ink-muted";
+        ? "bg-ink text-page"
+        : "bg-well text-ink-soft";
   return (
-    <li className="flex items-start gap-3 py-2.5">
+    <li
+      aria-current={state === "current" ? "step" : undefined}
+      className={`flex h-9 items-center gap-2 rounded-full pr-4 pl-1.5 text-sm font-semibold motion-safe:transition-colors ${look}`}
+    >
       <span
-        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular-nums ${dot}`}
+        className={`flex size-6 items-center justify-center rounded-full text-xs font-bold tabular-nums ${state === "done" ? "bg-go text-page" : state === "current" ? "bg-page text-ink" : "bg-track"}`}
       >
-        {state === "done" ? (
-          <span className="flex motion-safe:animate-play-pop">
-            {tick("size-3.5")}
-          </span>
-        ) : (
-          number
-        )}
+        {state === "done" || number === undefined ? tick("size-3.5") : number}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span
-          className={`text-[15px] ${state === "later" ? "font-medium text-ink-muted" : "font-semibold"}`}
-        >
-          {name}
-        </span>
-        {answers.length === 0 ? null : (
-          <span className="mt-1.5 flex flex-wrap gap-1.5">
-            {answers.map((answer) => (
-              <span
-                key={answer}
-                className="rounded-full border border-hairline bg-well px-2.5 py-0.5 text-[12px] font-medium text-ink-soft motion-safe:animate-play-pop"
-              >
-                {answer}
-              </span>
-            ))}
-          </span>
-        )}
-      </span>
+      {name}
     </li>
   );
 }
 
-// Before any pick the backdrop glows in the select blue, the go green and system
-// design's orange; picks take their place.
-const DEFAULT_TONES: Tone[] = ["select", "go", "system-design"];
-type Tone = Topic | "select" | "go";
-const toneColor = (tone: Tone) =>
-  tone === "select" || tone === "go" ? `var(--${tone})` : `var(--${tone}-left)`;
-
-// Decorative: three slow blurred lights behind the page, brighter once something is
-// picked. Still under reduced motion.
-function Aurora({ tones, lit }: { tones: Tone[]; lit: boolean }) {
-  const spots = [
-    "-top-40 -left-32 size-[560px]",
-    "top-1/3 -right-40 size-[520px]",
-    "-bottom-48 left-1/4 size-[480px]",
-  ];
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-opacity duration-1000 ${lit ? "opacity-60" : "opacity-35"}`}
-    >
-      {spots.map((spot, i) => (
-        <div
-          key={spot}
-          className={`absolute rounded-full blur-[110px] transition-colors duration-1000 motion-safe:animate-aurora ${spot}`}
-          // Inline: the animate class's shorthand would reset a class-set delay.
-          style={{
-            background: toneColor(tones[i] ?? "select"),
-            animationDelay: `${String(i * -6)}s`,
-          }}
-        />
-      ))}
-      {/* A fine grid over the glow. */}
-      <div className="absolute inset-0 bg-[linear-gradient(var(--hairline)_1px,transparent_1px),linear-gradient(90deg,var(--hairline)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_40%_30%,black,transparent_75%)] bg-[size:48px_48px] opacity-40" />
-    </div>
-  );
-}
-
-// The title, its closing words in the gradient; the text reads the same either way.
+// The title, its closing words on a tilted sticker in the step's topic colours; the
+// text reads the same either way.
 function Title({
   title,
   accent,
+  tone,
 }: {
   title: string;
   accent?: string | undefined;
+  tone: Topic;
 }) {
   if (accent === undefined || !title.endsWith(accent)) return title;
   return (
     <>
       {title.slice(0, title.length - accent.length)}
-      <span className="bg-[linear-gradient(100deg,var(--system-design-line),var(--select)_55%,var(--databases-line))] bg-clip-text text-transparent forced-colors:text-current">
+      <span
+        style={{
+          background: `var(--${tone}-tint)`,
+          color: `var(--${tone}-line)`,
+          boxShadow: `0 6px 0 var(--${tone}-left)`,
+        }}
+        className="inline-block -rotate-2 rounded-2xl px-3 lg:rounded-[22px] lg:px-4 lg:pb-1"
+      >
         {accent}
       </span>
     </>
+  );
+}
+
+// Decorative: our isometric cubes, in the topic families' solid faces, bobbing in the
+// margins on wide screens. Still under reduced motion.
+const FLOATERS: { topic: Topic; spot: string; size: number }[] = [
+  { topic: "system-design", spot: "top-24 left-[2.5%]", size: 52 },
+  { topic: "databases", spot: "top-[46%] left-[1.5%]", size: 32 },
+  { topic: "distributed-systems", spot: "top-28 right-[2.5%]", size: 44 },
+  { topic: "software-design", spot: "top-[58%] right-[1.5%]", size: 30 },
+  { topic: "backend", spot: "bottom-28 left-[3%]", size: 26 },
+];
+
+function Floaters() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden xl:block"
+    >
+      {FLOATERS.map(({ topic, spot, size }, i) => (
+        <svg
+          key={topic}
+          viewBox="0 0 40 40"
+          width={size}
+          height={size}
+          className={`absolute motion-safe:animate-play-bob ${spot}`}
+          style={
+            {
+              animationDelay: `${String(i * -1.3)}s`,
+              "--play-tilt": `${String(i % 2 === 0 ? 8 : -8)}deg`,
+            } as CSSProperties
+          }
+        >
+          <path d="M20 4 35 12 20 20 5 12z" fill={`var(--${topic}-top)`} />
+          <path d="M5 12 20 20v17L5 29z" fill={`var(--${topic}-left)`} />
+          <path d="M20 20 35 12v17L20 37z" fill={`var(--${topic}-right)`} />
+        </svg>
+      ))}
+    </div>
   );
 }

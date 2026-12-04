@@ -5,7 +5,7 @@ import { feedReader, preferences, sessionReader } from "../../server/container";
 import { offeredTopics } from "../../server/preferences";
 import { GoalChoices, LevelChoices, TopicChoices } from "../ChoiceGroups";
 import { onboardingAction } from "./actions";
-import { OnboardingSteps } from "./OnboardingSteps";
+import { OnboardingSteps, type Step } from "./OnboardingSteps";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +25,11 @@ const STEP_OF: Record<string, number> = {
   level: 2,
 };
 
-const steps = (topics: readonly Topic[]) => [
+const steps = (topics: readonly Topic[]): Step[] => [
   {
     title: "What should your breaks add up to?",
     accent: "add up to?",
+    tone: "system-design",
     subtitle: "We'll shape every pick around this.",
     plan: "Goal",
     fields: <GoalChoices />,
@@ -36,12 +37,14 @@ const steps = (topics: readonly Topic[]) => [
   {
     title: "What do you want to learn?",
     accent: "learn?",
+    tone: "databases",
     plan: "Topics",
     fields: <TopicChoices offered={topics} />,
   },
   {
     title: "Where are you now?",
     accent: "now?",
+    tone: "distributed-systems",
     plan: "Level",
     fields: <LevelChoices />,
   },

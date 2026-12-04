@@ -66,7 +66,7 @@ function GoalArt({ goal, topic }: { goal: Goal; topic: Topic }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 40 40"
-      className="hidden size-[44px] lg:block"
+      className="hidden size-[56px] lg:block"
     >
       {goal === "system-design-interviews" ? (
         <>
@@ -120,18 +120,22 @@ function Option({
   // A level's place, drawn as that many of three bars.
   rank?: number;
 }) {
-  // The pick's colours: its topic family's, or the select blue. The edge and tick take
-  // the darker line tone (3:1 on the page, WCAG 1.4.11); the wash and burst, the bright one.
-  const tone = topic === undefined ? "var(--select)" : `var(--${topic}-line)`;
-  const wash = topic === undefined ? "var(--select)" : `var(--${topic}-left)`;
+  // The pick's colours, solid (owner, 2026-12-04: no gradients): its topic family's, or
+  // distributed systems' blues for a level. The edge and tick take the line tone (3:1 on the page,
+  // WCAG 1.4.11); the picked card fills with the tint and stands on its darker face.
+  const family = topic ?? "distributed-systems";
   return (
-    // Wide screens (web design, 2026-11): a pictured choice is a tile in a two-column grid,
-    // its tick in the corner; the selected one is drawn with a heavier select edge. The
-    // living plan (owner, 2026-12-04): tiles lift on hover, and a pick washes the tile in
-    // its colour with a burst.
+    // Wide screens, the centred stage (owner, 2026-12-04): every choice is a tall card in
+    // a row, lifting onto a solid shadow in its colours when picked.
     <label
-      style={{ "--tone": tone, "--wash": wash } as CSSProperties}
-      className={`group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-page/60 p-4 backdrop-blur-sm motion-safe:transition motion-safe:duration-300 motion-safe:ease-out hover:border-hairline-strong hover:shadow-card has-checked:border-(--tone) has-focus-visible:ring-2 has-focus-visible:ring-select has-disabled:cursor-not-allowed has-disabled:opacity-50 motion-safe:hover:-translate-y-1 lg:has-checked:not-has-focus-visible:ring-1 lg:has-checked:not-has-focus-visible:ring-(--tone) ${topic === undefined ? "lg:py-[15px]" : "lg:flex-col lg:items-start lg:rounded-[20px] lg:p-6"}`}
+      style={
+        {
+          "--tone": `var(--${family}-line)`,
+          "--fill": `var(--${family}-tint)`,
+          "--depth": `var(--${family}-left)`,
+        } as CSSProperties
+      }
+      className="group relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-hairline bg-card p-4 has-checked:border-(--tone) has-checked:bg-(--fill) has-focus-visible:ring-2 has-focus-visible:ring-select has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-page has-disabled:cursor-not-allowed has-disabled:opacity-50 motion-safe:transition-[translate,box-shadow,background-color,border-color] motion-safe:duration-200 lg:min-h-[230px] lg:flex-col lg:items-center lg:justify-center lg:gap-4 lg:rounded-[28px] lg:p-6 lg:text-center lg:hover:border-hairline-strong lg:hover:shadow-[0_6px_0_var(--hairline-strong)] lg:has-checked:shadow-[0_8px_0_var(--depth)] motion-safe:lg:hover:-translate-y-1.5 motion-safe:lg:has-checked:-translate-y-2"
     >
       <input
         {...input}
@@ -139,19 +143,15 @@ function Option({
         data-tone={topic}
         className="sr-only"
       />
-      {/* The pick's wash and burst; decorative. */}
+      {/* The pick's burst; decorative. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,color-mix(in_oklab,var(--wash)_26%,transparent),transparent_65%)] opacity-0 transition-opacity duration-500 group-has-checked:opacity-100"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-10 hidden size-24 -translate-y-1/2 rounded-full border-2 border-(--wash) opacity-0 motion-safe:group-has-checked:block motion-safe:group-has-checked:animate-pick-burst"
+        className="pointer-events-none absolute top-1/2 left-1/2 hidden size-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-(--depth) opacity-0 motion-safe:group-has-checked:block motion-safe:group-has-checked:animate-pick-burst"
       />
       {topic === undefined ? null : (
         <span
-          className="relative flex size-12 shrink-0 items-center justify-center rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-hover:-rotate-6 motion-safe:group-has-checked:scale-110 motion-safe:group-has-checked:-rotate-3 lg:size-16 lg:rounded-[18px]"
-          style={{ background: `var(--${topic}-tint)` }}
+          className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--art) group-has-checked:bg-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-hover:-rotate-6 motion-safe:group-has-checked:scale-110 motion-safe:group-has-checked:rotate-6 lg:size-[88px] lg:rounded-[26px]"
+          style={{ "--art": `var(--${topic}-tint)` } as CSSProperties}
         >
           {art === undefined ? (
             <Glyph topic={topic} />
@@ -168,25 +168,22 @@ function Option({
       {rank === undefined ? null : (
         <span
           aria-hidden="true"
-          className="relative flex h-6 shrink-0 items-end gap-[3px]"
+          className="relative flex h-6 shrink-0 items-end gap-[3px] lg:h-14 lg:gap-1.5"
         >
           {[1, 2, 3].map((bar) => (
             <span
               key={bar}
-              style={{ height: `${String(8 + bar * 5)}px` }}
-              className={`w-1.5 rounded-full transition-colors duration-300 ${bar <= rank ? "bg-ink-muted group-has-checked:bg-(--tone)" : "bg-track"}`}
+              className={`w-1.5 rounded-full lg:w-3.5 ${["h-2.5 lg:h-6", "h-4 lg:h-10", "h-6 lg:h-14"][bar - 1] ?? ""} ${bar <= rank ? "bg-ink-muted group-has-checked:bg-(--tone)" : "bg-track group-has-checked:bg-card"}`}
             />
           ))}
         </span>
       )}
-      <span
-        className={`relative min-w-0 flex-1 ${topic === undefined ? "" : "lg:mt-2 lg:pr-8"}`}
-      >
-        <span className="block font-semibold lg:text-[18px] lg:tracking-[-0.01em]">
+      <span className="relative min-w-0 flex-1 lg:flex-none">
+        <span className="block font-semibold lg:text-[19px] lg:leading-tight lg:font-bold lg:tracking-[-0.015em]">
           {title}
         </span>
         {detail === undefined ? null : (
-          <span className="block text-ink-muted lg:mt-1 lg:text-sm">
+          <span className="block text-ink-muted lg:mt-1.5 lg:text-sm lg:text-ink-soft">
             {detail}
           </span>
         )}
@@ -198,7 +195,7 @@ function Option({
       )}
       <span
         aria-hidden="true"
-        className={`relative hidden size-6 shrink-0 items-center justify-center rounded-full bg-(--tone) text-page group-has-checked:flex motion-safe:group-has-checked:animate-play-pop ${topic === undefined ? "" : "lg:absolute lg:top-4 lg:right-4"}`}
+        className="relative hidden size-6 shrink-0 items-center justify-center rounded-full bg-(--tone) text-page group-has-checked:flex motion-safe:group-has-checked:animate-play-pop lg:absolute lg:top-4 lg:right-4 lg:size-7"
       >
         <svg viewBox="0 0 24 24" className="size-4">
           <path
@@ -215,9 +212,10 @@ function Option({
   );
 }
 
-const OPTIONS = "flex flex-col gap-3 lg:gap-2";
-// Pictured choices sit two to a row on wide screens (web design).
-const TILES = "flex flex-col gap-3 lg:grid lg:grid-cols-2";
+// The centred stage (owner, 2026-12-04): wide screens set the choices in one row.
+const OPTIONS = "flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5";
+const TILES =
+  "flex flex-col gap-3 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-5";
 
 export function GoalChoices() {
   return (
