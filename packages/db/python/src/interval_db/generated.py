@@ -468,6 +468,7 @@ class ContentItem(TypedDict):
     link_broken_at: datetime | None
     frameable: bool | None
     search_vector: str | None
+    search_simple: str | None
 
 
 class ContentItemPrivateText(TypedDict):

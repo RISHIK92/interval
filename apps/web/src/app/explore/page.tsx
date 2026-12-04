@@ -16,7 +16,7 @@ import {
   type ExploreGap,
   type ExploreResult,
   SAVED_MOST_TABS,
-  type SavedMostItem,
+  type SavedMost,
   type SavedMostTab,
   type SpaceStats,
 } from "../../server/ports";
@@ -45,6 +45,25 @@ const TAB_LABELS: Record<SavedMostTab, [string, string]> = {
   new: ["New", "Added in the last 7 days"],
 };
 
+// ADR-0067: when nothing was saved by 5 people, the card lists the week's newest items
+// and says so; it never calls them saved most. With nothing new either, it says that.
+const NEWEST_NOTES: Record<SavedMostTab, { listed: string; empty: string }> = {
+  everyone: {
+    listed: "Nothing was saved by 5 people this week, so here’s what’s new",
+    empty: "Nothing was saved by 5 people or added this week yet.",
+  },
+  spaces: {
+    listed:
+      "Nothing in your spaces was saved by 5 people this week, so here’s what’s new there",
+    empty:
+      "Nothing in your spaces was saved by 5 people or added this week yet.",
+  },
+  new: {
+    listed: "Nothing new was saved by 5 people this week, so here’s the newest",
+    empty: "Nothing was saved by 5 people or added this week yet.",
+  },
+};
+
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
@@ -67,7 +86,7 @@ function Results({
     <section aria-label="Search results" className="flex flex-col gap-2.5">
       <h2 className="text-[17px] font-semibold tracking-[-0.01em]">
         {results.length === 0
-          ? `Nothing in your library matches “${query}”`
+          ? `Nothing matches “${query}”`
           : `Results for “${query}”`}
       </h2>
       {results.length === 0 ? null : (
@@ -260,26 +279,29 @@ function Spaces({
   );
 }
 
-function SavedMost({
-  tab,
-  items,
-}: {
-  tab: SavedMostTab;
-  items: SavedMostItem[];
-}) {
-  const [, note] = TAB_LABELS[tab];
+function SavedMostCard({ tab, list }: { tab: SavedMostTab; list: SavedMost }) {
+  const { basis, items } = list;
+  const heading =
+    basis === "saved_most" ? "Saved most this week" : "New this week";
+  // A saved_most list is never empty; an empty newest list says so in its note.
+  const note =
+    basis === "saved_most"
+      ? TAB_LABELS[tab][1]
+      : items.length === 0
+        ? NEWEST_NOTES[tab].empty
+        : NEWEST_NOTES[tab].listed;
   const href = (t: SavedMostTab) => {
     // Without the query: a tab change isn't another search (explore_searched, DB-5).
     return t === "everyone" ? "/explore" : `/explore?tab=${t}`;
   };
   return (
     <section
-      aria-label="Saved most this week"
+      aria-label={heading}
       className="flex flex-col gap-2.5 rounded-[22px] border border-hairline bg-card p-[18px] shadow-card"
     >
-      <h2 className="text-base font-semibold">Saved most this week</h2>
+      <h2 className="text-base font-semibold">{heading}</h2>
       <nav
-        aria-label="Whose saves"
+        aria-label="Filter the list"
         className="grid h-[38px] grid-cols-3 gap-[3px] rounded-xl bg-well p-[3px]"
       >
         {SAVED_MOST_TABS.map((t) => (
@@ -294,11 +316,7 @@ function SavedMost({
         ))}
       </nav>
       <span className="text-[13px] text-ink-muted">{note}</span>
-      {items.length === 0 ? (
-        <p className="text-sm text-ink-muted">
-          Nothing here has been saved by 5 people this week yet.
-        </p>
-      ) : (
+      {items.length === 0 ? null : (
         <ol className="flex flex-col">
           {items.map((item, i) => (
             <li key={item.itemId} className="border-t border-hairline">
@@ -408,7 +426,7 @@ export default async function ExplorePage({
           depth: latest.depth,
           answer: latest.answer,
         };
-  const savedMost = <SavedMost tab={tab} items={saved} />;
+  const savedMost = <SavedMostCard tab={tab} list={saved} />;
   return (
     <Page
       tab="explore"

@@ -2564,6 +2564,12 @@ export type SavedMostItem = {
   minutes: number | null;
   topic: Topic | null;
 };
+// saved_most: Q-WD-03's list. newest: nothing qualified, so the week's newest items
+// stand in (ADR-0067), and the card must not call them saved most.
+export type SavedMost = {
+  basis: "saved_most" | "newest";
+  items: SavedMostItem[];
+};
 
 export interface Explore {
   search(
@@ -2576,13 +2582,14 @@ export interface Explore {
   // Stored per user and concept; that concept is never the gap card again.
   dismissGap(userId: string, conceptId: string): Promise<void>;
   // Q-WD-03's recommended rules (pending the owner): at least 5 distinct savers in the
-  // last 7 days, none the user read or hid. `followed`: the Spaces tab's topics.
+  // last 7 days, none the user read or hid; when none qualify, the week's newest items
+  // under the same exclusions (ADR-0067). `followed`: the Spaces tab's topics.
   savedMost(
     userId: string,
     tab: SavedMostTab,
     followed: readonly Topic[],
     now: Date,
-  ): Promise<SavedMostItem[]>;
+  ): Promise<SavedMost>;
 }
 
 export const ASK_CHIPS = [

@@ -97,7 +97,7 @@ test("asking queues the question, then shows the answer once written", async () 
     idempotencyKey: KEY_1,
     followUpOf: null,
   });
-  expect(host.textContent).toContain("Looking through your library…");
+  expect(host.textContent).toContain("Looking for an answer…");
   // Still pending at the first poll; answered at the second.
   for (let i = 0; i < 2; i++)
     await act(async () => {
@@ -148,7 +148,7 @@ test("a refusal says why, and nothing waits", async () => {
   expect(host.querySelector('[role="alert"]')?.textContent).toBe(
     "You’ve asked all of today’s questions. Ask again tomorrow.",
   );
-  expect(host.textContent).not.toContain("Looking through your library");
+  expect(host.textContent).not.toContain("Looking for an answer");
 });
 
 test("a failed request is said, and the retry reuses the question's key", async () => {
@@ -203,4 +203,34 @@ test("Ask works where crypto.randomUUID is missing (plain http)", async () => {
   expect(sent(fetch.mock.calls[0]?.[1])).toMatchObject({
     idempotencyKey: "07070707-0707-4707-8707-070707070707",
   });
+});
+
+// With no worker running nothing answers: after about two minutes of asking, the box
+// says so instead of waiting on forever.
+test("a question nobody answers stops waiting and says so", async () => {
+  vi.useFakeTimers();
+  const waiting = {
+    id: ID,
+    text: "When should I shard?",
+    chip: null,
+    depth: 0,
+    answer: null,
+  };
+  const fetch = vi.fn(() => Promise.resolve(Response.json(waiting)));
+  vi.stubGlobal("fetch", fetch);
+  const host = document.createElement("div");
+  document.body.append(host);
+  act(() => {
+    createRoot(host).render(<AskBox canAsk query="" initial={waiting} />);
+  });
+  expect(host.textContent).toContain("Looking for an answer…");
+  for (let i = 0; i < 61; i++)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000);
+    });
+  expect(fetch).toHaveBeenCalledTimes(60);
+  expect(host.textContent).not.toContain("Looking for an answer…");
+  expect(host.querySelector('[role="status"]')?.textContent).toContain(
+    "No answer yet: Ask may be paused right now.",
+  );
 });

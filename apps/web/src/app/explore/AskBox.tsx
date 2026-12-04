@@ -9,10 +9,10 @@ import {
 } from "../../server/ports";
 import { outHref } from "../../server/outbound";
 
-// ADR-0046: Explore's one box. Enter searches the library (it works without scripts);
-// Ask sends the question to the worker, which answers from the user's catalogue, and
-// this asks again every few seconds until it has. The chips only prefill the box. No
-// voice input (Q-WD-22).
+// ADR-0046: Explore's one box. Enter searches the catalogue and the user's own notes
+// (it works without scripts); Ask sends the question to the worker, which answers from
+// the catalogue, and this asks again every few seconds until it has. The chips only
+// prefill the box. No voice input (Q-WD-22).
 
 export type AskView = Omit<AskThread, "askedAt">;
 
@@ -79,10 +79,13 @@ function AnswerText({ text, passages }: { text: string; passages: string[] }) {
 
 function Answer({
   thread,
+  waitedOut,
   onFollowUp,
   onDelete,
 }: {
   thread: AskView;
+  // Polled MAX_POLLS times with no answer: the worker may not be running.
+  waitedOut: boolean;
   onFollowUp: () => void;
   onDelete: () => void;
 }) {
@@ -103,8 +106,13 @@ function Answer({
           AI
         </span>
       </div>
-      {answer === null ? (
-        <p className="text-ink-muted">Looking through your library…</p>
+      {answer === null && waitedOut ? (
+        <p role="status" className="text-ink-muted">
+          No answer yet: Ask may be paused right now. Your question is kept, and
+          its answer will show here. Reload to check again.
+        </p>
+      ) : answer === null ? (
+        <p className="text-ink-muted">Looking for an answer…</p>
       ) : answer.outcome === "answered" && answer.text !== null ? (
         <AnswerText text={answer.text} passages={passages} />
       ) : answer.outcome === "nothing_found" ? (
@@ -343,8 +351,8 @@ export function AskBox({
             aria-label={canAsk ? "Ask or search" : "Search"}
             placeholder={
               canAsk
-                ? "Ask anything, or search your library"
-                : "Search your library"
+                ? "Ask anything, or search all articles"
+                : "Search all articles"
             }
             maxLength={ASK_MAX_CHARS}
             value={text}
@@ -411,11 +419,6 @@ export function AskBox({
             ))}
           </div>
         ) : null}
-        {pending && polls >= MAX_POLLS ? (
-          <p role="status" className="text-sm text-ink-muted">
-            The answer is taking a while. Reload to check again.
-          </p>
-        ) : null}
         {error === null ? null : (
           <p role="alert" className="text-sm text-ink-muted">
             {error}
@@ -425,6 +428,7 @@ export function AskBox({
       {thread === null ? null : (
         <Answer
           thread={thread}
+          waitedOut={pending && polls >= MAX_POLLS}
           onFollowUp={() => {
             setFollowUpOf(thread.id);
             setKey(newKey()); // a changed question is a new one

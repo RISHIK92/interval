@@ -1,5 +1,5 @@
 import type { DB, Topic } from "@interval/db";
-import { type Kysely, sql } from "kysely";
+import { type Kysely, type RawBuilder, sql } from "kysely";
 import {
   type Explore,
   type ExploreResult,
@@ -39,12 +39,46 @@ const sourceTopic = sql<string | null>`(select t.v from unnest(s.topics)
 const topicOf = (value: string | null): Topic | null =>
   value !== null && isTopic(value) ? value : null;
 
+// A search's words: letters and digits only, so to_tsquery never meets its own syntax
+// and an odd query can't make it throw. At most MAX_WORDS of them: a question pasted
+// into the box still makes a small query.
+const MAX_WORDS = 8;
+const PREFIX_FROM = 3;
+function searchWords(query: string): string[] {
+  return (query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).slice(
+    0,
+    MAX_WORDS,
+  );
+}
+
+// One word's query. A word of 3 or more characters matches as a prefix ("kube",
+// Kubernetes), both stemmed and unstemmed: a partial word longer than its English stem
+// ("connecti", stem "connect") matches only an unstemmed word. An English stop word
+// ("the", "how") matches nothing, in either form: unstemmed, "the" would find every
+// "theory" and "there".
+function wordQuery(word: string) {
+  const term = word.length >= PREFIX_FROM ? `${word}:*` : word;
+  return sql`(case when numnode(to_tsquery('english', ${term})) = 0
+                then to_tsquery('english', ${term})
+                else to_tsquery('english', ${term}) || to_tsquery('simple', ${term})
+              end)`;
+}
+
+// Both forms of a name or note, matched as they're read (small tables).
+const bothForms = (text: RawBuilder<unknown>) =>
+  sql`(to_tsvector('english', ${text}) || to_tsvector('simple', ${text}))`;
+
 export function kyselyExplore(db: Kysely<DB>): Explore {
   return {
     search: async (userId, query, limit) => {
-      // Each kind of match scores; an item's score is their sum. Source, concept and
-      // technology matches weigh less than the item's own words. ADR-0058: every hit
-      // is the whole article; section titles are no longer something a card shows.
+      const words = searchWords(query);
+      if (words.length === 0) return [];
+      const queries = words.map(wordQuery);
+      // Each kind of match scores; an item's score is their sum. Any word matches; an
+      // item whose own words hold every one ranks first. Source, concept and
+      // technology matches weigh less than the item's own words, and count once per
+      // item however many concepts or technologies match. ADR-0058: every hit is the
+      // whole article; section titles are no longer something a card shows.
       const { rows } = await sql<{
         item_id: string;
         article_title: string;
@@ -54,37 +88,55 @@ export function kyselyExplore(db: Kysely<DB>): Explore {
         saved: boolean;
         note: string | null;
       }>`
-        with q as (select websearch_to_tsquery('english', ${query}) as q),
+        with q as (select ${sql.join(queries, sql` || `)} as q,
+                          ${sql.join(queries, sql` && `)} as every,
+                          to_tsvector('english', ${words.join(" ")}) as asked),
         visible as (
-          select ci.id, ci.search_vector, s.name
+          select ci.id, ci.search_vector, ci.search_simple, s.name
           from content_item ci join source s on s.id = ci.source_id
           where ${visibleTo(userId)}
         ),
         live_concept as (
-          select c.id from concept c, q
+          select c.id,
+                 -- Named in full: every word of the concept's name, or of one of
+                 -- its aliases, is in the query ("distributed tracing"), not just
+                 -- some of them.
+                 exists (select 1 from unnest(array[c.name] || c.aliases) n(v)
+                         where numnode(plainto_tsquery('english', n.v)) > 0
+                           and q.asked @@ plainto_tsquery('english', n.v)) as whole
+          from concept c, q
           where c.retired_at is null and c.merged_into is null
-            and to_tsvector('english', c.name || ' ' || array_to_string(c.aliases, ' '))
+            and ${bothForms(sql`c.name || ' ' || array_to_string(c.aliases, ' ')`)}
                 @@ q.q
         ),
         hits as (
-          select v.id as item_id, ts_rank(v.search_vector, q.q) as score
-          from visible v, q where v.search_vector @@ q.q
+          select v.id as item_id,
+                 greatest(ts_rank(v.search_vector, q.q), ts_rank(v.search_simple, q.q))
+                 + case when v.search_vector @@ q.every
+                          or v.search_simple @@ q.every then 1 else 0 end as score
+          from visible v, q
+          where v.search_vector @@ q.q or v.search_simple @@ q.q
           union all
-          select v.id, 0.5 * ts_rank(to_tsvector('english', v.name), q.q)
-          from visible v, q where to_tsvector('english', v.name) @@ q.q
+          select v.id, 0.5 * ts_rank(${bothForms(sql`v.name`)}, q.q)
+          from visible v, q where ${bothForms(sql`v.name`)} @@ q.q
           union all
-          select ic.content_item_id, 0.05
+          -- A concept the query names in full counts for about as much as a title
+          -- holding some of the query's words.
+          select ic.content_item_id,
+                 max(case when c.whole then 0.5 else 0.05 end)
           from live_concept c join item_concept ic on ic.concept_id = c.id
+          group by ic.content_item_id
           union all
           select ic.content_item_id, 0.03
           from technology t, q, technology_concept tc, item_concept ic
           where t.retired_at is null and tc.technology_id = t.id
             and ic.concept_id = tc.concept_id
-            and to_tsvector('english', t.name) @@ q.q
+            and ${bothForms(sql`t.name`)} @@ q.q
+          group by ic.content_item_id
           union all
-          select n.content_item_id, ts_rank(n.search_vector, q.q)
+          select n.content_item_id, ts_rank(${bothForms(sql`n.body`)}, q.q)
           from user_note n, q
-          where n.user_id = ${userId} and n.search_vector @@ q.q
+          where n.user_id = ${userId} and ${bothForms(sql`n.body`)} @@ q.q
         ),
         ranked as (
           select h.item_id, sum(h.score) as score
@@ -101,7 +153,7 @@ export function kyselyExplore(db: Kysely<DB>): Explore {
                          and us.content_item_id = ci.id) as saved,
                (select n.body from user_note n, q
                 where n.user_id = ${userId} and n.content_item_id = ci.id
-                  and n.search_vector @@ q.q
+                  and ${bothForms(sql`n.body`)} @@ q.q
                 order by n.updated_at desc limit 1) as note
         from ranked r
         join content_item ci on ci.id = r.item_id
@@ -225,39 +277,62 @@ export function kyselyExplore(db: Kysely<DB>): Explore {
 
     savedMost: async (userId, tab, followed, now) => {
       const since = new Date(now.getTime() - WEEK_MS);
-      const { rows } = await sql<{
+      // ADR-0067: one meaning of "added this week" for the New tab and the fallback,
+      // so the two never disagree. The publication date, or, when the feed gave none,
+      // when Interval fetched it: an undated item is still new the week it arrived. A
+      // date in the future (a feed's error) isn't this week.
+      const added = sql`coalesce(ci.published_at, ci.fetched_at)`;
+      const addedThisWeek = sql`${added} > ${since} and ${added} <= ${now}`;
+      // Completed (ADR-0058) or hidden by this user: left out; the tab's scope holds.
+      const shown = sql`${visibleTo(userId)}
+        and not exists (select 1 from user_article_finished f
+                        where f.user_id = ${userId} and f.content_item_id = ci.id)
+        and not exists (select 1 from item_feedback fb
+                        where fb.user_id = ${userId} and fb.content_item_id = ci.id
+                          and fb.kind = 'not_interested')
+        and ${tab === "spaces" ? inTopics(followed) : sql`true`}
+        and ${tab === "new" ? addedThisWeek : sql`true`}`;
+      const columns = sql`ci.id as item_id, ci.title, s.name as source_name,
+        item_minutes(ci.id) as minutes, ${sourceTopic} as topic`;
+      type Row = {
         item_id: string;
         title: string;
         source_name: string;
         minutes: number | null;
         topic: string | null;
-      }>`
-        select ci.id as item_id, ci.title, s.name as source_name,
-               item_minutes(ci.id) as minutes, ${sourceTopic} as topic
-        from user_save us
-        join content_item ci on ci.id = us.content_item_id
-        join source s on s.id = ci.source_id
-        where us.saved_at > ${since} and ${visibleTo(userId)}
-          -- Completed (ADR-0058) or hidden by this user: left out.
-          and not exists (select 1 from user_article_finished f
-                          where f.user_id = ${userId} and f.content_item_id = ci.id)
-          and not exists (select 1 from item_feedback fb
-                          where fb.user_id = ${userId} and fb.content_item_id = ci.id
-                            and fb.kind = 'not_interested')
-          and ${tab === "spaces" ? inTopics(followed) : sql`true`}
-          and ${tab === "new" ? sql`ci.published_at > ${since}` : sql`true`}
-        group by ci.id, s.id
-        having count(distinct us.user_id) >= ${MIN_SAVERS}
-        order by count(distinct us.user_id) desc, max(us.saved_at) desc, ci.id desc
-        limit ${SAVED_MOST_LIMIT}
-      `.execute(db);
-      return rows.map((r): SavedMostItem => ({
+      };
+      const toItem = (r: Row): SavedMostItem => ({
         itemId: r.item_id,
         title: r.title,
         sourceName: r.source_name,
         minutes: r.minutes,
         topic: topicOf(r.topic),
-      }));
+      });
+      const saved = await sql<Row>`
+        select ${columns}
+        from user_save us
+        join content_item ci on ci.id = us.content_item_id
+        join source s on s.id = ci.source_id
+        where us.saved_at > ${since} and ${shown}
+        group by ci.id, s.id
+        having count(distinct us.user_id) >= ${MIN_SAVERS}
+        order by count(distinct us.user_id) desc, max(us.saved_at) desc, ci.id desc
+        limit ${SAVED_MOST_LIMIT}
+      `.execute(db);
+      if (saved.rows.length > 0)
+        return { basis: "saved_most", items: saved.rows.map(toItem) };
+      // ADR-0067 (owner, 2026-12-04; proposed): with only a few users nothing reaches
+      // 5 savers, so the card shows the week's newest items instead, under a heading
+      // that says so and never claims they were saved most.
+      const newest = await sql<Row>`
+        select ${columns}
+        from content_item ci
+        join source s on s.id = ci.source_id
+        where ${addedThisWeek} and ${shown}
+        order by ${added} desc, ci.id desc
+        limit ${SAVED_MOST_LIMIT}
+      `.execute(db);
+      return { basis: "newest", items: newest.rows.map(toItem) };
     },
   };
 }

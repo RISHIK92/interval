@@ -462,6 +462,7 @@ export interface ContentItem {
   id: Generated<Int8>;
   link_broken_at: Timestamp | null;
   published_at: Timestamp | null;
+  search_simple: Generated<string | null>;
   search_vector: Generated<string | null>;
   simhash: Int8 | null;
   source_id: Int8;

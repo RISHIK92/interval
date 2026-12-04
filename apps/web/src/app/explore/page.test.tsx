@@ -23,7 +23,9 @@ const spaces = vi.fn<Explore["spaces"]>(() =>
     { topic: "software-design", learners: 0, fresh: 0 },
   ]),
 );
-const savedMost = vi.fn<Explore["savedMost"]>(() => Promise.resolve([]));
+const savedMost = vi.fn<Explore["savedMost"]>(() =>
+  Promise.resolve({ basis: "newest", items: [] }),
+);
 const latest = vi.fn<Asks["latest"]>(() => Promise.resolve(null));
 const emit = vi.fn();
 vi.mock("../../server/container", () => ({
@@ -90,7 +92,7 @@ test("guests and the signed-out are sent away; Explore is the current tab", asyn
 test("Ask and its chips show only with explore.ask; search always does", async () => {
   const asking = await page();
   expect(asking).toContain(
-    'placeholder="Ask anything, or search your library"',
+    'placeholder="Ask anything, or search all articles"',
   );
   for (const chip of [
     "Compare two things",
@@ -103,7 +105,7 @@ test("Ask and its chips show only with explore.ask; search always does", async (
   expect(asking).not.toMatch(/voice/i);
   can.mockResolvedValue(false);
   const searching = await page();
-  expect(searching).toContain('placeholder="Search your library"');
+  expect(searching).toContain('placeholder="Search all articles"');
   expect(searching).not.toContain("Interview drill");
   expect(latest).toHaveBeenCalledTimes(1);
 });
@@ -187,7 +189,41 @@ test("Find more lists every offered space with Follow and Unfollow", async () =>
   expect(html.match(/>Follow</g)).toHaveLength(2);
 });
 
-test("saved most this week has its tabs and says why it's empty", async () => {
+test("saved most this week lists what 5 people saved, under its heading", async () => {
+  savedMost.mockResolvedValueOnce({
+    basis: "saved_most",
+    items: [
+      {
+        itemId: "5",
+        title: "Designing data systems",
+        sourceName: "DDIA",
+        minutes: 6,
+        topic: "databases",
+      },
+    ],
+  });
+  const html = await page();
+  expect(text(html)).toContain("Saved most this week");
+  expect(text(html)).toContain("Saved by 5 or more people in the last 7 days");
+  expect(text(html)).toContain("Designing data systems");
+  expect(text(html)).not.toContain("New this week");
+});
+
+// ADR-0067: nothing reached 5 savers, so the newest items stand in, and the
+// card never claims they were saved most.
+test("with nothing saved by 5 people, the card shows the week's newest and says so", async () => {
+  savedMost.mockResolvedValueOnce({
+    basis: "newest",
+    items: [
+      {
+        itemId: "6",
+        title: "Raft in practice",
+        sourceName: "Weekly",
+        minutes: null,
+        topic: null,
+      },
+    ],
+  });
   const html = await page({ tab: "new" });
   expect(savedMost).toHaveBeenCalledWith(
     "u1",
@@ -198,10 +234,22 @@ test("saved most this week has its tabs and says why it's empty", async () => {
   expect(html).toMatch(
     /<a(?=[^>]*href="\/explore\?tab=new")(?=[^>]*aria-current="true")/,
   );
-  expect(text(html)).toContain("Saved most this week");
+  expect(text(html)).toContain("New this week");
   expect(text(html)).toContain(
-    "Nothing here has been saved by 5 people this week yet.",
+    "Nothing new was saved by 5 people this week, so here’s the newest",
   );
+  expect(text(html)).toContain("Raft in practice");
+  expect(text(html)).not.toMatch(/saved most/i);
+});
+
+test("with nothing new either, the card says so and promises nothing", async () => {
+  const html = await page({ tab: "spaces" });
+  expect(text(html)).toContain("New this week");
+  expect(text(html)).toContain(
+    "Nothing in your spaces was saved by 5 people or added this week yet.",
+  );
+  expect(text(html)).not.toContain("here’s");
+  expect(text(html)).not.toMatch(/saved most/i);
 });
 
 test("the last answer is labelled AI and its sources are the cited deep links", async () => {

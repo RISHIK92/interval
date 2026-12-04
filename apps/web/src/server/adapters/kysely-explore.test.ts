@@ -410,11 +410,14 @@ test("saved most this week needs 5 savers, and leaves out what the user read or 
       tab: "everyone" | "spaces" | "new",
       followed: ("backend" | "databases")[] = [],
     ) =>
-      (await explore.savedMost(me, tab, followed, now))
+      (await explore.savedMost(me, tab, followed, now)).items
         .map((r) => r.title)
         .filter((t) =>
           ["Popular", "Fewer", "Read", "Hidden", "Old"].includes(t),
         );
+    expect((await explore.savedMost(me, "everyone", [], now)).basis).toBe(
+      "saved_most",
+    );
     expect((await titles("everyone")).sort()).toEqual(["Old", "Popular"]);
     expect((await titles("spaces", ["backend"])).sort()).toEqual([
       "Old",
@@ -422,5 +425,166 @@ test("saved most this week needs 5 savers, and leaves out what the user read or 
     ]);
     expect(await titles("spaces", ["databases"])).toEqual([]);
     expect(await titles("new")).toEqual(["Popular"]);
+  });
+});
+
+// ADR-0067: with too few savers, the week's newest items stand in, with the same
+// exclusions and the tab's scope.
+test("with nothing saved by 5 people, saved most falls back to the week's newest", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    // The shared catalogue, made old and unsaved inside this rolled-back transaction.
+    await trx.deleteFrom("user_save").execute();
+    await trx
+      .updateTable("content_item")
+      .set({
+        published_at: sql<Date>`now() - interval '30 days'`,
+        fetched_at: sql<Date>`now() - interval '30 days'`,
+      })
+      .execute();
+    const now = new Date();
+    const daysAgo = (days: number) =>
+      new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    const backend = await source(trx, { topics: ["backend"] });
+    const databases = await source(trx, { topics: ["databases"] });
+    // No publication date: its week is when it was fetched (now).
+    const undated = await item(trx, backend, { title: "Undated" });
+    const newest = await item(trx, backend, { published: daysAgo(1) });
+    const other = await item(trx, databases, { published: daysAgo(2) });
+    const older = await item(trx, backend, { published: daysAgo(3) });
+    const read = await item(trx, backend, { published: daysAgo(1) });
+    const hidden = await item(trx, backend, { published: daysAgo(1) });
+    await item(trx, backend, { published: daysAgo(1), broken: true });
+    await item(trx, backend, { published: daysAgo(10) });
+    // A feed's future date isn't this week.
+    await item(trx, backend, { published: daysAgo(-2) });
+    const hiddenSource = await source(trx, { topics: ["backend"] });
+    await item(trx, hiddenSource, { published: daysAgo(1) });
+    await trx
+      .insertInto("user_hidden_source")
+      .values({ user_id: me, source_id: hiddenSource })
+      .execute();
+    const off = await source(trx, { topics: ["backend"], active: false });
+    await item(trx, off, { published: daysAgo(1) });
+    // Saved, but by fewer than 5.
+    await trx
+      .insertInto("user_save")
+      .values({ user_id: me, content_item_id: older })
+      .execute();
+    await trx
+      .insertInto("user_article_finished")
+      .values({ user_id: me, content_item_id: read, method: "mark_done" })
+      .execute();
+    await trx
+      .insertInto("item_feedback")
+      .values({ user_id: me, content_item_id: hidden, kind: "not_interested" })
+      .execute();
+    const shown = async (
+      tab: "everyone" | "spaces" | "new",
+      followed: ("backend" | "databases")[] = [],
+    ) => {
+      const list = await explore.savedMost(me, tab, followed, now);
+      return { basis: list.basis, ids: list.items.map((r) => r.itemId) };
+    };
+    expect(await shown("everyone")).toEqual({
+      basis: "newest",
+      ids: [undated, newest, other, older],
+    });
+    expect(await shown("spaces", ["databases"])).toEqual({
+      basis: "newest",
+      ids: [other],
+    });
+    // The New tab's "added this week" is the fallback's: undated counts by its fetch.
+    expect(await shown("new")).toEqual({
+      basis: "newest",
+      ids: [undated, newest, other, older],
+    });
+  });
+});
+
+test("search matches a partial word as a prefix", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    const w = word();
+    const itemId = await item(trx, await source(trx), {
+      title: `Running ${w}etes in production`,
+    });
+    expect(
+      (await explore.search(me, w.slice(0, 6), 20)).map((r) => r.itemId),
+    ).toEqual([itemId]);
+  });
+});
+
+// A partial word longer than its English stem ("connecti", stem "connect") still
+// finds the whole word.
+test("a partial word longer than its stem finds the word", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    const itemId = await item(trx, await source(trx), {
+      title: "Connection pooling and observability",
+    });
+    for (const q of ["connecti", "observab", "poolin", "connection pooling"])
+      expect((await explore.search(me, q, 100)).map((r) => r.itemId)).toContain(
+        itemId,
+      );
+  });
+});
+
+test("an item with every word ranks above one with only some", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    const [a, b] = [word(), word()];
+    const src = await source(trx);
+    const some = await item(trx, src, { title: `About ${a} and ${a} again` });
+    const every = await item(trx, src, { title: `About ${a} and ${b}` });
+    expect(
+      (await explore.search(me, `${a} ${b}`, 20)).map((r) => r.itemId),
+    ).toEqual([every, some]);
+  });
+});
+
+test("an item tagged with a concept the query names in full ranks above a partial title match", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    const [a, b] = [word(), word()];
+    const src = await source(trx);
+    const partial = await item(trx, src, { title: `Notes on ${a}` });
+    const tagged = await item(trx, src, { title: "Something else" });
+    await tagItem(trx, tagged, await concept(trx, `${a} ${b}`));
+    expect(
+      (await explore.search(me, `${a} ${b}`, 20)).map((r) => r.itemId),
+    ).toEqual([tagged, partial]);
+  });
+});
+
+// A concept counts once per item, and in full only when the query names all of it.
+test("several concepts sharing a query's word don't outrank a title holding it", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    const a = word();
+    const src = await source(trx);
+    const titled = await item(trx, src, { title: `Notes on ${a}` });
+    const tagged = await item(trx, src, { title: "Something else" });
+    for (let i = 0; i < 4; i++)
+      await tagItem(trx, tagged, await concept(trx, `${a} ${word()}`));
+    expect((await explore.search(me, a, 20)).map((r) => r.itemId)).toEqual([
+      titled,
+      tagged,
+    ]);
+  });
+});
+
+test("a query of only symbols or stop words finds nothing and doesn't throw", async () => {
+  await inRollback(async (trx) => {
+    const explore = kyselyExplore(trx);
+    const me = await user(trx);
+    for (const q of ["", "!!", "&|:*()'\\", "the of and", '"'])
+      expect(await explore.search(me, q, 20)).toEqual([]);
   });
 });
