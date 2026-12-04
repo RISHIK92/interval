@@ -1,4 +1,3 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Actor, Usernames } from "../../server/ports";
 import { usernameOf } from "../../server/usernames";
@@ -44,57 +43,22 @@ test.each([
   expect(usernameOf(raw)).toBe(expected);
 });
 
-async function page(query: Record<string, string> = {}): Promise<string> {
+async function page(query: Record<string, string> = {}): Promise<void> {
   const { default: UsernamePage } = await import("./page");
-  return renderToStaticMarkup(
-    await UsernamePage({ searchParams: Promise.resolve(query) }),
-  );
+  await UsernamePage({ searchParams: Promise.resolve(query) });
 }
 
-describe("the page", () => {
-  test("asks once, says it can't be changed, and carries where to go back", async () => {
-    current.mockResolvedValue(account);
-    const html = await page({ next: "/play" });
-    expect(html).toContain("Choose your username");
-    expect(html).toContain("can&#x27;t be changed");
-    expect(html).toMatch(/<input[^>]*name="username"/);
-    expect(html).toMatch(
-      /<input[^>]*type="hidden"[^>]*name="next"[^>]*value="\/play"/,
+// Owner, 2026-12-04: the username is asked on a card over home; an old link to the page
+// lands there, keeping where to go back.
+describe("the old page", () => {
+  test("sends to home with where to go back", async () => {
+    await expect(page({ next: "/play" })).rejects.toThrow(
+      "redirect:/?next=%2Fplay",
     );
-  });
-
-  test("an account that has one goes on; a guest or nobody is sent away", async () => {
-    current.mockResolvedValue(account);
-    get.mockResolvedValueOnce({ username: "ada", searchable: true });
-    await expect(page({ next: "/profile" })).rejects.toThrow(
-      "redirect:/profile",
+    await expect(page({ next: "https://evil.example" })).rejects.toThrow(
+      /^redirect:\/$/,
     );
-    current.mockResolvedValue(guest);
-    await expect(page()).rejects.toThrow("redirect:/play");
-    current.mockResolvedValue(null);
-    await expect(page()).rejects.toThrow("redirect:/join");
-  });
-
-  test.each([
-    ["taken", "That username is taken. Try another."],
-    ["format", "3 to 20 letters a–z, digits or _."],
-    ["reserved", "That username is kept for Interval. Try another."],
-  ])("explains %s, tied to the field", async (error, text) => {
-    current.mockResolvedValue(account);
-    const html = await page({ error });
-    expect(html).toContain(text);
-    expect(html).toMatch(/<input[^>]*aria-invalid="true"/);
-    expect(html).toMatch(/aria-describedby="username-rule username-error"/);
-  });
-
-  test("a taken name is shown again to edit, only if it is a username", async () => {
-    current.mockResolvedValue(account);
-    expect(await page({ error: "taken", tried: "ada" })).toMatch(
-      /<input[^>]*value="ada"/,
-    );
-    expect(await page({ error: "taken", tried: "<b>" })).not.toMatch(
-      /<input[^>]*name="username"[^>]*value=/,
-    );
+    await expect(page()).rejects.toThrow(/^redirect:\/$/);
   });
 });
 
@@ -120,10 +84,10 @@ describe("the action", () => {
     current.mockResolvedValue(account);
     claim.mockResolvedValueOnce("taken");
     await expect(chooseUsernameAction(form("ada"))).rejects.toThrow(
-      "redirect:/username?error=taken&next=%2Fplay&tried=ada",
+      "redirect:/?username_error=taken&next=%2Fplay&tried=ada",
     );
     await expect(chooseUsernameAction(form("a b"))).rejects.toThrow(
-      "redirect:/username?error=format&next=%2Fplay",
+      "redirect:/?username_error=format&next=%2Fplay",
     );
     expect(claim).toHaveBeenCalledOnce();
   });
@@ -135,7 +99,7 @@ describe("the action", () => {
       const { chooseUsernameAction } = await import("./actions");
       current.mockResolvedValue(account);
       await expect(chooseUsernameAction(form(name))).rejects.toThrow(
-        "redirect:/username?error=reserved&next=%2Fplay",
+        "redirect:/?username_error=reserved&next=%2Fplay",
       );
       expect(claim).not.toHaveBeenCalled();
     },

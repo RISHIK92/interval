@@ -95,7 +95,7 @@ test("an account with no username is sent to choose one, then back to Profile", 
   current.mockResolvedValue(user);
   get.mockResolvedValue(preferences);
   usernameGet.mockResolvedValueOnce(null);
-  await expect(page()).rejects.toThrow("redirect:/username?next=%2Fprofile");
+  await expect(page()).rejects.toThrow("redirect:/?next=%2Fprofile");
 });
 
 test("no session goes to /join, a guest to /sign-up, not onboarded to /onboarding", async () => {

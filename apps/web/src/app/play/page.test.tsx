@@ -176,7 +176,7 @@ test("a guest plays as a guest, with a way to keep their progress", async () => 
 test("an account with no username is sent to choose one; a guest plays without", async () => {
   current.mockResolvedValue(account);
   usernameGet.mockResolvedValueOnce(null);
-  await expect(page()).rejects.toThrow("redirect:/username?next=%2Fplay");
+  await expect(page()).rejects.toThrow("redirect:/?next=%2Fplay");
   // A guest is never asked: only the account's visit read a username.
   current.mockResolvedValue(guest);
   await expect(page()).resolves.toContain("Play");

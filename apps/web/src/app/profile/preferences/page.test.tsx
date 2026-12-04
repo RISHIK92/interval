@@ -80,7 +80,7 @@ test("no session goes to /join, a guest to /sign-up, not onboarded to /onboardin
   get.mockResolvedValue(preferences);
   usernameGet.mockResolvedValueOnce(null);
   await expect(page()).rejects.toThrow(
-    "redirect:/username?next=%2Fprofile%2Fpreferences",
+    "redirect:/?next=%2Fprofile%2Fpreferences",
   );
 });
 

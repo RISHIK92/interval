@@ -14,6 +14,7 @@ import {
   preferences,
   quizzes,
   sessionReader,
+  usernames,
 } from "../server/container";
 import { loadFeed } from "../server/feed";
 import { parseReading } from "../server/reading";
@@ -22,7 +23,10 @@ import { visitId } from "../server/visits";
 import { signOutAction } from "./actions";
 import { AgentBanner } from "./AgentBanner";
 import { applyMatchEvidence } from "./play/live/evidence";
-import { requireUsername } from "./username/gate";
+import { localPath } from "./username/next";
+import { USERNAME_ERRORS } from "./username/errors";
+import { UsernameCard } from "./username/UsernameCard";
+import { usernameOf } from "../server/usernames";
 import { ArticleCard } from "./ArticleCard";
 import { CardControls } from "./CardControls";
 import { ContinueReading } from "./ContinueReading";
@@ -47,15 +51,36 @@ export default async function HomePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // Account first (ADR-0016): no session, no app; /join is open to anyone (ADR-0056).
+  // Account first (ADR-0016): no session, no app. Owner, 2026-12-04: a signed-out visitor
+  // starts on the landing page, which leads to /join (open to anyone, ADR-0056).
   const actor = await sessionReader().current(await headers());
-  if (actor === null) redirect("/join");
+  if (actor === null) redirect("/landing");
   // ADR-0029: guests play, and only play; the rest is for accounts.
   if (actor.isGuest) redirect("/sign-up");
   // Guest-first onboarding (§5A, P1-W4-S01): goals, topics and level first.
   const chosen = await preferences().get(actor.userId);
   if (chosen === null) redirect("/onboarding");
-  await requireUsername(actor.userId, "/");
+  // P3-W14-S05 (Q-P3-11): an account picks its username before anything else. Owner,
+  // 2026-12-04: on a card over home that can't be closed; then back to `next`.
+  const asked = await searchParams;
+  const one = (key: string) => {
+    const value = asked[key];
+    return typeof value === "string" ? value : undefined;
+  };
+  const error = one("username_error");
+  const naming =
+    (await usernames().get(actor.userId)) === null ? (
+      <UsernameCard
+        next={localPath(one("next"))}
+        problem={
+          error !== undefined && Object.hasOwn(USERNAME_ERRORS, error)
+            ? (USERNAME_ERRORS[error] ?? null)
+            : null
+        }
+        // A name that was taken, to edit; only ever a valid username.
+        tried={usernameOf(one("tried") ?? "")}
+      />
+    ) : null;
   // P3-W15-S05: finished live matches count toward mastery and review.
   await applyMatchEvidence(actor);
   const account = (
@@ -107,6 +132,7 @@ export default async function HomePage({
         <Card className="mt-6 p-8 text-center text-ink-muted">
           <p>Your plan doesn&apos;t include the feed.</p>
         </Card>
+        {naming}
       </main>
     );
   }
@@ -158,11 +184,13 @@ export default async function HomePage({
   );
   // Never "Nothing to read yet" while there are cards: then they show after all.
   const cards = fresh.length > 0 ? fresh : loaded;
-  events().emit(
-    "feed_viewed",
-    { card_count: cards.length },
-    { ...actor, sessionId: visitId(jar) },
-  );
+  // DB-5: not while the username card covers the feed; it counts once the name is chosen.
+  if (naming === null)
+    events().emit(
+      "feed_viewed",
+      { card_count: cards.length },
+      { ...actor, sessionId: visitId(jar) },
+    );
   // P2-W7-S04: each card's own note on its article.
   const onCards = await notes().onItems(
     actor.userId,
@@ -353,6 +381,7 @@ export default async function HomePage({
         <ContinueReading cards={continuing} />
         <ReviewTile due={due.length} />
       </div>
+      {naming}
     </Page>
   );
 }

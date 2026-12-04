@@ -716,7 +716,7 @@ describe("friends", () => {
     const { followAction } = await actions();
     usernameGet.mockResolvedValueOnce(null);
     await expect(followAction(fields({ userId: "b2" }))).rejects.toThrow(
-      "redirect:/username?next=%2Fprofile%2Fsettings",
+      "redirect:/?next=%2Fprofile%2Fsettings",
     );
     expect(follow).not.toHaveBeenCalled();
   });

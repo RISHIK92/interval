@@ -131,9 +131,10 @@ async function render(
   );
 }
 
-test("without a session the visitor is sent to /join", async () => {
+// Owner, 2026-12-04: a signed-out visitor starts on the landing page.
+test("without a session the visitor is sent to /landing", async () => {
   current.mockResolvedValue(null);
-  await expect(render()).rejects.toThrow("redirect:/join");
+  await expect(render()).rejects.toThrow(/^redirect:\/landing$/);
   expect(getFeed).not.toHaveBeenCalled();
 });
 
@@ -142,6 +143,8 @@ test("renders one card per feed entry", async () => {
   getFeed.mockResolvedValue(feedOf([card, other("11")]));
   const html = await render();
   expect(html.match(/<article/g)).toHaveLength(2);
+  // An account with a username isn't asked for one.
+  expect(html).not.toContain("<dialog");
   // Through /out, which records the open (P1-W5-S01).
   expect(html).toContain('href="/out?item=10&amp;pos=1&amp;target=article"');
   expect(html).toContain('href="/out?item=11&amp;pos=2&amp;target=article"');
@@ -191,13 +194,46 @@ test("a user who hasn't onboarded is sent to /onboarding first", async () => {
   expect(getFeed).not.toHaveBeenCalled();
 });
 
-// P3-W14-S05 (owner, 2026-11-02): an account picks its username before anything else.
-test("an account with no username is sent to choose one, then back to the feed", async () => {
+// P3-W14-S05 (owner, 2026-11-02): an account picks its username before anything else;
+// owner, 2026-12-04: as a card over home that can't be closed, then back where it was.
+test("an account with no username is asked on a card over home, carrying where to go back", async () => {
   current.mockResolvedValue(user);
-  usernameGet.mockResolvedValueOnce(null);
-  await expect(render()).rejects.toThrow("redirect:/username?next=%2F");
+  getFeed.mockResolvedValue(feedOf([card]));
+  // One answer per render below.
+  usernameGet
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(null);
+  const html = await render({ next: "/play" });
   expect(usernameGet).toHaveBeenCalledWith("u1");
-  expect(getFeed).not.toHaveBeenCalled();
+  expect(html).toMatch(/<dialog[^>]*aria-labelledby="username-title"/);
+  expect(html).not.toMatch(/aria-label="Close"/);
+  expect(html).toMatch(/<input[^>]*name="username"/);
+  expect(html).toMatch(
+    /<input[^>]*type="hidden"[^>]*name="next"[^>]*value="\/play"/,
+  );
+  expect(html).toContain("can&#x27;t be changed later");
+  // A refused name comes back with why, and a taken one to edit.
+  const refused = await render({ username_error: "taken", tried: "ada" });
+  expect(refused).toMatch(
+    /role="alert"[^>]*>That username is taken\. Try another\./,
+  );
+  expect(refused).toMatch(/<input[^>]*name="username"[^>]*value="ada"/);
+  // Off-site or unknown values are dropped.
+  // The feed under the card isn't counted as viewed (DB-5).
+  expect(emit).not.toHaveBeenCalledWith(
+    "feed_viewed",
+    expect.anything(),
+    expect.anything(),
+  );
+  const odd = await render({
+    next: "https://evil.example",
+    username_error: "constructor",
+    tried: "<b>",
+  });
+  expect(odd).toMatch(/name="next"[^>]*value="\/"/);
+  expect(odd).not.toContain('role="alert"');
+  expect(odd).not.toMatch(/name="username"[^>]*value="[^"]/);
 });
 
 // P3-W15-S05: a visit applies the player's finished live matches.

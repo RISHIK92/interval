@@ -116,9 +116,7 @@ test("nobody signed in goes to join; an account without a username picks one", a
   await expect(page()).rejects.toThrow("redirect:/join");
   current.mockResolvedValue(account);
   usernameGet.mockResolvedValueOnce(null);
-  await expect(page()).rejects.toThrow(
-    "redirect:/username?next=%2Fplay%2Fboards",
-  );
+  await expect(page()).rejects.toThrow("redirect:/?next=%2Fplay%2Fboards");
 });
 
 test("by default today's daily board, global, top 50 with names", async () => {

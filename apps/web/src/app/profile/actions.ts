@@ -36,6 +36,7 @@ import {
   saveChoices,
   showSourceAgain,
 } from "../../server/profile-choices";
+import { askUsernameAt } from "../username/gate";
 
 // Profile's Preferences and Settings (§5A, PER-1, Q-P1-36, P1-W4-S08): each change takes
 // effect in the feed on the recompute it queues (Q-P1-17). The redesign (owner,
@@ -182,7 +183,7 @@ export async function followAction(form: FormData): Promise<void> {
   // Actions skip the page's gate: a follower without a username would be hidden from
   // the full followers list, so it picks one first.
   if ((await usernames().get(found.userId)) === null)
-    redirect("/username?next=%2Fprofile%2Fsettings");
+    redirect(askUsernameAt("/profile/settings"));
   const typed = textField(form, "username");
   let target: string | null;
   if (typed === "") {

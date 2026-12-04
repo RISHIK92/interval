@@ -15,7 +15,7 @@ export async function chooseUsernameAction(form: FormData): Promise<void> {
   if (actor.isGuest) redirect("/play");
   const next = localPath(textField(form, "next"));
   const again = (error: string, tried = "") =>
-    `/username?error=${error}&next=${encodeURIComponent(next)}${tried === "" ? "" : `&tried=${tried}`}`;
+    `/?username_error=${error}&next=${encodeURIComponent(next)}${tried === "" ? "" : `&tried=${tried}`}`;
   const username = usernameOf(textField(form, "username"));
   if (username === null) redirect(again("format"));
   if (isReserved(username)) redirect(again("reserved"));
