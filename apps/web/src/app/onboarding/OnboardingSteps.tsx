@@ -16,7 +16,11 @@ import { Button } from "../ui/Button";
 export type Step = {
   title: string;
   accent?: string;
+  // The accent on a line of its own.
+  accentOwnLine?: boolean;
   tone: Topic;
+  // An earlier step whose picks this one shows above its question.
+  recap?: number;
   subtitle?: string;
   plan: string;
   fields: ReactNode;
@@ -164,11 +168,27 @@ export function OnboardingSteps({
               aria-labelledby={`step-${String(i)}`}
               className="mt-4 motion-safe:animate-step-in lg:mt-5 lg:mb-8"
             >
+              {s.recap === undefined ||
+              (picked[s.recap] ?? []).length === 0 ? null : (
+                <p className="mb-3 flex flex-wrap items-center gap-2 lg:mb-5 lg:justify-center">
+                  <span className="text-[13px] font-bold tracking-[0.08em] text-ink-muted uppercase">
+                    Your goals
+                  </span>
+                  {(picked[s.recap] ?? []).map((pick, j) => (
+                    <Sticker key={pick.label} pick={pick} tilt={j} />
+                  ))}
+                </p>
+              )}
               <h1
                 id={`step-${String(i)}`}
                 className="text-display lg:mx-auto lg:max-w-[820px] lg:text-center lg:text-[64px] lg:leading-[1.04] lg:font-extrabold lg:tracking-[-0.045em]"
               >
-                <Title title={s.title} accent={s.accent} tone={s.tone} />
+                <Title
+                  title={s.title}
+                  accent={s.accent}
+                  ownLine={s.accentOwnLine === true}
+                  tone={s.tone}
+                />
               </h1>
               {s.subtitle === undefined ? null : (
                 <p className="mt-2 text-ink-muted lg:mt-4 lg:text-center lg:text-lg lg:text-ink-soft">
@@ -201,23 +221,7 @@ export function OnboardingSteps({
                 all
                   .slice(0, TRAY)
                   .map((pick, i) => (
-                    <span
-                      key={pick.label}
-                      style={{
-                        background: `var(--${pick.tone ?? "distributed-systems"}-tint)`,
-                        rotate: `${String(i % 2 === 0 ? -2 : 2)}deg`,
-                      }}
-                      className="flex shrink-0 items-center gap-1.5 rounded-xl py-1.5 pr-3 pl-2 text-sm font-bold whitespace-nowrap text-ink motion-safe:animate-play-pop"
-                    >
-                      {/* The family's colour as a mark; the name stays in ink (4.5:1). */}
-                      <span
-                        className="size-2.5 rounded-[3px]"
-                        style={{
-                          background: `var(--${pick.tone ?? "distributed-systems"}-left)`,
-                        }}
-                      />
-                      {pick.label}
-                    </span>
+                    <Sticker key={pick.label} pick={pick} tilt={i} />
                   ))
                   .concat(
                     all.length > TRAY ? (
@@ -321,21 +325,46 @@ function StepPill({
   );
 }
 
+// A pick as a sticker, in its topic family's tint with a mark of its colour; the name
+// stays in ink (4.5:1). tilt: its place, so neighbours lean opposite ways.
+function Sticker({ pick, tilt }: { pick: Pick; tilt: number }) {
+  const family = pick.tone ?? "distributed-systems";
+  return (
+    <span
+      style={{
+        background: `var(--${family}-tint)`,
+        rotate: `${String(tilt % 2 === 0 ? -2 : 2)}deg`,
+      }}
+      className="flex shrink-0 items-center gap-1.5 rounded-xl py-1.5 pr-3 pl-2 text-sm font-bold whitespace-nowrap text-ink motion-safe:animate-play-pop"
+    >
+      <span
+        aria-hidden="true"
+        className="size-2.5 rounded-[3px]"
+        style={{ background: `var(--${family}-left)` }}
+      />
+      {pick.label}
+    </span>
+  );
+}
+
 // The title, its closing words on a tilted sticker in the step's topic colours; the
 // text reads the same either way.
 function Title({
   title,
   accent,
+  ownLine,
   tone,
 }: {
   title: string;
   accent?: string | undefined;
+  ownLine: boolean;
   tone: Topic;
 }) {
   if (accent === undefined || !title.endsWith(accent)) return title;
   return (
     <>
       {title.slice(0, title.length - accent.length)}
+      {ownLine ? <br /> : null}
       <span
         style={{
           background: `var(--${tone}-tint)`,

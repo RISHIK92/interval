@@ -37,7 +37,11 @@ const steps = (topics: readonly Topic[]): Step[] => [
   {
     title: "What do you want to learn?",
     accent: "learn?",
+    accentOwnLine: true,
     tone: "databases",
+    subtitle: "Pick as many as you like. Your feed mixes them.",
+    // The goals picked a step ago, so the topics are chosen with them in view.
+    recap: 0,
     plan: "Topics",
     fields: <TopicChoices offered={topics} />,
   },
