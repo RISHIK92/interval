@@ -110,7 +110,7 @@ test("software design is offered only once its starter feed has cards", async ()
   expect(html).toContain('value="software-design"');
   expect(html).toContain("Software design");
   // Its own mark, in its own colours (a class box).
-  expect(html).toMatch(/<rect[^>]*fill="var\(--software-design-right\)"/);
+  expect(html).toMatch(/<rect[^>]*fill="var\(--software-design-top\)"/);
 });
 
 // ADR-0016: the account exists before onboarding starts.

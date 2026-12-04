@@ -10,49 +10,82 @@ const isLive = (goal: Goal) => LIVE_GOALS.some((live) => live === goal);
 // Onboarding's three groups of choices (§5A, C-21, ADR-0015), one step at a time; they
 // start empty. Profile's Preferences draws its own (owner, 2026-12-03).
 
-// A small mark per topic family for the option tiles; decorative.
+// A mark per topic family for the option tiles, in three tones of its colours like the
+// goals' pictures (owner, 2026-12-04: the one-tone marks looked dull beside them);
+// decorative.
 function Glyph({ topic }: { topic: Topic }) {
-  const ink = `var(--${topic}-right)`;
+  const c = (role: string) => `var(--${topic}-${role})`;
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 lg:size-8">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 40 40"
+      className="size-7 lg:size-[56px]"
+    >
       {topic === "system-design" ? (
-        <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill={ink} />
+        <>
+          <path d="M20 5 33 12.5 20 20 7 12.5z" fill={c("top")} />
+          <path d="M7 12.5 20 20v15L7 27.5z" fill={c("left")} />
+          <path d="M20 20 33 12.5v15L20 35z" fill={c("right")} />
+        </>
       ) : topic === "databases" ? (
         <>
-          <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6z" fill={ink} />
-          <ellipse cx="12" cy="6" rx="7" ry="3" fill={ink} opacity="0.6" />
+          <path d="M9 11v18a11 4 0 0 0 22 0V11z" fill={c("left")} />
+          <path
+            d="M9 20a11 4 0 0 0 22 0"
+            fill="none"
+            stroke={c("right")}
+            strokeWidth="2"
+          />
+          <ellipse cx="20" cy="11" rx="11" ry="4" fill={c("top")} />
         </>
       ) : topic === "software-design" ? (
         <>
-          <rect x="4" y="3" width="16" height="6" rx="1.5" fill={ink} />
-          <rect
-            x="5"
-            y="4"
-            width="14"
-            height="16"
-            rx="1.5"
-            fill="none"
-            stroke={ink}
-            strokeWidth="2"
+          <rect x="8" y="7" width="24" height="27" rx="3" fill={c("left")} />
+          <rect x="8" y="7" width="24" height="9" rx="3" fill={c("top")} />
+          <path
+            d="M13 22h14M13 28h9"
+            stroke={c("right")}
+            strokeWidth="2.5"
+            strokeLinecap="round"
           />
-          <path d="M8 14h8" stroke={ink} strokeWidth="2" />
         </>
       ) : topic === "distributed-systems" ? (
-        <g fill={ink} stroke={ink} strokeWidth="2">
-          <path d="M7 7l10 0M7 7l5 10M17 7l-5 10" fill="none" />
-          <circle cx="7" cy="7" r="3" />
-          <circle cx="17" cy="7" r="3" />
-          <circle cx="12" cy="17" r="3" />
-        </g>
+        <>
+          <path
+            d="M11 12h18M11 12l9 17M29 12l-9 17"
+            fill="none"
+            stroke={c("right")}
+            strokeWidth="3"
+          />
+          <circle cx="11" cy="12" r="6" fill={c("top")} />
+          <circle cx="29" cy="12" r="6" fill={c("left")} />
+          <circle cx="20" cy="29" r="6" fill={c("left")} />
+        </>
       ) : (
-        <path
-          d="M9 6l-6 6 6 6M15 6l6 6-6 6"
-          fill="none"
-          stroke={ink}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <>
+          <path
+            d="M15 10 6 20l9 10"
+            fill="none"
+            stroke={c("left")}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M25 10l9 10-9 10"
+            fill="none"
+            stroke={c("left")}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M22.5 8 17.5 32"
+            stroke={c("top")}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </>
       )}
     </svg>
   );
