@@ -21,7 +21,9 @@ beats, exactly as `estimateTiming`). Remotion takes it as `timingPath`, so every
 | Variable | Meaning |
 | --- | --- |
 | `VIDEO_TTS_PROVIDER` | `none` (default), `deepgram`, `sarvam` (skeleton) |
-| `VIDEO_TTS_MAX_VIDEOS` | how many distinct videos may be voiced in total; unset or invalid means 0 (fails closed) |
+| `VIDEO_TTS_MAX_USD` | total voicing spend ever (owner, 2026-12-01: $50), re-voicing included |
+| `VIDEO_TTS_MAX_VIDEOS` | how many distinct videos may be voiced in total. Neither this nor `VIDEO_TTS_MAX_USD` set: no voicing (fails closed) |
+| `VIDEO_TTS_DAILY_MAX_USD` | voicing spend per UTC day (owner, 2026-12-04: $5 on the nightly run), on top of the two above; alone it does not turn voicing on; checked before each video, so one video can exceed it; empty is unset, malformed or non-finite allows nothing |
 | `VIDEO_TTS_ALIGNER` | aligner name, default `deepgram-stt` |
 | `DEEPGRAM_API_KEY` | Deepgram key (TTS and STT) |
 | `DEEPGRAM_VOICE_MODEL` | a full Aura-2 id (`aura-2-orion-en`) or a bare name (`orion` becomes `aura-2-orion-en`). Checked against `GET /v1/models`; an unknown id is an error, never a guess. |

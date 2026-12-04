@@ -1213,6 +1213,8 @@ def run(concept: str, title: str, family: str, sources: list[dict], *, max_draft
                 if cr["blockers"] or cr["errors"] and len(cr["errors"]) == len(cr["frames"]):
                     status = "needs_review"  # TODO: a repair round (redraw the beat from the finding) instead of only flagging
                     reasons += critic.reasons(cr)
+            except gateway.LlmBudgetReached:  # not a critic failure: the worker stops the batch, nothing is marked ready
+                raise
             except Exception as e:  # the critic never fails a render; the scorecard counts unchecked videos
                 w.save(critic={"error": f"{type(e).__name__}: {str(e)[:200]}", "findings": [], "blockers": 0, "minors": 0, "frames": [], "errors": [str(e)[:200]], "cost_usd": 0.0})
     w.save(status=status, status_reasons=reasons)

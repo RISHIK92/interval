@@ -34,3 +34,12 @@ services:
         source: ${EVENTS_HOST_DIR:-/srv/interval-m6/events}
         target: /var/lib/interval-events
         bind: { create_host_path: false }
+  # The reel generator runs on the host (video/workers/generate, owner 2026-12-04), so
+  # it reaches prod's Postgres (reads concepts and sources; reels:sync writes reel_video)
+  # and the media bucket here. Loopback only: nothing outside m6 can connect.
+  postgres:
+    ports:
+      - "127.0.0.1:55435:5432"
+  seaweedfs:
+    ports:
+      - "127.0.0.1:58335:8333"

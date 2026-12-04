@@ -19,7 +19,7 @@ import re
 import sqlite3
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .gateway import REPO
@@ -31,6 +31,7 @@ LOCK_PATH = STATE_DIR / "daily.lock"
 TAG_MIN = 0.6
 MIN_SOURCES = 1  # owner, 2026-12-01: one relevant source is enough (was 2)
 RETRY_HOURS = 6
+BUDGET_BACKOFF_MAX_DAYS = 16
 
 
 def _db_url() -> str:
@@ -75,7 +76,8 @@ def state() -> sqlite3.Connection:
       status text not null, last_run text, item_ids text, source_hash text, cost_usd real default 0,
       manifest text, error text, attempts int default 0, next_retry text);
     create table if not exists run_log (id integer primary key, concept text, day text, ts text,
-      status text, cost_usd real, seconds real);""")
+      status text, cost_usd real, seconds real);
+    create table if not exists llm_spend (day text not null, ts text not null, stage text, model text, cost_usd real not null);""")
     return c
 
 
@@ -143,6 +145,23 @@ def spent_today(st) -> float:
     return st.execute("select coalesce(sum(cost_usd),0) from run_log where day=?", (day,)).fetchone()[0]
 
 
+def _budget_stopped(st: sqlite3.Connection, slug: str, err: str, llm_before: float, t0: float) -> None:
+    """A concept the daily LLM cap stopped mid-way is due again first the next night and would redraft
+    from scratch; one costing more than the cap would eat it every night. Back off 2, 4, 8... days
+    (attempts/next_retry, as a failure) so the queue moves on. Its spend goes in run_log for --max-usd."""
+    t = now()
+    row = st.execute("select attempts from explainer where concept=?", (slug,)).fetchone()
+    attempts = (row["attempts"] or 0) + 1 if row else 1
+    nxt = (t + timedelta(days=min(2 ** attempts, BUDGET_BACKOFF_MAX_DAYS))).isoformat()
+    st.execute("""insert into explainer(concept,status,last_run,error,attempts,next_retry) values(?,'failed',?,?,?,?)
+      on conflict(concept) do update set status='failed', last_run=excluded.last_run, error=excluded.error,
+      attempts=excluded.attempts, next_retry=excluded.next_retry""", (slug, t.isoformat(), f"llm daily budget reached: {err[:200]}", attempts, nxt))
+    cost = round(gateway.llm_spent_today() - llm_before, 6)
+    st.execute("insert into run_log(concept,day,ts,status,cost_usd,seconds) values(?,?,?,?,?,?)", (slug, t.strftime("%Y-%m-%d"), t.isoformat(), "budget_stopped", cost, round(time.time() - t0, 1)))
+    st.commit()
+    log(event="llm_budget_stop", concept=slug, detail=err[:200], cost_usd=cost, next_retry=nxt)
+
+
 def log(**kv) -> None:
     print(json.dumps(kv), flush=True)
 
@@ -203,6 +222,11 @@ def check_settings() -> str | None:
 
 
 def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, concept: str | None = None, force: bool = False, resume: bool = False) -> int:
+    """max_usd caps today's run_log total (model calls and voicing together). The nightly run on the
+    prod host (owner, 2026-12-04) sets it above both env caps, which decide: VIDEO_LLM_DAILY_MAX_USD
+    (model and search calls: the batch stops once today's spend reaches it, checked here before each
+    concept and in the gateway before each paid call, so it can be exceeded by one call per process)
+    and VIDEO_TTS_DAILY_MAX_USD (voicing, voicing.quota_state: can be exceeded by one video)."""
     bad = check_settings()
     if bad:
         log(event="config_error", error=bad)
@@ -230,7 +254,13 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
         if spent_today(st) >= max_usd:
             log(event="budget_stop", spent_usd=round(spent_today(st), 4), max_usd=max_usd)
             break
+        try:
+            gateway.check_llm_budget()
+        except gateway.LlmBudgetReached as e:
+            log(event="llm_budget_stop", detail=str(e))
+            break
         gateway.new_run()  # the sources' calls belong to this concept's run
+        llm_before = gateway.llm_spent_today()
         try:
             saved = STATE_DIR / "runs" / slug / "sources.json"
             if resume and saved.exists():  # finish a draft with the sources it was grounded in
@@ -240,6 +270,9 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
         except gateway.QuotaExhausted as e:
             log(event="quota_stop", concept=slug, error=str(e)[:200])
             return QUOTA_EXIT
+        except gateway.LlmBudgetReached as e:
+            _budget_stopped(st, slug, str(e), llm_before, t0)
+            break
         srcs, report = res["sources"], res["report"]
         # The passages a run was grounded in, kept so factcheck/review can be re-run on
         # them. Under state/ (git-ignored): search snippets have unknown licences.
@@ -270,6 +303,9 @@ def daily(limit: int, dry: bool, max_usd: float, skip_render: bool = False, conc
         except gateway.QuotaExhausted as e:  # the key is spent: stop, record nothing for this concept
             log(event="quota_stop", concept=slug, error=str(e)[:200])
             return QUOTA_EXIT
+        except gateway.LlmBudgetReached as e:
+            _budget_stopped(st, slug, str(e), llm_before, t0)
+            break
         except BaseException as e:  # keep the daily loop alive; never include secrets
             if isinstance(e, KeyboardInterrupt):
                 raise

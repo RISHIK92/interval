@@ -16,6 +16,7 @@ logged or written anywhere.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -143,6 +144,52 @@ def load_env_var(name: str) -> str | None:
     return None
 
 
+def env_cap(name: str, kind: type) -> float | int | None:
+    """A spending cap from env. Unset or empty is None (no cap). Malformed or non-finite ("inf", "nan")
+    is 0, so it allows nothing: a cap that cannot be read must not let spending through."""
+    raw = load_env_var(name)
+    if not raw:
+        return None
+    try:
+        v = kind(raw)
+    except ValueError:
+        return 0
+    return max(0, v) if math.isfinite(v) else 0
+
+
+class LlmBudgetReached(Exception):
+    """Today's VIDEO_LLM_DAILY_MAX_USD is spent. Not a ModelError (nor a RuntimeError): the stages'
+    fail-soft handlers would otherwise swallow it and keep calling; the worker stops the batch."""
+
+
+def llm_spent_today() -> float:
+    """Every paid model and search call made today (UTC), any concept, any ledger. TTS is not here (voicing.tts_spend)."""
+    from . import worker
+    st = worker.state()
+    return float(st.execute("select coalesce(sum(cost_usd), 0) from llm_spend where day=?", (worker.now().strftime("%Y-%m-%d"),)).fetchone()[0])
+
+
+def _record_llm_spend(stage: object, model: object, cost: float) -> None:
+    from . import worker
+    st = worker.state()
+    t = worker.now()
+    st.execute("insert into llm_spend values(?,?,?,?,?)", (t.strftime("%Y-%m-%d"), t.isoformat(), str(stage), str(model), cost))
+    st.commit()
+
+
+def check_llm_budget() -> None:
+    """Owner, 2026-12-04: model calls stop for the UTC day once their spend reaches
+    VIDEO_LLM_DAILY_MAX_USD on the nightly run ($0.20). Checked before each paid call against what is
+    already spent, not what the call may cost, so each process can exceed it by one call. Unset means no
+    daily cap (local runs)."""
+    cap = env_cap("VIDEO_LLM_DAILY_MAX_USD", float)
+    if cap is None:
+        return
+    spent = llm_spent_today()
+    if spent >= cap:
+        raise LlmBudgetReached(f"model calls spent ${spent:.4f} today (UTC), cap VIDEO_LLM_DAILY_MAX_USD=${cap}")
+
+
 def load_api_key() -> str | None:
     return load_env_var("OPENROUTER_API_KEY")
 
@@ -175,15 +222,27 @@ def route(model: str) -> Route:
     return Route("openrouter", URL, {"authorization": f"Bearer {key}"}, bare if sep and prefix == "openrouter" else model)
 
 
-def azure_cost(tokens_in: int, tokens_out: int) -> float:
-    """Azure doesn't report cost per call: priced from AZURE_PRICE_IN/OUT (USD per million
-    tokens, the deployment's rate card); 0 when unset, and the ledger says so."""
+def _warn(event: str, **kv: object) -> None:
+    print(json.dumps({"event": event, "level": "warning", **kv}), flush=True)
+
+
+def _azure_rates() -> tuple[float, float] | None:
+    """AZURE_PRICE_IN/OUT (USD per million tokens, the deployment's rate card); unset is 0 (free,
+    owner 2026-11-30). None when a set value doesn't parse: the price is unknown, not free."""
     try:
-        pin = float(load_env_var("AZURE_PRICE_IN") or 0)
-        pout = float(load_env_var("AZURE_PRICE_OUT") or 0)
+        pin, pout = float(load_env_var("AZURE_PRICE_IN") or 0), float(load_env_var("AZURE_PRICE_OUT") or 0)
     except ValueError:
+        _warn("azure_price_malformed", detail="AZURE_PRICE_IN/OUT is not a number: calls are recorded at $0 but still capped")
+        return None
+    return pin, pout
+
+
+def azure_cost(tokens_in: int, tokens_out: int) -> float:
+    """Azure doesn't report cost per call: priced from the rate card; 0 when unset or unreadable, and the ledger says so."""
+    rates = _azure_rates()
+    if rates is None:
         return 0.0
-    return (tokens_in * pin + tokens_out * pout) / 1e6
+    return (tokens_in * rates[0] + tokens_out * rates[1]) / 1e6
 
 
 @dataclass(frozen=True)
@@ -198,7 +257,8 @@ class Completion:
 
 
 class Ledger:
-    """Append-only JSONL: one line per call (the 'ai: call' log line of the real gateway)."""
+    """Append-only JSONL: one line per call (the 'ai: call' log line of the real gateway). A billed
+    call is also added to the state db's llm_spend, the day's total the daily cap reads."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -208,6 +268,9 @@ class Ledger:
         row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run": RUN["id"], **row}
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
+        cost = row.get("cost_usd")
+        if isinstance(cost, (int, float)) and cost > 0:  # failed calls that were still billed count too (a decision missing answers)
+            _record_llm_spend(row.get("stage"), row.get("model"), float(cost))
         print(
             f"ai: call stage={row.get('stage')} model={row.get('model')} in={row.get('tokens_in')} "
             f"out={row.get('tokens_out')} cost_usd={row.get('cost_usd')}",
@@ -269,6 +332,8 @@ def _complete_once(
     client: httpx.Client | None = None,
 ) -> Completion:
     rt = route(model)
+    if not (rt.provider == "azure" and _azure_rates() == (0.0, 0.0)):
+        check_llm_budget()  # an Azure deployment with no rate card is free (owner, 2026-11-30): it cannot overspend
     body: dict = {"model": rt.model, "messages": messages, "max_tokens": max_tokens}
     if rt.provider == "openrouter":
         body["usage"] = {"include": True}  # the real cost comes back on the response
@@ -302,6 +367,8 @@ def _complete_once(
                 # Reasoning models (DeepSeek R1-style) may put their thinking before the answer.
                 text = re.sub(r"<think>.*?</think>", "", data["choices"][0]["message"].get("content") or "", flags=re.S).strip()
                 tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+                if rt.provider == "openrouter" and u.get("cost") is None:  # counted as $0: the daily cap cannot see it
+                    _warn("cost_missing", stage=stage, model=rt.model)
                 cost = float(u.get("cost") or 0.0) if rt.provider == "openrouter" else azure_cost(tin, tout)
                 msg = data["choices"][0]["message"]
                 cites = list(data.get("citations") or []) + [a.get("url_citation", {}).get("url") or a.get("url") for a in (msg.get("annotations") or []) if isinstance(a, dict)]
@@ -456,6 +523,7 @@ def _decide_openrouter(
     key = load_api_key()
     if not key:
         raise ModelError("OPENROUTER_API_KEY is not set (environment or the monorepo .env)")
+    check_llm_budget()
     full = model or model_for("DECISION_MODEL")
     api_model = full.removeprefix("decisions:")
     body = {"model": api_model, "state": state, "questions": questions}

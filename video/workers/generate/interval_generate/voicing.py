@@ -1,7 +1,7 @@
 """Voicing one video: per-beat lines (voice.py), the Timing core renders from, and the quota.
 
 The quota lives in the SQLite state store (tts_voiced, one row per concept; tts_spend, every paid voicing): VIDEO_TTS_MAX_USD caps total spend, VIDEO_TTS_MAX_VIDEOS
-caps how many distinct videos get voiced. A concept already in the table is never counted twice, so
+caps how many distinct videos get voiced, VIDEO_TTS_DAILY_MAX_USD caps spend per UTC day. A concept already in the table is never counted twice, so
 re-voicing it with unchanged text (all lines cached) costs nothing and does not count. Unset or invalid
 means 0: voicing fails closed, because it spends money.
 """
@@ -16,25 +16,23 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from . import voice, worker
-from .gateway import load_env_var
+from .gateway import env_cap
 
 # Mirror packages/video-core estimateTiming / timingFromWords.
 MIN_BEAT, BEAT_GAP, PREDICT_EXTRA = 3.0, 0.25, 4.0
 
 
-def _cap(name: str, kind: type) -> float | int | None:
-    raw = load_env_var(name)
-    if not raw:
-        return None
-    try:
-        return max(0, kind(raw))
-    except ValueError:
-        return 0  # a malformed cap allows nothing
-
-
 def max_videos() -> int:
-    v = _cap("VIDEO_TTS_MAX_VIDEOS", int)
+    v = env_cap("VIDEO_TTS_MAX_VIDEOS", int)
     return int(v) if v is not None else 0
+
+
+def spent_today_usd(st: Any = None) -> float:
+    """Voicing paid today (UTC); ts is worker.now().isoformat(), so its first 10 characters are the day."""
+    st = st or worker.state()
+    _table(st)
+    day = worker.now().strftime("%Y-%m-%d")
+    return float(st.execute("select coalesce(sum(cost_usd), 0) from tts_spend where substr(ts, 1, 10)=?", (day,)).fetchone()[0])
 
 
 def spent_usd(st: Any = None) -> float:
@@ -68,14 +66,19 @@ def quota_state(concept: str) -> dict:
     _table(st)
     n = st.execute("select count(*) from tts_voiced").fetchone()[0]
     counted = st.execute("select 1 from tts_voiced where concept=?", (concept,)).fetchone() is not None
-    usd_cap, count_cap = _cap("VIDEO_TTS_MAX_USD", float), _cap("VIDEO_TTS_MAX_VIDEOS", int)
-    spent = spent_usd(st)
+    usd_cap, count_cap = env_cap("VIDEO_TTS_MAX_USD", float), env_cap("VIDEO_TTS_MAX_VIDEOS", int)
+    day_cap = env_cap("VIDEO_TTS_DAILY_MAX_USD", float)
+    spent, today = spent_usd(st), spent_today_usd(st)
+    # The daily cap only narrows the lifetime ones; alone it does not turn voicing on (fails closed).
     allowed = (usd_cap is not None or count_cap is not None)  # neither set: no voicing (fails closed)
     if usd_cap is not None:
         allowed = allowed and spent < usd_cap
     if count_cap is not None:
         allowed = allowed and (counted or n < count_cap)
-    return {"voiced": n, "max": count_cap, "spent_usd": round(spent, 4), "max_usd": usd_cap, "counted": counted, "allowed": allowed}
+    if day_cap is not None:  # owner, 2026-12-04: at most $5 of voicing per UTC day on the nightly run
+        allowed = allowed and today < day_cap
+    return {"voiced": n, "max": count_cap, "spent_usd": round(spent, 4), "max_usd": usd_cap, "spent_today_usd": round(today, 4), "max_daily_usd": day_cap,
+            "counted": counted, "allowed": allowed}
 
 
 def record(concept: str, text_hash: str, v: dict) -> None:
