@@ -20,7 +20,10 @@ export type Step = {
   accentOwnLine?: boolean;
   tone: Topic;
   // An earlier step whose picks this one shows above its question, under a label.
-  recap?: { step: number; label: string };
+  recap?: { plan: string; label: string };
+  // A step with nothing to pick (GitHub, owner 2026-12-04): skippable; done once
+  // what it asks for is in place.
+  done?: boolean;
   subtitle?: string;
   plan: string;
   fields: ReactNode;
@@ -84,7 +87,13 @@ export function OnboardingSteps({
   };
   // The browser may restore checked inputs (back button) without a change event.
   useEffect(sync, [steps]);
-  const answered = picked.map((picks) => picks.length > 0);
+  // A step with nothing to pick (GitHub) never holds the form back.
+  const answered = picked.map(
+    (picks, i) => steps[i]?.done !== undefined || picks.length > 0,
+  );
+  const recapped = (plan: string) =>
+    picked[steps.findIndex((s) => s.plan === plan)] ?? [];
+  const skip = steps[step]?.done === false;
   const last = step === steps.length - 1;
   const back = () => {
     setStep(step - 1);
@@ -169,12 +178,12 @@ export function OnboardingSteps({
               className="mt-4 motion-safe:animate-step-in lg:mt-5 lg:mb-8"
             >
               {s.recap === undefined ||
-              (picked[s.recap.step] ?? []).length === 0 ? null : (
+              recapped(s.recap.plan).length === 0 ? null : (
                 <p className="mb-3 flex flex-wrap items-center gap-2 lg:mb-5 lg:justify-center">
                   <span className="text-[13px] font-bold tracking-[0.08em] text-ink-muted uppercase">
                     {s.recap.label}
                   </span>
-                  {(picked[s.recap.step] ?? []).map((pick, j) => (
+                  {recapped(s.recap.plan).map((pick, j) => (
                     <Sticker key={pick.label} pick={pick} tilt={j} />
                   ))}
                 </p>
@@ -273,7 +282,7 @@ export function OnboardingSteps({
                 }
                 className="group/go w-full gap-2 lg:h-[52px] lg:w-auto lg:px-7 lg:text-[16px] motion-safe:enabled:active:translate-y-0.5"
               >
-                {last ? "Show my feed" : "Continue"}
+                {last ? "Show my feed" : skip ? "Skip for now" : "Continue"}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"

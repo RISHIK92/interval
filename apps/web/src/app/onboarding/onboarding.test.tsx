@@ -1,6 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
-import type { Actor, FeedReader, Preferences } from "../../server/ports";
+import type {
+  Actor,
+  FeedReader,
+  GitHubAccounts,
+  Preferences,
+} from "../../server/ports";
 
 // §5A, PER-1, C-21, P1-W4-S01.
 const current = vi.fn<(headers: Headers) => Promise<Actor | null>>();
@@ -16,7 +21,11 @@ vi.mock("../../server/container", () => ({
   events: () => ({ emit }),
   jobQueue: () => ({ enqueue }),
   feedReader: () => ({ topicsWithReading }),
+  githubApp: () => githubApp(),
+  githubAccounts: () => ({ get: githubGet }),
 }));
+const githubApp = vi.fn<() => object | null>(() => null);
+const githubGet = vi.fn<GitHubAccounts["get"]>(() => Promise.resolve(null));
 const topicsWithReading = vi.fn<FeedReader["topicsWithReading"]>(() =>
   Promise.resolve([]),
 );
@@ -278,4 +287,45 @@ test("onboarding goes home for every goal, with no book or GitHub detour", async
     { user_id: "a1" },
     expect.anything(),
   );
+});
+
+// Owner, 2026-12-04: with the GitHub App set up, connecting GitHub is its own step after
+// the account and before the goals; it can be skipped, and GitHub's answer comes back.
+test("with GitHub set up, it is asked first and skippable, then the three steps", async () => {
+  current.mockResolvedValue(user);
+  get.mockResolvedValue(null);
+  githubApp.mockReturnValue({});
+  const html = await page();
+  const all = steps(html);
+  expect(all).toHaveLength(4);
+  expect(all.map((step) => step.shown)).toEqual([true, false, false, false]);
+  expect(all[0]?.html).toContain('href="/api/github/connect?from=onboarding"');
+  expect(all[0]?.html).not.toContain("<input");
+  expect(all[1]?.html).toContain('name="goal"');
+  expect(html).toContain("Skip for now");
+  // A refusal still opens its own step.
+  const shown = steps(await page({ missing: "topic" })).filter((s) => s.shown);
+  expect(shown[0]?.html).toContain('name="topic"');
+});
+
+test("connected, the step says who; a failed connect says so; without the App, no step", async () => {
+  current.mockResolvedValue(user);
+  get.mockResolvedValue(null);
+  githubApp.mockReturnValue({});
+  githubGet.mockResolvedValue({
+    login: "octo",
+    connectedAt: new Date(),
+    installations: [],
+    syncedMinutesAgo: null,
+    repositories: [],
+  });
+  const connected = await page({ saved: "github" });
+  expect(connected).toContain("@octo");
+  expect(connected).not.toContain("Skip for now");
+  githubGet.mockResolvedValue(null);
+  expect(await page({ github: "failed" })).toMatch(
+    /role="alert"[^>]*>GitHub didn&#x27;t connect/,
+  );
+  githubApp.mockReturnValue(null);
+  expect(steps(await page())).toHaveLength(3);
 });

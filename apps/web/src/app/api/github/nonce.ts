@@ -9,3 +9,8 @@ export const nonceCookie = (secure: boolean) => ({
   path: "/api/github",
   maxAge: 10 * 60,
 });
+
+// Owner, 2026-12-04: where GitHub's answer goes back to. Only onboarding's GitHub step
+// sets it; without it, Profile. Same life as the nonce.
+export const RETURN_COOKIE = "iv_github_return";
+export const FROM_ONBOARDING = "onboarding";

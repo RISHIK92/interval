@@ -11,7 +11,12 @@ import {
 import { log } from "../../../../server/log";
 import type { Actor, GitHub } from "../../../../server/ports";
 import { visitId } from "../../../../server/visits";
-import { NONCE_COOKIE, nonceCookie } from "../nonce";
+import {
+  FROM_ONBOARDING,
+  NONCE_COOKIE,
+  RETURN_COOKIE,
+  nonceCookie,
+} from "../nonce";
 
 export const dynamic = "force-dynamic";
 
@@ -61,16 +66,20 @@ export async function GET(request: Request): Promise<Response> {
       outcome = "github=failed";
     }
   }
-  // Relative: behind the load balancer request.url isn't the public origin.
+  // Relative: behind the load balancer request.url isn't the public origin. Begun on
+  // onboarding's GitHub step (owner, 2026-12-04), it goes back there.
+  const back =
+    jar.get(RETURN_COOKIE)?.value === FROM_ONBOARDING
+      ? "/onboarding"
+      : "/profile/settings";
   const response = new NextResponse(null, {
     status: 303,
-    headers: { Location: `/profile/settings?${outcome}` },
+    headers: { Location: `${back}?${outcome}` },
   });
   // Spent either way.
-  response.cookies.set(NONCE_COOKIE, "", {
-    ...nonceCookie(app.secureCookies),
-    maxAge: 0,
-  });
+  const spent = { ...nonceCookie(app.secureCookies), maxAge: 0 };
+  response.cookies.set(NONCE_COOKIE, "", spent);
+  response.cookies.set(RETURN_COOKIE, "", spent);
   return response;
 }
 

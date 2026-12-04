@@ -41,6 +41,7 @@ vi.mock("../../../../server/container", () => ({
 }));
 vi.mock("../../../../server/log", () => ({ log: { warn } }));
 let nonceCookie: string | null = null;
+let returnCookie: string | null = null;
 vi.mock("next/headers", () => ({
   cookies: () =>
     Promise.resolve({
@@ -49,7 +50,9 @@ vi.mock("next/headers", () => ({
           ? { name, value: "visit-1.1790000000" }
           : name === "iv_github" && nonceCookie !== null
             ? { name, value: nonceCookie }
-            : undefined,
+            : name === "iv_github_return" && returnCookie !== null
+              ? { name, value: returnCookie }
+              : undefined,
     }),
 }));
 
@@ -64,6 +67,7 @@ const mine = {
 afterEach(() => {
   vi.clearAllMocks();
   configured = true;
+  returnCookie = null;
 });
 
 async function callback(
@@ -104,6 +108,28 @@ test("the user's installations come from GitHub's answer; the query's installati
   );
   // Read and done: the token is revoked.
   expect(revoke).toHaveBeenCalledWith("ghu_abc");
+});
+
+// Owner, 2026-12-04: a connect begun on onboarding's GitHub step goes back there.
+test("begun on onboarding, it goes back there with the outcome, and the cookie is spent", async () => {
+  current.mockResolvedValue(user);
+  exchange.mockResolvedValue("ghu_abc");
+  githubUser.mockResolvedValue({ id: "42", login: "octo" });
+  installations.mockResolvedValue([mine]);
+  returnCookie = "onboarding";
+  const response = await callback(`code=c1&state=${NONCE}`);
+  expect(response.headers.get("location")).toBe("/onboarding?saved=github");
+  expect(response.headers.getSetCookie().join("\n")).toMatch(
+    /iv_github_return=;[^\n]*Max-Age=0/i,
+  );
+  // A failure goes back there too; any other value is Profile.
+  expect((await callback("code=c1&state=wrong")).headers.get("location")).toBe(
+    "/onboarding?github=failed",
+  );
+  returnCookie = "elsewhere";
+  expect((await callback("code=c1&state=wrong")).headers.get("location")).toBe(
+    "/profile/settings?github=failed",
+  );
 });
 
 test("no nonce, a wrong one, no code, or GitHub refusing: nothing stored", async () => {

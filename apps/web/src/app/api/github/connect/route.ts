@@ -1,7 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { githubApp, sessionReader } from "../../../../server/container";
-import { NONCE_COOKIE, nonceCookie } from "../nonce";
+import {
+  FROM_ONBOARDING,
+  NONCE_COOKIE,
+  RETURN_COOKIE,
+  nonceCookie,
+} from "../nonce";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +21,9 @@ export async function GET(request: Request): Promise<Response> {
   // ADR-0029: guests play, and only play.
   if (actor.isGuest) return see("/sign-up");
   const nonce = randomBytes(24).toString("base64url");
+  const query = new URL(request.url).searchParams;
   const target =
-    new URL(request.url).searchParams.get("link") === "1"
+    query.get("link") === "1"
       ? `https://github.com/login/oauth/authorize?${new URLSearchParams({
           client_id: app.clientId,
           state: nonce,
@@ -25,6 +31,11 @@ export async function GET(request: Request): Promise<Response> {
       : `https://github.com/apps/${app.slug}/installations/new?state=${nonce}`;
   const response = NextResponse.redirect(target, 303);
   response.cookies.set(NONCE_COOKIE, nonce, nonceCookie(app.secureCookies));
+  // Owner, 2026-12-04: begun on onboarding's GitHub step, the answer goes back there.
+  const options = nonceCookie(app.secureCookies);
+  if (query.get("from") === FROM_ONBOARDING)
+    response.cookies.set(RETURN_COOKIE, FROM_ONBOARDING, options);
+  else response.cookies.set(RETURN_COOKIE, "", { ...options, maxAge: 0 });
   return response;
 }
 

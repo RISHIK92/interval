@@ -44,6 +44,25 @@ test("an account goes to the App's install page with a nonce, kept in a short co
   expect(cookie).toMatch(/Max-Age=600/);
 });
 
+// Owner, 2026-12-04: onboarding's GitHub step; GitHub's answer comes back to it.
+test("from onboarding, a short cookie says to come back there; from anywhere else it is cleared", async () => {
+  current.mockResolvedValue(user);
+  githubApp.mockReturnValue(app);
+  const cookies = (r: Response) => r.headers.getSetCookie().join("\n");
+  const fromOnboarding = cookies(await connect("?from=onboarding"));
+  expect(fromOnboarding).toMatch(
+    /iv_github_return=onboarding;[^\n]*Max-Age=600/i,
+  );
+  expect(fromOnboarding).toMatch(/iv_github_return=[^\n]*HttpOnly/i);
+  expect(cookies(await connect())).toMatch(
+    /iv_github_return=;[^\n]*Max-Age=0/i,
+  );
+  // Only the one known place.
+  expect(cookies(await connect("?from=https://evil.example"))).toMatch(
+    /iv_github_return=;[^\n]*Max-Age=0/i,
+  );
+});
+
 test("linking an App installed before goes through GitHub's authorize page", async () => {
   current.mockResolvedValue(user);
   githubApp.mockReturnValue(app);
