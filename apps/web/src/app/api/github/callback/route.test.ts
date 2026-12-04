@@ -110,6 +110,41 @@ test("the user's installations come from GitHub's answer; the query's installati
   expect(revoke).toHaveBeenCalledWith("ghu_abc");
 });
 
+// An App installed before: GitHub's configure page sends no code. Begun on onboarding,
+// it goes through authorize (so the account is linked) and keeps the way back; from
+// Profile it just goes back, and both cookies are spent.
+test("an App installed before, begun on onboarding, is linked through authorize", async () => {
+  current.mockResolvedValue(user);
+  returnCookie = "onboarding";
+  const linking = await callback("setup_action=update&installation_id=11");
+  const target = new URL(linking.headers.get("location") ?? "");
+  expect(target.origin + target.pathname).toBe(
+    "https://github.com/login/oauth/authorize",
+  );
+  const cookies = linking.headers.getSetCookie().join("\n");
+  expect(cookies).toContain(
+    `iv_github=${target.searchParams.get("state") ?? "-"}`,
+  );
+  expect(cookies).toMatch(/iv_github_return=onboarding;[^\n]*Max-Age=600/i);
+  returnCookie = null;
+  const back = await callback("setup_action=update&installation_id=11");
+  expect(back.headers.get("location")).toBe("/profile/settings");
+  expect(back.headers.getSetCookie().join("\n")).toMatch(
+    /iv_github=;[^\n]*Max-Age=0/i,
+  );
+});
+
+test("a re-authorize begun on onboarding keeps the way back for as long as the nonce", async () => {
+  current.mockResolvedValue(user);
+  returnCookie = "onboarding";
+  const response = await callback(
+    "code=c1&installation_id=11&setup_action=install",
+  );
+  expect(response.headers.getSetCookie().join("\n")).toMatch(
+    /iv_github_return=onboarding;[^\n]*Max-Age=600/i,
+  );
+});
+
 // Owner, 2026-12-04: a connect begun on onboarding's GitHub step goes back there.
 test("begun on onboarding, it goes back there with the outcome, and the cookie is spent", async () => {
   current.mockResolvedValue(user);

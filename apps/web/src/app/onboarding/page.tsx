@@ -68,7 +68,7 @@ const steps = (topics: readonly Topic[]): Step[] => [
 // break length is asked. Owner, 2026-12-04: with the GitHub App set up, connecting GitHub
 // comes first, and can be skipped.
 export default async function OnboardingPage(props: {
-  searchParams: Promise<{ missing?: string; saved?: string; github?: string }>;
+  searchParams: Promise<{ missing?: string; github?: string }>;
 }) {
   const actor = await sessionReader().current(await headers());
   if (actor === null) redirect("/join");
@@ -93,7 +93,7 @@ export default async function OnboardingPage(props: {
             subtitle:
               "Connect it and your picks follow the stack you really use.",
             plan: "GitHub",
-            done: connection !== null,
+            done: connection !== null && connection.installations.length > 0,
             fields: (
               <GitHubStep
                 connected={
@@ -101,6 +101,7 @@ export default async function OnboardingPage(props: {
                     ? null
                     : {
                         login: connection.login,
+                        installed: connection.installations.length > 0,
                         repositories: connection.repositories.map(
                           (r) => r.fullName,
                         ),

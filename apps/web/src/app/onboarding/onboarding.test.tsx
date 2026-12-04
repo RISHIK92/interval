@@ -302,7 +302,9 @@ test("with GitHub set up, it is asked first and skippable, then the three steps"
   expect(all[0]?.html).toContain('href="/api/github/connect?from=onboarding"');
   expect(all[0]?.html).not.toContain("<input");
   expect(all[1]?.html).toContain('name="goal"');
-  expect(html).toContain("Skip for now");
+  // Skippable: nothing to pick, and the button isn't held back.
+  expect(html).toMatch(/<button[^>]*>Skip for now/);
+  expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Skip for now/);
   // A refusal still opens its own step.
   const shown = steps(await page({ missing: "topic" })).filter((s) => s.shown);
   expect(shown[0]?.html).toContain('name="topic"');
@@ -319,9 +321,34 @@ test("connected, the step says who; a failed connect says so; without the App, n
     syncedMinutesAgo: null,
     repositories: [],
   });
+  githubGet.mockResolvedValueOnce({
+    login: "octo",
+    connectedAt: new Date(),
+    installations: [
+      {
+        installationId: "11",
+        accountLogin: "octo",
+        accountType: "User",
+      },
+    ],
+    syncedMinutesAgo: null,
+    repositories: [],
+  });
   const connected = await page({ saved: "github" });
   expect(connected).toContain("@octo");
   expect(connected).not.toContain("Skip for now");
+  // Connected with nothing installed: asked to choose repositories, not told it's reading.
+  githubGet.mockResolvedValue({
+    login: "octo",
+    connectedAt: new Date(),
+    installations: [],
+    syncedMinutesAgo: null,
+    repositories: [],
+  });
+  const none = await page({ github: "none" });
+  expect(none).not.toContain("Reading your repositories");
+  expect(none).toContain('href="/api/github/connect?from=onboarding"');
+  expect(none).toContain("Choose repositories");
   githubGet.mockResolvedValue(null);
   expect(await page({ github: "failed" })).toMatch(
     /role="alert"[^>]*>GitHub didn&#x27;t connect/,

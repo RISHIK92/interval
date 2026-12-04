@@ -51,7 +51,12 @@ export function GitHubStep({
   connected,
   failed,
 }: {
-  connected: { login: string; repositories: string[] } | null;
+  // installed: Interval is on at least one repository; without, nothing can be read.
+  connected: {
+    login: string;
+    installed: boolean;
+    repositories: string[];
+  } | null;
   failed: boolean;
 }) {
   return (
@@ -61,14 +66,20 @@ export function GitHubStep({
           <Graph lit={connected !== null} />
         </div>
         <div className="mt-6 flex flex-col items-center gap-4 text-center lg:mt-8">
-          {connected === null ? (
+          {connected === null || !connected.installed ? (
             <>
+              {connected === null ? null : (
+                <p className="text-ink-soft">
+                  Signed in as @{connected.login}, but Interval isn&apos;t on
+                  any of your repositories yet.
+                </p>
+              )}
               <a
                 href="/api/github/connect?from=onboarding"
                 className="inline-flex h-14 items-center gap-2.5 rounded-full border border-[color:light-dark(transparent,var(--hairline-strong))] bg-[color:light-dark(var(--ink),#000)] px-7 text-[17px] font-bold text-[color:light-dark(var(--page),#fff)] motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
               >
                 {MARK}
-                Connect GitHub
+                {connected === null ? "Connect GitHub" : "Choose repositories"}
               </a>
               {failed ? (
                 <p role="alert" className="text-wrong">
@@ -105,15 +116,18 @@ export function GitHubStep({
           )}
         </div>
       </div>
-      <ul className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
+      <ul
+        aria-label="What Interval reads"
+        className="flex flex-wrap justify-center gap-2 text-sm font-semibold"
+      >
         <li className="rounded-full bg-go/15 px-3 py-1 text-go-text">
-          ✓ Repository names
+          <span aria-hidden="true">✓ </span>Repository names
         </li>
         <li className="rounded-full bg-go/15 px-3 py-1 text-go-text">
-          ✓ Dependencies
+          <span aria-hidden="true">✓ </span>Dependencies
         </li>
         <li className="rounded-full bg-well px-3 py-1 text-ink-soft">
-          ✕ Never your code
+          <span aria-hidden="true">✕ </span>Never your code
         </li>
       </ul>
     </div>

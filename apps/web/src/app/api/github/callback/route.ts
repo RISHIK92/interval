@@ -36,25 +36,26 @@ export async function GET(request: Request): Promise<Response> {
   const state = query.get("state");
   const jar = await cookies();
   const nonce = jar.get(NONCE_COOKIE)?.value ?? null;
+  const fromOnboarding = jar.get(RETURN_COOKIE)?.value === FROM_ONBOARDING;
+  const options = nonceCookie(app.secureCookies);
   // Repositories changed under the App's settings on GitHub: nothing to prove here.
-  if (code === null && query.get("setup_action") === "update")
-    return see("/profile/settings");
+  // Begun on onboarding, the App was installed before, so the account still has to be
+  // linked: through authorize, keeping the way back (owner, 2026-12-04).
+  if (code === null && query.get("setup_action") === "update") {
+    if (fromOnboarding) return authorize(app.clientId, options);
+    const back = new NextResponse(null, {
+      status: 303,
+      headers: { Location: "/profile/settings" },
+    });
+    for (const name of [NONCE_COOKIE, RETURN_COOKIE])
+      back.cookies.set(name, "", { ...options, maxAge: 0 });
+    return back;
+  }
   // Only a state that matches this browser's nonce counts: the cookie alone can be
   // planted (a cross-site visit to /connect). An install whose redirect dropped the
   // state is sent through GitHub's authorize page, which carries a fresh one back.
-  if (code !== null && state === null && nonce !== null) {
-    const fresh = randomBytes(24).toString("base64url");
-    const again = new NextResponse(null, {
-      status: 303,
-      headers: {
-        Location: `https://github.com/login/oauth/authorize?${new URLSearchParams(
-          { client_id: app.clientId, state: fresh },
-        ).toString()}`,
-      },
-    });
-    again.cookies.set(NONCE_COOKIE, fresh, nonceCookie(app.secureCookies));
-    return again;
-  }
+  if (code !== null && state === null && nonce !== null)
+    return authorize(app.clientId, options, fromOnboarding);
   const begunHere = nonce !== null && state !== null && sameText(state, nonce);
   let outcome: "saved=github" | "github=failed" | "github=none";
   if (code === null || !begunHere) outcome = "github=failed";
@@ -68,16 +69,13 @@ export async function GET(request: Request): Promise<Response> {
   }
   // Relative: behind the load balancer request.url isn't the public origin. Begun on
   // onboarding's GitHub step (owner, 2026-12-04), it goes back there.
-  const back =
-    jar.get(RETURN_COOKIE)?.value === FROM_ONBOARDING
-      ? "/onboarding"
-      : "/profile/settings";
+  const back = fromOnboarding ? "/onboarding" : "/profile/settings";
   const response = new NextResponse(null, {
     status: 303,
     headers: { Location: `${back}?${outcome}` },
   });
   // Spent either way.
-  const spent = { ...nonceCookie(app.secureCookies), maxAge: 0 };
+  const spent = { ...options, maxAge: 0 };
   response.cookies.set(NONCE_COOKIE, "", spent);
   response.cookies.set(RETURN_COOKIE, "", spent);
   return response;
@@ -154,4 +152,29 @@ function sameText(a: string, b: string): boolean {
 
 function see(location: string): Response {
   return new Response(null, { status: 303, headers: { Location: location } });
+}
+
+// Through GitHub's authorize page with a fresh nonce; a way back to onboarding lives as
+// long as it (owner, 2026-12-04).
+function authorize(
+  clientId: string,
+  options: ReturnType<typeof nonceCookie>,
+  fromOnboarding = true,
+): NextResponse {
+  const fresh = randomBytes(24).toString("base64url");
+  const again = new NextResponse(null, {
+    status: 303,
+    headers: {
+      Location: `https://github.com/login/oauth/authorize?${new URLSearchParams(
+        {
+          client_id: clientId,
+          state: fresh,
+        },
+      ).toString()}`,
+    },
+  });
+  again.cookies.set(NONCE_COOKIE, fresh, options);
+  if (fromOnboarding)
+    again.cookies.set(RETURN_COOKIE, FROM_ONBOARDING, options);
+  return again;
 }
