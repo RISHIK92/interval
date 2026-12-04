@@ -62,8 +62,10 @@ export function FeedCardLayout({
   // P2-W7-S04: the user's own note on this article (Q-P2-01).
   yourNote?: string | null;
 }) {
+  // Owner, 2026-12-04: black with white text in the dark theme too (an edge keeps it off
+  // the dark card); light-dark follows the device or the chosen theme.
   const className =
-    "inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 font-semibold whitespace-nowrap text-page lg:h-[50px] lg:px-5 lg:basis-45 lg:py-0 lg:text-base";
+    "inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[color:light-dark(transparent,var(--hairline-strong))] bg-[color:light-dark(var(--ink),#000)] px-4 py-2.5 font-semibold whitespace-nowrap text-[color:light-dark(var(--page),#fff)] lg:h-[50px] lg:px-5 lg:basis-45 lg:py-0 lg:text-base";
   const readLink = read.inApp ? (
     <a href={read.href} data-read-item={read.item} className={className}>
       {PLAY}
