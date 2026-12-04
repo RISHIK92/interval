@@ -138,7 +138,7 @@ function Option({
           "--depth": `var(--${family}-left)`,
         } as CSSProperties
       }
-      className="group relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-hairline bg-card p-4 has-checked:border-(--tone) has-checked:bg-(--fill) has-focus-visible:ring-2 has-focus-visible:ring-select has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-page has-disabled:cursor-not-allowed has-disabled:opacity-50 motion-safe:transition-[translate,box-shadow,background-color,border-color] motion-safe:duration-200 lg:min-h-[230px] lg:flex-col lg:items-center lg:justify-center lg:gap-4 lg:rounded-[28px] lg:p-6 lg:text-center lg:hover:border-hairline-strong lg:hover:shadow-[0_6px_0_var(--hairline-strong)] lg:has-checked:shadow-[0_8px_0_var(--depth)] motion-safe:lg:hover:-translate-y-1.5 motion-safe:lg:has-checked:-translate-y-2"
+      className="group relative flex cursor-pointer overflow-hidden items-center gap-3 rounded-2xl border-2 border-hairline bg-card p-4 has-checked:border-(--tone) has-checked:bg-(--fill) has-focus-visible:ring-2 has-focus-visible:ring-select has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-page has-disabled:cursor-not-allowed has-disabled:opacity-50 motion-safe:transition-[translate,box-shadow,background-color,border-color] motion-safe:duration-200 lg:min-h-[230px] lg:flex-col lg:items-center lg:justify-center lg:gap-4 lg:rounded-[28px] lg:p-6 lg:text-center lg:hover:border-hairline-strong lg:hover:shadow-[0_6px_0_var(--hairline-strong),0_18px_36px_-14px_var(--depth)] lg:has-checked:shadow-[0_8px_0_var(--depth),0_24px_56px_-12px_var(--depth)] motion-safe:lg:hover:-translate-y-1.5 motion-safe:lg:has-checked:-translate-y-2"
     >
       <input
         {...input}
@@ -147,7 +147,11 @@ function Option({
         data-tone={topic}
         className="sr-only"
       />
-      {/* The pick's burst; decorative. */}
+      {/* The pick's glow, from the corner in its colour, and its burst; decorative. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,color-mix(in_oklab,var(--depth)_30%,transparent),transparent_65%)] opacity-0 group-has-checked:opacity-100 motion-safe:transition-opacity motion-safe:duration-500"
+      />
       <span
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 hidden size-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-(--depth) opacity-0 motion-safe:group-has-checked:block motion-safe:group-has-checked:animate-pick-burst"
