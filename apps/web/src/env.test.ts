@@ -69,6 +69,51 @@ describe("parseEnv", () => {
     },
   );
 
+  // Owner, 2026-12-04: the m6 site sends auth mail over SMTP.
+  test("the smtp mail transport needs a server URL and a sender", () => {
+    const smtp = {
+      ...valid,
+      BETTER_AUTH_URL: "https://interval.rishiklabs.tech",
+      MAIL_TRANSPORT: "smtp",
+    };
+    expect(() => parseEnv(smtp)).toThrow(/SMTP_URL/);
+    expect(() =>
+      parseEnv({ ...smtp, SMTP_URL: "smtps://u:p@smtp.example.test:465" }),
+    ).toThrow(/MAIL_FROM/);
+    expect(
+      parseEnv({
+        ...smtp,
+        SMTP_URL: "smtps://u:p@smtp.example.test:465",
+        MAIL_FROM: "Interval <no-reply@rishiklabs.tech>",
+      }).MAIL_TRANSPORT,
+    ).toBe("smtp");
+  });
+
+  test("smtp also serves a local site, and MAIL_FROM must be an address", () => {
+    const smtp = {
+      ...valid,
+      MAIL_TRANSPORT: "smtp",
+      SMTP_URL: "smtp://u:p@smtp.example.test:587",
+    };
+    expect(
+      parseEnv({ ...smtp, MAIL_FROM: "no-reply@example.test" }).MAIL_TRANSPORT,
+    ).toBe("smtp");
+    expect(() => parseEnv({ ...smtp, MAIL_FROM: "Interval" })).toThrow(
+      /MAIL_FROM/,
+    );
+  });
+
+  test("refuses an SMTP URL that isn't smtp or smtps", () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        MAIL_TRANSPORT: "smtp",
+        SMTP_URL: "http://smtp.example.test",
+        MAIL_FROM: "no-reply@example.test",
+      }),
+    ).toThrow(/SMTP_URL/);
+  });
+
   // DB-5: Firehose when deployed, a local file in development.
   test("the file event transport needs a directory", () => {
     expect(() => parseEnv({ ...valid, EVENTS_DIR: undefined })).toThrow(

@@ -93,6 +93,7 @@ import { kyselyPreferences } from "./adapters/kysely-preferences";
 import { fileSink } from "./adapters/file-sink";
 import { firehoseSink } from "./adapters/firehose-sink";
 import { logMailer } from "./adapters/log-mailer";
+import { smtpMailer } from "./adapters/smtp-mailer";
 import { s3Files } from "./adapters/s3-files";
 import { sqsQueue } from "./adapters/sqs-queue";
 import { valkeyLeaderboards } from "./adapters/valkey-leaderboards";
@@ -152,6 +153,7 @@ import type {
   Leaderboards,
   Leagues,
   Library,
+  Mailer,
   Asks,
   Explore,
   OutboundLinks,
@@ -182,13 +184,20 @@ function db(): Kysely<DB> {
   return database;
 }
 
+// Q-P1-33: logged locally; SMTP on the m6 site (owner, 2026-12-04).
+function mailer(): Mailer {
+  const e = env();
+  return e.MAIL_TRANSPORT === "smtp"
+    ? smtpMailer(e.SMTP_URL, e.MAIL_FROM)
+    : logMailer();
+}
+
 export function auth(): Auth {
   authInstance ??= createAuth({
     db: db(),
     secret: env().BETTER_AUTH_SECRET,
     baseURL: env().BETTER_AUTH_URL,
-    // MAIL_TRANSPORT has one value until the SES adapter exists (pre-deploy list).
-    mailer: logMailer(),
+    mailer: mailer(),
   });
   return authInstance;
 }

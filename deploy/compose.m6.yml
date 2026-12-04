@@ -1,0 +1,36 @@
+# The m6 host (owner, 2026-12-04): the VM stack of compose.prod.yml on the owner's own
+# machine instead of the AWS VM. Used with it:
+#   docker compose -f deploy/compose.prod.yml -f deploy/compose.m6.yml ...
+# Data and env files live under /srv/interval-m6 (docs/runbooks/m6.md); set ENV_DIR,
+# PGDATA_DIR, VALKEY_DIR and FILES_DIR to its subdirectories, and HTTP_PORT/HTTPS_PORT to
+# the machine's private address (the tailnet already holds :443 on its own interface).
+services:
+  # No Firehose here: events go to JSON-lines files on the host (DB-5's file sink), kept
+  # across container restarts.
+  web:
+    volumes:
+      # Long syntax: a missing directory stops the start instead of Docker making it
+      # root-owned, which the web (uid 1000) and worker (uid 10001) can't write.
+      - type: bind
+        source: ${EVENTS_HOST_DIR:-/srv/interval-m6/events}
+        target: /var/lib/interval-events
+        bind: { create_host_path: false }
+  # The owner starts the worker (owner, 2026-12-04): `up -d` leaves it out until
+  # `--profile worker` is given, as it is the one service that calls model providers.
+  worker:
+    profiles: ["worker"]
+    volumes:
+      # Long syntax: a missing directory stops the start instead of Docker making it
+      # root-owned, which the web (uid 1000) and worker (uid 10001) can't write.
+      - type: bind
+        source: ${EVENTS_HOST_DIR:-/srv/interval-m6/events}
+        target: /var/lib/interval-events
+        bind: { create_host_path: false }
+  jobs:
+    volumes:
+      # Long syntax: a missing directory stops the start instead of Docker making it
+      # root-owned, which the web (uid 1000) and worker (uid 10001) can't write.
+      - type: bind
+        source: ${EVENTS_HOST_DIR:-/srv/interval-m6/events}
+        target: /var/lib/interval-events
+        bind: { create_host_path: false }

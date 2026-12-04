@@ -24,6 +24,21 @@ const queue = z.discriminatedUnion("QUEUE_TRANSPORT", [
   }),
 ]);
 
+// Q-P1-33: auth email is logged in development. Owner, 2026-12-04: the m6 site sends it
+// through any SMTP server (smtps://, or smtp:// that must upgrade with STARTTLS), as no AWS means no SES.
+const mail = z.discriminatedUnion("MAIL_TRANSPORT", [
+  z.object({ MAIL_TRANSPORT: z.literal("log") }),
+  z.object({
+    MAIL_TRANSPORT: z.literal("smtp"),
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+    // An address, alone or as `Name <address>`: a bad sender fails at start, not at
+    // the first (unawaited) reset mail.
+    MAIL_FROM: z
+      .string()
+      .regex(/^(?:[^<>]*<[^\s@<>]+@[^\s@<>]+>|[^\s@<>]+@[^\s@<>]+)$/),
+  }),
+]);
+
 const schema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -32,8 +47,6 @@ const schema = z
     BETTER_AUTH_SECRET: z.string().min(32),
     // The public origin, e.g. https://interval.example.com.
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
-    // Q-P1-33: auth email is logged in development; SES comes before deploy.
-    MAIL_TRANSPORT: z.enum(["log"]),
     // P3-W13-S07: our proxies in front of the app, each adding to X-Forwarded-For
     // (server/clientIp.ts): 1 on the VM (Caddy), 2 on AWS (CloudFront, the ALB).
     TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).default(0),
@@ -42,9 +55,11 @@ const schema = z
   })
   .and(events)
   .and(queue)
+  .and(mail)
   .refine(
     // Logged mail carries reset links, so only a local site may use it.
     (e) =>
+      e.MAIL_TRANSPORT !== "log" ||
       ["localhost", "127.0.0.1"].includes(new URL(e.BETTER_AUTH_URL).hostname),
     {
       path: ["MAIL_TRANSPORT"],

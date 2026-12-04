@@ -67,17 +67,20 @@ export function createAuth(opts: {
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
       // A failed send must answer like an unknown email (Better Auth then replies the
-      // same either way), and the failure goes to our log, never the link.
-      sendResetPassword: async ({ user, url }) => {
-        try {
-          await opts.mailer.send({
+      // same either way), and the failure goes to our log, never the link. Not awaited:
+      // a real SMTP round trip (owner, 2026-12-04) would make a known address answer
+      // slower than an unknown one. LOAD-5: the log line is the observable failure.
+      sendResetPassword: ({ user, url }) => {
+        opts.mailer
+          .send({
             to: user.email,
             subject: "Reset your Interval password",
             text: `Open this link within an hour to choose a new password:\n${url}\n\nIf you didn't ask for this, ignore this email.`,
+          })
+          .catch((error: unknown) => {
+            log.error("account: reset mail failed", { userId: user.id, error });
           });
-        } catch (error) {
-          log.error("account: reset mail failed", { userId: user.id, error });
-        }
+        return Promise.resolve();
       },
     },
     user: {
