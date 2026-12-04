@@ -175,6 +175,44 @@
       transform: translateX(var(--play-nudge, 2px));
     }
   }
+
+  /* Onboarding's living plan (owner, 2026-12-05: "make it crazy"): a drifting glow in
+     the picked topics' colours, each step rising in, a burst on a pick. Only with
+     motion-safe. */
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-step-in: step-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pick-burst: pick-burst 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes aurora {
+    0% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(6%, -4%) scale(1.15);
+    }
+    100% {
+      transform: translate(-5%, 5%) scale(0.95);
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(6px);
+    }
+  }
+
+  @keyframes pick-burst {
+    from {
+      opacity: 0.7;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
 }
 
 /* Type: Outfit, tight on headings, tabular numbers. */

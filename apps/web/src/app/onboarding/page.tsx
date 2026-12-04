@@ -28,16 +28,23 @@ const STEP_OF: Record<string, number> = {
 const steps = (topics: readonly Topic[]) => [
   {
     title: "What should your breaks add up to?",
+    accent: "add up to?",
     subtitle: "We'll shape every pick around this.",
     plan: "Goal",
     fields: <GoalChoices />,
   },
   {
     title: "What do you want to learn?",
+    accent: "learn?",
     plan: "Topics",
     fields: <TopicChoices offered={topics} />,
   },
-  { title: "Where are you now?", plan: "Level", fields: <LevelChoices /> },
+  {
+    title: "Where are you now?",
+    accent: "now?",
+    plan: "Level",
+    fields: <LevelChoices />,
+  },
 ];
 
 // §5A, C-21, P1-W4-S01, ADR-0015: three steps of one form, then the feed. ADR-0058: no

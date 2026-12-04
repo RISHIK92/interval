@@ -1,5 +1,5 @@
 import type { Topic } from "@interval/db";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, InputHTMLAttributes, ReactNode } from "react";
 import { GOAL_TEXT, LEVEL_NAMES, TOPIC_NAMES } from "../server/choice-names";
 import { GOALS, LEVELS, LIVE_GOALS, TOPICS } from "../server/ports";
 
@@ -66,7 +66,7 @@ function GoalArt({ goal, topic }: { goal: Goal; topic: Topic }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 40 40"
-      className="hidden size-[38px] lg:block"
+      className="hidden size-[44px] lg:block"
     >
       {goal === "system-design-interviews" ? (
         <>
@@ -104,6 +104,7 @@ function Option({
   topic,
   art,
   note,
+  rank,
 }: {
   input: InputHTMLAttributes<HTMLInputElement> & {
     type: "checkbox" | "radio";
@@ -116,17 +117,40 @@ function Option({
   // The wide screens' picture in place of the topic mark (goals).
   art?: ReactNode;
   note?: string | undefined;
+  // A level's place, drawn as that many of three bars.
+  rank?: number;
 }) {
+  // The pick's colours: its topic family's, or the select blue. The edge and tick take
+  // the darker line tone (3:1 on the page, WCAG 1.4.11); the wash and burst, the bright one.
+  const tone = topic === undefined ? "var(--select)" : `var(--${topic}-line)`;
+  const wash = topic === undefined ? "var(--select)" : `var(--${topic}-left)`;
   return (
     // Wide screens (web design, 2026-11): a pictured choice is a tile in a two-column grid,
-    // its tick in the corner; the selected one is drawn with a heavier select edge.
+    // its tick in the corner; the selected one is drawn with a heavier select edge. The
+    // living plan (owner, 2026-12-04): tiles lift on hover, and a pick washes the tile in
+    // its colour with a burst.
     <label
-      className={`group flex cursor-pointer items-center gap-3 rounded-2xl border border-hairline p-4 has-checked:border-select has-checked:bg-select/10 has-focus-visible:ring-2 has-focus-visible:ring-select has-disabled:cursor-not-allowed has-disabled:opacity-50 lg:has-checked:ring-1 lg:has-checked:ring-select ${topic === undefined ? "lg:py-[15px]" : "lg:relative lg:flex-col lg:items-start lg:rounded-[20px]"}`}
+      style={{ "--tone": tone, "--wash": wash } as CSSProperties}
+      className={`group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-page/60 p-4 backdrop-blur-sm motion-safe:transition motion-safe:duration-300 motion-safe:ease-out hover:border-hairline-strong hover:shadow-card has-checked:border-(--tone) has-focus-visible:ring-2 has-focus-visible:ring-select has-disabled:cursor-not-allowed has-disabled:opacity-50 motion-safe:hover:-translate-y-1 lg:has-checked:not-has-focus-visible:ring-1 lg:has-checked:not-has-focus-visible:ring-(--tone) ${topic === undefined ? "lg:py-[15px]" : "lg:flex-col lg:items-start lg:rounded-[20px] lg:p-6"}`}
     >
-      <input {...input} data-label={title} className="sr-only" />
+      <input
+        {...input}
+        data-label={title}
+        data-tone={topic}
+        className="sr-only"
+      />
+      {/* The pick's wash and burst; decorative. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,color-mix(in_oklab,var(--wash)_26%,transparent),transparent_65%)] opacity-0 transition-opacity duration-500 group-has-checked:opacity-100"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-10 hidden size-24 -translate-y-1/2 rounded-full border-2 border-(--wash) opacity-0 motion-safe:group-has-checked:block motion-safe:group-has-checked:animate-pick-burst"
+      />
       {topic === undefined ? null : (
         <span
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl lg:size-14 lg:rounded-[14px]"
+          className="relative flex size-12 shrink-0 items-center justify-center rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:group-hover:-rotate-6 motion-safe:group-has-checked:scale-110 motion-safe:group-has-checked:-rotate-3 lg:size-16 lg:rounded-[18px]"
           style={{ background: `var(--${topic}-tint)` }}
         >
           {art === undefined ? (
@@ -141,24 +165,40 @@ function Option({
           )}
         </span>
       )}
+      {rank === undefined ? null : (
+        <span
+          aria-hidden="true"
+          className="relative flex h-6 shrink-0 items-end gap-[3px]"
+        >
+          {[1, 2, 3].map((bar) => (
+            <span
+              key={bar}
+              style={{ height: `${String(8 + bar * 5)}px` }}
+              className={`w-1.5 rounded-full transition-colors duration-300 ${bar <= rank ? "bg-ink-muted group-has-checked:bg-(--tone)" : "bg-track"}`}
+            />
+          ))}
+        </span>
+      )}
       <span
-        className={`min-w-0 flex-1 ${topic === undefined ? "" : "lg:pr-8"}`}
+        className={`relative min-w-0 flex-1 ${topic === undefined ? "" : "lg:mt-2 lg:pr-8"}`}
       >
-        <span className="block font-semibold lg:text-[17px]">{title}</span>
+        <span className="block font-semibold lg:text-[18px] lg:tracking-[-0.01em]">
+          {title}
+        </span>
         {detail === undefined ? null : (
-          <span className="block text-ink-muted lg:mt-[3px] lg:text-sm">
+          <span className="block text-ink-muted lg:mt-1 lg:text-sm">
             {detail}
           </span>
         )}
       </span>
       {note === undefined ? null : (
-        <span className="shrink-0 rounded-full bg-track px-2 py-0.5 text-xs font-semibold text-ink-muted">
+        <span className="relative shrink-0 rounded-full bg-track px-2 py-0.5 text-xs font-semibold text-ink-muted">
           {note}
         </span>
       )}
       <span
         aria-hidden="true"
-        className={`hidden size-6 shrink-0 items-center justify-center rounded-full bg-select text-page group-has-checked:flex ${topic === undefined ? "" : "lg:absolute lg:top-3.5 lg:right-3.5"}`}
+        className={`relative hidden size-6 shrink-0 items-center justify-center rounded-full bg-(--tone) text-page group-has-checked:flex motion-safe:group-has-checked:animate-play-pop ${topic === undefined ? "" : "lg:absolute lg:top-4 lg:right-4"}`}
       >
         <svg viewBox="0 0 24 24" className="size-4">
           <path
@@ -229,7 +269,7 @@ export function TopicChoices({ offered }: { offered: readonly Topic[] }) {
 export function LevelChoices() {
   return (
     <div className={OPTIONS}>
-      {LEVELS.map((level) => (
+      {LEVELS.map((level, i) => (
         <Option
           key={level}
           input={{
@@ -239,6 +279,7 @@ export function LevelChoices() {
             required: true,
           }}
           title={LEVEL_NAMES[level]}
+          rank={i + 1}
         />
       ))}
     </div>
