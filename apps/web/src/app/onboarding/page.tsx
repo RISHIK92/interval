@@ -41,14 +41,17 @@ const steps = (topics: readonly Topic[]): Step[] => [
     tone: "databases",
     subtitle: "Pick as many as you like. Your feed mixes them.",
     // The goals picked a step ago, so the topics are chosen with them in view.
-    recap: 0,
+    recap: { step: 0, label: "Your goals" },
     plan: "Topics",
     fields: <TopicChoices offered={topics} />,
   },
   {
     title: "Where are you now?",
     accent: "now?",
+    accentOwnLine: true,
     tone: "distributed-systems",
+    // The topics picked a step ago: the level is for them.
+    recap: { step: 1, label: "Your topics" },
     plan: "Level",
     fields: <LevelChoices />,
   },

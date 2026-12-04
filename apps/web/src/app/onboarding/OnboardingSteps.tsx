@@ -19,8 +19,8 @@ export type Step = {
   // The accent on a line of its own.
   accentOwnLine?: boolean;
   tone: Topic;
-  // An earlier step whose picks this one shows above its question.
-  recap?: number;
+  // An earlier step whose picks this one shows above its question, under a label.
+  recap?: { step: number; label: string };
   subtitle?: string;
   plan: string;
   fields: ReactNode;
@@ -169,12 +169,12 @@ export function OnboardingSteps({
               className="mt-4 motion-safe:animate-step-in lg:mt-5 lg:mb-8"
             >
               {s.recap === undefined ||
-              (picked[s.recap] ?? []).length === 0 ? null : (
+              (picked[s.recap.step] ?? []).length === 0 ? null : (
                 <p className="mb-3 flex flex-wrap items-center gap-2 lg:mb-5 lg:justify-center">
                   <span className="text-[13px] font-bold tracking-[0.08em] text-ink-muted uppercase">
-                    Your goals
+                    {s.recap.label}
                   </span>
-                  {(picked[s.recap] ?? []).map((pick, j) => (
+                  {(picked[s.recap.step] ?? []).map((pick, j) => (
                     <Sticker key={pick.label} pick={pick} tilt={j} />
                   ))}
                 </p>

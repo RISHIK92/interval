@@ -1,12 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
-import type {
-  Actor,
-  Books,
-  FeedReader,
-  GitHubAccounts,
-  Preferences,
-} from "../../server/ports";
+import type { Actor, FeedReader, Preferences } from "../../server/ports";
 
 // §5A, PER-1, C-21, P1-W4-S01.
 const current = vi.fn<(headers: Headers) => Promise<Actor | null>>();
@@ -21,15 +15,11 @@ vi.mock("../../server/container", () => ({
   preferences: () => ({ get, createIfAbsent }),
   events: () => ({ emit }),
   jobQueue: () => ({ enqueue }),
-  books: () => ({ list }),
-  githubAccounts: () => ({ get: githubGet }),
   feedReader: () => ({ topicsWithReading }),
 }));
 const topicsWithReading = vi.fn<FeedReader["topicsWithReading"]>(() =>
   Promise.resolve([]),
 );
-const githubGet = vi.fn<GitHubAccounts["get"]>(() => Promise.resolve(null));
-const list = vi.fn<Books["list"]>(() => Promise.resolve([]));
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers()),
   cookies: () =>
@@ -267,67 +257,25 @@ test("onboarding asks for goals first, all of them live", async () => {
   expect(html).not.toContain("Coming soon");
 });
 
-// Q-P2-36 (owner): choosing the book goal leads to adding a book.
-test("choosing the book goal goes on to Add a book, unless there is one already", async () => {
+// Owner, 2026-12-04: onboarding always ends on home, whatever the goals; the book and
+// GitHub steps (Q-P2-36, P2-W12-S04) are offered from Explore, Paths and Profile instead.
+test("onboarding goes home for every goal, with no book or GitHub detour", async () => {
   const account: Actor = { ...user, userId: "a1" };
   current.mockResolvedValue(account);
   const { onboardingAction } = await import("./actions");
-  const answers = form({
-    goal: ["finish-that-book", "stay-sharp"],
-    topic: "backend",
-    level: "beginner",
-  });
-  await expect(onboardingAction(answers)).rejects.toThrow(
-    /^redirect:\/books\/new$/,
-  );
-  expect(list).toHaveBeenCalledWith("a1");
+  for (const goal of [
+    ["finish-that-book", "stay-sharp"],
+    "stack-i-use",
+    ["finish-that-book", "stack-i-use"],
+  ]) {
+    await expect(
+      onboardingAction(form({ goal, topic: "backend", level: "beginner" })),
+    ).rejects.toThrow(/^redirect:\/$/);
+  }
   // The first feed is still queued.
   expect(enqueue).toHaveBeenCalledWith(
     "recompute_feed",
     { user_id: "a1" },
     expect.anything(),
-  );
-  list.mockResolvedValueOnce([
-    {
-      bookId: "7",
-      title: "Mine",
-      status: "ready",
-      failure: null,
-      createdAt: new Date(),
-    },
-  ]);
-  await expect(onboardingAction(answers)).rejects.toThrow(/^redirect:\/$/);
-});
-
-// P2-W12-S04 (ADR-0015): the stack goal leads to connecting GitHub; the book goal first.
-test("choosing the stack goal without GitHub goes to connect it; connected, to the feed", async () => {
-  const account: Actor = { ...user, userId: "a2" };
-  current.mockResolvedValue(account);
-  const { onboardingAction } = await import("./actions");
-  const answers = form({
-    goal: "stack-i-use",
-    topic: "backend",
-    level: "beginner",
-  });
-  await expect(onboardingAction(answers)).rejects.toThrow(
-    /^redirect:\/profile\/settings#github$/,
-  );
-  githubGet.mockResolvedValueOnce({
-    login: "octo",
-    connectedAt: new Date(),
-    installations: [],
-    syncedMinutesAgo: null,
-    repositories: [],
-  });
-  await expect(onboardingAction(answers)).rejects.toThrow(/^redirect:\/$/);
-  // Both goals: Add a book first; Profile then offers GitHub.
-  current.mockResolvedValue(account);
-  const both = form({
-    goal: ["finish-that-book", "stack-i-use"],
-    topic: "backend",
-    level: "beginner",
-  });
-  await expect(onboardingAction(both)).rejects.toThrow(
-    /^redirect:\/books\/new$/,
   );
 });

@@ -3,10 +3,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
-  books,
   events,
   feedReader,
-  githubAccounts,
   jobQueue,
   preferences,
   sessionReader,
@@ -48,17 +46,7 @@ export async function onboardingAction(form: FormData): Promise<void> {
     `onboarding-recompute-${actor.userId}`,
     "feed: first recompute not queued",
   );
-  // Q-P2-36 (owner): the book goal leads to adding a book.
-  if (
-    form.getAll("goal").includes("finish-that-book") && // validated above
-    (await books().list(actor.userId)).length === 0
-  )
-    redirect("/books/new");
-  // P2-W12-S04 (ADR-0015): the stack goal needs a project; connect GitHub first.
-  if (
-    form.getAll("goal").includes("stack-i-use") &&
-    (await githubAccounts().get(actor.userId)) === null
-  )
-    redirect("/profile/settings#github");
+  // Owner, 2026-12-04: always home first; the book and GitHub steps (Q-P2-36,
+  // P2-W12-S04) are offered from Explore, Paths and Profile.
   redirect("/");
 }

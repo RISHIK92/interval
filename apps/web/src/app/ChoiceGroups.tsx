@@ -213,12 +213,13 @@ function Option({
       {rank === undefined ? null : (
         <span
           aria-hidden="true"
-          className="relative flex h-6 shrink-0 items-end gap-[3px] lg:h-14 lg:gap-1.5"
+          // A level's bars sit in a tinted box like a topic's picture.
+          className="relative flex size-12 shrink-0 items-end justify-center gap-[3px] rounded-xl bg-(--fill) pb-3 group-has-checked:bg-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 motion-safe:group-has-checked:-translate-y-1.5 lg:size-[88px] lg:gap-1.5 lg:rounded-[26px] lg:pb-4"
         >
           {[1, 2, 3].map((bar) => (
             <span
               key={bar}
-              className={`w-1.5 rounded-full lg:w-3.5 ${["h-2.5 lg:h-6", "h-4 lg:h-10", "h-6 lg:h-14"][bar - 1] ?? ""} ${bar <= rank ? "bg-ink-muted group-has-checked:bg-(--tone)" : "bg-track group-has-checked:bg-card"}`}
+              className={`w-1.5 rounded-full lg:w-3.5 ${["h-2 lg:h-5", "h-3.5 lg:h-8", "h-5 lg:h-11"][bar - 1] ?? ""} ${bar <= rank ? "bg-(--depth) group-has-checked:bg-(--tone)" : "bg-hairline-strong group-has-checked:bg-card"}`}
             />
           ))}
         </span>
