@@ -7,7 +7,7 @@ import type { ColumnType } from "kysely";
 
 export type AiFeature = "ask" | "code_review" | "concept_drafting" | "embeddings" | "explainer" | "hld_coach" | "hld_judge" | "interviewer" | "notes" | "paths" | "project_notes" | "questions" | "scenes" | "tagging" | "technologies" | "tts";
 
-export type AiProvider = "deepgram" | "elevenlabs" | "google" | "groq" | "inworld" | "openrouter" | "polly" | "voyage";
+export type AiProvider = "azure" | "deepgram" | "elevenlabs" | "google" | "groq" | "inworld" | "openrouter" | "polly" | "voyage";
 
 export type ArrayType<T> = ArrayTypeImpl<T> extends (infer U)[]
   ? U[]
@@ -77,7 +77,7 @@ export type QuestionStatus = "flagged" | "live" | "pending" | "rejected" | "reti
 
 export type ReviewDecision = "approve" | "keep" | "reject" | "retire";
 
-export type ReviewReason = "anomaly" | "community" | "daily" | "flagged" | "sample";
+export type ReviewReason = "anomaly" | "community" | "daily" | "disliked" | "flagged" | "sample";
 
 export type RightsProfile = "excerpt" | "full_text_display" | "full_text_internal" | "metadata_only";
 

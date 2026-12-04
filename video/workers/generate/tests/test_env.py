@@ -24,3 +24,13 @@ def test_a_bad_tts_setting_stops_the_worker_before_any_work(monkeypatch: pytest.
     monkeypatch.setenv("VIDEO_TTS_PROVIDER", "bogus")
     monkeypatch.setattr(worker, "pg_read", lambda *a, **k: pytest.fail("worked before checking settings"))
     assert worker.daily(limit=1, dry=False, max_usd=1.0) == worker.CONFIG_EXIT
+
+
+def test_the_fallback_never_points_back_at_azure(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Owner, 2026-12-04: PATHS_MODEL moved to Azure; the writer's fallback (which read it)
+    # must still be OpenRouter, or a failing Azure falls back to Azure.
+    monkeypatch.delenv("FALLBACK_MODEL", raising=False)
+    monkeypatch.setenv("PATHS_MODEL", "azure:DeepSeek-V4.1-Flash-1017")
+    assert not gateway.model_for("FALLBACK_MODEL").startswith("azure:")
+    monkeypatch.setenv("PATHS_MODEL", "deepseek/deepseek-v4.1-flash")
+    assert gateway.model_for("FALLBACK_MODEL") == "deepseek/deepseek-v4.1-flash"

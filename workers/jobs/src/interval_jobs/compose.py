@@ -41,6 +41,8 @@ from interval_jobs.adapters.openai_compatible import (
     GOOGLE,
     GROQ,
     OpenAiCompatibleClient,
+    Provider,
+    azure,
 )
 from interval_jobs.adapters.openrouter import ListedOutputPrices, OpenRouterClient
 from interval_jobs.adapters.openrouter_batches import OpenRouterBatches
@@ -334,9 +336,17 @@ def stage_units() -> Generator[UnitOfWork]:
         yield unit
 
 
+def _azure() -> tuple[Provider, ...]:
+    """Azure AI Foundry when its endpoint and deployment are set (ADR-0062)."""
+    base = os.environ.get("AZURE_AI_BASE_URL", "").strip()
+    deployment = os.environ.get("AZURE_AI_DEPLOYMENT", "").strip()
+    return (azure(base, deployment),) if base and deployment else ()
+
+
 def ai_gateway(ledger: AiLedger, http: httpx.Client) -> AiGateway:
-    """The one way to a model (ADR-0008): OpenRouter and Voyage AI (ADR-0007), and Groq
-    or Google for a "groq:" or "google:" model (ADR-0020, ADR-0021)."""
+    """The one way to a model (ADR-0008): OpenRouter and Voyage AI (ADR-0007), and Groq,
+    Google or Azure AI Foundry for a "groq:", "google:" or "azure:" model (ADR-0020,
+    ADR-0021, ADR-0062)."""
     key = _required("OPENROUTER_API_KEY")
     prices = ListedOutputPrices(http)  # one price list for every OpenRouter client
     return AiGateway(
@@ -349,7 +359,7 @@ def ai_gateway(ledger: AiLedger, http: httpx.Client) -> AiGateway:
             spec.provider: OpenAiCompatibleClient(
                 spec, http, os.environ.get(spec.key_name) or None
             )
-            for spec in (GROQ, GOOGLE)
+            for spec in (GROQ, GOOGLE, *_azure())
         },
     )
 

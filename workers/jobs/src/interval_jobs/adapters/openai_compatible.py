@@ -1,5 +1,6 @@
-"""LLM adapter for providers with OpenAI-compatible chat completions: Groq (ADR-0020)
-and Google's Gemini API (ADR-0021). Only ai/gateway.py calls it. They report tokens,
+"""LLM adapter for providers with OpenAI-compatible chat completions: Groq (ADR-0020),
+Google's Gemini API (ADR-0021) and Azure AI Foundry (ADR-0062, conflict 6). Only
+ai/gateway.py calls it. They report tokens,
 not cost, so the cost comes from each provider's price table (OPS-4)."""
 
 import time
@@ -25,6 +26,9 @@ class Provider:
     key_name: str  # the environment variable holding its key
     # USD per million tokens (input, output); a model not listed is refused.
     prices: dict[str, tuple[Decimal, Decimal]]
+    # How the key is sent: "authorization: Bearer <key>", or Azure's "api-key: <key>".
+    auth_header: str = "authorization"
+    auth_prefix: str = "Bearer "
 
 
 GROQ = Provider(
@@ -53,6 +57,21 @@ GOOGLE = Provider(
         "gemini-3.1-pro-preview": (Decimal("2.00"), Decimal("12.00")),
     },
 )
+
+
+def azure(base_url: str, deployment: str) -> Provider:
+    """Azure AI Foundry's OpenAI-compatible endpoint for one deployment
+    (AZURE_AI_BASE_URL, AZURE_AI_DEPLOYMENT). The owner runs it on Foundry credits
+    (2026-11-30), so the deployment is priced at 0 and its tokens are still recorded;
+    any other model is refused (OPS-4)."""
+    return Provider(
+        "azure",
+        base_url.rstrip("/") + "/chat/completions",
+        "AZURE_AI_API_KEY",
+        {deployment: (Decimal(0), Decimal(0))},
+        auth_header="api-key",
+        auth_prefix="",
+    )
 
 
 class _Message(BaseModel):
@@ -104,7 +123,9 @@ class OpenAiCompatibleClient:
                 self._http,
                 self._spec.url,
                 json={"model": model, "messages": messages},
-                headers={"authorization": f"Bearer {self._api_key}"},
+                headers={
+                    self._spec.auth_header: f"{self._spec.auth_prefix}{self._api_key}"
+                },
                 timeout=TIMEOUT_S,
                 sleep=self._sleep,
             )
@@ -117,6 +138,9 @@ class OpenAiCompatibleClient:
         # (2026-10-27); only what follows is the answer.
         if text is not None and text.lstrip().startswith("<thought>"):
             text = text.partition("</thought>")[2].strip()
+        # DeepSeek on Azure does the same in <think> tags (2026-12-04).
+        if text is not None and text.lstrip().startswith("<think>"):
+            text = text.partition("</think>")[2].strip()
         if not text:
             raise ModelError(f"{name} {model}: empty answer")
         price_in, price_out = price

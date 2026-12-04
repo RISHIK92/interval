@@ -84,7 +84,8 @@ class AiGateway:
     ) -> None:
         self._ledger = ledger
         self._llm = llm
-        # Other LLM providers by model prefix: "groq:", "google:" (ADR-0020, ADR-0021).
+        # Other LLM providers by model prefix: "groq:", "google:", "azure:" (ADR-0020,
+        # ADR-0021, ADR-0062).
         self._others = others or {}
         # Decision models (OpenRouter's Decisions API): typed answers, not text.
         self._decisions = decisions
@@ -290,10 +291,10 @@ class AiGateway:
         return Embedded(result.vectors, usage)
 
     def _route(self, model: str) -> tuple[LlmClient, str]:
-        # "groq:"/"google:" pick that provider; "openrouter:" or a bare id (which may
-        # itself hold a colon, as in "vendor/model:free") is OpenRouter.
+        # "groq:"/"google:"/"azure:" pick that provider; "openrouter:" or a bare id
+        # (which may itself hold a colon, as in "vendor/model:free") is OpenRouter.
         prefix, _, bare = model.partition(":")
-        if bare and prefix in ("groq", "google"):
+        if bare and prefix in ("groq", "google", "azure"):
             client = self._others.get(prefix)
             if client is None:
                 raise ModelError(f"no {prefix} client: is its API key set?")

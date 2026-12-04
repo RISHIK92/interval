@@ -13,6 +13,7 @@ from interval_jobs.adapters.openai_compatible import (
     GOOGLE,
     GROQ,
     OpenAiCompatibleClient,
+    azure,
 )
 from interval_jobs.ports import ModelError
 
@@ -112,3 +113,49 @@ def test_gemmas_inline_thinking_is_left_out_of_the_answer() -> None:
         GOOGLE, httpx.Client(transport=httpx.MockTransport(handler)), "k"
     )
     assert client.complete("gemma-4-26b-a4b-it", []).text == '{"a": 1}'
+
+
+def test_an_azure_call_uses_its_api_key_header_is_free_and_drops_reasoning() -> None:
+    # ADR-0062 (conflict 6, owner 2026-11-30): Azure AI Foundry is a gateway provider;
+    # its deployment runs on free credits, and DeepSeek writes <think> before answering.
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert (
+            str(request.url)
+            == "https://res.services.ai.azure.com/openai/v1/chat/completions"
+        )
+        assert request.headers["api-key"] == "k"
+        assert "authorization" not in request.headers
+        assert json.loads(request.content)["model"] == "DeepSeek-V4.1-Flash-1017"
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": '<think>plan</think>\n{"a": 1}'}}],
+                "usage": {"prompt_tokens": 50, "completion_tokens": 7},
+            },
+        )
+
+    spec = azure(
+        "https://res.services.ai.azure.com/openai/v1/", "DeepSeek-V4.1-Flash-1017"
+    )
+    assert (spec.provider, spec.key_name) == ("azure", "AZURE_AI_API_KEY")
+    client = OpenAiCompatibleClient(
+        spec, httpx.Client(transport=httpx.MockTransport(handler)), "k"
+    )
+    got = client.complete(
+        "DeepSeek-V4.1-Flash-1017", [{"role": "user", "content": "x"}]
+    )
+    assert got.text == '{"a": 1}'
+    assert (got.input_tokens, got.output_tokens, got.cost_usd) == (50, 7, 0)
+
+
+def test_an_azure_deployment_other_than_the_configured_one_is_refused() -> None:
+    spec = azure(
+        "https://res.services.ai.azure.com/openai/v1", "DeepSeek-V4.1-Flash-1017"
+    )
+    client = OpenAiCompatibleClient(
+        spec,
+        httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))),
+        "k",
+    )
+    with pytest.raises(ModelError, match="no price"):
+        client.complete("gpt-4o", [{"role": "user", "content": "x"}])

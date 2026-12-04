@@ -35,6 +35,7 @@ type AiProvider = Literal[
     "inworld",
     "polly",
     "deepgram",
+    "azure",
 ]
 type BetaGroup = Literal["student", "developer"]
 type BookCheckpointStatus = Literal["preparing", "ready", "failed"]
@@ -79,7 +80,9 @@ type QuestionBatchKind = Literal["draft", "validate"]
 type QuestionKind = Literal["choice", "estimate"]
 type QuestionStatus = Literal["pending", "live", "rejected", "flagged", "retired"]
 type ReviewDecision = Literal["keep", "retire", "approve", "reject"]
-type ReviewReason = Literal["sample", "flagged", "anomaly", "daily", "community"]
+type ReviewReason = Literal[
+    "sample", "flagged", "anomaly", "daily", "community", "disliked"
+]
 type RightsProfile = Literal[
     "metadata_only", "excerpt", "full_text_internal", "full_text_display"
 ]

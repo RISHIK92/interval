@@ -109,7 +109,12 @@ def model_for(role: str) -> str:
     if os.environ.get(role):  # an explicit override for this run
         return os.environ[role]
     alias = INTERVAL_VARS.get(role)
-    return (load_env_var(alias) if alias else None) or DEFAULTS[role]
+    value = (load_env_var(alias) if alias else None) or DEFAULTS[role]
+    if role == "FALLBACK_MODEL" and value.startswith("azure:"):
+        # The fallback is for when Azure fails: it must be OpenRouter (owner, 2026-12-04,
+        # moved PATHS_MODEL, which it reads, to Azure).
+        return DEFAULTS[role]
+    return value
 
 
 def _env_value(raw: str) -> str:

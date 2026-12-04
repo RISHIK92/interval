@@ -420,3 +420,31 @@ def test_reading_a_batch_records_nothing_and_its_cost_is_recorded_when_asked(
             model="m",
             status=BatchStatus("completed", [], None, None),
         )
+
+
+class FakeAzure(FakeGroq):
+    provider: AiProvider = "azure"
+
+
+def test_an_azure_prefix_routes_the_call_and_records_azure(ledger: InMemoryAi) -> None:
+    # ADR-0062 conflict 6: Azure AI Foundry is a provider behind the same port.
+    openrouter, foundry = FakeLlm(), FakeAzure()
+    gate = AiGateway(
+        ledger,
+        openrouter,
+        FakeEmbeddings(),
+        clock=lambda: NOW,
+        others={"azure": foundry},
+    )
+    result = gate.complete(
+        feature="tagging",
+        user_id=None,
+        model="azure:DeepSeek-V4.1-Flash-1017",
+        messages=MESSAGES,
+    )
+    assert isinstance(result, Completed)
+    assert foundry.models == ["DeepSeek-V4.1-Flash-1017"] and openrouter.calls == 0
+    assert (result.usage.provider, result.usage.model) == (
+        "azure",
+        "DeepSeek-V4.1-Flash-1017",
+    )
