@@ -5,6 +5,7 @@ import "./landing.css";
 import { ListenPlayer } from "./ListenPlayer";
 import { PickDemo } from "./PickDemo";
 import { LEAGUES_AND_RANKED_SHOWN } from "../competitive";
+import { INTRO_ONCE } from "./introOnce";
 
 // The public landing page (owner's design, "Landing"). No session, no data: a visitor
 // signs up through /join like anywhere else.
@@ -383,6 +384,8 @@ const chapters = [
 export default function LandingPage() {
   return (
     <div className="landing w-full bg-(--bg) text-(--ink) overflow-x-clip relative">
+      {/* Before the preloader, so a repeat visit never paints it. */}
+      <script dangerouslySetInnerHTML={{ __html: INTRO_ONCE }} />
       <div
         className="pre fixed inset-0 z-[60] bg-(--bg) flex flex-col items-center justify-center gap-[6px] p-[24px] overflow-hidden"
         aria-hidden="true"

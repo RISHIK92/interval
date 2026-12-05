@@ -39,3 +39,12 @@ test("with leagues hidden, the landing page names no league", () => {
   expect(html).toContain("Season board · 8th → 5th");
   expect(html).toContain("Climb the season board");
 });
+
+// Owner, 2026-12-05: the preloader once per session, decided before it paints.
+test("the page checks for a seen preloader before painting it", () => {
+  const html = renderToStaticMarkup(<LandingPage />);
+  expect(html.indexOf("iv_landing_intro")).toBeGreaterThan(0);
+  expect(html.indexOf("iv_landing_intro")).toBeLessThan(
+    html.indexOf('class="pre '),
+  );
+});
