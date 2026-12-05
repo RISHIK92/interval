@@ -1,16 +1,25 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { memoryMatches } from "./adapters/kysely-matches";
-import type { LiveMatch, LiveRound, MatchHandoff } from "./ports";
+import {
+  LIVE_QUESTIONS,
+  type LiveMatch,
+  type LiveRound,
+  type MatchHandoff,
+} from "./ports";
 import { startLiveMatch, startReplayMatch } from "./live";
 
 // P3-W15-S03 (Q-P3-22): a match is made with its questions, then handed to its server.
-const bank: LiveRound[] = Array.from({ length: 30 }, (_, i) => ({
-  question: String(i + 1),
-  stem: "Which?",
-  options: ["a", "b", "c", "d"],
-  correct: 0,
-  ai: true,
-}));
+// Enough for the longest match: a sprint's.
+const bank: LiveRound[] = Array.from(
+  { length: LIVE_QUESTIONS.sprint },
+  (_, i) => ({
+    question: String(i + 1),
+    stem: "Which?",
+    options: ["a", "b", "c", "d"],
+    correct: 0,
+    ai: true,
+  }),
+);
 
 afterEach(() => {
   vi.restoreAllMocks();
