@@ -26,6 +26,7 @@ export async function GET(request: Request): Promise<Response> {
     query.get("link") === "1"
       ? `https://github.com/login/oauth/authorize?${new URLSearchParams({
           client_id: app.clientId,
+          redirect_uri: app.callbackUrl,
           state: nonce,
         }).toString()}`
       : `https://github.com/apps/${app.slug}/installations/new?state=${nonce}`;

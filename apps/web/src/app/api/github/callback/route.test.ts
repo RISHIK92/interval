@@ -25,6 +25,7 @@ vi.mock("../../../../server/container", () => ({
       ? {
           slug: "interval-dev",
           clientId: "Iv23liAbC",
+          callbackUrl: "https://interval.example/api/github/callback",
           secureCookies: false,
           github: {
             exchange,
@@ -120,6 +121,9 @@ test("an App installed before, begun on onboarding, is linked through authorize"
   const target = new URL(linking.headers.get("location") ?? "");
   expect(target.origin + target.pathname).toBe(
     "https://github.com/login/oauth/authorize",
+  );
+  expect(target.searchParams.get("redirect_uri")).toBe(
+    "https://interval.example/api/github/callback",
   );
   const cookies = linking.headers.getSetCookie().join("\n");
   expect(cookies).toContain(
@@ -225,6 +229,9 @@ test("an install whose redirect dropped the state goes through authorize with a 
   const target = new URL(response.headers.get("location") ?? "");
   expect(target.origin + target.pathname).toBe(
     "https://github.com/login/oauth/authorize",
+  );
+  expect(target.searchParams.get("redirect_uri")).toBe(
+    "https://interval.example/api/github/callback",
   );
   const fresh = target.searchParams.get("state") ?? "";
   expect(fresh).not.toBe(NONCE);

@@ -652,6 +652,9 @@ export function problems(): ProblemStore {
 export function githubApp(): {
   slug: string;
   clientId: string;
+  // This deployment's callback, named on every trip to GitHub's authorize page: left out,
+  // GitHub uses the App's first callback URL, which may be another deployment's.
+  callbackUrl: string;
   secureCookies: boolean; // as the visit cookie: the public origin is https
   github: GitHub;
 } | null {
@@ -660,6 +663,10 @@ export function githubApp(): {
   return {
     slug: app.GITHUB_APP_SLUG,
     clientId: app.GITHUB_APP_CLIENT_ID,
+    callbackUrl: new URL(
+      "/api/github/callback",
+      env().BETTER_AUTH_URL,
+    ).toString(),
     secureCookies: new URL(env().BETTER_AUTH_URL).protocol === "https:",
     github: fetchGitHub({
       clientId: app.GITHUB_APP_CLIENT_ID,

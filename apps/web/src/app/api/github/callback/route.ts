@@ -42,7 +42,7 @@ export async function GET(request: Request): Promise<Response> {
   // Begun on onboarding, the App was installed before, so the account still has to be
   // linked: through authorize, keeping the way back (owner, 2026-12-04).
   if (code === null && query.get("setup_action") === "update") {
-    if (fromOnboarding) return authorize(app.clientId, options);
+    if (fromOnboarding) return authorize(app, options);
     const back = new NextResponse(null, {
       status: 303,
       headers: { Location: "/profile/settings" },
@@ -55,7 +55,7 @@ export async function GET(request: Request): Promise<Response> {
   // planted (a cross-site visit to /connect). An install whose redirect dropped the
   // state is sent through GitHub's authorize page, which carries a fresh one back.
   if (code !== null && state === null && nonce !== null)
-    return authorize(app.clientId, options, fromOnboarding);
+    return authorize(app, options, fromOnboarding);
   const begunHere = nonce !== null && state !== null && sameText(state, nonce);
   let outcome: "saved=github" | "github=failed" | "github=none";
   if (code === null || !begunHere) outcome = "github=failed";
@@ -157,7 +157,7 @@ function see(location: string): Response {
 // Through GitHub's authorize page with a fresh nonce; a way back to onboarding lives as
 // long as it (owner, 2026-12-04).
 function authorize(
-  clientId: string,
+  app: { clientId: string; callbackUrl: string },
   options: ReturnType<typeof nonceCookie>,
   fromOnboarding = true,
 ): NextResponse {
@@ -167,7 +167,8 @@ function authorize(
     headers: {
       Location: `https://github.com/login/oauth/authorize?${new URLSearchParams(
         {
-          client_id: clientId,
+          client_id: app.clientId,
+          redirect_uri: app.callbackUrl,
           state: fresh,
         },
       ).toString()}`,

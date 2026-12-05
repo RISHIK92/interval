@@ -14,6 +14,7 @@ const user: Actor = { userId: "u1", isGuest: false, betaGroup: "student" };
 const app = {
   slug: "interval-dev",
   clientId: "Iv23liAbC",
+  callbackUrl: "https://interval.example/api/github/callback",
   secureCookies: false,
 };
 
@@ -74,6 +75,11 @@ test("linking an App installed before goes through GitHub's authorize page", asy
   );
   expect(target.searchParams.get("client_id")).toBe("Iv23liAbC");
   expect(target.searchParams.get("state")).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+  // Named, or GitHub sends the user to the App's first callback URL, which may be
+  // another deployment's (owner's screenshot, 2026-12-05: prod landed on localhost).
+  expect(target.searchParams.get("redirect_uri")).toBe(
+    "https://interval.example/api/github/callback",
+  );
 });
 
 test("signed out goes to join; a guest to sign up (ADR-0029); not configured is not found", async () => {
