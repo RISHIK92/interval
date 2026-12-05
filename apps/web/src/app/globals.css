@@ -191,6 +191,15 @@
   /* The GitHub skip card rising in (owner, 2026-12-05). */
   --animate-nudge-in: nudge-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 
+  /* A results ring drawing itself to its share (owner, 2026-12-05). */
+  --animate-ring-draw: ring-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes ring-draw {
+    from {
+      stroke-dashoffset: var(--ring-full);
+    }
+  }
+
   /* Squares rising up the page while its Connect is reached for (the skip card's, and
      the GitHub step's). */
   --animate-rise: rise 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
