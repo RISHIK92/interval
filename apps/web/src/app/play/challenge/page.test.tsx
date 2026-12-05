@@ -43,11 +43,11 @@ async function page(t?: string): Promise<string> {
 test("both games, or fastest finger alone when the plan has no sprint", async () => {
   current.mockResolvedValue(guest);
   const both = await page();
-  expect(both).toContain("60-second sprint");
+  expect(both).toContain("2-minute sprint");
   expect(both).toContain("Fastest finger");
   can.mockImplementation((_, c) => Promise.resolve(c !== "play.sprint"));
   const one = await page();
-  expect(one).not.toContain("60-second sprint");
+  expect(one).not.toContain("2-minute sprint");
   expect(one).toContain("Fastest finger");
 });
 

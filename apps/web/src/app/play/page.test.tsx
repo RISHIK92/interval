@@ -112,7 +112,7 @@ test("four quick games, each with its format and win condition, all playable", a
       "Solo, the same set for everyone, one attempt",
       "Score and streak",
     ],
-    ["60-second sprint", "Solo or 1v1", "Most correct in 60 seconds"],
+    ["2-minute sprint", "Solo or 1v1", "Most correct in 2 minutes"],
     ["Estimation", "Solo", "full points within 1.25× of the answer"],
     [
       "Fastest finger",
@@ -217,14 +217,14 @@ test("an account sees neither the guest form nor the sign-up line", async () => 
 test("the sprint card starts a sprint; without its capability it can't", async () => {
   current.mockResolvedValue(account);
   const html = await page();
-  expect(words(html)).toMatch(/60-second sprint\|[^]*?Start a sprint/);
+  expect(words(html)).toMatch(/2-minute sprint\|[^]*?Start a sprint/);
   expect(html).toMatch(/<form[^>]*>(?:(?!<\/form>)[^])*Start a sprint/);
   can.mockImplementation((_user, capability) =>
     Promise.resolve(capability !== "play.sprint"),
   );
   const without = await page();
   expect(without).not.toContain("Start a sprint");
-  expect(words(without)).toMatch(/60-second sprint\|[^]*?Not on your plan/);
+  expect(words(without)).toMatch(/2-minute sprint\|[^]*?Not on your plan/);
 });
 
 // Q-P3-04: nothing the player wasn't asked this week; Start came back here.

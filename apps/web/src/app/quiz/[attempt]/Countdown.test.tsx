@@ -17,10 +17,13 @@ test("it shows the time left as a bar and in words", () => {
   const html = renderToStaticMarkup(
     <Countdown
       endsAt={new Date(Date.now() + 30_000).toISOString()}
+      seconds={120}
       finishForm="finish"
     />,
   );
   expect(html).toMatch(/(29|30)s left/);
   expect(html).toContain('role="progressbar"');
-  expect(html).toContain('aria-valuemax="60"');
+  // Out of the whole clock it was given: a sprint's 2 minutes, a quiz's 60 s.
+  expect(html).toContain('aria-valuemax="120"');
+  expect(html).toMatch(/width:2[45]%/);
 });

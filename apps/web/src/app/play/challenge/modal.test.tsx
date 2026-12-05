@@ -52,14 +52,14 @@ test("a dialog named by its heading, with the games, a made link, and no Back to
   expect(choose).toMatch(/<dialog[^>]*aria-labelledby="challenge-title"/);
   expect(choose).toMatch(/<h2 id="challenge-title"[^>]*>Challenge a friend</);
   expect(choose).toContain('aria-label="Close"');
-  expect(choose).toContain("60-second sprint");
+  expect(choose).toContain("2-minute sprint");
   expect(choose).toContain("Fastest finger");
   expect(choose).not.toContain("Back to Play");
   const made = await modal("AbCdEfGhIjKlMnOpQrStUv");
   expect(made).toContain("/c/AbCdEfGhIjKlMnOpQrStUv");
   expect(made).not.toContain("Which game?");
   can.mockImplementation((_, c) => Promise.resolve(c !== "play.sprint"));
-  expect(await modal()).not.toContain("60-second sprint");
+  expect(await modal()).not.toContain("2-minute sprint");
 });
 
 test("the page's guards: signed in, a username for accounts, live games on the plan and configured", async () => {

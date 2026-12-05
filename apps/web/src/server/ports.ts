@@ -239,6 +239,9 @@ export interface Feedback {
 // (ADR-0058: "Quiz me", one quiz per article). The server holds the clock and serves one
 // question at a time; the key never leaves it before the answer.
 export const QUIZ_SECONDS = 60;
+// The solo sprint from Play (P3-W13-S02) runs 2 minutes (owner, 2026-12-05, ADR-0068
+// PROPOSED; amends §6's 60-second sprint).
+export const SPRINT_SECONDS = 120;
 export type QuizQuestion = {
   questionId: string;
   stem: string;
@@ -326,7 +329,7 @@ export interface Quizzes {
     concepts: number;
     firstTime: boolean;
   } | null>;
-  // P3-W13-S02 (§6.3, Q-P3-04): a solo 60-second sprint over the player's concepts;
+  // P3-W13-S02 (§6.3, Q-P3-04): a solo 2-minute sprint over the player's concepts;
   // the running one if there is one (LOAD-5), even one whose clock has just run out;
   // null when there's no live question the player wasn't served this week.
   startSprint(
@@ -443,7 +446,7 @@ export type QuizAttempt = {
     shareId: string;
   } | null;
   itemId: string | null;
-  title: string; // the article's; "Review", "60-second sprint"
+  title: string; // the article's; "Review", "2-minute sprint"
   startedAt: Date;
   endsAt: Date | null;
   // By the database's clock, which holds the sprint's (0 once it has run out); null
@@ -672,10 +675,11 @@ export type LiveMatch = {
   ghost?: { player: string; label: string; answers: GhostAnswer[] };
 };
 export type GhostAnswer = { n: number; choice: number; ms: number };
-// The questions a match plays (owner: 7 rounds, 2026-11-02; a sprint's 30, 2026-11-03).
+// The questions a match plays (owner: 7 rounds, 2026-11-02; a sprint's 30, 2026-11-03,
+// then 60 for its 2 minutes, 2026-12-05).
 export const LIVE_QUESTIONS: Record<GameMode, number> = {
   fastest_finger: 7,
-  sprint: 30,
+  sprint: 60,
 };
 
 export interface Matches {

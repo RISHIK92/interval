@@ -28,7 +28,7 @@ const sprint = {
   sprint: true,
   estimation: null,
   daily: null,
-  title: "60-second sprint",
+  title: "2-minute sprint",
   secondsLeft: 42,
   finishedAt: null,
   checkpoint: null,
@@ -57,7 +57,7 @@ test("a sprint's open question: its options, no key, the server's seconds", asyn
   } as QuizQuestion);
   const raw: unknown = await (await get()).json();
   expect(QuizView.parse(raw)).toEqual({
-    title: "60-second sprint",
+    title: "2-minute sprint",
     kind: "sprint",
     secondsLeft: 42,
     question: {

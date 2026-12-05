@@ -42,7 +42,7 @@ export default async function LiveSprintPage(props: {
           <header>
             <h1 className={INNER_PAGE_TITLE}>Live sprint</h1>
             <p className="mt-1 text-ink-muted lg:mt-1.5">
-              You and one opponent, the same questions, 60 seconds. Most correct
+              You and one opponent, the same questions, 2 minutes. Most correct
               wins.
             </p>
           </header>

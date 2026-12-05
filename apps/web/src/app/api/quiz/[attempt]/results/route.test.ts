@@ -23,7 +23,7 @@ const sprint = {
   estimation: null,
   daily: null,
   checkpoint: null,
-  title: "60-second sprint",
+  title: "2-minute sprint",
   answered: 4,
   correct: 3,
   missed: [],

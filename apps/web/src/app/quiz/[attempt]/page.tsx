@@ -14,6 +14,7 @@ import {
 import { amount, verdict } from "../estimateText";
 import { FLAG_REASON_KEYS, FLAG_REASONS } from "../flagReasons";
 import { SourceAnchor, sourceLink } from "../sourceLink";
+import { AutoNext } from "./AutoNext";
 import { Countdown } from "./Countdown";
 
 export const dynamic = "force-dynamic";
@@ -198,6 +199,11 @@ export default async function QuizPage({
           </>
         )}
         <div className="flex flex-col gap-2">
+          {/* A sprint moves on by itself after a glimpse (owner, 2026-12-05): a wrong
+          answer stays a little longer, to see the right one. */}
+          {kind === "sprint" && feedback.kind !== "estimate" ? (
+            <AutoNext href={here} ms={feedback.correct ? 900 : 1600} />
+          ) : null}
           <a href={here} className={ACT}>
             Next question
           </a>
@@ -391,6 +397,11 @@ export default async function QuizPage({
         {attempt.endsAt === null ? null : (
           <Countdown
             endsAt={attempt.endsAt.toISOString()}
+            // The attempt's own clock: a sprint's and the daily's 2 minutes, a
+            // quiz's 60 s.
+            seconds={Math.round(
+              (attempt.endsAt.getTime() - attempt.startedAt.getTime()) / 1000,
+            )}
             finishForm={answered === undefined ? FINISH_FORM : null}
           />
         )}

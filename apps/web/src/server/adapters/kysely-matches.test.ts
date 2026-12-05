@@ -142,14 +142,14 @@ test("the fake makes a match of seven, or none from a smaller bank", async () =>
       "fastest_finger",
     ),
   ).toBeNull();
-  // Q-P3-23: a sprint plays 30.
+  // Q-P3-23: a sprint plays 60 in its 2 minutes (owner, 2026-12-05; 30 in 60 s before).
   expect(
-    await memoryMatches(new Map(), choices(29)).create(0, ["a"], "sprint"),
+    await memoryMatches(new Map(), choices(59)).create(0, ["a"], "sprint"),
   ).toBeNull();
   expect(
-    (await memoryMatches(new Map(), choices(31)).create(0, ["a"], "sprint"))
+    (await memoryMatches(new Map(), choices(61)).create(0, ["a"], "sprint"))
       ?.rounds,
-  ).toHaveLength(LIVE_QUESTIONS.sprint);
+  ).toHaveLength(60);
 });
 
 test("Postgres picks seven different live questions and records them in order", async () => {
@@ -296,7 +296,7 @@ test("Postgres picks seven different live questions and records them in order", 
         { id: made.id, unrated: false },
         { id: friendly?.id, unrated: true },
       ]);
-      // Q-P3-23: a sprint's 30 questions, distinct, recorded with its mode.
+      // Q-P3-23: a sprint's 60 questions, distinct, recorded with its mode.
       const sprint = await matches.create(2, players, "sprint");
       if (sprint === null) throw new Error("no sprint");
       expect(sprint.mode).toBe("sprint");
@@ -320,7 +320,7 @@ test("Postgres picks seven different live questions and records them in order", 
           .select((eb) => eb.fn.max("round").as("last"))
           .where("match_id", "=", sprint.id)
           .executeTakeFirst(),
-      ).toEqual({ last: 30 });
+      ).toEqual({ last: 60 });
       throw new Rollback();
     }),
   ).rejects.toBeInstanceOf(Rollback);
@@ -665,6 +665,17 @@ test("Postgres: a ghost match replays the nearest unmet run, in its questions' o
       ).toBe(`ghost:${near}`);
       // Only the player's own run of a mode: none.
       expect(await matches.createGhost(0, c, "sprint")).toBeNull();
+      // A sprint run short of a full sprint's questions (one recorded at 60 s, before
+      // the 2-minute sprint, owner 2026-12-05) isn't replayed: c's 3-question run.
+      expect(await matches.createGhost(0, me, "sprint")).toBeNull();
+      // A full one is.
+      const full: string[] = [];
+      for (let i = 0; i < LIVE_QUESTIONS.sprint; i++)
+        full.push(await question(10 + i, "live"));
+      const whole = await run(b, "sprint", 1600, full);
+      expect((await matches.createGhost(0, me, "sprint"))?.ghost?.player).toBe(
+        `ghost:${whole}`,
+      );
       throw new Rollback();
     }),
   ).rejects.toBeInstanceOf(Rollback);

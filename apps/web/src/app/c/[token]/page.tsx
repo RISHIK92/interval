@@ -15,7 +15,7 @@ import { CARD, Standalone, TITLE } from "../../Standalone";
 
 export const dynamic = "force-dynamic";
 
-const GAME = { sprint: "a 60-second sprint", fastest_finger: "fastest finger" };
+const GAME = { sprint: "a 2-minute sprint", fastest_finger: "fastest finger" };
 
 function Frame({ children }: { children: ReactNode }) {
   return (

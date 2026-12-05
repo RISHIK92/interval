@@ -321,10 +321,10 @@ test("a sprint is named as one, and Close goes back to Play", async () => {
       estimation: null,
       daily: null,
       itemId: null,
-      title: "60-second sprint",
+      title: "2-minute sprint",
     },
   );
-  expect(html).toContain("60-second sprint");
+  expect(html).toContain("2-minute sprint");
   expect(html).not.toContain("Test yourself");
   expect(html).toMatch(/name="leave" value="play"/);
   expect(html).toContain("Exit the sprint?");
@@ -396,7 +396,7 @@ test("an estimate asks for a positive number in its unit, named as an estimation
   expect(html).toContain("Exit the round?");
   expect(html).toMatch(/name="leave" value="play"/);
   expect(html).toContain("Questions picked for you");
-  expect(html).not.toContain("60-second sprint");
+  expect(html).not.toContain("2-minute sprint");
 });
 
 const reveal = {
@@ -492,4 +492,51 @@ test("the daily challenge is named as one, says it's one attempt, and Close goes
   expect(html).toContain("Exit today&#x27;s challenge?");
   expect(html).toContain("one attempt a day");
   expect(html).toContain("the same for everyone");
+});
+
+// Owner, 2026-12-05: a sprint's answer shows for a glimpse, longer when wrong, then the
+// next question opens; an article's quiz waits for Next question.
+test("a sprint's feedback moves on by itself; an article quiz's waits", async () => {
+  const choice = (correct: boolean) => ({
+    stem: "Q?",
+    kind: "choice" as const,
+    options: ["a", "b", "c", "d"],
+    chosen: correct ? 2 : 1,
+    correctOption: 2,
+    correct,
+    flagged: false,
+    aiDrafted: false,
+  });
+  const sprint = { ...running, sprint: true, itemId: null };
+  answered.mockResolvedValue(choice(true));
+  const right = await render({ answered: "7" }, sprint);
+  expect(right).toContain("animate-glimpse");
+  expect(right).toContain("animation-duration:900ms");
+  answered.mockResolvedValue(choice(false));
+  const wrong = await render({ answered: "7" }, sprint);
+  expect(wrong).toContain("animation-duration:1600ms");
+  answered.mockResolvedValue(choice(true));
+  const quiz = await render({ answered: "7" });
+  expect(quiz).not.toContain("animate-glimpse");
+  expect(quiz).toContain("Next question");
+});
+
+// The clock's bar is out of the attempt's own length: a daily's 2 minutes too.
+test("the clock spans the attempt's own length", async () => {
+  next.mockResolvedValue({
+    questionId: "7",
+    stem: "Q?",
+    kind: "choice",
+    options: ["a", "b", "c", "d"],
+    servedAt: new Date(),
+    aiDrafted: false,
+  });
+  const startedAt = new Date(Date.now() - 20_000);
+  const long = await render(
+    {},
+    { ...running, startedAt, endsAt: new Date(startedAt.getTime() + 120_000) },
+  );
+  expect(long).toContain('aria-valuemax="120"');
+  const short = await render({});
+  expect(short).toContain('aria-valuemax="60"');
 });

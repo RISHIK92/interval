@@ -68,13 +68,30 @@ def test_a_result_that_is_not_one_is_refused(change: dict[str, object]) -> None:
     assert parse_result(json.dumps(body).encode()) is None
 
 
-def test_a_sprint_result_holds_thirty_answers_and_no_more() -> None:
-    """P3-W16-S04 (Q-P3-23): a live sprint plays up to 30 questions."""
+def test_a_sprint_result_holds_sixty_answers_and_no_more() -> None:
+    """P3-W16-S04 (Q-P3-23): a live sprint plays up to 60 questions in its 2 minutes
+    (owner, 2026-12-05; 30 in 60 s before)."""
     body = json.loads((GOLDEN / "match_finished.json").read_bytes())
     answer = {"round": 1, "question_id": 7, "choice": 0, "correct": True, "ms": 900}
-    body["players"][0]["answers"] = [{**answer, "round": n} for n in range(1, 31)]
+    body["players"][0]["answers"] = [{**answer, "round": n} for n in range(1, 61)]
     assert parse_result(json.dumps(body).encode()) is not None
-    body["players"][0]["answers"].append({**answer, "round": 31})
+    body["players"][0]["answers"].append({**answer, "round": 61})
+    assert parse_result(json.dumps(body).encode()) is None
+
+
+def test_a_sprint_result_holds_a_speed_and_a_focus_signal_on_each_question() -> None:
+    """Owner, 2026-12-05: a 2-minute sprint's 60 questions, each with both signals."""
+    body = json.loads((GOLDEN / "match_finished.json").read_bytes())
+    body["players"][0]["signals"] = [
+        signal
+        for n in range(1, 61)
+        for signal in (
+            {"kind": "speed", "round": n, "ms": 120},
+            {"kind": "focus", "round": n, "ms": None},
+        )
+    ]
+    assert parse_result(json.dumps(body).encode()) is not None
+    body["players"][0]["signals"].append({"kind": "focus", "round": 61, "ms": None})
     assert parse_result(json.dumps(body).encode()) is None
 
 
@@ -750,7 +767,7 @@ def test_the_golden_result_carries_signals() -> None:
         {"kind": "paste", "round": 1, "ms": 5, "chars": 300},
         {"kind": "away", "round": 1, "ms": None},
         {"kind": "focus", "round": 1, "ms": None, "chars": 3},
-        {"kind": "away", "round": 46, "ms": 31_000},
+        {"kind": "away", "round": 61, "ms": 31_000},
         {"kind": "speed", "round": 0, "ms": 100},
         {"kind": "speed", "round": 1, "ms": -1},
         {"kind": "focus", "round": 1, "ms": None, "extra": 1},

@@ -8,7 +8,8 @@ import (
 )
 
 // P3-W16-S04 (§6.3, Q-P3-23): a live sprint. After a 3 s countdown both players work
-// through the same 30 questions at their own pace for 60 s; most correct wins, a tie
+// through the same 60 questions at their own pace for 2 minutes (owner, 2026-12-05);
+// most correct wins, a tie
 // goes to whoever reached that total first. Only right or wrong is told before the end.
 
 func sprintDef(n int) matchDef {
@@ -47,7 +48,7 @@ func startSprint(t *testing.T, def matchDef) (*actor, *fakeClock, *fakeSeat, *fa
 	clock.Advance(countdownTime)
 	settle(a)
 	for _, s := range []*fakeSeat{ada, bob} {
-		if m := s.next(t); m["type"] != "start" || m["seconds"] != float64(60) {
+		if m := s.next(t); m["type"] != "start" || m["seconds"] != float64(120) {
 			t.Fatalf("got %v", m)
 		}
 		q := s.next(t)
@@ -62,7 +63,7 @@ func startSprint(t *testing.T, def matchDef) (*actor, *fakeClock, *fakeSeat, *fa
 }
 
 func TestASprintPlaysAtEachPlayersOwnPace(t *testing.T) {
-	a, clock, ada, bob := startSprint(t, sprintDef(30))
+	a, clock, ada, bob := startSprint(t, sprintDef(60))
 	clock.Advance(2 * time.Second)
 	a.answer("ada", 1, 0) // right
 	settle(a)
@@ -95,7 +96,7 @@ func TestASprintPlaysAtEachPlayersOwnPace(t *testing.T) {
 }
 
 func TestOnlyTheCurrentQuestionARealChoiceAndAPlayerCount(t *testing.T) {
-	a, _, ada, _ := startSprint(t, sprintDef(30))
+	a, _, ada, _ := startSprint(t, sprintDef(60))
 	a.answer("ada", 1, 9) // no such choice
 	a.answer("ada", 0, 0) // no such question
 	a.answer("ada", 3, 0) // not hers yet
@@ -115,7 +116,7 @@ func TestOnlyTheCurrentQuestionARealChoiceAndAPlayerCount(t *testing.T) {
 }
 
 func TestAnswersBeforeTheStartAreIgnored(t *testing.T) {
-	a, _, ada, _ := startActor(t, sprintDef(30))
+	a, _, ada, _ := startActor(t, sprintDef(60))
 	ada.next(t) // countdown
 	a.answer("ada", 1, 0)
 	settle(a)
@@ -126,8 +127,8 @@ func TestAnswersBeforeTheStartAreIgnored(t *testing.T) {
 	}
 }
 
-func TestMostCorrectWinsAtSixtySeconds(t *testing.T) {
-	a, clock, ada, bob := startSprint(t, sprintDef(30))
+func TestMostCorrectWinsAtTwoMinutes(t *testing.T) {
+	a, clock, ada, bob := startSprint(t, sprintDef(60))
 	a.answer("ada", 1, 0)
 	a.answer("ada", 2, 1)
 	a.answer("bob", 1, 0)
@@ -159,7 +160,7 @@ func TestMostCorrectWinsAtSixtySeconds(t *testing.T) {
 }
 
 func TestATieGoesToWhoeverReachedItFirst(t *testing.T) {
-	a, clock, ada, bob := startSprint(t, sprintDef(30))
+	a, clock, ada, bob := startSprint(t, sprintDef(60))
 	clock.Advance(5 * time.Second)
 	a.answer("bob", 1, 0)
 	settle(a)
@@ -176,7 +177,7 @@ func TestATieGoesToWhoeverReachedItFirst(t *testing.T) {
 }
 
 func TestNothingRightIsADraw(t *testing.T) {
-	a, clock, ada, _ := startSprint(t, sprintDef(30))
+	a, clock, ada, _ := startSprint(t, sprintDef(60))
 	clock.Advance(sprintTime)
 	settle(a)
 	if final := until(t, ada, "final"); final["winner"] != "" {
@@ -185,7 +186,7 @@ func TestNothingRightIsADraw(t *testing.T) {
 }
 
 func TestNobodyAnsweringStillReviewsTheFirstQuestion(t *testing.T) {
-	a, clock, ada, _ := startSprint(t, sprintDef(30))
+	a, clock, ada, _ := startSprint(t, sprintDef(60))
 	clock.Advance(sprintTime)
 	settle(a)
 	review := until(t, ada, "final")["review"].(map[string]any)
@@ -195,7 +196,7 @@ func TestNobodyAnsweringStillReviewsTheFirstQuestion(t *testing.T) {
 }
 
 func TestAnAnswerSentDuringTheCountdownNeverCounts(t *testing.T) {
-	a, clock, ada, _ := startActor(t, sprintDef(30))
+	a, clock, ada, _ := startActor(t, sprintDef(60))
 	ada.next(t)
 	early := clock.Now()
 	settle(a)
@@ -210,13 +211,29 @@ func TestAnAnswerSentDuringTheCountdownNeverCounts(t *testing.T) {
 	}
 }
 
-func TestAnAnswerAfterSixtySecondsIsIgnored(t *testing.T) {
-	a, clock, ada, _ := startSprint(t, sprintDef(30))
+func TestAnAnswerAfterTwoMinutesIsIgnored(t *testing.T) {
+	a, clock, ada, _ := startSprint(t, sprintDef(60))
 	clock.Advance(sprintTime + time.Second)
 	a.answerAt("ada", 1, 0, clock.Now()) // arrived late, before the actor saw the end
 	settle(a)
 	final := until(t, ada, "final")
 	if final["totals"].(map[string]any)["ada"] != float64(0) {
+		t.Fatalf("got %v", final)
+	}
+}
+
+// Owner, 2026-12-05: the sprint runs 2 minutes, so an answer past the old 60 s counts.
+func TestAnAnswerAtNinetySecondsCounts(t *testing.T) {
+	a, clock, ada, _ := startSprint(t, sprintDef(60))
+	clock.Advance(90 * time.Second)
+	a.answer("ada", 1, 0)
+	settle(a)
+	if m := until(t, ada, "judged"); m["correct"] != true {
+		t.Fatalf("got %v", m)
+	}
+	clock.Advance(sprintTime)
+	settle(a)
+	if final := until(t, ada, "final"); final["totals"].(map[string]any)["ada"] != float64(1) {
 		t.Fatalf("got %v", final)
 	}
 }
@@ -239,7 +256,7 @@ func TestAPlayerWhoAnswersEveryQuestionWaits(t *testing.T) {
 }
 
 func TestARejoinMidSprintGetsWhereItStands(t *testing.T) {
-	a, clock, ada, _ := startSprint(t, sprintDef(30))
+	a, clock, ada, _ := startSprint(t, sprintDef(60))
 	a.answer("ada", 1, 0)
 	settle(a)
 	until(t, ada, "question")
@@ -248,7 +265,7 @@ func TestARejoinMidSprintGetsWhereItStands(t *testing.T) {
 	a.join("ada", again)
 	settle(a)
 	m := again.next(t)
-	if m["type"] != "resume" || m["seconds"] != float64(40) || m["correct"].(map[string]any)["ada"] != float64(1) {
+	if m["type"] != "resume" || m["seconds"] != float64(100) || m["correct"].(map[string]any)["ada"] != float64(1) {
 		t.Fatalf("got %v", m)
 	}
 	if q := again.next(t); q["type"] != "question" || q["n"] != float64(2) {
@@ -257,7 +274,7 @@ func TestARejoinMidSprintGetsWhereItStands(t *testing.T) {
 }
 
 func TestARejoinDuringTheCountdownGetsTheCountdown(t *testing.T) {
-	a, clock, ada, _ := startActor(t, sprintDef(30))
+	a, clock, ada, _ := startActor(t, sprintDef(60))
 	ada.next(t)
 	clock.Advance(time.Second)
 	again := newFakeSeat()
@@ -271,7 +288,7 @@ func TestARejoinDuringTheCountdownGetsTheCountdown(t *testing.T) {
 // Owner, 2026-11-02: after a restart the interrupted round is played again from its
 // start; a sprint is one round, so it starts over, countdown and all.
 func TestASprintAfterARestartStartsOver(t *testing.T) {
-	store := newMemStore(map[string]matchDef{"m": sprintDef(30)})
+	store := newMemStore(map[string]matchDef{"m": sprintDef(60)})
 	clock := newFakeClock()
 	first := newRegistry(store, clock, slog.New(slog.DiscardHandler))
 	a, _ := first.get(context.Background(), "m")
@@ -315,7 +332,7 @@ func TestASprintAfterARestartStartsOver(t *testing.T) {
 }
 
 func TestASprintHandsItsResultOver(t *testing.T) {
-	store := newMemStore(map[string]matchDef{"m": sprintDef(30)})
+	store := newMemStore(map[string]matchDef{"m": sprintDef(60)})
 	clock := newFakeClock()
 	a, ada, _ := registryWith(t, store, clock)
 	settle(a)

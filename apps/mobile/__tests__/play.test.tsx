@@ -19,7 +19,7 @@ const play = {
   daily: { today: "open", streak: { days: 3, freezes: 0 } },
 };
 const choice = {
-  title: "60-second sprint",
+  title: "2-minute sprint",
   kind: "sprint",
   secondsLeft: 40,
   question: {

@@ -165,7 +165,7 @@ const games = [
     rv: "rv2",
   },
   {
-    t: "60s sprint",
+    t: "2-min sprint",
     d: "Solo or 1v1",
     bg: "#5AA9FF",
     icon: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4",
@@ -907,7 +907,7 @@ export default function LandingPage() {
                 <span className="text-[12px] font-medium">3 cards, fading</span>
               </div>
               <div className="absolute left-[68%] top-[8px] bottom-[8px] w-[24%] rounded-[10px] bg-[#F2B92E] text-[#101217] flex flex-col justify-center p-[0_12px] box-border [animation:lp-b3_12s_linear_infinite]">
-                <span className="text-[14px] font-bold">Sprint · 60s</span>
+                <span className="text-[14px] font-bold">Sprint · 2 min</span>
                 <span className="text-[12px] font-medium">vs Riya</span>
               </div>
             </div>

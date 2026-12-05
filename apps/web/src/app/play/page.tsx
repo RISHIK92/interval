@@ -142,9 +142,9 @@ const QUICK: Quick[] = [
     ),
   },
   {
-    name: "60-second sprint",
+    name: "2-minute sprint",
     format: "Solo or 1v1",
-    win: "Most correct in 60 seconds",
+    win: "Most correct in 2 minutes",
     capability: "play.sprint",
     start: { action: startSprintAction, label: "Start a sprint" },
     icon: line(
@@ -195,7 +195,7 @@ const QUICK: Quick[] = [
     ),
     web: {
       format: "Solo or 1v1",
-      about: "Most correct answers in 60 seconds.",
+      about: "Most correct answers in 2 minutes.",
     },
   },
   {

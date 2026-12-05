@@ -95,7 +95,7 @@ export function Challenge({
                     </>,
                   )}
                 </span>
-                60-second sprint
+                2-minute sprint
               </button>
             ) : null}
             <button

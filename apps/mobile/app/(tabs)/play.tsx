@@ -9,7 +9,7 @@ import { notStarted, readPlay, startQuiz } from "../../lib/quiz";
 const GAME_TEXT: Record<Game, { title: string; about: string }> = {
   sprint: {
     title: "Sprint",
-    about: "60 seconds of questions on what you've read.",
+    about: "2 minutes of questions on what you've read.",
   },
   estimation: {
     title: "Estimation",
@@ -19,7 +19,7 @@ const GAME_TEXT: Record<Game, { title: string; about: string }> = {
 };
 
 const LIVE = [
-  ["sprint", "Live sprint", "60 seconds against another player."],
+  ["sprint", "Live sprint", "2 minutes against another player."],
   ["fastest_finger", "Fastest finger", "First right answer takes the round."],
 ] as const;
 

@@ -191,6 +191,16 @@
   /* The GitHub skip card rising in (owner, 2026-12-05). */
   --animate-nudge-in: nudge-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 
+  /* A sprint answer's glimpse running out before the next question (owner,
+     2026-12-05); its length is set where it is used. */
+  --animate-glimpse: glimpse linear both;
+
+  @keyframes glimpse {
+    to {
+      transform: scaleX(0);
+    }
+  }
+
   /* A results ring drawing itself to its share (owner, 2026-12-05). */
   --animate-ring-draw: ring-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 

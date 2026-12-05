@@ -1382,7 +1382,7 @@ test("a flag on a question retired meanwhile is kept but queues nothing", async 
   });
 });
 
-// P3-W13-S02 (§6.3, Q-P3-04): the solo 60-second sprint draws from the player's
+// P3-W13-S02 (§6.3, Q-P3-04): the solo 2-minute sprint draws from the player's
 // concepts, then their goals' concepts, then the whole bank, nearest their level, never
 // a question they were served in the last 7 days.
 async function conceptOf(trx: Transaction<DB>, questionId: string) {
@@ -1446,15 +1446,15 @@ async function sprint(
   return started.attemptId;
 }
 
-test("a sprint runs on a 60-second clock; a second start meets the running one", async () => {
+test("a sprint runs on a 2-minute clock (owner, 2026-12-05); a second start meets the running one", async () => {
   await inRollback(async (trx, { userId }) => {
     const quizzes = kyselyQuizzes(trx);
     const first = await quizzes.startSprint(userId);
     if (first === null) throw new Error("no sprint");
     expect(first.firstTime).toBe(true);
     const seconds = (first.endsAt.getTime() - Date.now()) / 1000;
-    expect(seconds).toBeGreaterThan(55);
-    expect(seconds).toBeLessThanOrEqual(61);
+    expect(seconds).toBeGreaterThan(115);
+    expect(seconds).toBeLessThanOrEqual(121);
     expect(await quizzes.startSprint(userId)).toEqual({
       ...first,
       firstTime: false,
@@ -1464,7 +1464,7 @@ test("a sprint runs on a 60-second clock; a second start meets the running one",
       sprint: true,
       review: false,
       itemId: null,
-      title: "60-second sprint",
+      title: "2-minute sprint",
     });
   });
 });

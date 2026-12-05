@@ -2,7 +2,7 @@
 
 Definitions quote or restructure source text. Citations: § = Part I section of docs/product.md; IDs = docs/decisions.md; "Phase N" = docs/roadmap/phase-N.md; C-NN = docs/conflicts.md. Use these names in code. Do not invent synonyms.
 
-**60-second sprint.** A quick game, solo or 1v1: most correct in 60 seconds. §6.3.
+**2-minute sprint.** A quick game, solo or 1v1: most correct in 2 minutes. §6.3 as amended by ADR-0068 (PROPOSED; it was the 60-second sprint).
 
 **Agent hook** (agent hook CLI). A CLI that tells Interval when a coding agent starts and finishes a task. "It sends only 'started' and 'finished' events, never prompts or code." `interval start` and `interval stop` work with any agent. §7, Phase 3. See C-09, C-10.
 
@@ -73,7 +73,7 @@ Definitions quote or restructure source text. Citations: § = Part I section of 
 
 **Problem family.** An HLD template "with parameter ranges that generate many variants". 6 to 8 at launch (HLDQ-2); about 31 after ADR-0050, each in the practice or the battle pool.
 
-**Quick game.** A short, human-only game. Four: daily challenge, 60-second sprint, fastest finger, estimation. §6.3. See C-02.
+**Quick game.** A short, human-only game. Four: daily challenge, 2-minute sprint, fastest finger, estimation. §6.3. See C-02.
 
 **Ranked window.** A scheduled period for ranked battles, "nightly per region plus weekends, with registration and reminders". §6.6, MATCH-7.
 

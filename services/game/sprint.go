@@ -3,18 +3,19 @@ package main
 import "time"
 
 // P3-W16-S04 (§6.3, Q-P3-23; owner, 2026-11-03): the live 1v1 sprint. Both players get
-// the same ordered questions and answer at their own pace for 60 s on this server's
-// clock; most correct wins, a tie goes to whoever reached that total first. A player
-// is told right or wrong only; the keys come with the final message.
+// the same ordered questions and answer at their own pace for 2 minutes on this
+// server's clock (owner, 2026-12-05: was 60 s); most correct wins, a tie goes to
+// whoever reached that total first. A player is told right or wrong only; the keys
+// come with the final message.
 const (
 	sprintMode    = "sprint"
 	countdownTime = 3 * time.Second
-	sprintTime    = 60 * time.Second
+	sprintTime    = 120 * time.Second
 )
 
 type sprintRun struct {
 	live  bool      // past the countdown
-	over  bool      // the 60 s are up: late answers are still judged, nothing more is asked
+	over  bool      // the time is up: late answers are still judged, nothing more is asked
 	until time.Time // when the sprint ends
 	start time.Time
 	at    map[string]int       // a player's questions answered: the next one is at+1

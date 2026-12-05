@@ -314,6 +314,11 @@ export function kyselyMatches(
           ) met on true
           where g.mode = ${mode} and g.user_id <> ${userId}
             and g.recorded_at > now() - interval '30 days'
+            -- A sprint run that played fewer than a sprint's questions (one recorded at
+            -- 60 s, before the 2-minute sprint: ADR-0068) would sit out half the clock.
+            and (g.mode <> 'sprint' or (
+              select count(*) from game_match_question r
+              where r.match_id = g.match_id) = ${LIVE_QUESTIONS.sprint})
             and not exists (
               select 1 from game_match_question r
               where r.match_id = g.match_id

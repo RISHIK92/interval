@@ -3,6 +3,7 @@ import { type Kysely, type RawBuilder, sql } from "kysely";
 import {
   CHECKPOINT_SIZE,
   QUIZ_SECONDS,
+  SPRINT_SECONDS,
   type CheckpointAt,
   type CheckpointInfo,
   type EstimateReveal,
@@ -32,6 +33,7 @@ import {
 // The last answer in flight when the clock runs out still counts (Q-P2-14).
 const GRACE = sql.raw(`interval '5 seconds'`);
 const DURATION = sql.raw(`interval '${String(QUIZ_SECONDS)} seconds'`);
+const SPRINT_DURATION = sql.raw(`interval '${String(SPRINT_SECONDS)} seconds'`);
 const RIGHT = 0.3;
 const WRONG = 0.7;
 const PRACTICED = 0.5;
@@ -749,7 +751,8 @@ export function kyselyQuizzes(db: Kysely<DB>): Quizzes {
       return { attemptId: was.id, endsAt: was.ends_at, firstTime: false };
     const { rows } = await sql<{ id: string; ends_at: Date }>`
       insert into quiz_attempt (user_id, sprint, estimation, ends_at)
-      select ${userId}, true, ${estimation}, now() + ${DURATION}
+      select ${userId}, true, ${estimation},
+        now() + ${estimation ? DURATION : SPRINT_DURATION}
       where exists (
         select 1 from ${estimation ? LIVE_ESTIMATE : LIVE}
         where q.status = 'live' and ${notServedThisWeek(userId)}
@@ -1286,7 +1289,7 @@ export function kyselyQuizzes(db: Kysely<DB>): Quizzes {
           sql<string>`coalesce(ci.title, case
             when a.daily_day is not null then 'Daily challenge'
             when a.estimation then 'Estimation'
-            when a.sprint then '60-second sprint'
+            when a.sprint then '2-minute sprint'
             else 'Review' end)`.as("title"),
           sql<number | null>`case when a.ends_at is not null
             then greatest(0, ceil(extract(epoch from a.ends_at - now())))::int end`.as(

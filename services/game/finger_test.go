@@ -181,7 +181,7 @@ func TestARoundsMatchStartsWithACountdown(t *testing.T) {
 	}
 }
 
-// Q-P3-24: a sprint both players have finished ends then, not at 60 s.
+// Q-P3-24: a sprint both players have finished ends then, not at 2 minutes.
 func TestASprintBothFinishEndsAtOnce(t *testing.T) {
 	a, _, ada, bob := startSprint(t, sprintDef(2))
 	for _, p := range []string{"ada", "bob"} {

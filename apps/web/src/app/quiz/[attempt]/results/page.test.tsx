@@ -178,7 +178,7 @@ const sprintDone: QuizAttempt = {
   estimation: null,
   daily: null,
   itemId: null,
-  title: "60-second sprint",
+  title: "2-minute sprint",
   missed: [
     { itemId: "5", articleTitle: "Raft", frameable: true },
     { itemId: "6", articleTitle: "Paxos", frameable: false },
@@ -187,7 +187,7 @@ const sprintDone: QuizAttempt = {
 
 test("a sprint's results send its misses back to reading, and lead back to Play", async () => {
   const html = await render(sprintDone);
-  expect(html).toContain("60-second sprint");
+  expect(html).toContain("2-minute sprint");
   expect(html).toContain("Read again");
   expect(html).toMatch(/href="\/read\/5\?from=reader"[^>]*>Raft</);
   expect(html).toMatch(/href="\/out\?[^"]*"[^>]*target="_blank"[^>]*>Paxos</);

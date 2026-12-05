@@ -25,7 +25,8 @@ class _Strict(BaseModel):
 
 
 class MatchAnswer(_Strict):
-    round: int = Field(ge=1, le=30)  # a live sprint plays up to 30 (Q-P3-23)
+    # A live sprint plays up to 60 (Q-P3-23; owner, 2026-12-05: was 30 in 60 s)
+    round: int = Field(ge=1, le=60)
     question_id: int = Field(ge=1)
     choice: int | None = Field(ge=0, le=3)
     correct: bool | None
@@ -40,7 +41,9 @@ class FairPlaySignal(_Strict):
 
     # P5-W33 (Q-P5-20): "similar", the human mode's copied best submissions.
     kind: Literal["speed", "focus", "paste", "away", "similar"]
-    round: int = Field(ge=1, le=45)
+    # A sprint's question (up to 60) or a battle's minute (the game server stops at 45;
+    # the shared bound lets 60 through).
+    round: int = Field(ge=1, le=60)
     ms: int | None = Field(ge=0)
     chars: int | None = Field(default=None, ge=1)
 
@@ -85,11 +88,11 @@ class PlayerResult(_Strict):
     total: int = Field(ge=0)
     time_ms: int = Field(ge=0)
     abandoned: bool
-    answers: list[MatchAnswer] = Field(max_length=30)
+    answers: list[MatchAnswer] = Field(max_length=60)
     # At most a speed and a focus signal per round. A result from a game server older
     # than P3-W18-S02 has none.
     signals: list[FairPlaySignal] = Field(
-        default_factory=list[FairPlaySignal], max_length=60
+        default_factory=list[FairPlaySignal], max_length=120
     )
     best: BestCode | None = None  # P5-W35: a battle's, for its AI code review
     # Q-WD-17: the hint levels a battle player opened, in order, and what they cost
