@@ -187,6 +187,23 @@
   /* The GitHub skip card rising in (owner, 2026-12-05). */
   --animate-nudge-in: nudge-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 
+  /* Squares rising up the page while its Connect is reached for. */
+  --animate-rise: rise 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(0) rotate(0);
+    }
+    15% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-105vh) rotate(180deg);
+    }
+  }
+
   @keyframes nudge-in {
     from {
       opacity: 0;

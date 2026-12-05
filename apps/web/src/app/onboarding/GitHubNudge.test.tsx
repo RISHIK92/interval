@@ -177,3 +177,22 @@ test("a step already done moves on with no card", () => {
   expect(showModal).not.toHaveBeenCalled();
   expect(step(1)?.hidden).toBe(false);
 });
+
+test("reaching for Connect lights the card and the page, and letting go calms them", () => {
+  act(() => {
+    button(/Skip for now/).click();
+  });
+  const connect = dialog()?.querySelector("a");
+  act(() => {
+    connect?.focus();
+  });
+  expect(dialog()?.hasAttribute("data-keen")).toBe(true);
+  expect(
+    dialog()?.querySelectorAll(".fixed[aria-hidden] > span").length,
+  ).toBeGreaterThan(0);
+  act(() => {
+    connect?.blur();
+  });
+  expect(dialog()?.hasAttribute("data-keen")).toBe(false);
+  expect(dialog()?.querySelector(".fixed[aria-hidden]")).toBeNull();
+});

@@ -42,6 +42,44 @@ const SHAKE: Keyframe[] = [
   { transform: "translateX(0)" },
 ];
 
+// The page behind the card while Connect is reached for: contribution squares rising
+// up the screen, a graph lighting up. Fixed to the viewport, behind the card, under no
+// pointer; places and timings fixed so every render agrees. Hidden with reduced motion.
+const LIGHTS = Array.from({ length: 28 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  delay: (i * 173) % 1800,
+  size: 10 + ((i * 7) % 4) * 5,
+  shade: [
+    "var(--go)",
+    "var(--databases-top)",
+    "var(--databases-left)",
+    "var(--databases-right)",
+  ][i % 4],
+}));
+
+function Lights() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden motion-reduce:hidden"
+    >
+      {LIGHTS.map((l, i) => (
+        <span
+          key={i}
+          className="absolute top-full rounded-[4px] motion-safe:animate-rise"
+          style={{
+            left: `${String(l.left)}%`,
+            width: l.size,
+            height: l.size,
+            background: l.shade,
+            animationDelay: `${String(l.delay)}ms`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function GitHubNudge({
   href,
   action,
@@ -56,6 +94,8 @@ export function GitHubNudge({
   // first reach.
   const [tempted, setTempted] = useState(false);
   const [plea, setPlea] = useState(-1);
+  // keen: the pointer or focus is on Connect; the card cheers and the page lights up.
+  const [keen, setKeen] = useState(false);
   useEffect(() => {
     const el = dialog.current;
     if (el === null) return;
@@ -89,28 +129,39 @@ export function GitHubNudge({
       onCancel={(event) => {
         event.preventDefault();
         setTempted(false);
+        setKeen(false);
         stay();
       }}
       onClose={() => {
         setTempted(false);
+        setKeen(false);
         if (open) stay();
       }}
+      data-keen={keen ? "" : undefined}
       className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(34rem,calc(100vw-1.5rem))] overflow-visible bg-transparent p-0 text-ink backdrop:bg-black/70"
     >
+      {keen ? <Lights /> : null}
       <div
         ref={card}
-        className="relative max-h-[calc(100dvh-2.5rem)] overflow-y-auto rounded-[28px] border-2 border-hairline bg-card p-5 sm:p-7 motion-safe:animate-nudge-in"
-        // The title sticker's solid edge, under the whole card (owner, 2026-12-05).
-        style={{ boxShadow: "0 8px 0 var(--software-design-left)" }}
+        className="relative max-h-[calc(100dvh-2.5rem)] overflow-y-auto rounded-[28px] border-2 border-hairline bg-card p-5 sm:p-7 motion-safe:animate-nudge-in motion-safe:transition-shadow motion-safe:duration-300"
+        // The title sticker's solid edge, under the whole card (owner, 2026-12-05);
+        // green while Connect is reached for.
+        style={{
+          boxShadow: `0 8px 0 ${keen ? "var(--go)" : "var(--software-design-left)"}`,
+        }}
       >
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
-            className={`flex size-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-page motion-safe:transition-transform motion-safe:duration-300 motion-safe:animate-play-bob ${tempted ? "scale-90 -rotate-12" : ""}`}
+            className={`shrink-0 motion-safe:transition-transform motion-safe:duration-300 ${tempted ? "scale-90 -rotate-12" : keen ? "-translate-y-1.5 scale-110 rotate-6" : ""}`}
           >
-            <svg viewBox="0 0 24 24" className="size-8" fill="currentColor">
-              <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z" />
-            </svg>
+            <span
+              className={`flex size-14 items-center justify-center rounded-2xl motion-safe:transition-colors motion-safe:duration-300 motion-safe:animate-play-bob ${keen ? "bg-go text-page" : "bg-ink text-page"}`}
+            >
+              <svg viewBox="0 0 24 24" className="size-8" fill="currentColor">
+                <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z" />
+              </svg>
+            </span>
           </span>
           <div>
             <h2
@@ -119,7 +170,7 @@ export function GitHubNudge({
             >
               Wait, you&apos;re missing{" "}
               <span
-                className="inline-block -rotate-2 rounded-lg bg-(--software-design-tint) px-2 text-(--software-design-line)"
+                className={`inline-block rounded-lg motion-safe:transition-transform motion-safe:duration-300 ${keen ? "rotate-3 scale-110" : "-rotate-2"} bg-(--software-design-tint) px-2 text-(--software-design-line)`}
                 style={{ boxShadow: "0 4px 0 var(--software-design-left)" }}
               >
                 a lot
@@ -133,7 +184,7 @@ export function GitHubNudge({
 
         {/* An example card, the way a connected feed shows one. */}
         <div
-          className={`mt-5 rounded-2xl border border-hairline bg-page p-4 motion-safe:transition-[filter,opacity] motion-safe:duration-300 ${tempted ? "opacity-60 grayscale" : ""}`}
+          className={`mt-5 rounded-2xl border bg-page p-4 motion-safe:transition-[filter,opacity,transform,border-color] motion-safe:duration-300 ${tempted ? "border-hairline opacity-60 grayscale" : keen ? "-translate-y-1 border-go" : "border-hairline"}`}
         >
           <p className="text-xs font-bold tracking-wide text-ink-muted uppercase">
             Example
@@ -172,8 +223,9 @@ export function GitHubNudge({
             >
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-black"
+                className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-black motion-safe:transition-transform motion-safe:duration-300 ${keen ? "-translate-y-0.5 scale-115 -rotate-6" : ""}`}
                 style={{
+                  transitionDelay: keen ? `${String(i * 80)}ms` : "0ms",
                   background: `var(--${b.tone}-tint)`,
                   color: `var(--${b.tone}-line)`,
                   boxShadow: `0 3px 0 var(--${b.tone}-left)`,
@@ -205,6 +257,18 @@ export function GitHubNudge({
           <div className="relative">
             <a
               href={href}
+              onMouseEnter={() => {
+                setKeen(true);
+              }}
+              onMouseLeave={() => {
+                setKeen(false);
+              }}
+              onFocus={() => {
+                setKeen(true);
+              }}
+              onBlur={() => {
+                setKeen(false);
+              }}
               className={`relative inline-flex h-14 items-center gap-2.5 rounded-full border border-[color:light-dark(transparent,var(--hairline-strong))] bg-[color:light-dark(var(--ink),#000)] px-8 text-[17px] font-bold text-[color:light-dark(var(--page),#fff)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 ${tempted ? "scale-110" : ""}`}
             >
               {tempted ? (
