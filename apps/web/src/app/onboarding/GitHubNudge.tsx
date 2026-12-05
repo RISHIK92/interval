@@ -99,7 +99,9 @@ export function GitHubNudge({
     >
       <div
         ref={card}
-        className="relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[28px] border-2 border-hairline bg-card p-5 shadow-card sm:p-7 motion-safe:animate-nudge-in"
+        className="relative max-h-[calc(100dvh-2.5rem)] overflow-y-auto rounded-[28px] border-2 border-hairline bg-card p-5 sm:p-7 motion-safe:animate-nudge-in"
+        // The title sticker's solid edge, under the whole card (owner, 2026-12-05).
+        style={{ boxShadow: "0 8px 0 var(--software-design-left)" }}
       >
         <div className="flex items-center gap-4">
           <span
