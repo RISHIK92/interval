@@ -65,10 +65,11 @@ const EXIT_TEXT = {
 // Phones: a row per option. Wide screens: the design's round (Fastest finger, web):
 // the question large and centred, the options as cards side by side, each letter in a
 // key cap.
+// Two by two (owner, 2026-12-05: four across cramped a sentence-long option into a
+// word or two a line).
 const OPTION =
-  "flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left lg:min-h-24 lg:rounded-[20px] lg:border-[1.5px] lg:px-3.5 lg:text-[17px] lg:font-semibold";
-const OPTIONS =
-  "flex flex-col gap-2 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] lg:gap-3";
+  "flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left lg:min-h-24 lg:gap-4 lg:rounded-[20px] lg:border-[1.5px] lg:px-5 lg:py-4 lg:text-[18px] lg:leading-snug lg:font-semibold";
+const OPTIONS = "flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-4";
 const QUESTION =
   "text-lg font-semibold lg:mx-auto lg:max-w-[52.5rem] lg:text-center lg:text-[32px] lg:leading-[1.2] lg:font-bold lg:tracking-[-0.025em]";
 // The black pill; on wide screens the design's 48px button, centred under the round.
