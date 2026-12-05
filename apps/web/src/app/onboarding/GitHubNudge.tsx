@@ -35,12 +35,11 @@ const BENEFITS = [
 ] as const;
 
 const SHAKE: Keyframe[] = [
-  { transform: "translateX(0) rotate(0)" },
-  { transform: "translateX(-10px) rotate(-2deg)" },
-  { transform: "translateX(9px) rotate(1.5deg)" },
-  { transform: "translateX(-6px) rotate(-1deg)" },
-  { transform: "translateX(3px) rotate(0.5deg)" },
-  { transform: "translateX(0) rotate(0)" },
+  { transform: "translateX(0)" },
+  { transform: "translateX(-4px)" },
+  { transform: "translateX(3px)" },
+  { transform: "translateX(-1px)" },
+  { transform: "translateX(0)" },
 ];
 
 export function GitHubNudge({
@@ -64,6 +63,9 @@ export function GitHubNudge({
     if (!open && el.open) el.close();
   }, [open]);
   const tempt = () => {
+    // A click fires focus after mouseenter; one reach shakes once (owner, 2026-12-05:
+    // less shaking).
+    if (tempted) return;
     setTempted(true);
     // Played through the Web Animations API, so it restarts on every reach without
     // remounting the card (and its live region). jsdom has no animate.
@@ -73,7 +75,7 @@ export function GitHubNudge({
       typeof el.animate === "function" &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      el.animate(SHAKE, { duration: 520, easing: "ease-in-out" });
+      el.animate(SHAKE, { duration: 360, easing: "ease-out" });
     }
     setPlea((n) => (n + 1) % PLEAS.length);
   };
@@ -97,10 +99,7 @@ export function GitHubNudge({
     >
       <div
         ref={card}
-        className="relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[28px] border-2 border-hairline bg-card p-5 sm:p-7 motion-safe:animate-nudge-in"
-        style={{
-          boxShadow: `0 10px 0 var(--software-design-left), 0 30px 70px -20px var(--software-design-left)`,
-        }}
+        className="relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[28px] border-2 border-hairline bg-card p-5 shadow-card sm:p-7 motion-safe:animate-nudge-in"
       >
         <div className="flex items-center gap-4">
           <span
