@@ -18,8 +18,16 @@ if [ "${1:-}" = "--remove" ]; then
   exit 0
 fi
 
+# m6 drafts questions per article on Azure, which has no batch API (owner, 2026-12-05:
+# "instead of batch use normal way and use azure"), so question-batches would only fail.
+skip=interval-question-batches
+if [ -e "$units/${skip/interval-/interval-m6-}.timer" ]; then
+  systemctl disable --now "${skip/interval-/interval-m6-}.timer"
+  rm -f "$units/${skip/interval-/interval-m6-}".{timer,service}
+fi
 for timer in "$here"/deploy/systemd/interval-*.timer; do
   name=$(basename "$timer" .timer)
+  [ "$name" = "$skip" ] && continue
   service="$here/deploy/systemd/$name.service"
   job=$(sed -n 's|^ExecStart=.*/stack.sh run ||p' "$service")
   [ -n "$job" ] || { echo "m6-timers: no job in $service" >&2; exit 1; }
