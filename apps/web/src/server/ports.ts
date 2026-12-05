@@ -239,8 +239,8 @@ export interface Feedback {
 // (ADR-0058: "Quiz me", one quiz per article). The server holds the clock and serves one
 // question at a time; the key never leaves it before the answer.
 export const QUIZ_SECONDS = 60;
-// The solo sprint from Play (P3-W13-S02) runs 2 minutes (owner, 2026-12-05, ADR-0068
-// PROPOSED; amends §6's 60-second sprint).
+// The solo sprint from Play (P3-W13-S02) runs 2 minutes (ADR-0068, amending §6.3's
+// 60-second sprint).
 export const SPRINT_SECONDS = 120;
 export type QuizQuestion = {
   questionId: string;

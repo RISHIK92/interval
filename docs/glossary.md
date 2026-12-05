@@ -2,7 +2,7 @@
 
 Definitions quote or restructure source text. Citations: § = Part I section of docs/product.md; IDs = docs/decisions.md; "Phase N" = docs/roadmap/phase-N.md; C-NN = docs/conflicts.md. Use these names in code. Do not invent synonyms.
 
-**2-minute sprint.** A quick game, solo or 1v1: most correct in 2 minutes. §6.3 as amended by ADR-0068 (PROPOSED; it was the 60-second sprint).
+**2-minute sprint.** A quick game, solo or 1v1: most correct in 2 minutes. §6.3 as amended by ADR-0068 (it was the 60-second sprint).
 
 **Agent hook** (agent hook CLI). A CLI that tells Interval when a coding agent starts and finishes a task. "It sends only 'started' and 'finished' events, never prompts or code." `interval start` and `interval stop` work with any agent. §7, Phase 3. See C-09, C-10.
 

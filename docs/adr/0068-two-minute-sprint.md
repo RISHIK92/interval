@@ -1,6 +1,6 @@
 # 0068. The sprint runs 2 minutes, and a sprint answer moves on by itself
 
-- Status: PROPOSED
+- Status: ACCEPTED
 - Date: 2026-12-05
 - Supersedes: none
 - Superseded by: none
