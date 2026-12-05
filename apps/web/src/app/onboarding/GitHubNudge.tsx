@@ -139,27 +139,28 @@ export function GitHubNudge({
             Example
           </p>
           <p className="mt-1 font-bold">Connection pooling, explained</p>
-          <div
-            className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${tempted ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}
-          >
-            {/* Collapsed, the note is gone for screen readers too. */}
-            <div className="overflow-hidden" inert={tempted}>
-              <div className="pt-2 text-sm">
-                <AiBox>
-                  <span className="font-semibold">
-                    For your project shop-api:
-                  </span>{" "}
-                  it talks to Postgres through pg, so the pool&apos;s size sets
-                  how many requests it serves at once.
-                </AiBox>
-              </div>
+          {/* Tempted, the note blurs in place under a line saying it's lost. Its size
+              never changes: a card that shrank would slide Skip anyway out from under
+              the pointer, which untempts it, which grows it back, round and round. */}
+          <div className="relative pt-2 text-sm">
+            <div
+              inert={tempted}
+              className={`motion-safe:transition-[filter,opacity] motion-safe:duration-300 ${tempted ? "opacity-30 blur-[2px]" : ""}`}
+            >
+              <AiBox>
+                <span className="font-semibold">
+                  For your project shop-api:
+                </span>{" "}
+                it talks to Postgres through pg, so the pool&apos;s size sets
+                how many requests it serves at once.
+              </AiBox>
             </div>
+            {tempted ? (
+              <p className="absolute inset-x-0 top-2 bottom-0 flex items-center justify-center px-3 text-center font-bold text-ink motion-safe:animate-fade-in">
+                Without GitHub, this note never shows up.
+              </p>
+            ) : null}
           </div>
-          {tempted ? (
-            <p className="mt-2 text-sm font-semibold text-ink-muted">
-              Without GitHub, this note never shows up.
-            </p>
-          ) : null}
         </div>
 
         <ul className="mt-5 flex flex-col gap-3">
@@ -195,7 +196,7 @@ export function GitHubNudge({
 
         <p
           aria-live="polite"
-          className="mt-2 min-h-6 text-center font-semibold"
+          className="mt-2 min-h-12 text-center font-semibold sm:min-h-6"
         >
           {plea < 0 ? "" : PLEAS[plea]}
         </p>
@@ -209,7 +210,7 @@ export function GitHubNudge({
               {tempted ? (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full ring-4 ring-go motion-safe:animate-ping"
+                  className="absolute -inset-1 rounded-full ring-4 ring-go motion-safe:animate-glow"
                 />
               ) : null}
               {action}

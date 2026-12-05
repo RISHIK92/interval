@@ -111,6 +111,11 @@ test("reaching for Skip anyway pleads once more, without trapping it", () => {
   });
   expect(dialog()?.querySelector("[aria-live]")?.textContent).not.toBe("");
   expect(dialog()?.textContent).toMatch(/Without GitHub/);
+  // The note stays where it was (blurred, inert): a card that shrank would slide
+  // Skip anyway away from the pointer and flicker (owner's recording, 2026-12-05).
+  expect(dialog()?.querySelector("[inert]")?.textContent).toMatch(
+    /For your project/,
+  );
   expect(document.activeElement).toBe(skip);
   act(() => {
     skip.click();
