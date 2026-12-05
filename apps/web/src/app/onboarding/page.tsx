@@ -91,7 +91,7 @@ export default async function OnboardingPage(props: {
             accent: "GitHub?",
             tone: "software-design" as const,
             subtitle:
-              "Connect it and your picks follow the stack you really use.",
+              "Connect it and your feed follows the stack you really use.",
             plan: "GitHub",
             done: connection !== null && connection.installations.length > 0,
             fields: (

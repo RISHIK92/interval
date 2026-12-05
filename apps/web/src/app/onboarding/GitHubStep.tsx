@@ -98,7 +98,7 @@ export function GitHubStep({
               </p>
               {connected.repositories.length === 0 ? (
                 <p className="text-ink-soft">
-                  Reading your repositories. Your picks follow them soon.
+                  Reading your repositories. Your feed follows them soon.
                 </p>
               ) : (
                 <ul className="flex flex-wrap justify-center gap-2">
