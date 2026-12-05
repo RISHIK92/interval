@@ -11,6 +11,7 @@ import {
 import { offeredTopics } from "../../server/preferences";
 import { GoalChoices, LevelChoices, TopicChoices } from "../ChoiceGroups";
 import { onboardingAction } from "./actions";
+import { GitHubNudge } from "./GitHubNudge";
 import { GitHubStep } from "./GitHubStep";
 import { OnboardingSteps, type Step } from "./OnboardingSteps";
 
@@ -94,6 +95,14 @@ export default async function OnboardingPage(props: {
               "Connect it and your feed follows the stack you really use.",
             plan: "GitHub",
             done: connection !== null && connection.installations.length > 0,
+            nudge: (
+              <GitHubNudge
+                href="/api/github/connect?from=onboarding"
+                action={
+                  connection === null ? "Connect GitHub" : "Choose repositories"
+                }
+              />
+            ),
             fields: (
               <GitHubStep
                 connected={

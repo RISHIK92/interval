@@ -10,6 +10,7 @@ import {
 } from "react";
 import { TOPICS } from "../../server/ports";
 import { Button } from "../ui/Button";
+import { SkipNudge } from "./SkipNudge";
 
 // plan: the step's name in the header's steps. accent: the title's closing words, set
 // on a sticker in the step's topic colours.
@@ -24,6 +25,9 @@ export type Step = {
   // A step with nothing to pick (GitHub, owner 2026-12-04): skippable; done once
   // what it asks for is in place.
   done?: boolean;
+  // A skippable step's card, shown in place of skipping (owner, 2026-12-05); it skips
+  // on or stays through SkipNudge.
+  nudge?: ReactNode;
   subtitle?: string;
   plan: string;
   fields: ReactNode;
@@ -65,6 +69,7 @@ export function OnboardingSteps({
   alert: string | null;
 }) {
   const [step, setStep] = useState(start);
+  const [nudging, setNudging] = useState(false);
   // Each step's picks, by their visible names.
   const [picked, setPicked] = useState<Pick[][]>(() => steps.map(() => []));
   const root = useRef<HTMLDivElement>(null);
@@ -94,6 +99,7 @@ export function OnboardingSteps({
   const recapped = (plan: string) =>
     picked[steps.findIndex((s) => s.plan === plan)] ?? [];
   const skip = steps[step]?.done === false;
+  const nudge = skip ? steps[step]?.nudge : undefined;
   const last = step === steps.length - 1;
   const back = () => {
     setStep(step - 1);
@@ -106,6 +112,23 @@ export function OnboardingSteps({
       className="relative isolate flex min-h-dvh flex-col"
     >
       <Floaters />
+      {nudge === undefined ? null : (
+        <SkipNudge.Provider
+          key={step}
+          value={{
+            open: nudging,
+            skip: () => {
+              setNudging(false);
+              setStep(step + 1);
+            },
+            stay: () => {
+              setNudging(false);
+            },
+          }}
+        >
+          {nudge}
+        </SkipNudge.Provider>
+      )}
       <div className="flex items-center gap-3 lg:gap-5 lg:px-8 lg:py-5">
         <span className="hidden flex-1 items-center gap-2.5 text-[22px] font-bold tracking-[-0.03em] lg:flex">
           <span
@@ -276,9 +299,13 @@ export function OnboardingSteps({
                 onClick={
                   last
                     ? undefined
-                    : () => {
-                        setStep(step + 1);
-                      }
+                    : nudge !== undefined
+                      ? () => {
+                          setNudging(true);
+                        }
+                      : () => {
+                          setStep(step + 1);
+                        }
                 }
                 className="group/go w-full gap-2 lg:h-[52px] lg:w-auto lg:px-7 lg:text-[16px] motion-safe:enabled:active:translate-y-0.5"
               >

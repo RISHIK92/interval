@@ -184,6 +184,16 @@
   /* The GitHub step's contribution graph, lighting up in waves. */
   --animate-grid-wave: grid-wave 2.8s ease-in-out infinite;
 
+  /* The GitHub skip card popping in, tilted (owner, 2026-12-05). */
+  --animate-nudge-in: nudge-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes nudge-in {
+    from {
+      opacity: 0;
+      transform: scale(0.7) rotate(-6deg);
+    }
+  }
+
   @keyframes grid-wave {
     0%,
     100% {
