@@ -2,6 +2,10 @@
 /* The colors, generated from packages/tokens (ARCH-3). */
 @import "./tokens.css";
 
+/* While a GitHub Connect is pointed at or focused, anywhere on the page (owner,
+   2026-12-05: "special animation on hovering"): the step, its graph and the title react. */
+@custom-variant connecting (:root:has([data-connect]:is(:hover, :focus-visible)) &);
+
 /* The design system (docs/wireframes/design-system.html, owner 2026-10-26). color-scheme
    picks each role's light or dark value (tokens.css): the device decides unless this
    device chose a theme (data-theme from the iv_theme cookie). */
@@ -187,7 +191,8 @@
   /* The GitHub skip card rising in (owner, 2026-12-05). */
   --animate-nudge-in: nudge-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  /* Squares rising up the page while its Connect is reached for. */
+  /* Squares rising up the page while its Connect is reached for (the skip card's, and
+     the GitHub step's). */
   --animate-rise: rise 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
 
   @keyframes rise {

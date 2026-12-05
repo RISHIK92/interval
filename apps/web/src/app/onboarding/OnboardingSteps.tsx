@@ -407,7 +407,7 @@ function Title({
           color: `var(--${tone}-line)`,
           boxShadow: `0 6px 0 var(--${tone}-left)`,
         }}
-        className="inline-block -rotate-2 rounded-2xl px-3 lg:rounded-[22px] lg:px-4 lg:pb-1"
+        className="inline-block -rotate-2 rounded-2xl px-3 motion-safe:transition-transform motion-safe:duration-300 lg:rounded-[22px] lg:px-4 lg:pb-1 motion-safe:connecting:rotate-2 motion-safe:connecting:scale-105"
       >
         {accent}
       </span>

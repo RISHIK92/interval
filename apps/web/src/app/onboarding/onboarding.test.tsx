@@ -300,6 +300,8 @@ test("with GitHub set up, it is asked first and skippable, then the three steps"
   expect(all).toHaveLength(4);
   expect(all.map((step) => step.shown)).toEqual([true, false, false, false]);
   expect(all[0]?.html).toContain('href="/api/github/connect?from=onboarding"');
+  // Pointing at it lights the step and the page (the `connecting` variant).
+  expect(all[0]?.html).toMatch(/<a[^>]*data-connect=""[^>]*>/);
   expect(all[0]?.html).not.toContain("<input");
   expect(all[1]?.html).toContain('name="goal"');
   // Skippable: nothing to pick, and the button isn't held back.
