@@ -715,6 +715,45 @@ def test_a_decision_model_tags_from_the_shortlist_once_per_prompt_version() -> N
     assert len(decider.asked) == asked
 
 
+def test_an_item_is_tagged_under_the_one_model_read_for_it() -> None:
+    # A setting with fallbacks may pick another model mid-item (owner, 2026-12-07):
+    # the item's answers and its tags still name the one read at the start.
+    from interval_jobs.concept_vectors import text_hash
+
+    from .test_tagging_decide import Decider, NearWal
+
+    decider, voyage = Decider(), NearWal()
+    ledger = InMemoryAi(InMemoryStore().users)
+
+    @contextmanager
+    def gateway() -> Generator[AiGateway]:
+        yield AiGateway(ledger, TagLlm(), voyage, clock=lambda: NOW, decisions=decider)
+
+    picks = iter(["decisions:p/new", "decisions:p/old"] * 10)
+    world = World(
+        tagging=ModelJob("decisions:p/new,p/old", gateway, lambda: next(picks)),
+        embedding=ModelJob("v", gateway),
+    )
+    sync_concepts(
+        world.store,
+        parse_concepts(
+            "version: 1\nconcepts:\n"
+            "  - {slug: write-ahead-log, name: Write-ahead log, topic: databases}\n",
+            "c.yaml",
+        ),
+    )
+    world.store.concepts.save_vector(
+        "write-ahead-log", "v", text_hash("Write-ahead log"), [1.0, 0.0, 0.0]
+    )
+    world.discover("poll-1")
+    world.run()
+    rows = world.store.tags.rows
+    assert rows
+    for item_id, (_, model, _) in rows.items():
+        decider_id = model.removeprefix("decisions:")
+        assert world.store.decisions.item_hash(item_id, decider_id) is not None
+
+
 def test_decision_tagging_over_budget_keeps_no_tags_and_logs_it(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

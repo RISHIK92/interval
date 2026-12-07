@@ -197,10 +197,15 @@ type UnitOfWork = Callable[[], AbstractContextManager[StageServices]]
 class ModelJob:
     """A model-backed stage (tagging P1-W3-S02, embeddings P1-W3-S04): the model its
     eval picked, and a gateway per call (its ledger connection commits on its own,
-    OPS-4)."""
+    OPS-4). A setting listing fallbacks names the one to ask now through `pick`."""
 
-    model: str
+    setting: str  # as set, fallbacks and all: ask `model`, never this
     gateway: Callable[[], AbstractContextManager[AiGateway]]
+    pick: Callable[[], str] | None = None
+
+    @property
+    def model(self) -> str:
+        return self.setting if self.pick is None else self.pick()
 
 
 type Next = tuple[MessageName, dict[str, object], str]
@@ -782,15 +787,15 @@ class Pipeline:
 
     def _checkpoint_models(self) -> CheckpointModels | None:
         tagging, embedding, questions = self._tagging, self._embedding, self._questions
+        tagger = tagging.model if tagging is not None else ""
         if (
-            tagging is None
-            or embedding is None
+            embedding is None
             or questions is None
-            or not tagging.model.startswith(DECISIONS_PREFIX)
+            or not tagger.startswith(DECISIONS_PREFIX)
         ):
             return None
         return CheckpointModels(
-            tagger=tagging.model.removeprefix(DECISIONS_PREFIX),
+            tagger=tagger.removeprefix(DECISIONS_PREFIX),
             embedding=embedding.model,
             # On demand: the batch tier's results come too late (Q-P2-13).
             questions=questions.model.removeprefix(BATCH_PREFIX),
@@ -1297,7 +1302,7 @@ class Pipeline:
         return [("tag_item", {"content_item_id": item_id}, key)]
 
     def _tag_by_decisions(
-        self, item_id: int, item: TagInput, graph: ConceptGraph
+        self, item_id: int, item: TagInput, graph: ConceptGraph, model: str
     ) -> None:
         """Tagging v3 (2026-10-27): ask the decision model about the article (a
         shortlist of concepts) when its content changed, keep the raw answers, roll
@@ -1309,7 +1314,7 @@ class Pipeline:
                 content_item_id=item_id,
             )
             return
-        decider = self._tagging.model.removeprefix(DECISIONS_PREFIX)
+        decider = model.removeprefix(DECISIONS_PREFIX)
         active = {c.slug for c in graph.concepts if not c.retired}
         with self._unit() as services:
             stored = services.store.concepts.vectors(self._embedding.model)
@@ -1370,7 +1375,7 @@ class Pipeline:
                 services.store.tags.save(
                     item_id,
                     rollup(decisions.read(item_id, decider), active),
-                    self._tagging.model,
+                    model,
                     PROMPT_VERSION,
                 )
                 questions = self._questions_for(services.store, item_id)
@@ -1404,11 +1409,14 @@ class Pipeline:
                 "pipeline: no concept graph loaded; not tagged", content_item_id=item_id
             )
             return
-        if self._tagging.model.startswith(DECISIONS_PREFIX):
-            self._tag_by_decisions(item_id, item, graph)
+        # Read once: a setting with fallbacks may pick another model meanwhile, and an
+        # item's answers and tags must name the one that gave them.
+        model = self._tagging.model
+        if model.startswith(DECISIONS_PREFIX):
+            self._tag_by_decisions(item_id, item, graph, model)
             return
         with self._tagging.gateway() as gateway:
-            tagged = tag_item(gateway, self._tagging.model, item, graph)
+            tagged = tag_item(gateway, model, item, graph)
         if isinstance(tagged, OverBudget):
             # LOAD-5: degrade, observably; the next poll queues it again.
             log.warn(
@@ -1423,9 +1431,7 @@ class Pipeline:
                     "pipeline: text changed; tags dropped", content_item_id=item_id
                 )
                 return
-            services.store.tags.save(
-                item_id, tagged.result, self._tagging.model, PROMPT_VERSION
-            )
+            services.store.tags.save(item_id, tagged.result, model, PROMPT_VERSION)
             questions = self._questions_for(services.store, item_id)
         self._enqueue(questions)
 

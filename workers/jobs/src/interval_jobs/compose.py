@@ -46,7 +46,10 @@ from interval_jobs.adapters.openai_compatible import (
 )
 from interval_jobs.adapters.openrouter import ListedOutputPrices, OpenRouterClient
 from interval_jobs.adapters.openrouter_batches import OpenRouterBatches
-from interval_jobs.adapters.openrouter_decisions import OpenRouterDecisions
+from interval_jobs.adapters.openrouter_decisions import (
+    CheapestListed,
+    OpenRouterDecisions,
+)
 from interval_jobs.adapters.polite_fetcher import PoliteFetcher
 from interval_jobs.adapters.postgres import PostgresAi, PostgresStore, unit_of_work
 from interval_jobs.adapters.s3_files import S3Client, S3Files
@@ -76,6 +79,7 @@ from interval_jobs.ports import (
     TtsProvider,
     WebPush,
 )
+from interval_jobs.tagging import DECISIONS_PREFIX
 from interval_jobs.webpush import private_key
 
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -384,7 +388,15 @@ def model_job(variable: str) -> Generator[ModelJob | None]:
             with psycopg.connect(url, autocommit=True) as ledger:
                 yield ai_gateway(PostgresAi(ledger), http)
 
-        yield ModelJob(model, gateway)
+        listed = model.removeprefix(DECISIONS_PREFIX)
+        if not model.startswith(DECISIONS_PREFIX) or "," not in listed:
+            yield ModelJob(model, gateway)
+            return
+        try:
+            cheapest = CheapestListed(http, [m.strip() for m in listed.split(",")])
+        except ValueError as error:
+            raise SystemExit(f"{variable}: {error}") from error
+        yield ModelJob(model, gateway, lambda: DECISIONS_PREFIX + cheapest())
 
 
 def tts_providers(client: httpx.Client) -> list[TtsProvider]:

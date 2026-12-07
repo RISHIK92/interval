@@ -38,13 +38,14 @@ class _Response(BaseModel):
     usage: _Usage
 
 
-class _Pricing(BaseModel):
+class Pricing(BaseModel):
     completion: Decimal  # USD per token
+    prompt: Decimal | None = None  # read only from a model's endpoints listing
 
 
 class _Listed(BaseModel):
     id: str
-    pricing: _Pricing
+    pricing: Pricing
 
 
 class _Models(BaseModel):
@@ -52,7 +53,7 @@ class _Models(BaseModel):
 
 
 class _Endpoint(BaseModel):
-    pricing: _Pricing
+    pricing: Pricing
 
 
 class _ModelEndpoints(BaseModel):
@@ -90,20 +91,26 @@ class ListedOutputPrices:
         return self._prices[model]
 
     def _from_endpoints(self, model: str) -> Decimal | None:
-        try:
-            response = self._http.get(
-                f"https://openrouter.ai/api/v1/models/{model}/endpoints",
-                timeout=TIMEOUT_S,
-            )
-            response.raise_for_status()
-            endpoints = _EndpointsResponse.model_validate_json(
-                response.content
-            ).data.endpoints
-        except (httpx.HTTPError, ValidationError):
+        pricings = endpoint_pricings(self._http, model)
+        if not pricings:
             return None
-        if not endpoints:
-            return None
-        return max(e.pricing.completion for e in endpoints) * 1_000_000
+        return max(p.completion for p in pricings) * 1_000_000
+
+
+def endpoint_pricings(
+    http: httpx.Client, model: str, timeout: float = TIMEOUT_S
+) -> list[Pricing]:
+    """Each provider's price for a model OpenRouter serves; none when its listing
+    can't be read or it isn't served."""
+    try:
+        response = http.get(
+            f"https://openrouter.ai/api/v1/models/{model}/endpoints", timeout=timeout
+        )
+        response.raise_for_status()
+        endpoints = _EndpointsResponse.model_validate_json(response.content).data
+    except (httpx.HTTPError, ValidationError):
+        return []
+    return [e.pricing for e in endpoints.endpoints]
 
 
 class OpenRouterClient:

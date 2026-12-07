@@ -1,6 +1,7 @@
 """Composition root and unit of work (ADR-0012)."""
 
 import os
+from collections.abc import Callable
 
 import psycopg
 import pytest
@@ -268,3 +269,30 @@ def test_the_league_zone_is_the_battle_window_zone(
     monkeypatch.setenv("BATTLE_WINDOW_TIME_ZONE", "Mars/Base")
     with pytest.raises(SystemExit, match="BATTLE_WINDOW_TIME_ZONE"):
         league_time_zone()
+
+
+def test_a_decision_setting_with_fallbacks_asks_the_one_picked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@localhost/db")
+    monkeypatch.setenv("TAGGING_MODEL", "decisions:p/new:free, p/old")
+    picked: list[list[str]] = []
+
+    def cheapest(_http: object, models: list[str]) -> Callable[[], str]:
+        picked.append(models)
+        return lambda: models[1]
+
+    monkeypatch.setattr("interval_jobs.compose.CheapestListed", cheapest)
+    with model_job("TAGGING_MODEL") as job:
+        assert job is not None
+        assert job.model == "decisions:p/old"
+    assert picked == [["p/new:free", "p/old"]]
+
+
+def test_a_fallback_list_with_an_empty_model_stops_the_worker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@localhost/db")
+    monkeypatch.setenv("TAGGING_MODEL", "decisions:p/new:free,")
+    with pytest.raises(SystemExit, match="TAGGING_MODEL"), model_job("TAGGING_MODEL"):
+        pass
